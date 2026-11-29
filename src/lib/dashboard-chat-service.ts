@@ -32,12 +32,24 @@ export class DashboardChatService {
   const q=search.trim().slice(0,120);
   return this.db.query(`SELECT u.id AS user_id,u.email,COALESCE(p.display_name,'') AS display_name,COALESCE(p.whatsapp_phone,'') AS whatsapp_phone,
    EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role='promoter') AS promoter,
-   t.updated_at,(SELECT m.body FROM dashboard_chat_messages m WHERE m.thread_id=t.id ORDER BY m.id DESC LIMIT 1) AS last_message,
+   t.updated_at,owner.id AS assigned_admin_id, owner.email AS assigned_admin_email,(SELECT m.body FROM dashboard_chat_messages m WHERE m.thread_id=t.id ORDER BY m.id DESC LIMIT 1) AS last_message,
    (SELECT count(*)::int FROM dashboard_chat_messages m WHERE m.thread_id=t.id AND m.sender_kind='member' AND m.id>t.admin_read_id) AS unread
-   FROM platform_users u LEFT JOIN platform_contact_profiles p ON p.user_id=u.id LEFT JOIN dashboard_chat_threads t ON t.member_id=u.id
+   FROM platform_users u LEFT JOIN platform_contact_profiles p ON p.user_id=u.id LEFT JOIN dashboard_chat_threads t ON t.member_id=u.id LEFT JOIN platform_users owner ON owner.id=t.assigned_admin_id AND owner.active=true AND EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=owner.id AND r.role IN ('admin','super_admin'))
    WHERE u.active=true AND NOT EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role IN ('admin','super_admin'))
     AND ($1='' OR u.email ILIKE '%'||$1||'%' OR p.display_name ILIKE '%'||$1||'%' OR p.whatsapp_phone ILIKE '%'||$1||'%')
    ORDER BY t.updated_at DESC NULLS LAST,u.email,u.id LIMIT 100`,[q]);
+ }
+ async assignment(principal: Principal, memberId: string, release: boolean) {
+  return this.db.transaction(async q => {
+   if (!await this.target(principal, memberId, q)) throw new ChatError('Akses admin diperlukan.', 403);
+   if (!release) await q.query('INSERT INTO dashboard_chat_threads(member_id) VALUES($1) ON CONFLICT(member_id) DO NOTHING', [memberId]);
+   const [thread] = await q.query(`UPDATE dashboard_chat_threads SET assigned_admin_id = CASE WHEN $3::boolean THEN NULL ELSE $2::uuid END
+    WHERE member_id=$1 AND (assigned_admin_id=$2 OR ($3=false AND
+     (assigned_admin_id IS NULL OR NOT EXISTS(SELECT 1 FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id AND r.role IN ('admin','super_admin') WHERE u.id=assigned_admin_id AND u.active=true))))
+    RETURNING assigned_admin_id`, [memberId, principal.userId, release]);
+   if (!thread) throw new ChatError(release ? 'Hanya penanggung jawab yang dapat melepas percakapan.' : 'Percakapan sudah ditangani admin lain.', 409);
+   return { assignedAdminId: thread.assigned_admin_id ?? null };
+  });
  }
  async messages(principal:Principal,memberId:string, options:{after?:string;before?:string}={}){
   await this.target(principal,memberId);
@@ -58,10 +70,18 @@ export class DashboardChatService {
    const [thread]=await q.query('SELECT id FROM dashboard_chat_threads WHERE member_id=$1 FOR UPDATE',[memberId]);
    const [old]=await q.query('SELECT id::text,thread_id,sender_id,sender_kind,body,created_at FROM dashboard_chat_messages WHERE sender_id=$1 AND client_key=$2',[principal.userId,clientKey]);
    if(old){ if(String(old.thread_id)!==String(thread.id)||old.body!==body)throw new ChatError('Kunci pengiriman sudah dipakai untuk pesan lain.'); return messageRow(old); }
+   if (admin) await this.assignForReply(q, memberId, principal.userId);
    const [message]=await q.query(`INSERT INTO dashboard_chat_messages(thread_id,sender_id,sender_kind,body,client_key) VALUES($1,$2,$3,$4,$5) RETURNING id::text,sender_id,sender_kind,body,created_at`,[thread.id,principal.userId,admin?'admin':'member',body,clientKey]);
    await q.query('UPDATE dashboard_chat_threads SET updated_at=now() WHERE id=$1',[thread.id]);
    return messageRow(message);
   });
+ }
+ private async assignForReply(q: ChatDatabase, memberId: string, adminId: string) {
+  const rows = await q.query(`UPDATE dashboard_chat_threads SET assigned_admin_id=$2
+   WHERE member_id=$1 AND (assigned_admin_id IS NULL OR assigned_admin_id=$2 OR NOT EXISTS(
+    SELECT 1 FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id AND r.role IN ('admin','super_admin') WHERE u.id=assigned_admin_id AND u.active=true))
+   RETURNING id`, [memberId, adminId]);
+  if (!rows.length) throw new ChatError('Percakapan sudah ditangani admin lain.', 409);
  }
  async markRead(principal:Principal,memberId:string,lastId:string){
   cursor(lastId);

@@ -30,7 +30,11 @@ export default function ContactPage() {
         </article>
       </section>
       <section id="affiliate" className="trust-grid contact-support-grid"><article><span>KERJA SAMA AFFILIATE</span><h2>Ingin menjadi mitra rekomendasi?</h2><p>Gunakan akun Anda, lalu ajukan permohonan aktivasi affiliate melalui Bantuan. Jelaskan rencana kerja sama agar admin dapat meninjaunya. Pendaftaran akun peserta tidak otomatis mengaktifkan peran mitra.</p><Link className="public-cta" href="/akun/login?next=%2Fbelajar%3Ftab%3Dsupport">Masuk & ajukan bantuan →</Link><Link href="/affiliate">Pelajari cara kerja affiliate</Link></article><article><span>BANTUAN PESERTA</span><h2>Pembelian, kelas, atau ebook</h2><p>Sertakan nomor pesanan atau judul produk pada permintaan bantuan. Anda dapat membaca jawaban admin di akun yang sama.</p><Link className="public-cta" href="/akun/login?next=%2Fbelajar%3Ftab%3Dsupport">Buka bantuan akun →</Link><Link href="/belajar?tab=catalog">Kembali ke katalog produk</Link></article></section>
-    </main>
+    <section id="pemulihan-akun" className="section">
+        <h2>Pemulihan akun</h2>
+        <p>Hubungi admin melalui kontak resmi dan sebutkan email akun yang ingin dipulihkan. Jangan kirim kata sandi, kode keamanan, atau tautan aktivasi Anda.</p>
+        <a href="https://wa.me/6281333362649?text=Halo%2C%20saya%20perlu%20bantuan%20memulihkan%20akun%20KonsepSTIFIn." className="public-cta">Hubungi admin untuk pemulihan akun ↗</a>
+      </section></main>
     <PublicFooter />
   </div>;
 }

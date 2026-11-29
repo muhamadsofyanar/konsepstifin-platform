@@ -2,6 +2,16 @@ import { familyTestPrice } from './family-test-price';
 import { getDatabaseClient, databaseConfigured } from '@/lib/article-store';
 
 export type FamilyPromoScheme = { key: string; paidTests: number; freeTests: number; label: string };
+export const workshopLabels = {
+  wsl1: 'WSL 1',
+  wsl2: 'WSL 2',
+  idDanAlat: 'ID & Scanner',
+  paketPromotor: 'Paket Lengkap Promotor',
+  wst: 'WST',
+} as const;
+export type WorkshopKey = keyof typeof workshopLabels;
+export const workshopKeys = Object.keys(workshopLabels) as WorkshopKey[];
+
 export type PromotionSettings = {
   familyEnabled: boolean;
   workshopEnabled: boolean;
@@ -9,7 +19,7 @@ export type PromotionSettings = {
   endDate: string;
   minimumPaidTestPrice: number;
   familySchemes: FamilyPromoScheme[];
-  workshopPrices: { wsl1: number; wsl2: number; wst: number };
+  workshopPrices: Record<WorkshopKey, number>;
   updatedAt?: string;
 };
 const DEFAULTS: PromotionSettings = {
@@ -23,7 +33,7 @@ const DEFAULTS: PromotionSettings = {
     { key: 'family-4-1', paidTests: 4, freeTests: 1, label: '4 tes + 1 gratis' },
     { key: 'family-7-2', paidTests: 7, freeTests: 2, label: '7 tes + 2 gratis' },
   ],
-  workshopPrices: { wsl1: 500000, wsl2: 2500000, wst: 1000000 },
+  workshopPrices: { wsl1: 750000, wsl2: 4500000, idDanAlat: 4500000, paketPromotor: 8500000, wst: 1000000 },
 };
 export const defaultPromotionSettings = (): PromotionSettings => structuredClone(DEFAULTS);
 function isDate(value: string) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [y,m,d] = value.split('-').map(Number); const date = new Date(Date.UTC(y,m-1,d)); return date.getUTCFullYear()===y && date.getUTCMonth()===m-1 && date.getUTCDate()===d; }
@@ -49,7 +59,7 @@ function cleanConfig(value: unknown): PromotionSettings {
     endDate: isDate(endDate) ? endDate : DEFAULTS.endDate,
     minimumPaidTestPrice: Math.max(500000, money(raw.minimumPaidTestPrice, 500000)),
     familySchemes,
-    workshopPrices: { wsl1: money(prices.wsl1, DEFAULTS.workshopPrices.wsl1), wsl2: money(prices.wsl2, DEFAULTS.workshopPrices.wsl2), wst: money(prices.wst, DEFAULTS.workshopPrices.wst) },
+    workshopPrices: Object.fromEntries(workshopKeys.map(key => [key, money(prices[key], DEFAULTS.workshopPrices[key])])) as PromotionSettings['workshopPrices'],
   };
 }
 export async function getPromotionSettings(): Promise<PromotionSettings> {
@@ -75,6 +85,14 @@ export async function getActivePromotion() {
   const active = promotionIsActive(settings);
   return { settings, active, familyActive: active && settings.familyEnabled, workshopActive: active && settings.workshopEnabled };
 }
+export function workshopOffer(promo: Awaited<ReturnType<typeof getActivePromotion>>, key: string) {
+  if (!promo.workshopActive || !Object.hasOwn(workshopLabels, key)) return null;
+  const prices = promo.settings.workshopPrices;
+  const price = prices[key as WorkshopKey];
+  const separateTotal = prices.wsl1 + prices.wsl2 + prices.idDanAlat;
+  return { price, compareAt: key === 'paketPromotor' && separateTotal > price ? separateTotal : null };
+}
+
 export function familyScheme(settings: PromotionSettings, key: string) {
   return settings.familySchemes.find(item => item.key === key) || null;
 }
@@ -91,7 +109,7 @@ export async function savePromotionSettings(actor: string, input: unknown) {
   const config = cleanConfig({ ...raw, familySchemes: schemes });
   if (raw.familyEnabled !== false && config.familySchemes.length === 0) throw new Error('Skema Family Test tidak valid. Gunakan format tes berbayar dan tes gratis, misalnya 3 tes + 1 gratis.');
   const requestedMinimum = Number(raw.minimumPaidTestPrice ?? 500000);
-  if (raw.workshopEnabled !== false && Object.values(config.workshopPrices).some(price => price <= 0)) throw new Error('Harga WSL 1, WSL 2, dan WST harus lebih besar dari nol selama promo aktif.');
+  if (raw.workshopEnabled !== false && Object.values(config.workshopPrices).some(price => price <= 0)) throw new Error('Harga program workshop harus lebih besar dari nol selama promo aktif.');
   if (!Number.isSafeInteger(requestedMinimum) || requestedMinimum < 500000) throw new Error('Harga jual minimal per tes berbayar tidak boleh kurang dari Rp500.000.');
   const sql = getDatabaseClient();
   await sql.begin(async tx => {

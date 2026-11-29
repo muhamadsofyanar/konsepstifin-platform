@@ -7,17 +7,29 @@ import { getLearningService } from '@/lib/learning-store';
 import { getPublicManagedProducts, getPublicProductByKey } from '@/lib/product-store';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { statusLabel } from '@/lib/portal-ui';
-import { currentPublicCopy, formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
+import { catalogAmount, currentPublicCopy, formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
 import { productPath } from '@/lib/product-links';
 import PublicInterestAction from '../../public-interest-action';
 import type { ProductKey } from '../../site-config';
 import ProductCheckout from '../product-checkout';
-import { getActivePromotion } from '@/lib/promotion-store';
+import { getActivePromotion, workshopOffer } from '@/lib/promotion-store';
 import { PublicFooter, PublicHeader } from '../../public-site-shell';
 import '../../belajar/learning.css';
 
 export const dynamic = 'force-dynamic';
-const loadProduct = cache(async (key: string, service: boolean) => getLearningService().publicProduct(key, service));
+const loadProduct = cache(async (key: string, service: boolean) => {
+  try {
+    return await getLearningService().publicProduct(key, service);
+  } catch (error) {
+    if (!service) throw error;
+    const legacy = await getPublicProductByKey(key);
+    return legacy ? {
+      id: 0, slug: 'layanan-' + key.toLowerCase(), source_product_key: key, kind: 'consultation',
+      title: legacy.title, description: legacy.description, price: catalogAmount(legacy.price) ?? 0,
+      price_note: legacy.priceNote, access_days: null,
+    } : null;
+  }
+});
 
 type ProductNarrative = {
   audience: string;
@@ -155,14 +167,14 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
   if (service && key === 'wst' && !promo.workshopActive) notFound();
   const signedIn = Boolean(account?.active && account.sessionValid);
   const owned = signedIn && !service ? await learning.hasProductAccess(account!.userId, Number(product.id)) : false;
-  const workshopPromoPrice = service && promo.workshopActive && ['wsl1', 'wsl2', 'wst'].includes(key)
-    ? promo.settings.workshopPrices[key as 'wsl1' | 'wsl2' | 'wst'] : null;
+  const offer = service ? workshopOffer(promo, key) : null;
+  const workshopPromoPrice = offer?.price ?? null;
   const familyPromo = service && promo.familyActive && ['paketKeluarga', 'paketKeluargaPlus'].includes(key)
     ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined;
   const packageInvestment = service && key === 'paketPromotor'
     ? promoterInvestment(await getPublicManagedProducts('promoter')) : null;
-  const regularTotal = packageInvestment?.individual;
-  const packageSaving = regularTotal != null ? regularTotal - Number(product.price) : 0;
+  const regularTotal = offer ? offer.compareAt : packageInvestment?.individual;
+  const packageSaving = regularTotal != null ? regularTotal - (workshopPromoPrice ?? Number(product.price)) : 0;
   const price = formatRupiah(workshopPromoPrice ?? Number(product.price));
   const priceNote = familyPromo
     ? 'Pilih skema Family Test. Harga total mengikuti skema yang dipilih.'
@@ -195,11 +207,11 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
         </article>
         <aside className="lr-card lr-product-purchase">
           <span className="lr-eyebrow">{service ? 'LANGKAH BERIKUTNYA' : 'AKSES PRODUK'}</span>
-          {regularTotal != null && packageSaving > 0 && <p>Harga satuan reguler <s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</p>}
+          {regularTotal != null && packageSaving > 0 && <p>Total jika dibeli satuan <s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</p>}
           <div className="lr-price">{familyPromo ? 'Harga sesuai skema promo' : service && !Number(product.price) && workshopPromoPrice === null ? 'Minta penawaran' : (workshopPromoPrice !== null || Number(product.price)) ? price : 'Gratis'}</div>
           {workshopPromoPrice !== null && <span className="promo-product-badge">PROMO PUSAT</span>}
           <p>{service ? priceNote : product.access_days ? `${product.access_days} hari akses` : 'Akses sesuai ketentuan produk'}</p>
-          {service ? <><PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label={legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)} />}
+          {service ? <><PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)} />}
           {!signedIn && !service ? <p className="lr-muted">Untuk produk digital, masuk atau daftar agar akses dan pesanan tercatat pada akun Anda.</p> : null}
         </aside>
       </div>

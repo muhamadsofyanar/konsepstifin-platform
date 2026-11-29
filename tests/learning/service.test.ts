@@ -5,7 +5,7 @@ import { LearningService } from '../../src/lib/learning-service';
 import { CommerceService, type CommerceDatabase } from '../../src/lib/commerce-service';
 let db: PGlite, s: LearningService, c: CommerceService;
 const buyer = '00000000-0000-4000-8000-000000000001', partner = '00000000-0000-4000-8000-000000000002', other = '00000000-0000-4000-8000-000000000003';
-beforeEach(async () => { db = new PGlite(); await db.exec(`CREATE TABLE platform_users(id UUID PRIMARY KEY,email TEXT,active BOOLEAN DEFAULT true); INSERT INTO platform_users(id,email) VALUES('${buyer}','buyer@example.test'),('${partner}','partner@example.test'),('${other}','other@example.test'); CREATE TABLE platform_user_roles(user_id UUID,role TEXT); INSERT INTO platform_user_roles VALUES('${partner}','promoter'); CREATE TABLE platform_referral_aliases(alias TEXT PRIMARY KEY,user_id UUID);INSERT INTO platform_referral_aliases VALUES('mitra','${partner}'); CREATE TABLE platform_referral_visits(token_hash TEXT,alias TEXT,expires_at TIMESTAMPTZ); CREATE TABLE public_interest_leads(id BIGSERIAL PRIMARY KEY,name TEXT,phone TEXT,email TEXT);`); await db.exec(readFileSync('scripts/migrations/002-commerce.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); const adapter: CommerceDatabase = { query: async (t, p = []) => (await db.query(t, p)).rows as Record<string, unknown>[], transaction: fn => db.transaction(tx => fn({ query: async (t, p = []) => (await tx.query(t, p)).rows as Record<string, unknown>[] })) }; s = new LearningService(adapter); c = new CommerceService(adapter); });
+beforeEach(async () => { db = new PGlite(); await db.exec(`CREATE TABLE platform_users(id UUID PRIMARY KEY,email TEXT,active BOOLEAN DEFAULT true); INSERT INTO platform_users(id,email) VALUES('${buyer}','buyer@example.test'),('${partner}','partner@example.test'),('${other}','other@example.test'); CREATE TABLE platform_user_roles(user_id UUID,role TEXT); INSERT INTO platform_user_roles VALUES('${partner}','promoter'); CREATE TABLE platform_referral_aliases(alias TEXT PRIMARY KEY,user_id UUID);INSERT INTO platform_referral_aliases VALUES('mitra','${partner}'); CREATE TABLE platform_referral_visits(token_hash TEXT,alias TEXT,expires_at TIMESTAMPTZ); CREATE TABLE public_interest_leads(id BIGSERIAL PRIMARY KEY,name TEXT,phone TEXT,email TEXT);`); await db.exec(readFileSync('scripts/migrations/002-commerce.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/024-partial-commission-payout.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); const adapter: CommerceDatabase = { query: async (t, p = []) => (await db.query(t, p)).rows as Record<string, unknown>[], transaction: fn => db.transaction(tx => fn({ query: async (t, p = []) => (await tx.query(t, p)).rows as Record<string, unknown>[] })) }; s = new LearningService(adapter); c = new CommerceService(adapter); });
 afterEach(async () => { await db.close(); });
 async function product(extra: Record<string, unknown> = {}) { return s.saveProduct({ title: 'Pengantar', slug: 'pengantar', description: 'Materi kelas', kind: 'course', price: 100000, state: 'published', accessDays: 30, ...extra }, 'admin'); }
 async function lesson(productId: number, extra: Record<string, unknown> = {}) { return s.saveLesson({ productId, title: 'Materi 1', module: 'Modul 1', body: 'Isi aman', kind: 'text', required: true, position: 1, unlockDays: 0, state: 'published', ...extra }, 'admin'); }
@@ -78,4 +78,18 @@ it('public detail resolves only the selected published product and excludes less
  const p=await product({slug:'detail-publik'});await lesson(p.id,{kind:'file',filePath:'secret.pdf'});
  const detail=await s.publicProduct('detail-publik');expect(detail?.id).toBe(p.id);expect(JSON.stringify(detail)).not.toContain('secret.pdf');
  await s.saveProduct({...p,state:'archived'},'admin');expect(await s.publicProduct('detail-publik')).toBeNull();
+});
+
+it('reserves only chosen commission entries and validates replay and ownership', async () => {
+    const inserted = await db.query<{ id: number }>("INSERT INTO affiliate_entries(user_id,amount,state,event_key) VALUES($1,25000,'available','pick-one'),($1,75000,'available','pick-two'),($2,10000,'available','other-account') RETURNING id", [partner, other]);
+    const [first, second, foreign] = inserted.rows.map(row => Number(row.id));
+    const request = { key: 'partial', details: 'Bank Uji 123 Pemilik', entryIds: [first] };
+    const payout = await s.requestPayout(partner, request);
+    expect(Number(payout.amount)).toBe(25000);
+    expect((await s.partner(partner)).available).toBe(75000);
+    expect((await s.requestPayout(partner, request)).id).toBe(payout.id);
+    await expect(s.requestPayout(partner, { ...request, entryIds: [second] })).rejects.toThrow('berbeda data');
+    await expect(s.requestPayout(partner, { ...request, key: 'foreign', entryIds: [foreign] })).rejects.toThrow('tidak tersedia');
+    await s.payoutCommand(Number(payout.id), 'rejected', 'Uji pelepasan', 'admin');
+    expect((await s.partner(partner)).available).toBe(100000);
 });

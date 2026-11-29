@@ -8,7 +8,7 @@ import { submitInterest } from '@/lib/interest-service';
 import { createInterestLead } from '@/lib/interest-store';
 import { getPromotersForRegion } from '@/lib/promoter-store';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { getActivePromotion, familyScheme } from '@/lib/promotion-store';
+import { getActivePromotion, workshopOffer, familyScheme } from '@/lib/promotion-store';
 import { getPublicIntegrationSettings } from '@/lib/integration-settings';
 import { queueWhatsAppMessage, stableNotificationKey } from '@/lib/notification-outbox';
 
@@ -51,10 +51,11 @@ export async function POST(request: NextRequest) {
       body.notes = [currentNotes, verifiedPromoNote].filter(Boolean).join(' | ').slice(0, 600);
     } else {
       const productKey = String(body.productKey ?? '').trim();
-      if (['wsl1', 'wsl2', 'wst'].includes(productKey)) {
+      if (['wsl1', 'wsl2', 'wst', 'idDanAlat', 'paketPromotor'].includes(productKey)) {
         const promo = await getActivePromotion();
-        if (promo.workshopActive) {
-          const price = promo.settings.workshopPrices[productKey as 'wsl1'|'wsl2'|'wst'];
+        const offer = workshopOffer(promo, productKey);
+        if (offer) {
+          const { price } = offer;
           const note = `PROMO PUSAT YEAR-END WORKSHOP: ${productKey.toUpperCase()}; harga promo Rp${price.toLocaleString('id-ID')}; periode ${promo.settings.startDate} s.d. ${promo.settings.endDate}; jadwal dan rincian dikonfirmasi admin.`;
           body.notes = [String(body.notes ?? '').replace(/PROMO PUSAT (?:FAMILY TEST|YEAR-END WORKSHOP):[^|]*/gi, '').trim().slice(0, 400), note].filter(Boolean).join(' | ').slice(0, 600);
         }

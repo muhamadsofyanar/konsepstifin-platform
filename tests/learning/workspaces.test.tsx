@@ -31,6 +31,24 @@ it('ebook editor exposes file delivery and generates the slug as the title is ty
 it('does not fetch the catalog while loading owned classes, and isolates a later catalog failure',async()=>{
  api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();await userEvent.click(screen.getByRole('button',{name:'Katalog'}));expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
 });
-it('reports unavailable payment instructions and lets the buyer retry loading the account',async()=>{
- let calls=0;vi.stubGlobal('fetch',vi.fn(async()=>{calls++;return calls<3?{status:503,ok:false,json:async()=>({message:'Sementara gagal'})}:{status:200,ok:true,json:async()=>({settings:{bankName:'Bank Uji',accountNumber:'123456789',accountHolder:'Pengelola',instructions:'Transfer sesuai pesanan'}})};}));render(<Portal signedIn roles={['member']} initialTab="orders"/>);await screen.findByText('Rekening pembayaran belum dapat dimuat. Coba lagi sebelum melakukan transfer.');await userEvent.click(screen.getByRole('button',{name:'Muat ulang rekening'}));expect(await screen.findByText('123456789')).toBeVisible();expect(calls).toBe(3);
+it('reports an unavailable payment link and lets the buyer retry', async () => {
+  api.query.mockResolvedValue({ purchases: [{
+    id: 7, order_id: 12, snapshot: { title: 'Kelas Uji' }, total: 100000, balance: 0,
+    order_state: 'issued', payment_status: 'unpaid', moota_invoice_status: 'failed',
+  }] });
+  let paymentCalls = 0;
+  const request = vi.fn(async (url: string) => {
+    if (url !== '/api/learning/payment') return { status: 200, ok: true, json: async () => ({}) };
+    paymentCalls += 1;
+    return paymentCalls === 1
+      ? { status: 503, ok: false, json: async () => ({ message: 'Link pembayaran gagal' }) }
+      : { status: 200, ok: true, json: async () => ({}) };
+  });
+  vi.stubGlobal('fetch', request);
+  render(<Portal signedIn roles={['member']} initialTab="orders"/>);
+  await userEvent.click(await screen.findByRole('button', { name: 'Coba buat link pembayaran lagi' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Link pembayaran gagal');
+  await userEvent.click(screen.getByRole('button', { name: 'Coba buat link pembayaran lagi' }));
+  expect(await screen.findByText(/Link pembayaran sudah siap/)).toBeVisible();
+  expect(paymentCalls).toBe(2);
 });

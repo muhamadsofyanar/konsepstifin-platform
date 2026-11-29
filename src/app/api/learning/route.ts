@@ -5,12 +5,26 @@ import { learningGuard, learningJson, learningFailure } from '@/lib/learning-htt
 import { REFERRAL_COOKIE } from '@/lib/referral-service';
 import { LearningError, positive } from '@/lib/learning-service';
 import { createMootaPaymentForOrder } from '@/lib/moota-store';
+import { formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
+import { getActivePromotion, workshopOffer } from '@/lib/promotion-store';
 import { getPublicIntegrationSettings } from '@/lib/integration-settings';
 export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
     try {
         const u = new URL(request.url), view = u.searchParams.get('view') ?? 'catalog', s = getLearningService();
-        if (view === 'catalog') { return learningJson({ products: await s.catalog() }); }
+        if (view === 'catalog') {
+            const [products, promo] = await Promise.all([s.catalog(), getActivePromotion()]);
+            const regularInvestment = promoterInvestment(products.filter(product => product.source_product_key).map(product => ({
+                productKey: String(product.source_product_key), price: formatRupiah(Number(product.price)),
+            })));
+            return learningJson({ products: products.filter(product => product.source_product_key !== 'wst' || promo.workshopActive).map(product => {
+                const offer = workshopOffer(promo, String(product.source_product_key ?? ''));
+                if (offer) return { ...product, price: offer.price, compare_at_price: offer.compareAt };
+                return product.source_product_key === 'paketPromotor' && regularInvestment.saving !== null
+                    ? { ...product, compare_at_price: regularInvestment.individual }
+                    : product;
+            }) });
+        }
         if (view === 'certificate')
             return learningJson({ certificate: await s.verifyCertificate(u.searchParams.get('code') ?? '') });
         const g = await learningGuard(request, false, view === 'admin' || view === 'setup' || view === 'users');

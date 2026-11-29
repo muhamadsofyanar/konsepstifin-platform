@@ -28,7 +28,7 @@ describe('POST /api/interests', () => {
       lead: { id: 42, leadType: 'test_service', status: 'ditawarkan' },
       reference: 'KSF-42',
       referralRecorded: false,
-      referralAlias: '',
+      referralAlias: '', whatsappContact: '',
       status: 'ditawarkan',
       match: { method: 'area', promoter: { code: 'P-1', name: 'Promotor Aman', branchCode: 'BDG-CAB-1', area: 'Bandung', province: 'Jawa Barat' } },
       checkoutUrl: 'https://app.konsepstifin.com/product/tes/',
@@ -41,7 +41,7 @@ describe('POST /api/interests', () => {
       ok: true,
       reference: 'KSF-42',
       referralRecorded: false,
-      referralAlias: '',
+      referralAlias: '', whatsappContact: '',
       status: 'ditawarkan',
       match: { method: 'area', promoter: { code: 'P-1', name: 'Promotor Aman', branchCode: 'BDG-CAB-1', area: 'Bandung', province: 'Jawa Barat' } },
     });
@@ -57,7 +57,7 @@ describe('POST /api/interests', () => {
       checkoutUrl: 'https://evil.example/checkout',
     } as Awaited<ReturnType<typeof submitInterest>>);
     const response = await POST(request({ leadType: 'promoter_candidate' }));
-    expect(await response.json()).toEqual({ ok: true, reference: 'KSF-43', referralRecorded: false, referralAlias: '', status: 'baru', match: null });
+    expect(await response.json()).toEqual({ ok: true, reference: 'KSF-43', referralRecorded: false, referralAlias: '', whatsappContact: '', status: 'baru', match: null });
   });
 
   it('mengantrikan instruksi calon promotor dan menunggu chat masuk sebelum pengiriman', async () => {

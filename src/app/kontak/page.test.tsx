@@ -14,13 +14,13 @@ describe('halaman kontak dua funnel', () => {
     render(<ContactPage />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajukan layanan tes →' }));
-    expect(within(screen.getByRole('dialog')).getByText('LAYANAN TES STIFIn')).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).getByText('PERMINTAAN LAYANAN STIFIN')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Tutup formulir' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Minta konsultasi promotor →' }));
     const candidateDialog = screen.getByRole('dialog');
     expect(within(candidateDialog).getByText('JALUR CALON PROMOTOR')).toBeInTheDocument();
-    expect(within(candidateDialog).getByText(/antrean konsultasi tim/i)).toBeInTheDocument();
+    expect(within(candidateDialog).getByText(/Tim akan menjelaskan tahapan/i)).toBeInTheDocument();
     expect(within(candidateDialog).queryByRole('button', { name: /lanjut bayar/i })).not.toBeInTheDocument();
   });
 });

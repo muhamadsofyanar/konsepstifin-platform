@@ -337,7 +337,7 @@ export class LearningService {
         return this.db.transaction(async q=>{const result:Record<string,Row[]>={};
             if(fields[section].includes('grants'))result.grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 ORDER BY g.id DESC LIMIT 200', [user]);
             if(fields[section].includes('progress'))result.progress=await q.query('SELECT pr.*,l.product_id FROM learning_progress pr JOIN learning_lessons l ON l.id=pr.lesson_id WHERE user_id=$1', [user]);
-            if(fields[section].includes('purchases'))result.purchases=await q.query('SELECT p.id,p.product_id,p.snapshot,p.created_at,o.id AS order_id,o.number,o.total,o.state AS order_state,EXISTS(SELECT 1 FROM commerce_ledger refund WHERE refund.order_id=o.id AND refund.kind=\'refund\') AS has_refund,COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS balance FROM learning_purchases p LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 ORDER BY p.id DESC LIMIT 100', [user]);
+            if(fields[section].includes('purchases'))result.purchases=await q.query('SELECT p.id,p.product_id,p.snapshot,p.created_at,o.id AS order_id,o.number,o.total,o.state AS order_state,CASE WHEN (to_jsonb(o)->>\'moota_expires_at\')::timestamptz <= now() THEN NULL ELSE to_jsonb(o)->>\'moota_payment_url\' END AS moota_payment_url,to_jsonb(o)->>\'moota_invoice_status\' AS moota_invoice_status,to_jsonb(o)->>\'moota_expires_at\' AS moota_expires_at,EXISTS(SELECT 1 FROM commerce_ledger refund WHERE refund.order_id=o.id AND refund.kind=\'refund\') AS has_refund,COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS balance FROM learning_purchases p LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 ORDER BY p.id DESC LIMIT 100', [user]);
             if(fields[section].includes('notifications'))result.notifications=await q.query('SELECT message,created_at FROM learning_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50', [user]);
             if(fields[section].includes('tickets'))result.tickets=await q.query('SELECT * FROM learning_tickets WHERE user_id=$1 ORDER BY id DESC LIMIT 50', [user]);
             if(fields[section].includes('certificates'))result.certificates=await q.query('SELECT * FROM learning_certificates WHERE user_id=$1', [user]);
@@ -354,13 +354,17 @@ await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC
         throw new LearningError('Urutan status komisi tidak valid.'); await q.query('UPDATE affiliate_entries SET state=$1,reason=$2 WHERE id=$3', [state, reason, entryId]); await this.audit(q, actor, 'commission.' + state, entryId, { reason }); }); }
     async requestPayout(user: string, input: Row) {
         const key = text(input.key, 100), details = text(input.details, 1000);
+        const requested = input.entryIds;
+        if (requested !== undefined && (!Array.isArray(requested) || !requested.length || requested.length > 200))
+            throw new LearningError('Pilih komisi yang ingin dicairkan.');
+        const entryIds = requested === undefined ? null : [...new Set((requested as unknown[]).map(id => positive(id)))].sort((a, b) => a - b);
         return this.db.transaction(async (q) => {
             await this.lockCommissionOrders(q, user);
             await this.lockUser(q, user);
             await this.assertPayable(q, user);
             const previous = (await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 AND request_key=$2', [user, key]))[0];
             if (previous) {
-                if (previous.details !== details)
+                if (previous.details !== details || JSON.stringify(previous.requested_entry_ids) !== JSON.stringify(entryIds))
                     throw new LearningError('Kunci pencairan berbeda data.');
                 return previous;
             }
@@ -368,11 +372,14 @@ await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC
             const debt = (await q.query("SELECT id FROM affiliate_entries WHERE user_id=$1 AND amount<0 AND reverses_id IN (SELECT id FROM affiliate_entries WHERE state IN ('paid','reserved'))", [user])).length;
             if (debt)
                 throw new LearningError('Ada koreksi komisi yang perlu diselesaikan admin.');
-            const amount = entries.reduce((a, e) => a + Number(e.amount), 0);
+            const selected = entryIds ? entries.filter(entry => entryIds.includes(Number(entry.id))) : entries;
+            if (entryIds && (selected.length !== entryIds.length || selected.some(entry => Number(entry.amount) <= 0)))
+                throw new LearningError('Sebagian komisi sudah tidak tersedia. Muat ulang saldo, lalu pilih kembali.');
+            const amount = selected.reduce((a, e) => a + Number(e.amount), 0);
             if (amount <= 0)
                 throw new LearningError('Saldo tersedia belum ada.');
-            const payout = (await q.query('INSERT INTO affiliate_payouts(user_id,request_key,amount,details) VALUES($1,$2,$3,$4) RETURNING *', [user, key, amount, details]))[0];
-            await q.query("UPDATE affiliate_entries SET state='reserved',payout_id=$1 WHERE user_id=$2 AND state='available'", [payout.id, user]);
+            const payout = (await q.query('INSERT INTO affiliate_payouts(user_id,request_key,amount,details,requested_entry_ids) VALUES($1,$2,$3,$4,$5::jsonb) RETURNING *', [user, key, amount, details, entryIds ? JSON.stringify(entryIds) : null]))[0];
+            await q.query("UPDATE affiliate_entries SET state='reserved',payout_id=$1 WHERE user_id=$2 AND state='available' AND ($3::bigint[] IS NULL OR id=ANY($3::bigint[]))", [payout.id, user, entryIds]);
             await this.audit(q, user, 'payout.request', payout.id);
             return payout;
         });

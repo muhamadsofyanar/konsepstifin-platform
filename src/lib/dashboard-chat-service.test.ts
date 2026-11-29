@@ -13,6 +13,7 @@ beforeAll(async()=>{
  await db.exec(`CREATE TABLE platform_users(id uuid PRIMARY KEY,email text,active boolean DEFAULT true); CREATE TABLE platform_user_roles(user_id uuid,role text); INSERT INTO platform_users(id,email,active) VALUES('${a}','admin@test.id',true),('${m}','member@test.id',true),('${p}','promoter@test.id',true),('${x}','inactive@test.id',false); INSERT INTO platform_user_roles VALUES('${a}','admin'),('${m}','member'),('${p}','promoter'),('${x}','member');`);
  const migration=readFileSync('scripts/migrations/019-dashboard-chat.sql','utf8');
  await db.exec(migration); await db.exec(migration);
+ await db.exec(readFileSync('scripts/migrations/023-dashboard-chat-assignment.sql','utf8'));
  const adapter=(q:Pick<PGlite,'query'>):ChatDatabase=>({query:async(text,values=[]) => (await q.query(text,values)).rows as Record<string,unknown>[], transaction:async fn=>db.transaction(async tx=>fn(adapter(tx)))});
  service=new DashboardChatService(adapter(db));
 },20000);
@@ -75,4 +76,17 @@ it('stores a self-owned contact profile and normalizes Indonesian phone numbers'
  expect(profile.display_name).toBe('Yeni'); expect(profile.whatsapp_phone).toBe('6281234567890');
  expect((await service.accounts(admin,'Yeni'))[0].user_id).toBe(p);
  await expect(service.saveContact(promoter,{displayName:'X',whatsappPhone:'bukan nomor'})).rejects.toThrow('Nomor');
+});
+
+it('allows one active admin to handle a thread at a time', async () => {
+ const backup='10000000-0000-4000-8000-000000000006';
+ await db.query('INSERT INTO platform_users(id,email) VALUES($1,$2)',[backup,'backup@test.id']);
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'admin')",[backup]);
+ const other=actor(backup,['admin']);
+ const attempts=await Promise.allSettled([service.assignment(admin,m,false),service.assignment(other,m,false)]);
+ expect(attempts.filter(result=>result.status==='fulfilled')).toHaveLength(1);
+ await expect(service.send(other,m,'Balasan ganda','20000000-0000-4000-8000-000000000019')).rejects.toMatchObject({status:409});
+ await expect(service.assignment(member,m,false)).rejects.toMatchObject({status:403});
+ await service.assignment(admin,m,true);
+ expect(await service.assignment(other,m,false)).toEqual({assignedAdminId:backup});
 });

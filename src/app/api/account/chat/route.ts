@@ -21,6 +21,7 @@ export async function POST(request:Request){
    if(typeof d.body!=='string'||typeof d.clientKey!=='string')throw new ChatError('Data pesan tidak valid.');
    return chatJson({message:await s.send(p,target,d.body,d.clientKey)},201);
   }
+  if(d.action==='claim'||d.action==='release')return chatJson(await s.assignment(p,target,d.action==='release'));
   if(d.action==='read'&&typeof d.lastId==='string')return chatJson(await s.markRead(p,target,d.lastId));
   throw new ChatError('Tindakan tidak dikenal.');
  }catch(e){return chatFailure(e);}

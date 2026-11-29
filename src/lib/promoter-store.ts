@@ -137,6 +137,7 @@ export async function queryPromoters(query: PromoterQuery = {}): Promise<Promote
 }
 
 export async function getPromotersForRegion(regionCode: string): Promise<PublicPromoter[]> {
+  if (!regionCode) return [];
   const catalog = await loadCatalog();
   return catalog.promoters.filter((promoter) => promoter.regionCodes.some((mappedCode) => (
     regionMappingCovers(regionCode, mappedCode)

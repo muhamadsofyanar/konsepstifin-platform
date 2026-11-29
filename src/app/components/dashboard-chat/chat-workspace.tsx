@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '@/lib/dashboard-chat-service';
 import './chat.css';
-type Contact={user_id:string;email:string;display_name:string;whatsapp_phone:string;promoter:boolean;unread:number;last_message:string|null};
+type Contact={user_id:string;email:string;display_name:string;whatsapp_phone:string;promoter:boolean;unread:number;last_message:string|null; assigned_admin_id?: string | null; assigned_admin_email?: string | null};
 async function api(url:string,options:RequestInit={}){
  const response=await fetch(url,{...options,cache:'no-store'});
  const data=await response.json();
@@ -68,9 +68,26 @@ export default function ChatWorkspace({isAdmin,userId}:{isAdmin:boolean;userId:s
   const visible=()=>{if(document.visibilityState!=='hidden')void load();};document.addEventListener('visibilitychange',visible);
   return()=>{disposed=true;controller.abort();clearTimeout(timer);clearInterval(interval);document.removeEventListener('visibilitychange',visible);};
  },[isAdmin,search]);
+ const [assignmentBusy,setAssignmentBusy]=useState(false),[assignmentError,setAssignmentError]=useState('');
+ const currentAccount=accounts.find(account=>account.user_id===selected?.user_id)??selected;
+ const owner=String(currentAccount?.assigned_admin_id??'');
  const target=isAdmin?selected?.user_id:userId;
+ async function changeAssignment(release:boolean) {
+  if(!target||assignmentBusy)return;
+  setAssignmentBusy(true);setAssignmentError('');
+  try{
+   const data=await post({action:release?'release':'claim',memberId:target});
+   const update=(account:Contact)=>account.user_id===target?{...account,assigned_admin_id:data.assignedAdminId,assigned_admin_email:''}:account;
+   setAccounts(items=>items.map(update));setSelected(account=>account?update(account):null);
+  }catch(e){setAssignmentError(e instanceof Error?e.message:'Penugasan belum dapat diubah.');}
+  finally{setAssignmentBusy(false);}
+ }
  return <div className={'dc-workspace '+(isAdmin?'dc-admin ':'')+(target?'dc-selected':'')}>
- {isAdmin&&<aside className="dc-sidebar"><div className="dc-sidebar-head"><span className="dc-eyebrow">PESAN AKUN</span><h2>Member &amp; promotor</h2><label htmlFor="chat-search">Cari akun</label><input id="chat-search" type="search" value={search} placeholder="Nama, email, nomor WhatsApp…" onChange={e=>setSearch(e.target.value)}/><small>Menampilkan hingga 100 akun aktif. Gunakan pencarian untuk akun lainnya.</small></div>{error&&<p className="dc-error" role="alert">{error}</p>}<div className="dc-contacts">{!loaded&&!error&&<p className="dc-empty">Memuat akun…</p>}{loaded&&!accounts.length&&<p className="dc-empty">Tidak ada akun yang cocok.</p>}{accounts.map(a=><button type="button" key={a.user_id} onClick={()=>setSelected(a)} aria-pressed={selected?.user_id===a.user_id} className="dc-contact"><span className="dc-avatar">{(a.display_name||a.email).slice(0,1).toUpperCase()}</span><span className="dc-contact-copy"><strong>{a.display_name||a.email}</strong><small>{a.promoter?'Promotor':'Member'} · {a.email}</small><span>{a.last_message||'Belum ada pesan'}</span></span>{Number(a.unread)>0&&<b className="dc-unread" aria-label={a.unread+' pesan belum dibaca'}>{a.unread}</b>}</button>)}</div></aside>}
- <div className="dc-main">{target?<Conversation key={target} memberId={target} userId={userId} isAdmin={isAdmin} title={isAdmin?(selected?.display_name||selected?.email||'Akun'):'Tim Admin'} onBack={()=>setSelected(null)}/>:<div className="dc-empty dc-placeholder"><span className="dc-illustration">✉</span><h2>Pilih akun untuk mengirim pesan</h2><p>Hubungi member atau promotor langsung melalui dashboard. Percakapan ini terpisah dari WhatsApp pelanggan.</p></div>}
+ {isAdmin&&<aside className="dc-sidebar"><div className="dc-sidebar-head"><span className="dc-eyebrow">PESAN AKUN</span><h2>Member &amp; promotor</h2><label htmlFor="chat-search">Cari akun</label><input id="chat-search" type="search" value={search} placeholder="Nama, email, nomor WhatsApp…" onChange={e=>setSearch(e.target.value)}/><small>Menampilkan hingga 100 akun aktif. Gunakan pencarian untuk akun lainnya.</small></div>{error&&<p className="dc-error" role="alert">{error}</p>}<div className="dc-contacts">{!loaded&&!error&&<p className="dc-empty">Memuat akun…</p>}{loaded&&!accounts.length&&<p className="dc-empty">Tidak ada akun yang cocok.</p>}{accounts.map(a=><button type="button" key={a.user_id} onClick={()=>{setAssignmentError('');setSelected(a);}} aria-pressed={selected?.user_id===a.user_id} className="dc-contact"><span className="dc-avatar">{(a.display_name||a.email).slice(0,1).toUpperCase()}</span><span className="dc-contact-copy"><strong>{a.display_name||a.email}</strong><small>{a.promoter?'Promotor':'Member'} · {a.email}</small><span>{a.last_message||'Belum ada pesan'}</span></span>{Number(a.unread)>0&&<b className="dc-unread" aria-label={a.unread+' pesan belum dibaca'}>{a.unread}</b>}</button>)}</div></aside>}
+ <div className="dc-main">{isAdmin&&target&&<div className="dc-contact-note">
+  <span>{owner===userId?'Anda menangani percakapan ini.':owner?`Ditangani ${currentAccount?.assigned_admin_email||'admin lain'}.`:'Belum ada penanggung jawab.'}</span>{' '}
+  {(!owner||owner===userId)&&<button type="button" disabled={assignmentBusy} onClick={()=>void changeAssignment(owner===userId)}>{owner===userId?'Lepas penugasan':'Tangani percakapan'}</button>}
+  {assignmentError&&<p role="alert">{assignmentError}</p>}
+ </div>}{target?<Conversation key={target} memberId={target} userId={userId} isAdmin={isAdmin} title={isAdmin?(selected?.display_name||selected?.email||'Akun'):'Tim Admin'} onBack={()=>{setAssignmentError('');setSelected(null);}}/>:<div className="dc-empty dc-placeholder"><span className="dc-illustration">✉</span><h2>Pilih akun untuk mengirim pesan</h2><p>Hubungi member atau promotor langsung melalui dashboard. Percakapan ini terpisah dari WhatsApp pelanggan.</p></div>}
  {!isAdmin&&<ContactProfile/>}{isAdmin&&selected?.whatsapp_phone&&<p className="dc-contact-note">Nomor kontak: {selected.whatsapp_phone} · Belum diverifikasi. Pesan di atas dikirim melalui dashboard.</p>}</div></div>;
 }
