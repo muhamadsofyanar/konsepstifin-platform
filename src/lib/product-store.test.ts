@@ -21,7 +21,7 @@ it('preserves operator edits and historical checkout fields when catalog migrati
  expect(Number((await database.query<Record<string,unknown>>("SELECT price FROM learning_products WHERE source_product_key='tesPersonal'")).rows[0].price)).toBe(778000);
 });
 it('keeps original catalog amounts and configured commission policies on rerun',async()=>{
- const products=await getManagedProducts('test');expect(products.find(p=>p.productKey==='tesPasangan')?.price).toBe('Rp1.100.000');expect(products.find(p=>p.productKey==='paketKeluargaPlus')?.price).toBe('Rp2.499.999');
+ const products=await getManagedProducts('test');expect(products.find(p=>p.productKey==='tesPasangan')?.price).toBe('Rp1.200.000');expect(products.find(p=>p.productKey==='paketKeluargaPlus')?.price).toBe('Rp2.499.999');
  const family=products.find(p=>p.productKey==='paketKeluarga')!;
  await database.query<Record<string,unknown>>("UPDATE learning_products SET commission_bps=1200,attribution_enabled=true WHERE source_product_key='paketKeluarga'");
  await updateManagedProduct(family.id,{...family,price:'Rp1.650.000'});await database.exec(await readFile('scripts/migrations/010-catalog-read-path.sql','utf8'));

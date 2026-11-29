@@ -1,3 +1,4 @@
+import { familyTestPrice } from '@/lib/family-test-price';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { ACCOUNT_COOKIE } from '@/lib/identity/http';
 import { getReferralService } from '@/lib/referral-store';
@@ -44,9 +45,9 @@ export async function POST(request: NextRequest) {
       if (!promo.familyActive) throw new Error('Promo Family Test tidak sedang aktif. Silakan muat ulang halaman atau hubungi tim.');
       const scheme = familyScheme(promo.settings, promoKey);
       if (!scheme) throw new Error('Skema promo tidak tersedia. Pilih skema yang aktif pada halaman layanan.');
-      const minimum = scheme.paidTests * promo.settings.minimumPaidTestPrice;
+      const packagePrice = familyTestPrice(scheme, promo.settings.minimumPaidTestPrice);
       const currentNotes = String(body.notes ?? '').replace(/PROMO PUSAT (?:FAMILY TEST|YEAR-END WORKSHOP):[^|]*/gi, '').trim().slice(0, 400);
-      const verifiedPromoNote = `PROMO PUSAT FAMILY TEST: ${scheme.label}; ${scheme.paidTests} tes berbayar + ${scheme.freeTests} tes gratis; total ${scheme.paidTests + scheme.freeTests} peserta; minimum pembayaran Rp${minimum.toLocaleString('id-ID')}; periode ${promo.settings.startDate} s.d. ${promo.settings.endDate}. Harga akhir dikonfirmasi admin.`;
+      const verifiedPromoNote = `PROMO PUSAT FAMILY TEST: ${scheme.label}; ${scheme.paidTests} tes berbayar + ${scheme.freeTests} tes gratis; total ${scheme.paidTests + scheme.freeTests} peserta; harga paket Rp${packagePrice.toLocaleString('id-ID')}; periode ${promo.settings.startDate} s.d. ${promo.settings.endDate}. `;
       body.notes = [currentNotes, verifiedPromoNote].filter(Boolean).join(' | ').slice(0, 600);
     } else {
       const productKey = String(body.productKey ?? '').trim();

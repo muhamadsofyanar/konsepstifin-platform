@@ -1,4 +1,5 @@
 'use client';
+import { familyTestPrice } from '@/lib/family-test-price';
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { PromotionSettings } from '@/lib/promotion-store';
@@ -23,7 +24,7 @@ export default function PromotionManager({ initialSettings, isOwner }: { initial
     finally { setBusy(false); }
   }
   return <section className="portal-card" style={{ marginBottom: 20 }}>
-    <div className="portal-heading"><div><span className="portal-eyebrow">PROGRAM DARI PUSAT</span><h2>Promo Family Test & Year-End Workshop</h2><p>Atur periode, skema promo keluarga, dan harga workshop. Harga jual minimal per tes berbayar tidak dapat diturunkan di bawah Rp500.000.</p></div><span className="portal-version">2026</span></div>
+    <div className="portal-heading"><div><span className="portal-eyebrow">PROGRAM DARI PUSAT</span><h2>Promo Family Test & Year-End Workshop</h2><p>Atur periode, skema promo keluarga, dan harga workshop. Tarif dasar per tes untuk skema tambahan tidak dapat diturunkan di bawah Rp500.000.</p></div><span className="portal-version">2026</span></div>
     {!isOwner && <p className="portal-error">Hanya pemilik platform yang dapat mengubah ketentuan promo pusat.</p>}
     <form className="portal-form" onSubmit={save}><fieldset disabled={busy || !isOwner}>
       <div className="editor-grid">
@@ -31,8 +32,8 @@ export default function PromotionManager({ initialSettings, isOwner }: { initial
         <label>Tanggal berakhir<input type="date" required value={settings.endDate} onChange={e => setSettings({ ...settings, endDate: e.target.value })} /></label>
       </div>
       <label><input type="checkbox" checked={settings.familyEnabled} onChange={e => setSettings({ ...settings, familyEnabled: e.target.checked })} /> Aktifkan Promo Family Test</label>
-      <div className="portal-columns" style={{ marginTop: 8 }}><div><h3>Skema Family Test</h3><p>Jumlah tes berbayar menentukan batas minimum total pembayaran. Tes gratis adalah bonus, bukan tes berbayar.</p>{settings.familySchemes.map(s => <div key={s.key} className="promo-scheme-row"><span><b>{s.label}</b><small>Minimum {money(s.paidTests * settings.minimumPaidTestPrice)}</small></span><button type="button" onClick={() => removeScheme(s.key)} aria-label={`Hapus skema ${s.label}`}>Hapus</button></div>)}
-          <div className="editor-grid"><label>Tes berbayar<input type="number" min={1} max={1000} value={newPaidTests} onChange={e => setNewPaidTests(Number(e.target.value))} /></label><label>Tes gratis<input type="number" min={1} max={1000} value={newFreeTests} onChange={e => setNewFreeTests(Number(e.target.value))} /></label></div><button type="button" onClick={addScheme}>Tambah skema promo</button><label>Harga jual minimal per tes berbayar<input value={money(settings.minimumPaidTestPrice)} readOnly /></label></div>
+      <div className="portal-columns" style={{ marginTop: 8 }}><div><h3>Skema Family Test</h3><p>Harga paket mencakup semua peserta, termasuk peserta bonus.</p>{settings.familySchemes.map(s => <div key={s.key} className="promo-scheme-row"><span><b>{s.label}</b><small>{money(familyTestPrice(s, settings.minimumPaidTestPrice))}</small></span><button type="button" onClick={() => removeScheme(s.key)} aria-label={`Hapus skema ${s.label}`}>Hapus</button></div>)}
+          <div className="editor-grid"><label>Tes berbayar<input type="number" min={1} max={1000} value={newPaidTests} onChange={e => setNewPaidTests(Number(e.target.value))} /></label><label>Tes gratis<input type="number" min={1} max={1000} value={newFreeTests} onChange={e => setNewFreeTests(Number(e.target.value))} /></label></div><button type="button" onClick={addScheme}>Tambah skema promo</button><label>Tarif dasar per tes untuk skema tambahan<input value={money(settings.minimumPaidTestPrice)} readOnly /></label></div>
         <div><label><input type="checkbox" checked={settings.workshopEnabled} onChange={e => setSettings({ ...settings, workshopEnabled: e.target.checked })} /> Aktifkan promo Year-End Workshop</label><h3>Harga workshop selama promo</h3>
           <label>WSL 1 (Rp)<input type="number" min={0} step={50000} required value={settings.workshopPrices.wsl1} onChange={e => setSettings({ ...settings, workshopPrices: { ...settings.workshopPrices, wsl1: Number(e.target.value) } })} /></label>
           <label>WSL 2 (Rp)<input type="number" min={0} step={50000} required value={settings.workshopPrices.wsl2} onChange={e => setSettings({ ...settings, workshopPrices: { ...settings.workshopPrices, wsl2: Number(e.target.value) } })} /></label>

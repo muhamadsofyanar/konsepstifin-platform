@@ -1,3 +1,4 @@
+import { familyTestPrice } from '@/lib/family-test-price';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import Link from 'next/link';
@@ -68,11 +69,11 @@ function narrativeFor(key: string, service: boolean): ProductNarrative {
   };
   if (key === 'paketKeluarga' || key === 'paketKeluargaPlus') return {
     audience: 'Keluarga yang ingin mengajukan tes untuk beberapa anggota dalam satu rangkaian layanan.',
-    purpose: 'Paket membantu mengoordinasikan jumlah peserta dan jadwal keluarga. Jika promo Family Test aktif, pilih skema dan lihat nilai minimum sebelum mengirim permintaan.',
+    purpose: 'Paket membantu mengoordinasikan jumlah peserta dan jadwal keluarga. Jika promo Family Test aktif, pilih skema dan lihat harga paket sebelum mengirim permintaan.',
     process: ['Pilih skema keluarga dan hitung jumlah peserta.', 'Kirim nama kontak utama, WhatsApp, dan kota pelaksanaan.', 'Tim mengonfirmasi cakupan promotor, jumlah peserta, harga, serta jadwal.', 'Lanjutkan setelah rincian dan instruksi pembayaran disepakati.'],
-    beforeOrder: ['Harga minimum promo dihitung dari jumlah tes berbayar, bukan seluruh peserta termasuk bonus.', 'Promo berlaku hanya pada periode dan skema yang ditetapkan pusat.', 'Jadwal keluarga disepakati bersama tim.', 'Pastikan Anda memiliki persetujuan untuk mengirim data kontak anggota lain.'],
+    beforeOrder: ['Harga promo berlaku per paket dan sudah mencakup peserta bonus.', 'Promo berlaku hanya pada periode dan skema yang ditetapkan pusat.', 'Jadwal keluarga disepakati bersama tim.', 'Pastikan Anda memiliki persetujuan untuk mengirim data kontak anggota lain.'],
     faqs: [
-      ['Bagaimana menghitung promo Family Test?', 'Kalikan jumlah tes berbayar dalam skema aktif dengan harga minimum Rp500.000 per tes berbayar. Tes gratis tidak menambah nominal minimum. Tim mengonfirmasi total akhir.'],
+      ['Bagaimana menghitung promo Family Test?', 'Lihat harga total pada skema yang dipilih. Peserta bonus sudah termasuk dalam total paket.'],
       ['Apakah promo wajib digunakan?', 'Tidak. Program bersifat opsional. Tim akan mengonfirmasi skema yang dipilih dan ketentuan yang berlaku.'],
       ...commonTestFaqs.slice(0, 2),
       commonTestFaqs[3],
@@ -182,7 +183,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
           <h1>{String(product.title)}</h1>
           <p className="lr-product-description">{currentPublicCopy(String(product.description))}</p>
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
-          {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Harga jual minimal Rp{familyPromo.minimumPaidTestPrice.toLocaleString('id-ID')} per tes berbayar. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · minimum Rp{(item.paidTests * familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}
+          {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}
           {!!legacy?.bonuses.length && <section className="lr-inline-notice"><h3>Bonus atau materi pendukung</h3><ul className="lr-benefits">{legacy.bonuses.map(item => <li key={item}>{item}</li>)}</ul></section>}

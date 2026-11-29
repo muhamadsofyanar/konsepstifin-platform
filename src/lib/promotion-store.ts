@@ -1,3 +1,4 @@
+import { familyTestPrice } from './family-test-price';
 import { getDatabaseClient, databaseConfigured } from '@/lib/article-store';
 
 export type FamilyPromoScheme = { key: string; paidTests: number; freeTests: number; label: string };
@@ -79,7 +80,7 @@ export function familyScheme(settings: PromotionSettings, key: string) {
 }
 export function familyPromoTotal(settings: PromotionSettings, key: string) {
   const scheme = familyScheme(settings, key);
-  return scheme ? { ...scheme, totalParticipants: scheme.paidTests + scheme.freeTests, minimumTotal: scheme.paidTests * settings.minimumPaidTestPrice } : null;
+  return scheme ? { ...scheme, totalParticipants: scheme.paidTests + scheme.freeTests, price: familyTestPrice(scheme, settings.minimumPaidTestPrice) } : null;
 }
 export async function savePromotionSettings(actor: string, input: unknown) {
   const raw = input && typeof input === 'object' ? input as Record<string, unknown> : {};

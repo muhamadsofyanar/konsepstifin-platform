@@ -53,7 +53,7 @@ export const publicProducts: PublicProduct[] = [
     category: 'PERSONAL',
     title: 'Tes STIFIn Personal',
     description: 'Untuk Anda yang ingin memahami cara alami diri sendiri dan mendapat penjelasan hasil secara langsung.',
-    price: 'Rp650.001',
+    price: 'Rp650.000',
     priceNote: '1 peserta · termasuk sesi penjelasan hasil',
     features: [
       'Pemindaian sidik jari secara offline',
@@ -70,7 +70,7 @@ export const publicProducts: PublicProduct[] = [
     category: 'PASANGAN',
     title: 'Tes STIFIn Pasangan',
     description: 'Untuk pasangan yang ingin memahami perbedaan cara berpikir, merespons, dan berkomunikasi tanpa saling menyalahkan.',
-    price: 'Rp1.100.000',
+    price: 'Rp1.200.000',
     priceNote: '2 peserta · lebih hemat dibandingkan tes terpisah',
     features: [
       'Dua kali Tes STIFIn Personal',
