@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
           leadId: result.lead.id,
           phone: result.lead.phone,
           name: candidateName,
-          message: `Assalamu'alaikum ${candidateName}. Terima kasih telah mengajukan ${candidateService} melalui KonsepSTIFIn. Referensi: ${result.reference}. Untuk menerima panduan tahapan, persyaratan, biaya, dan langkah berikutnya, balas pesan ini atau kirim nomor referensi tersebut ke chat resmi KonsepSTIFIn. Tim akan membantu setelah percakapan dimulai. Pengajuan ini belum berarti pendaftaran promotor telah disetujui.`,
+          message: `Assalamu’alaikum ${candidateName}. Kami sudah menerima pengajuan Anda untuk ${candidateService}. Nomor referensi Anda ${result.reference}. Balas pesan ini agar tim dapat membantu menjelaskan tahapan, persyaratan, biaya, dan jadwal. Tim akan mengonfirmasi status pendaftaran Anda setelah meninjau pengajuan.`,
           dedupeKey: stableNotificationKey('promoter-candidate-instructions', `${result.lead.id}:${result.lead.phone}`),
           createdBy: 'public-interest-form',
         });

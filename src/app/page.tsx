@@ -37,7 +37,7 @@ export default async function Home() {
           <span className="eyebrow">KONSEP STIFIN · DALAM JARINGAN STIFIN GENETIC</span>
           <h1>Tes STIFIn untuk memahami diri dan keluarga.<br/><em>Mulai dari kebutuhan Anda.</em></h1>
           <p>Pilih layanan sesuai kebutuhan. Anda dapat mengajukan permintaan tanpa akun; tim akan mengonfirmasi promotor, lokasi, jadwal, promo, dan biaya sebelum pembayaran.</p>
-          <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Pilih layanan Tes STIFIn →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu saya memilih" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
+          <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Pilih layanan Tes STIFIn →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
         </div>
         <figure className="journey-hero-media home-hero-media">
           <Image src="/images/hero-home-v3.webp" alt="Keluarga Muslim Indonesia berbincang dan saling mendengarkan" width={1586} height={992} sizes="(max-width: 1050px) 90vw, 45vw" preload />
@@ -99,7 +99,7 @@ export default async function Home() {
       <section className="home-decision-info" aria-label="Informasi penting sebelum mengajukan layanan">
         <div><span>SEBELUM MENGAJUKAN</span><h2>Informasi penting, tanpa janji yang tidak pasti.</h2><p>KonsepSTIFIn membantu menghubungkan kebutuhan Anda dengan layanan dan tim yang sesuai. Beberapa hal baru dapat dipastikan setelah tim memeriksa permintaan.</p></div>
         <div className="home-decision-grid">
-          <article><b>Harga dan promo</b><p>Harga akhir, skema promo, dan rincian layanan dikonfirmasi sebelum pembayaran.</p></article>
+          <article><b>Harga dan promo</b><p>Lihat harga setiap paket dan periode promonya. Tim mengonfirmasi rincian layanan sebelum Anda membayar.</p></article>
           <article><b>Lokasi dan jadwal</b><p>Tes dilakukan tatap muka. Wilayah layanan tidak otomatis berarti jadwal tersedia.</p></article>
           <article><b>Data pribadi</b><p>Nomor kontak dibagikan secara terbatas sesuai persetujuan. Jangan kirim data sidik jari atau kata sandi.</p></article>
           <article><b>Batas penggunaan hasil</b><p>Materi dan tes bersifat edukatif, bukan diagnosis medis atau psikologis.</p></article>

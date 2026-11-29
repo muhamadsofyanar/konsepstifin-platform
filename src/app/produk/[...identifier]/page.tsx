@@ -4,10 +4,10 @@ import { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLearningService } from '@/lib/learning-store';
-import { getPublicProductByKey } from '@/lib/product-store';
+import { getPublicManagedProducts, getPublicProductByKey } from '@/lib/product-store';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { statusLabel } from '@/lib/portal-ui';
-import { currentPublicCopy, formatRupiah } from '@/lib/catalog-presentation';
+import { currentPublicCopy, formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
 import { productPath } from '@/lib/product-links';
 import PublicInterestAction from '../../public-interest-action';
 import type { ProductKey } from '../../site-config';
@@ -31,7 +31,7 @@ function narrativeFor(key: string, service: boolean): ProductNarrative {
   const testProcess = [
     'Ajukan layanan dan isi data kontak serta domisili.',
     'Tim memeriksa cakupan promotor, jumlah peserta, dan kebutuhan Anda.',
-    'Tim mengonfirmasi harga akhir, lokasi, jadwal, serta instruksi pembayaran.',
+    'Tim mengonfirmasi lokasi dan jadwal, lalu menyampaikan rincian tagihan dan cara bayar.',
     'Setelah detail disepakati, ikuti tes dan pembahasan sesuai jadwal yang dikonfirmasi.',
   ];
   const commonTestFaqs: Array<[string, string]> = [
@@ -45,7 +45,7 @@ function narrativeFor(key: string, service: boolean): ProductNarrative {
     audience: 'Peserta yang ingin mengikuti materi digital atau kelas melalui akun KonsepSTIFIn.',
     purpose: 'Produk digital memiliki alur akses berbeda dari layanan tes. Periksa deskripsi, durasi akses, harga, dan persyaratan sebelum membuat pesanan.',
     process: ['Masuk atau buat akun peserta.', 'Periksa detail produk dan harga yang tercantum.', 'Buat pesanan dari akun.', 'Periksa status pembayaran dan akses pada menu Pembelian atau Akses saya.'],
-    beforeOrder: ['Akun diperlukan untuk mengakses materi digital.', 'Harga akhir dan diskon dihitung oleh server saat pesanan dibuat.', 'Akses akan mengikuti status pesanan dan ketentuan produk.', 'Gunakan email aktif yang dapat Anda akses.'],
+    beforeOrder: ['Akun diperlukan untuk mengakses materi digital.', 'Anda dapat melihat total pembayaran dan diskon saat membuat pesanan.', 'Akses akan mengikuti status pesanan dan ketentuan produk.', 'Gunakan email aktif yang dapat Anda akses.'],
     faqs: [
       ['Apakah saya perlu akun?', 'Ya. Kelas dan ebook digital diakses melalui akun KonsepSTIFIn.'],
       ['Di mana saya melihat pesanan?', 'Masuk ke akun, lalu buka menu Pembelian untuk memeriksa status pesanan.'],
@@ -159,9 +159,13 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
     ? promo.settings.workshopPrices[key as 'wsl1' | 'wsl2' | 'wst'] : null;
   const familyPromo = service && promo.familyActive && ['paketKeluarga', 'paketKeluargaPlus'].includes(key)
     ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined;
+  const packageInvestment = service && key === 'paketPromotor'
+    ? promoterInvestment(await getPublicManagedProducts('promoter')) : null;
+  const regularTotal = packageInvestment?.individual;
+  const packageSaving = regularTotal != null ? regularTotal - Number(product.price) : 0;
   const price = formatRupiah(workshopPromoPrice ?? Number(product.price));
   const priceNote = familyPromo
-    ? 'Pilih skema Family Test. Harga minimum dihitung dari jumlah tes berbayar dan dikonfirmasi admin.'
+    ? 'Pilih skema Family Test. Harga total mengikuti skema yang dipilih.'
     : workshopPromoPrice !== null
       ? `Harga promo pusat berlaku sampai ${promo.settings.endDate}. Format, jadwal, persyaratan, dan rincian program dikonfirmasi tim.`
       : currentPublicCopy(String(product.price_note));
@@ -169,7 +173,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
   const isPromoterProduct = ['previewPromotor', 'wsl1', 'wsl2', 'wst', 'idDanAlat', 'paketPromotor'].includes(key);
   const activePage: 'promoter' | 'test' | 'catalog' = isPromoterProduct ? 'promoter' : service ? 'test' : 'catalog';
   const headerAnnouncement = service
-    ? 'Ajukan kebutuhan terlebih dahulu · Harga, cakupan, dan jadwal dikonfirmasi sebelum pembayaran'
+    ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
 
   return <div className="public-site journey-site product-landing-site">
@@ -191,6 +195,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
         </article>
         <aside className="lr-card lr-product-purchase">
           <span className="lr-eyebrow">{service ? 'LANGKAH BERIKUTNYA' : 'AKSES PRODUK'}</span>
+          {regularTotal != null && packageSaving > 0 && <p>Harga satuan reguler <s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</p>}
           <div className="lr-price">{familyPromo ? 'Harga sesuai skema promo' : service && !Number(product.price) && workshopPromoPrice === null ? 'Minta penawaran' : (workshopPromoPrice !== null || Number(product.price)) ? price : 'Gratis'}</div>
           {workshopPromoPrice !== null && <span className="promo-product-badge">PROMO PUSAT</span>}
           <p>{service ? priceNote : product.access_days ? `${product.access_days} hari akses` : 'Akses sesuai ketentuan produk'}</p>
@@ -214,7 +219,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
         <div className="lr-product-section-heading"><span className="lr-eyebrow">PERTANYAAN UMUM</span><h2>Yang sering ditanyakan.</h2></div>
         {narrative.faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
-      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan dengan akun Anda.'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={signedIn ? '/belajar?tab=orders' : '/akun/login?next=' + encodeURIComponent(productPath(product))}>{signedIn ? 'Lihat pembelian' : 'Masuk untuk melanjutkan'} →</Link>}</div>
+      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={signedIn ? '/belajar?tab=orders' : '/akun/login?next=' + encodeURIComponent(productPath(product))}>{signedIn ? 'Lihat pembelian' : 'Masuk untuk melanjutkan'} →</Link>}</div>
     </main>
     <PublicFooter />
   </div>;
