@@ -101,3 +101,5 @@
  .learning-app.lr-product-detail .lr-product-detail-section{padding:22px 17px;border-radius:16px;margin:16px 0}
  .learning-app.lr-product-detail .lr-product-bottom-cta{padding:24px 19px}
 }
+
+.partner-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.partner-nav>a,.partner-nav summary,.partner-nav details a{display:inline-block;padding:.65rem .9rem;background:white;color:#164e40;border:1px solid #b7cfc5;border-radius:.5rem;cursor:pointer}.partner-nav a[aria-current]{background:#11634e;color:white}.partner-nav details div{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}.lr-growth-card details{overflow-wrap:anywhere}

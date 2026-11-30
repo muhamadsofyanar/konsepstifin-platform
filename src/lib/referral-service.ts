@@ -1,3 +1,4 @@
+import {partnerShareUrl} from './partner-domain';
 /** Server-owned referral aliases and opaque first-touch visits. Never trust form attribution. */
 import { createHash, randomBytes } from 'node:crypto';
 import { NETWORK_BRANCH } from './network-domain.ts';
@@ -60,7 +61,7 @@ export class ReferralService {
    const member=await this.member(q,userId,true);await this.ensureDefault(q,userId,String(member.promoter_code));
    const aliases=await q('SELECT alias,is_current FROM platform_referral_aliases WHERE user_id=$1 ORDER BY is_current DESC,created_at,alias',[userId]);
    const alias=String(aliases.find(a=>a.is_current)?.alias);
-   return {promoterCode:String(member.promoter_code),name:String(member.name),alias,url:`${this.origin}/r/${alias}`,aliases:aliases.map(a=>String(a.alias))};
+   return {promoterCode:String(member.promoter_code),name:String(member.name),alias,url:partnerShareUrl(this.origin,alias),aliases:aliases.map(a=>String(a.alias))};
   });
  }
  async saveAlias(userId: string,value: unknown) {

@@ -1,3 +1,5 @@
+import PerformanceReport from './performance-report';
+import {reportPeriod} from '@/lib/dashboard-reports';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAdminPrincipal} from '@/lib/admin-auth';
@@ -8,8 +10,9 @@ import {getNetworkOverview} from '@/lib/network-store';
 export const dynamic='force-dynamic';
 export const metadata={title:'Ringkasan Admin | Konsep STIFIn'};
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
-export default async function Overview(){
+export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[]}>}){
  const actor=await getAdminPrincipal();if(!actor)redirect('/admin/login');
+ const days=reportPeriod((await searchParams)?.hari);
  const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}),getCommerceSummary(),getNetworkOverview()]);
  const crm=crmResult.status==='fulfilled'?crmResult.value:null,commerce=commerceResult.status==='fulfilled'?commerceResult.value:null;
  const network=networkResult.status==='fulfilled'?networkResult.value:null;
@@ -20,7 +23,10 @@ export default async function Overview(){
  <section className="portal-stats" aria-label="Angka ringkasan">{[
   ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Klien',crm?.groups.client,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads'],['Jaringan cabang, termasuk kepala',network?.members.length,'/admin/jaringan'],['Pesanan belum lunas',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih tercatat',commerce?money(commerce.received):undefined,'/admin/pesanan'],
  ].map(([label,value,href])=><Link className="portal-stat" key={label} href={String(href)}><small>{label}</small><strong>{value??'Belum tersedia'}</strong><span>Lihat detail ↗</span></Link>)}</section>
+ <PerformanceReport days={days}/>
  <div className="portal-columns"><section className="portal-card"><div className="portal-card-heading"><h2>Calon klien terbaru</h2><Link href="/admin/leads">Semua lead →</Link></div>{crm?.items.length?<ul className="portal-records">{crm.items.map(lead=><li key={lead.id}><div><b>{lead.name}</b><span>{lead.service} · {lead.city}</span></div><Link href="/admin/leads">Tindak lanjuti →</Link></li>)}</ul>:<p className="portal-empty">{crm?'Belum ada calon klien. Formulir website akan masuk ke CRM.':'Data belum dapat dimuat.'}</p>}</section>
  <section className="portal-card"><div className="portal-card-heading"><h2>Jadwal layanan mendatang</h2><Link href="/admin/leads">Kelola →</Link></div>{schedules.length?<ul className="portal-records">{schedules.map(row=><li key={String(row.id)}><div><b>{String(row.name)}</b><span>{String(row.service)}</span><time>{new Date(row.scheduled_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{scheduleError||!crm?'Jadwal belum dapat dimuat.':'Belum ada jadwal untuk hari ini atau setelahnya.'}</p>}</section></div>
+ <div className="portal-columns"><section className="portal-card"><div className="portal-card-heading"><h2>Aktivasi promotor cabang</h2><Link href="/admin/jaringan">Kelola anggota →</Link></div>{network?<dl className="ko-members"><div><dt>Akun aktif</dt><dd>{network.members.filter(member=>member.active).length}</dd></div><div><dt>Menunggu aktivasi</dt><dd>{network.members.filter(member=>!member.active).length}</dd></div></dl>:<p>Data jaringan belum dapat dimuat.</p>}</section>
+ <section className="portal-card"><h2>Pemasaran dan komunikasi</h2><div className="portal-shortcuts"><Link href="/admin/marketing">Kelola pemasaran</Link><Link href="/admin/whatsapp">WhatsApp</Link><Link href="/admin/pesan">Pesan masuk</Link><Link href="/admin/produk">Katalog produk</Link></div></section></div>
  <section className="portal-card portal-start"><div><h2>Mulai dari kebutuhan hari ini</h2><p>Catat kontak di CRM, buat pesanan setelah harga disepakati, lalu verifikasi transfer sebelum mencatat pembayaran.</p>{commerce&&<p>Sisa tagihan pesanan terbit: <b>{money(commerce.outstanding)}</b></p>}</div><div className="portal-shortcuts"><Link href="/admin/leads">Tambah kontak</Link><Link href="/admin/pesanan">Buat pesanan</Link><Link href="/admin/artikel">Tulis artikel</Link><Link href="/admin/pengaturan">Atur rekening</Link></div></section></main>;
 }

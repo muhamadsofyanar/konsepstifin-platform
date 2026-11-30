@@ -76,6 +76,7 @@ function campaignMessage(campaign: Campaign, link: string) {
 export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
+  const [selected,setSelected] = useState(campaigns[0].id);
   const [channel, setChannel] = useState<Channel>('whatsapp');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -84,24 +85,15 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch('/api/account/referral', { cache: 'no-store' }).then(async response => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || 'Tautan mitra belum dapat dimuat.');
-        return data as PortalData;
-      }),
-      fetch('/api/account/referral/activity', { cache: 'no-store' }).then(async response => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || 'Ringkasan aktivitas belum dapat dimuat.');
-        return data as ActivityData;
-      }),
-    ]).then(([portalData, activityData]) => {
-      if (!active) return;
-      setPortal(portalData);
-      setActivity(activityData);
-    }).catch(reason => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Pusat akuisisi belum dapat dimuat.');
-    }).finally(() => { if (active) setLoading(false); });
+    fetch('/api/account/referral', {cache:'no-store'}).then(async response=>{
+      if (!response.ok) throw new Error('Tautan belum tersedia. Muat ulang halaman untuk mencoba lagi.');
+      const data=await response.json();
+      if(active) setPortal(data);
+    }).catch(reason=>{if(active)setError(String(reason.message || 'Tautan belum dapat dimuat.'));})
+      .finally(()=>{if(active)setLoading(false);});
+    fetch('/api/account/referral/activity',{cache:'no-store'}).then(async response=>{
+      if(response.ok){const data=await response.json();if(active)setActivity(data);}
+    }).catch(()=>{ /* Sharing remains available when reporting is offline. */ });
     return () => { active = false; };
   }, []);
 
@@ -118,33 +110,23 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   }
 
   return <section className="lr-growth-center">
-    <div className="lr-section-title">
-      <div><span className="lr-eyebrow">PUSAT AKUISISI KLIEN</span><h2>Temukan calon klien, lalu arahkan ke layanan yang tepat.</h2><p className="lr-muted">Tautan membawa identitas referral dan label kampanye. Pengajuan yang selesai dikirim dapat dipantau di Aktivitas referral.</p></div>
-      <Link className="lr-secondary lr-growth-activity-link" href="/akun/mitra?tab=activity">Lihat aktivitas →</Link>
-    </div>
     {error && <div className="lr-notice lr-error" role="alert">{error}</div>}
     {notice && <div className="lr-notice" role="status">{notice}</div>}
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
-      <div className="lr-stats lr-growth-stats">
-        <div className="lr-stat"><span>Kunjungan referral tercatat</span><strong>{activity?.counts.visits ?? '—'}</strong><small>Catatan kunjungan referral</small></div>
-        <div className="lr-stat"><span>Permintaan layanan</span><strong>{activity?.counts.requests ?? '—'}</strong><small>Lead yang mengirim formulir</small></div>
-        <div className="lr-stat"><span>Akun baru</span><strong>{activity?.counts.registrations ?? '—'}</strong><small>Pendaftaran dari tautan mitra</small></div>
-        <div className="lr-stat"><span>Pembelian tercatat</span><strong>{activity?.counts.purchases ?? '—'}</strong><small>Transaksi yang terkait referral</small></div>
-      </div>
       <div className="lr-card lr-growth-controls">
-        <div><h3>Siapkan tautan sesuai kanal</h3><p className="lr-muted">Setiap tautan mencatat jenis layanan, kanal pembagian, dan kampanye. Gunakan tautan yang berbeda untuk membandingkan sumber calon klien.</p></div>
+        <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
       </div>
-      <div className="lr-growth-grid">
-        {campaigns.map(campaign => {
+      <div>
+        {campaigns.filter(item=>item.id===selected).map(campaign => {
           const link = links[campaign.id];
           const message = campaignMessage(campaign, link);
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>
             <span className="lr-tag">{campaign.id === 'calon-promotor' ? 'JARINGAN' : 'LAYANAN KLIEN'}</span>
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
-            <label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label>
+            <details><summary>Lihat pesan dan tautan</summary><p>{campaign.message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">
               <button type="button" onClick={() => void copy(link, `Tautan ${campaign.title} disalin.`)}>Salin tautan</button>
               <button type="button" className="lr-secondary" onClick={() => void copy(message, `Pesan ${campaign.title} disalin.`)}>Salin pesan</button>
@@ -153,7 +135,8 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
           </article>;
         })}
       </div>
-      <div className="lr-inline-notice"><b>Prinsip promosi:</b> sampaikan informasi sesuai halaman resmi, jelaskan bahwa jadwal dan biaya dikonfirmasi, jangan menjanjikan hasil tes atau pendapatan, dan jangan mengirim pesan massal tanpa persetujuan penerima.</div>
+      <p>{activity ? `${activity.counts.visits ?? 0} kunjungan · ${activity.counts.requests ?? 0} permintaan layanan` : 'Ringkasan kunjungan belum tersedia.'} · <Link href="/akun/mitra?tab=activity">Lihat hasil referral</Link></p>
+      {roles.includes('promoter') && <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link>}
     </>}
   </section>;
 }

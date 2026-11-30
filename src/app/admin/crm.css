@@ -213,3 +213,14 @@
 .wa-attachment input{width:100%;min-width:0;border:1px solid #cfdfd8;border-radius:8px;padding:8px}
 .wa-attachment small{font-size:12px;line-height:1.5;color:#617578}
 .wa-composer .wa-attachment{max-height:230px;overflow:auto}
+
+.ko-report nav,.ko-metrics,.ko-legend,.ko-axis{display:flex;gap:1rem;flex-wrap:wrap}
+.ko-report nav a{padding:.35rem .65rem;border-radius:.4rem}
+.ko-report nav a[aria-current]{background:#174d3b;color:white}
+.ko-metrics{margin:1.25rem 0 .5rem}.ko-metrics>div{flex:1 1 140px}.ko-metrics strong{display:block;font-size:1.45rem}
+.ko-legend{margin:1rem 0 .5rem}.ko-legend span:before{content:'';display:inline-block;width:.7rem;height:.7rem;margin-right:.4rem;background:#16785b}
+.ko-legend span+span:before,.ko-chart i+i{background:#ac6718}
+.ko-chart{height:110px;display:flex;gap:1px;border-bottom:1px solid #9db1a9}
+.ko-chart>div{flex:1;display:flex;align-items:flex-end;min-width:0}.ko-chart i{width:50%;background:#16785b}
+.ko-axis{justify-content:space-between}.ko-report details{margin:1rem 0;overflow:auto}.ko-report summary{cursor:pointer}.ko-report table{width:100%;border-collapse:collapse}.ko-report td,.ko-report th{text-align:right;padding:.3rem;border-bottom:1px solid #dde7e1}.ko-report tr>:first-child{text-align:left}
+.ko-members{display:flex;gap:2rem;flex-wrap:wrap}.ko-members dd{margin:0;font-size:1.5rem;font-weight:700}

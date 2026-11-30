@@ -6,7 +6,7 @@ import ReferralActivity from './activity';
 import PromotionList from '../produk/promotion-list';
 import Partner from '../komisi/partner';
 import ReferralForm from '../tautan/referral-form';
-import MemberMenu from '../components/member-menu';
+
 import GrowthCenter from './growth-center';
 import { Notice } from '../../belajar/ui';
 
@@ -32,10 +32,10 @@ function ReferralPanel() {
 
 export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: readonly string[]; initialTab?: string }) {
   const tabs = [
-    ['growth', 'Dapatkan klien'],
+    ['growth', 'Bagikan layanan'],
     ['products', 'Produk promosi'],
-    ['activity', 'Aktivitas referral'],
-    ['commissions', 'Komisi & pencairan'],
+    ['activity', 'Hasil referral'],
+    ['commissions', 'Komisi'],
     ['links', 'Tautan affiliate'],
   ];
   const [tab, setTab] = useState(TAB_IDS.includes(initialTab) ? initialTab : 'growth');
@@ -47,17 +47,11 @@ export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: re
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
-  function selectTab(id: string) {
-    setTab(id);
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', id);
-    window.history.pushState(null, '', url);
-  }
   return <main className="learning-app">
     <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/akun">Akun saya</Link></header>
-    <MemberMenu roles={roles} active="/akun/mitra" />
-    <header className="lr-heading"><div><span className="lr-eyebrow">PUSAT MITRA KONSEPSTIFIN</span><h1>Bangun jaringan dan dapatkan calon klien dengan alur yang jelas.</h1><p>Buat tautan sesuai kebutuhan calon klien, bagikan pesan yang relevan, lalu pantau permintaan layanan dan transaksi dari referral Anda.</p></div></header>
-    <nav className="lr-member-menu" aria-label="Menu pusat mitra">{tabs.map(([id, label]) => <button key={id} className={tab === id ? '' : 'lr-secondary'} aria-current={tab === id ? 'page' : undefined} onClick={() => selectTab(id)}>{label}</button>)}</nav>
+
+    <header className="lr-heading"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1></div></header>
+    <nav className="partner-nav" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<details key={tab}><summary>Alat mitra</summary><div><Link href="/akun/mitra?tab=products">Katalog promosi</Link><Link href="/akun/mitra?tab=links">Atur alamat pribadi</Link></div></details></nav>
     {tab === 'growth' ? <GrowthCenter roles={roles} /> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }
