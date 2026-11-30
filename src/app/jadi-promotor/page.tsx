@@ -70,7 +70,8 @@ export default async function PromoterLandingPage() {
         <div className="section-heading"><span>PROGRAM CABANG</span><h2>Year-End Workshop</h2><p>{promo.workshopActive ? `Berlaku ${promo.settings.startDate} sampai ${promo.settings.endDate}. Jadwal dan syarat dikonfirmasi oleh tim.` : 'Lihat tahapan dan biaya di atas. Hubungi tim untuk informasi program berikutnya.'}</p></div>
         {promo.workshopActive && <div className="family-promo-options workshop-promo-options">
           {workshopKeys.map(key => {
-            const offer = workshopOffer(promo, key)!;
+            const offer = workshopOffer(promo, key);
+            if (!offer) return null;
             return <article key={key}><h3>{workshopLabels[key]}</h3>
               {offer.compareAt !== null && <small>Total satuan <s>{formatRupiah(offer.compareAt)}</s></small>}
               <strong>{formatRupiah(offer.price)}</strong>

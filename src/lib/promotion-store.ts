@@ -1,3 +1,5 @@
+import { catalogAmount } from './catalog-presentation';
+import { getPublicManagedProducts } from './product-store';
 import { familyTestPrice } from './family-test-price';
 import { getDatabaseClient, databaseConfigured } from '@/lib/article-store';
 
@@ -81,7 +83,11 @@ export function promotionIsActive(settings: PromotionSettings, now = new Date())
   return today >= settings.startDate && today <= settings.endDate;
 }
 export async function getActivePromotion() {
-  const settings = await getPromotionSettings();
+  const [settings, products] = await Promise.all([getPromotionSettings(), getPublicManagedProducts('promoter')]);
+  for (const key of ['wsl1', 'wsl2'] as const) {
+    const product = products.find(item => item.productKey === key);
+    settings.workshopPrices[key] = product ? catalogAmount(product.price) ?? 0 : 0;
+  }
   const active = promotionIsActive(settings);
   return { settings, active, familyActive: active && settings.familyEnabled, workshopActive: active && settings.workshopEnabled };
 }
@@ -89,8 +95,9 @@ export function workshopOffer(promo: Awaited<ReturnType<typeof getActivePromotio
   if (!promo.workshopActive || !Object.hasOwn(workshopLabels, key)) return null;
   const prices = promo.settings.workshopPrices;
   const price = prices[key as WorkshopKey];
+  if (price <= 0) return null;
   const separateTotal = prices.wsl1 + prices.wsl2 + prices.idDanAlat;
-  return { price, compareAt: key === 'paketPromotor' && separateTotal > price ? separateTotal : null };
+  return { price, compareAt: key === 'paketPromotor' && prices.wsl1 > 0 && prices.wsl2 > 0 && separateTotal > price ? separateTotal : null };
 }
 
 export function familyScheme(settings: PromotionSettings, key: string) {

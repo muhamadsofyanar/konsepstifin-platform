@@ -74,7 +74,10 @@ async function retrieveLiveCatalogContext(query) {
         }
         if (cfg.workshopEnabled !== false) {
           const prices=cfg.workshopPrices || {};
-          promo.push(`Year-End Workshop aktif sampai ${cfg.endDate}. WSL 1 Rp${Number(prices.wsl1||0).toLocaleString('id-ID')}; WSL 2 Rp${Number(prices.wsl2||0).toLocaleString('id-ID')}; WST Rp${Number(prices.wst||0).toLocaleString('id-ID')}.`);
+          const workshop = await sql`SELECT title, price FROM public_products WHERE active AND product_key IN ('wsl1','wsl2') ORDER BY product_key`;
+          const labels = workshop.map(item => item.title + ' ' + item.price);
+          if (Number(prices.wst) > 0) labels.push('WST Rp' + Number(prices.wst).toLocaleString('id-ID'));
+          promo.push('Year-End Workshop aktif sampai ' + cfg.endDate + '. ' + labels.join('; ') + '.');
         }
         if (promo.length) sections.push('PROMO PUSAT LIVE DARI PENGATURAN ADMIN:\n'+promo.join('\n'));
       } else sections.push('Tidak ada promo pusat aktif menurut tanggal dan pengaturan saat ini.');

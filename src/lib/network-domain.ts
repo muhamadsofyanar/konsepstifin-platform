@@ -7,7 +7,7 @@ const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function text(value:unknown,max:number){if(typeof value!=='string'||!value.trim()||value.length>max)throw new Error('Invalid network data');return value.trim();}
 /** Intentionally constructs a new allowlisted object, discarding all other upstream fields. */
 export function sanitizeNetwork(raw:unknown):NetworkMemberInput[]{
- if(!Array.isArray(raw)||raw.length!==11)throw new Error('Invalid network member count');
+ if(!Array.isArray(raw)||!raw.length)throw new Error('Invalid network member count');
  return validateNetwork(raw.map(item=>{
   if(!item||typeof item!=='object')throw new Error('Invalid network data');
   const row=item as Record<string,unknown>;
@@ -16,10 +16,10 @@ export function sanitizeNetwork(raw:unknown):NetworkMemberInput[]{
  }));
 }
 export function validateNetwork(members:NetworkMemberInput[]):NetworkMemberInput[]{
- if(!Array.isArray(members)||members.length!==11)throw new Error('Invalid network member count');
+ if(!Array.isArray(members)||!members.length)throw new Error('Invalid network member count');
  const codes=new Set<string>(),emails=new Set<string>();
  for(const m of members){
-  if(!m||!NETWORK_CODES.includes(m.promoterCode)||codes.has(m.promoterCode)||m.branchCode!==NETWORK_BRANCH.code
+  if(!m||typeof m.promoterCode!=='string'||!/^[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(m.promoterCode)||m.promoterCode.length>80||codes.has(m.promoterCode)||m.branchCode!==NETWORK_BRANCH.code
    ||!emailPattern.test(m.email)||m.email.length>254||m.email!==m.email.trim().toLowerCase()||emails.has(m.email)
    ||typeof m.name!=='string'||!m.name.trim()||m.name.length>200||typeof m.area!=='string'||m.area.length>300)throw new Error('Invalid network identity');
   codes.add(m.promoterCode);emails.add(m.email);

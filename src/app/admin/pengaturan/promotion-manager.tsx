@@ -34,9 +34,9 @@ export default function PromotionManager({ initialSettings, isOwner }: { initial
       <label><input type="checkbox" checked={settings.familyEnabled} onChange={e => setSettings({ ...settings, familyEnabled: e.target.checked })} /> Aktifkan Promo Family Test</label>
       <div className="portal-columns" style={{ marginTop: 8 }}><div><h3>Skema Family Test</h3><p>Harga paket mencakup semua peserta, termasuk peserta bonus.</p>{settings.familySchemes.map(s => <div key={s.key} className="promo-scheme-row"><span><b>{s.label}</b><small>{money(familyTestPrice(s, settings.minimumPaidTestPrice))}</small></span><button type="button" onClick={() => removeScheme(s.key)} aria-label={`Hapus skema ${s.label}`}>Hapus</button></div>)}
           <div className="editor-grid"><label>Tes berbayar<input type="number" min={1} max={1000} value={newPaidTests} onChange={e => setNewPaidTests(Number(e.target.value))} /></label><label>Tes gratis<input type="number" min={1} max={1000} value={newFreeTests} onChange={e => setNewFreeTests(Number(e.target.value))} /></label></div><button type="button" onClick={addScheme}>Tambah skema promo</button><label>Tarif dasar per tes untuk skema tambahan<input value={money(settings.minimumPaidTestPrice)} readOnly /></label></div>
-        <div><label><input type="checkbox" checked={settings.workshopEnabled} onChange={e => setSettings({ ...settings, workshopEnabled: e.target.checked })} /> Aktifkan promo Year-End Workshop</label><h3>Harga workshop selama promo</h3>
+        <div><label><input type="checkbox" checked={settings.workshopEnabled} onChange={e => setSettings({ ...settings, workshopEnabled: e.target.checked })} /> Aktifkan promo Year-End Workshop</label><h3>Harga workshop selama promo</h3><p>Harga WSL 1 dan WSL 2 mengikuti katalog di Produk &amp; Mitra.</p>
           {([
-            ['wsl1', 'WSL 1'], ['wsl2', 'WSL 2'], ['idDanAlat', 'ID & Scanner'],
+            ['idDanAlat', 'ID & Scanner'],
             ['paketPromotor', 'Paket Lengkap Promotor'], ['wst', 'WST'],
           ] as const).map(([key, label]) => <label key={key}>{label} (Rp)<input type="number" min={1} step={1} required value={settings.workshopPrices[key]} onChange={e => setSettings({ ...settings, workshopPrices: { ...settings.workshopPrices, [key]: Number(e.target.value) } })} /></label>)}
         </div></div>

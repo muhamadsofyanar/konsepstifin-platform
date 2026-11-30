@@ -24,8 +24,6 @@ export class NetworkService{
  }
  async importNetwork(input:NetworkMemberInput[]){
   const members=validateNetwork(input);
-  // Hash random, unrecorded credentials before acquiring database locks.
-  const hashes=await Promise.all(members.map(m=>m.promoterCode===manager?null:hashPassword(randomBytes(48).toString('hex'))));
   return this.transaction(async q=>{
    // Branch-row lock serializes imports, with a unique regency constraint for all writers.
    await q(`INSERT INTO platform_branches(code,name,regency_code,regency_name,manager_code) VALUES($1,$2,$3,$4,$5) ON CONFLICT(code) DO NOTHING`,[NETWORK_BRANCH.code,NETWORK_BRANCH.name,NETWORK_BRANCH.regencyCode,NETWORK_BRANCH.regencyName,manager]);
@@ -38,7 +36,7 @@ export class NetworkService{
    if(!owner)throw new Error('Existing active owner administrator required');
    const ownerId=String(owner.id);await this.requireAdmin(q,ownerId);
    let created=0;const invitations:{userId:string;promoterCode:string;email:string;activationUrl:string;expiresAt:string}[]=[];
-   for(const [index,m] of members.entries()){
+   for(const m of members){
     const isManager=m.promoterCode===manager,email=isManager?NETWORK_OWNER_EMAIL:m.email;
     const [existing]=await q('SELECT id,active FROM platform_users WHERE email=$1 FOR UPDATE',[email]);
     const userId=existing?String(existing.id):randomUUID();
@@ -46,7 +44,7 @@ export class NetworkService{
     if(mappings.some(a=>a.user_id!==userId||a.promoter_code!==m.promoterCode||(a.branch_code!==null&&a.branch_code!==NETWORK_BRANCH.code)))throw new Error('Promoter mapping conflict');
     const [profile]=await q('SELECT user_id FROM platform_promoter_profiles WHERE user_id=$1',[userId]);
     if(!isManager&&existing){const elevated=await q("SELECT role FROM platform_user_roles WHERE user_id=$1 AND role IN ('admin','super_admin')",[userId]);if(elevated.length)throw new Error('Promoter administrator conflict');}
-    if(!existing){await q('INSERT INTO platform_users(id,email,password_hash,active) VALUES($1,$2,$3,false)',[userId,email,hashes[index]!]);created++;}
+    if(!existing){await q('INSERT INTO platform_users(id,email,password_hash,active) VALUES($1,$2,$3,false)',[userId,email,await hashPassword(randomBytes(48).toString('hex'))]);created++;}
     await q("INSERT INTO platform_user_roles(user_id,role) VALUES($1,'promoter') ON CONFLICT DO NOTHING",[userId]);
     await q('INSERT INTO platform_promoter_accounts(user_id,promoter_code) VALUES($1,$2) ON CONFLICT(user_id) DO NOTHING',[userId,m.promoterCode]);
     await q('INSERT INTO platform_promoter_profiles(user_id,branch_code,name,service_area) VALUES($1,$2,$3,$4) ON CONFLICT(user_id) DO UPDATE SET name=EXCLUDED.name,service_area=EXCLUDED.service_area',[userId,NETWORK_BRANCH.code,m.name,m.area]);

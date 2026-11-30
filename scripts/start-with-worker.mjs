@@ -26,3 +26,17 @@ notificationWorker.on('exit',code=>{if(!stopping){console.error('Notification wo
 const whatsappWorker=spawn(process.execPath,['scripts/whatsapp-worker.mjs'],{stdio:'inherit',env:process.env});children.push(whatsappWorker);
 whatsappWorker.on('error',()=>{console.error('WhatsApp automation worker could not start.');stop('SIGTERM',1);});
 whatsappWorker.on('exit',code=>{if(!stopping){console.error('WhatsApp automation worker exited.');stop('SIGTERM',code||1);}});
+
+if (process.env.DATABASE_URL && process.env.PLATFORM_ORIGIN) {
+  function refreshBranch() {
+    if (stopping) return;
+    const child = spawn(process.execPath, ['scripts/promoter-admin.mjs', 'sync'], {stdio:'inherit'});
+    children.push(child);
+    child.on('error', () => console.error('Branch sync could not start.'));
+    child.once('close', () => {
+      children.splice(children.indexOf(child), 1);
+      if (!stopping) setTimeout(refreshBranch, 15 * 60_000).unref();
+    });
+  }
+  refreshBranch();
+}

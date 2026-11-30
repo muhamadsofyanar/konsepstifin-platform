@@ -12,7 +12,8 @@ export default async function PublicPromotionBanner({ family = true, workshop = 
     <div className="public-promo-cards">
       {family && familyActive && <article><small>UNTUK PROMOTOR & PESERTA KELUARGA</small><h3>Family Test</h3><p>Setiap harga paket sudah mencakup peserta yang mendapat tes bonus.</p><ul>{settings.familySchemes.map(s=><li key={s.key}><b>{s.label}</b><span>{rupiah(familyTestPrice(s, settings.minimumPaidTestPrice))}</span></li>)}</ul><Link href="/tes-stifin#promo-family">Lihat skema & ajukan Family Test →</Link></article>}
       {workshop && workshopActive && <article><small>UNTUK CABANG</small><h3>Year-End Workshop</h3><ul>{workshopKeys.map(key => {
-        const offer = workshopOffer(promo, key)!;
+        const offer = workshopOffer(promo, key);
+            if (!offer) return null;
         return <li key={key}><b>{workshopLabels[key]}</b><span>{offer.compareAt !== null && <><s>{rupiah(offer.compareAt)}</s>{' '}</>}{rupiah(offer.price)}</span></li>;
       })}</ul><p className="promo-minimum">Harga khusus selama periode promo. Jadwal dan detail program dikonfirmasi kepada tim.</p><Link href="/jadi-promotor#year-end-workshop">Lihat harga workshop →</Link></article>}
     </div>
