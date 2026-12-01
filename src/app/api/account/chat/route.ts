@@ -1,4 +1,4 @@
-import { isSameOriginMutation } from '@/lib/admin-request';
+import { resolveAccountOrigin } from '@/lib/account-origin';
 import { getDashboardChatService } from '@/lib/dashboard-chat-store';
 import { chatBody,chatFailure,chatJson,chatPrincipal } from '@/lib/dashboard-chat-http';
 import { ChatError } from '@/lib/dashboard-chat-service';
@@ -11,7 +11,7 @@ export async function GET(request:Request){try{
  return chatJson({messages:await s.messages(p,u.searchParams.get('memberId')||p.userId,{after:u.searchParams.get('after')??undefined,before:u.searchParams.get('before')??undefined})});
 }catch(e){return chatFailure(e);}}
 export async function POST(request:Request){
- if(!isSameOriginMutation(request))return chatJson({message:'Origin permintaan tidak valid.'},403);
+ if(!(await resolveAccountOrigin(request)))return chatJson({message:'Origin permintaan tidak valid.'},403);
  try{
   const p=await chatPrincipal();
   if(!checkRateLimit(request,'dashboard-chat:'+p.userId,60,60000).allowed)return chatJson({message:'Terlalu banyak permintaan. Tunggu sebentar.'},429);

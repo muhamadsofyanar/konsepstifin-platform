@@ -1,12 +1,12 @@
+import { resolveAccountOrigin } from '@/lib/account-origin';
 import { VoucherError } from '@/lib/voucher-domain';
 import { getAccountPrincipal } from '@/lib/identity/server';
-import { isSameOriginMutation } from '@/lib/admin-request';
 export const voucherJson = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } });
 export async function voucherGuard(request: Request, write = false) {
   const principal = await getAccountPrincipal();
   if (!principal || !principal.active || !principal.sessionValid) return { response: voucherJson({ message: 'Silakan masuk.' }, 401) };
   if (!principal.roles.some(role => ['promoter', 'admin', 'super_admin'].includes(role))) return { response: voucherJson({ message: 'Akses promotor diperlukan.' }, 403) };
-  if (write && !isSameOriginMutation(request)) return { response: voucherJson({ message: 'Origin permintaan tidak valid.' }, 403) };
+  if (write && !(await resolveAccountOrigin(request))) return { response: voucherJson({ message: 'Origin permintaan tidak valid.' }, 403) };
   return { principal };
 }
 export function voucherFailure(error: unknown) {

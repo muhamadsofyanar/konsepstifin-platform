@@ -1,12 +1,12 @@
+import { resolveAccountOrigin } from '@/lib/account-origin';
 import { getIdentityStore } from '@/lib/identity/server';
 import { hashPassword } from '@/lib/identity/password';
-import { isSameOriginMutation } from '@/lib/admin-request';
 import { learningJson } from '@/lib/learning-http';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { cookies } from 'next/headers';
 import { REFERRAL_COOKIE } from '@/lib/referral-service';
 export async function POST(request: Request) {
- if(!isSameOriginMutation(request))return learningJson({message:'Permintaan ditolak.'},403);
+ if(!(await resolveAccountOrigin(request)))return learningJson({message:'Permintaan ditolak.'},403);
  if(!checkRateLimit(request,'member-register',5,3600000).allowed)return learningJson({message:'Terlalu banyak percobaan. Coba lagi nanti.'},429);
  try {
   const raw=await request.text();if(raw.length>4096)return learningJson({message:'Data pendaftaran terlalu besar.'},413);

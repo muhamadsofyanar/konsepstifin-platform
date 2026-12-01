@@ -1,10 +1,10 @@
-import { isSameOriginMutation } from '@/lib/admin-request';
+import { resolveAccountOrigin } from '@/lib/account-origin';
 import { readAdminJson } from '@/lib/admin-json';
 import { activatePromoter } from '@/lib/network-store';
 export const runtime = 'nodejs';
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
 export async function POST(request: Request) {
-  if (!isSameOriginMutation(request)) return reply({ message: 'Permintaan ditolak.' }, 403);
+  if (!(await resolveAccountOrigin(request))) return reply({ message: 'Permintaan ditolak.' }, 403);
   let data;
   try {
     data = await readAdminJson(request);

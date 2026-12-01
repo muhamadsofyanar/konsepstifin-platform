@@ -21,15 +21,15 @@ describe('alamat pribadi mitra',()=>{
     }
     expect(partnerShareUrl(origin,'www')).toBe(origin+'/r/www');
   });
-  it('meneruskan tujuan dan kanal melalui referral pusat',()=>{
+  it('meneruskan tujuan dan kanal melalui referral pusat',async()=>{
     vi.stubEnv('PARTNER_SUBDOMAIN_BASE',base);
     vi.stubEnv('PLATFORM_ORIGIN',origin);
     const root=partnerShareUrl(origin,'rina');
     expect(root).toBe('https://rina.'+base+'/');
     const request=(path:string)=>new NextRequest(root+path,{headers:{host:'rina.'+base}});
-    const result=proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
+    const result=await proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
     expect(result.status).toBe(302);
     expect(result.headers.get('location')).toBe(origin+'/r/rina?to=/jadi-promotor&utm_medium=whatsapp');
-    expect(proxy(request('akun')).status).toBe(404);
+    expect((await proxy(request('akun'))).status).toBe(404);
   });
 });

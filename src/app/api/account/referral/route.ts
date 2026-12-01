@@ -1,3 +1,4 @@
+import { resolveAccountOrigin } from '@/lib/account-origin';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { getReferralService } from '@/lib/referral-store';
 export const runtime='nodejs';
@@ -11,7 +12,7 @@ export async function GET() {
  catch{return json({message:'Tautan sementara tidak tersedia.'},503);}
 }
 export async function PATCH(request:Request) {
- if(!process.env.PLATFORM_ORIGIN||request.headers.get('origin')!==new URL(process.env.PLATFORM_ORIGIN).origin)return json({message:'Permintaan ditolak.'},403);
+ if(!(await resolveAccountOrigin(request)))return json({message:'Permintaan ditolak.'},403);
  try {
   const p=await account();if(!p)return json({message:'Akses promotor diperlukan.'},401);
   if(!request.headers.get('content-type')?.startsWith('application/json'))return json({message:'Data tidak valid.'},400);

@@ -1,6 +1,8 @@
 import {partnerRedirect} from './lib/partner-domain';
 import { NextResponse, type NextRequest } from 'next/server';
-export function proxy(request: NextRequest) {
+import { resolveAccountOrigin } from '@/lib/account-origin';
+
+export async function proxy(request: NextRequest) {
   const origin = process.env.PLATFORM_ORIGIN;
   if (origin && process.env.PARTNER_SUBDOMAIN_BASE) {
     const host = (request.headers.get('host') || '').toLowerCase().split(':')[0];
@@ -17,6 +19,9 @@ export function proxy(request: NextRequest) {
     const origin=process.env.PLATFORM_ORIGIN;
     let valid=false;
     try { valid=Boolean(origin && new URL(origin).origin===origin && request.headers.get('origin')===origin); } catch {}
+    if (request.nextUrl.pathname.startsWith('/api/account/')) {
+      valid = Boolean(await resolveAccountOrigin(request));
+    }
     if(!valid) return NextResponse.json({message:'Permintaan ditolak. Muat ulang halaman dari alamat resmi.'},{status:403,headers});
   }
   const response=NextResponse.next();for(const [key,value] of Object.entries(headers))response.headers.set(key,value);return response;
