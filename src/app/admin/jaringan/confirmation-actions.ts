@@ -27,11 +27,10 @@ export async function sendConfirmation(_previous: SendState, form: FormData): Pr
     if (!draft) return error('Hasil tes atau nomor klien tidak tersedia.');
     const sql = getDatabaseClient();
     const [session] = await sql`
-      SELECT opted_out_at, last_inbound_at >= now() - interval '24 hours' AS active
+      SELECT opted_out_at
       FROM whatsapp_inbound_sessions WHERE phone_e164 = ${draft.number}
     `;
     if (session?.opted_out_at) return error('Klien meminta penghentian pesan.');
-    if (!session?.active) return error('Klien perlu mengirim pesan dalam 24 jam terakhir.');
     const result = await sendStarSenderDeviceText(device, draft.number, draft.message);
     return result.success
       ? { status: 'success', message: 'Pesan diterima StarSender.' }

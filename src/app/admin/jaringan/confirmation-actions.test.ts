@@ -38,16 +38,14 @@ beforeEach(() => {
   vi.mocked(sendStarSenderDeviceText).mockResolvedValue({ success: true, status: 200, message: '', response: {}, messageId: 'test' });
 });
 
-it('uses the server-side report recipient and the selected sender key', async () => {
-  session.mockResolvedValue([{ active: true, opted_out_at: null }]);
+it('sends the first message to the report recipient using the selected sender key', async () => {
+  session.mockResolvedValue([]);
   expect(await submit()).toMatchObject({ status: 'success' });
   expect(sendStarSenderDeviceText).toHaveBeenCalledWith(device, '6281234000001', expect.stringContaining('Klien Uji'));
 });
 
-it('blocks a closed conversation and an opted-out client', async () => {
-  session.mockResolvedValueOnce([{ active: false, opted_out_at: null }])
-    .mockResolvedValueOnce([{ active: true, opted_out_at: new Date() }]);
-  expect((await submit()).message).toContain('24 jam');
+it('blocks a client who requested to stop receiving messages', async () => {
+  session.mockResolvedValueOnce([{ opted_out_at: new Date() }]);
   expect((await submit()).message).toContain('penghentian');
   expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
 });
