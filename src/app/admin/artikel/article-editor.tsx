@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { FormEvent, useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -447,11 +446,6 @@ export default function ArticleEditor({ databaseReady, aiReady, aiProvider, aiMo
     await loadEngagement();
   }
 
-  async function logout() {
-    await fetch('/api/admin/logout', { method: 'POST' });
-    router.replace('/admin/login');
-    router.refresh();
-  }
 
   function openEngagement() {
     setPanel('engagement');
@@ -459,8 +453,9 @@ export default function ArticleEditor({ databaseReady, aiReady, aiProvider, aiMo
   }
 
   return <div className="article-admin">
-    <header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Artikel & Edukasi</b></nav><div><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/admin/produk">Produk & Harga</Link><Link href="/admin/pustaka">Pustaka STIFIn</Link><Link href="/edukasi" target="_blank">Lihat edukasi ↗</Link><button onClick={logout}>Keluar</button></div></header>
+
     <main>
+      <div className="admin-page-actions"><Link href="/edukasi" target="_blank" rel="noreferrer">Lihat edukasi ↗</Link></div>
       <section className="article-admin-title"><div><span>DASHBOARD KONTEN</span><h1>{panel === 'articles' ? 'Kelola artikel edukasi' : 'Interaksi pembaca'}</h1><p>{panel === 'articles' ? 'Buat dengan AI, jadwalkan, tinjau, lalu terbitkan ke website.' : 'Pantau performa dan moderasi percakapan pembaca.'}</p></div><div className="article-admin-metrics">{panel === 'articles' ? <><span><small>Total</small><b>{articles.length}</b></span><span><small>Terbit</small><b>{publishedCount}</b></span><span><small>Review</small><b>{reviewCount}</b></span><span><small>Terjadwal</small><b>{scheduledCount}</b></span><span><small>Draf</small><b>{draftCount}</b></span><span><small>Arsip</small><b>{archivedCount}</b></span></> : <><span><small>Dilihat</small><b>{engagement.metrics.views}</b></span><span><small>Bermanfaat</small><b>{engagement.metrics.likes}</b></span><span><small>Perlu diperiksa</small><b>{engagement.metrics.pendingComments}</b></span></>}</div></section>
 
       {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> pada Environment Variables Coolify agar editor dan interaksi dapat disimpan.</p></section>}

@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
@@ -28,8 +27,9 @@ export default async function ContentIntelligencePage() {
   }).sort((left, right) => right.coverage.length - left.coverage.length || left.province.name.localeCompare(right.province.name, 'id'));
 
   return <div className="article-admin intelligence-admin">
-    <header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Content Intelligence</b></nav><div><Link href="/admin/artikel">Artikel & AI</Link><Link href="/admin/produk">Produk & Harga</Link><Link href="/admin/pustaka">Pustaka STIFIn</Link><Link href="/admin/promotor">Pemetaan Promotor</Link><Link href="/edukasi" target="_blank">Lihat edukasi ↗</Link></div></header>
+
     <main>
+      <div className="admin-page-actions"><Link href="/edukasi" target="_blank" rel="noreferrer">Lihat edukasi ↗</Link></div>
       <section className="intelligence-hero"><div><span>SEO · AEO · GEO READINESS</span><h1>Pusat kendali topical authority.</h1><p>Audit ini mengukur faktor yang dapat dikendalikan tim: intent, pilar–cluster, kedalaman, sumber, pengalaman nyata, reviewer, freshness, dan internal link. Nilai bukan jaminan ranking atau kutipan AI.</p><div><Link className="public-cta" href="/admin/artikel">Perbaiki artikel →</Link><a href="/sitemap-index.xml" target="_blank" rel="noreferrer">Periksa sitemap ↗</a></div></div><aside className="readiness-scores"><span><small>SEO</small><strong>{intelligence.metrics.averageSeo}</strong></span><span><small>AEO</small><strong>{intelligence.metrics.averageAeo}</strong></span><span><small>GEO</small><strong>{intelligence.metrics.averageGeo}</strong></span></aside></section>
 
       {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar dashboard dapat membaca dan mengaudit artikel.</p></section>}

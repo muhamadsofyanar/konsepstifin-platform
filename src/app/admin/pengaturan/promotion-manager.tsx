@@ -23,7 +23,7 @@ export default function PromotionManager({ initialSettings, isOwner }: { initial
     } catch (e) { setError(e instanceof Error ? e.message : 'Promo belum tersimpan.'); }
     finally { setBusy(false); }
   }
-  return <section className="portal-card" style={{ marginBottom: 20 }}>
+  return <section id="promo-pusat" className="portal-card" style={{ marginBottom: 20 }}>
     <div className="portal-heading"><div><span className="portal-eyebrow">PROGRAM DARI PUSAT</span><h2>Promo Family Test & Year-End Workshop</h2><p>Atur periode, skema promo keluarga, dan harga workshop. Tarif dasar per tes untuk skema tambahan tidak dapat diturunkan di bawah Rp500.000.</p></div><span className="portal-version">2026</span></div>
     {!isOwner && <p className="portal-error">Hanya pemilik platform yang dapat mengubah ketentuan promo pusat.</p>}
     <form className="portal-form" onSubmit={save}><fieldset disabled={busy || !isOwner}>

@@ -1,19 +1,102 @@
 'use client';
+
 import Link from 'next/link';
-import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-const contentPaths=['/admin/konten','/admin/artikel','/admin/pustaka','/admin/intelligence','/admin/produk'];
-const contentLinks=[['/admin/artikel','Artikel & AI'],['/admin/pustaka','Pustaka'],['/admin/intelligence','Pemeriksaan SEO'],['/admin/kelas?section=products','Semua produk']];
-export default function PortalNavigation({email,roles}:{email:string;roles:readonly string[]}){
- const path=usePathname(),router=useRouter();const [busy,setBusy]=useState(false),[error,setError]=useState('');
- if(path==='/admin/login'||!email)return null;
- const admin=roles.some(role=>role==='admin'||role==='super_admin');
- const promoterOnly=!admin&&roles.includes('promoter');
- if(!admin&&!promoterOnly)return null;
- const content=contentPaths.some(p=>path.startsWith(p));
- const people=path.startsWith('/admin/leads')||path.startsWith('/admin/promotor')||path.startsWith('/admin/jaringan');
- const links: ReadonlyArray<readonly [string,string,boolean]> = promoterOnly ? [['/akun/pesan','Pesan Admin',false],['/admin/whatsapp','WhatsApp Inbox',path.startsWith('/admin/whatsapp')]] : [['/admin','Ringkasan',path==='/admin'],['/admin/leads','Klien & Promotor',people],['/admin/pesanan','Pesanan & Pembayaran',path.startsWith('/admin/pesanan')||path.startsWith('/admin/voucher')],['/admin/pesan','Pesan Akun',path.startsWith('/admin/pesan')],['/admin/whatsapp','WhatsApp',path.startsWith('/admin/whatsapp')],['/admin/marketing','Marketing',path.startsWith('/admin/marketing')],['/admin/konten','Konten & Layanan',content],['/admin/kelas','Produk & Mitra',path.startsWith('/admin/kelas')],['/admin/pengaturan','Pengaturan',path.startsWith('/admin/pengaturan')]];
- async function logout(){setBusy(true);setError('');try{const response=await fetch('/api/admin/logout',{method:'POST'});if(!response.ok)throw new Error('Keluar belum berhasil. Coba lagi.');router.replace('/admin/login');router.refresh();}catch(err){setError(err instanceof Error?err.message:'Keluar gagal.');}finally{setBusy(false);}}
- return <div className="portal-bar"><nav className="crm-portal-nav" aria-label="Menu admin"><Link href={promoterOnly?'/admin/whatsapp':'/admin'} className="portal-brand">Konsep<span>STIFIn</span><small>{promoterOnly?'RUANG PROMOTOR':'RUANG ADMIN'}</small></Link><div className="portal-links">{links.map(([href,label,active])=><Link key={href} href={href} aria-current={active?'page':undefined}>{label}{(href==='/admin/pesan'||href==='/akun/pesan')&&<ChatUnreadBadge/>}</Link>)}</div><div className="portal-account"><span title={email}>{email}</span><button onClick={logout} disabled={busy}>{busy?'Keluar…':'Keluar'}</button></div></nav>{!promoterOnly&&(path.startsWith('/admin/pesanan')||path.startsWith('/admin/voucher'))&&<nav className="portal-subnav" aria-label="Menu pesanan"><Link href="/admin/pesanan" aria-current={path.startsWith('/admin/pesanan')?'page':undefined}>Pesanan &amp; Pembayaran</Link><Link href="/admin/voucher" aria-current={path.startsWith('/admin/voucher')?'page':undefined}>Voucher Mitra</Link></nav>}{!promoterOnly&&content&&<nav className="portal-subnav" aria-label="Menu konten">{contentLinks.map(([href,label])=><Link href={href} key={href} aria-current={path.startsWith(href)?'page':undefined}>{label}</Link>)}</nav>}{!promoterOnly&&people&&<nav className="portal-subnav" aria-label="Menu klien dan promotor"><Link href="/admin/leads" aria-current={path.startsWith('/admin/leads')?'page':undefined}>CRM Jaringan</Link><Link href="/admin/jaringan" aria-current={path.startsWith('/admin/jaringan')?'page':undefined}>Promotor Cabang</Link><Link href="/admin/promotor" aria-current={path.startsWith('/admin/promotor')?'page':undefined}>Direktori Nasional</Link></nav>}{error&&<p className="portal-error" role="alert">{error}</p>}</div>;
+import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
+
+type MenuItem = { href: string; label: string; unread?: boolean };
+type MenuGroup = MenuItem & { items?: MenuItem[] };
+
+const groups: MenuGroup[] = [
+  { href: '/admin', label: 'Ringkasan' },
+  { href: '/admin/leads', label: 'Klien & Promotor', items: [
+    { href: '/admin/leads', label: 'CRM Jaringan' },
+    { href: '/admin/jaringan', label: 'Promotor Cabang' },
+    { href: '/admin/promotor', label: 'Direktori Nasional' },
+    { href: '/admin/promotor/cabang', label: 'Daftar Cabang' },
+  ] },
+  { href: '/admin/pesanan', label: 'Pesanan & Pembayaran', items: [
+    { href: '/admin/pesanan', label: 'Pesanan' },
+    { href: '/admin/voucher', label: 'Voucher Mitra' },
+  ] },
+  { href: '/admin/pesan', label: 'Komunikasi', unread: true, items: [
+    { href: '/admin/pesan', label: 'Pesan Akun' },
+    { href: '/admin/whatsapp', label: 'WhatsApp' },
+    { href: '/admin/marketing', label: 'Kampanye' },
+  ] },
+  { href: '/admin/konten', label: 'Konten', items: [
+    { href: '/admin/konten', label: 'Ringkasan Konten' },
+    { href: '/admin/artikel', label: 'Artikel & AI' },
+    { href: '/admin/pustaka', label: 'Pustaka' },
+    { href: '/admin/intelligence', label: 'Pemeriksaan SEO' },
+    { href: '/admin/produk', label: 'Layanan & Harga' },
+  ] },
+  { href: '/admin/kelas', label: 'Produk & Mitra' },
+  { href: '/admin/pengaturan', label: 'Pengaturan' },
+];
+
+const promoterGroups: MenuGroup[] = [
+  { href: '/akun/pesan', label: 'Pesan Admin', unread: true },
+  { href: '/admin/whatsapp', label: 'WhatsApp Inbox' },
+];
+
+const match = (path: string, href: string) => path === href || (href !== '/admin' && path.startsWith(href + '/'));
+
+export default function PortalNavigation({ email, roles }: { email: string; roles: readonly string[] }) {
+  const path = usePathname();
+  const router = useRouter();
+  const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const admin = roles.some(role => role === 'admin' || role === 'super_admin');
+  const promoterOnly = !admin && roles.includes('promoter');
+  if (path === '/admin/login' || !email || (!admin && !promoterOnly)) return null;
+
+  const menu = promoterOnly ? promoterGroups : groups;
+  const current = menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
+  const currentItem = current?.items?.filter(item => match(path, item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const expanded = openedPath === path;
+  const closeMenu = () => setOpenedPath(null);
+
+  async function logout() {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/admin/logout', { method: 'POST' });
+      if (!response.ok) throw new Error('Keluar belum berhasil. Coba lagi.');
+      closeMenu();
+      router.replace('/admin/login');
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Keluar gagal.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <header className="portal-bar">
+    <div className="crm-portal-nav">
+      <Link href={promoterOnly ? '/admin/whatsapp' : '/admin'} onClick={closeMenu} className="portal-brand">
+        Konsep<span>STIFIn</span><small>{promoterOnly ? 'RUANG PROMOTOR' : 'RUANG ADMIN'}</small>
+      </Link>
+      <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
+        onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
+      <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu admin">
+        {menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
+          aria-current={current === item ? (currentItem && currentItem.href !== item.href ? 'true' : 'page') : undefined}>
+          {item.label}{item.unread && <ChatUnreadBadge />}
+        </Link>)}
+      </nav>
+      <div className="portal-account"><span title={email}>{email}</span>
+        <button type="button" onClick={logout} disabled={busy}>{busy ? 'Keluar…' : 'Keluar'}</button>
+      </div>
+    </div>
+    {current?.items && <nav className="portal-subnav" aria-label={`Menu ${current.label}`}>
+      {current.items.map(item => <Link href={item.href} key={item.href} onClick={closeMenu}
+        aria-current={currentItem === item ? 'page' : undefined}>{item.label}</Link>)}
+    </nav>}
+    {error && <p className="portal-error" role="alert">{error}</p>}
+  </header>;
 }

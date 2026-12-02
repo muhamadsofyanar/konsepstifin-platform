@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { FormEvent, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -31,9 +30,9 @@ export default function ProductManager({ databaseReady, initialProducts, initial
     } catch(e) { setError(e instanceof Error ? e.message : 'Produk gagal disimpan. Coba kembali.'); }
     finally { setSaving(false); }
   }
-  async function logout() { await fetch('/api/admin/logout', { method: 'POST' }); router.replace('/admin/login'); router.refresh(); }
 
-  return <div className="article-admin product-admin"><header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Produk & Harga</b></nav><div><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/admin/artikel">Artikel</Link><Link href="/admin/pustaka">Pustaka</Link><Link href="/" target="_blank">Lihat website ↗</Link><button onClick={logout}>Keluar</button></div></header><main>
+  return <div className="article-admin product-admin"><main>
+      <div className="admin-page-actions"><Link href="/" target="_blank" rel="noreferrer">Lihat website ↗</Link></div>
     <p className="admin-success"><Link href="/admin/kelas?section=products">Buka semua produk, atur komisi affiliate, dan kelola ebook →</Link></p><section className="article-admin-title"><div><span>PUSAT PRODUK</span><h1>Kelola layanan dan harga</h1><p>Satu perubahan di sini digunakan oleh homepage dan landing page terkait.</p></div><div className="article-admin-metrics"><span><small>Total produk</small><b>{products.length}</b></span><span><small>Aktif</small><b>{products.filter((item) => item.active).length}</b></span></div></section>
     {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan DATABASE_URL agar pengaturan dapat disimpan.</p></section>}
     <div className="product-admin-tabs">{(Object.keys(groupLabels) as ProductGroup[]).map((key) => <button key={key} className={group === key ? 'active' : ''} onClick={() => selectGroup(key)}>{groupLabels[key]}</button>)}</div>

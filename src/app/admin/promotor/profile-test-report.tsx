@@ -41,7 +41,7 @@ export default async function ProfileTestReport({ path, branch, promoter, params
 
   return <section className="network-card" id="hasil-tes">
     <h2>Hasil tes STIFIn</h2>
-    <form action={`${path}#hasil-tes`}>
+    <form className="admin-report-filters" action={`${path}#hasil-tes`}>
       <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
       <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
       <button type="submit">Tampilkan</button>

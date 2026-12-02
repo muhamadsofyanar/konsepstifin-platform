@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
@@ -83,19 +82,16 @@ export default async function PromoterMappingPage({
     : '';
 
   return <div className="article-admin promoter-admin">
-    <header className="article-admin-header">
-      <Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link>
-      <nav><span>Portal Tim</span><b>Pemetaan Promotor</b></nav>
-      <div><Link prefetch={false} href="/admin/promotor/cabang">Daftar cabang resmi</Link><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
-    </header>
+
     <main>
+      <div className="admin-page-actions"><Link href="/promotor" target="_blank" rel="noreferrer">Lihat direktori publik ↗</Link></div>
       <section className="article-admin-title promoter-admin-title">
-        <div><span>JARINGAN NASIONAL</span><h1>Kelola promotor tanpa memuat seluruh katalog</h1><p>Cari, petakan, impor, dan ekspor data melalui halaman maksimal 100 baris.</p></div>
+        <div><span>JARINGAN NASIONAL</span><h1>Direktori Nasional</h1><p>Cari promotor, cek hasil tes, dan kelola pemetaan wilayah.</p></div>
         <div className="article-admin-metrics">
           <span><small>Dipetakan</small><b>{status.mapped.toLocaleString('id-ID')}</b></span>
           <span><small>Otomatis</small><b>{status.automatic.toLocaleString('id-ID')}</b></span>
-          <span><small>Unresolved</small><b>{status.unresolved.toLocaleString('id-ID')}</b></span>
-          <span><small>Hasil</small><b>{page.total.toLocaleString('id-ID')}</b></span>
+          <span><small>Belum dipetakan</small><b>{status.unresolved.toLocaleString('id-ID')}</b></span>
+          <span><small>Total promotor</small><b>{page.total.toLocaleString('id-ID')}</b></span>
         </div>
       </section>
       {!databaseConfigured() ? <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar mapping dan override cakupan dapat disimpan.</p></section> : null}

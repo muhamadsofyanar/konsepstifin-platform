@@ -33,6 +33,8 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
   const [templateCategory, setTemplateCategory] = useState('umum');
   const [templateBody, setTemplateBody] = useState('');
   const [selectedId, setSelectedId] = useState('');
+  const [mobileThread, setMobileThread] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [conversationDetail, setConversationDetail] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [search, setSearch] = useState('');
@@ -203,13 +205,13 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
     {notice && <p className="portal-success" role="status">{notice}</p>}
     {isAdmin && <div className="wa-tabs" role="tablist" aria-label="Modul WhatsApp"><button type="button" role="tab" aria-selected={tab==='inbox'} className={tab==='inbox'?'active':''} onClick={()=>setTab('inbox')}>Inbox</button><button type="button" role="tab" aria-selected={tab==='automation'} className={tab==='automation'?'active':''} onClick={()=>setTab('automation')}>Chatbot &amp; Automasi</button><button type="button" role="tab" aria-selected={tab==='groups'} className={tab==='groups'?'active':''} onClick={()=>setTab('groups')}>Grup &amp; Broadcast</button><button type="button" role="tab" aria-selected={tab==='content'} className={tab==='content'?'active':''} onClick={()=>setTab('content')}>Bank konten</button><Link href="/admin/marketing">Broadcast &amp; persetujuan ↗</Link></div>}
 
-    {tab === 'inbox' && <><div className="wa-summary-grid"><div><small>Total percakapan</small><strong>{summary.total}</strong></div><div><small>Belum dibaca</small><strong>{summary.unread}</strong></div><div><small>Menunggu petugas</small><strong>{summary.waiting}</strong></div><div><small>Bot menangani</small><strong>{summary.bot_active}</strong></div></div><section className="wa-inbox-shell">
+    {tab === 'inbox' && <><div className="wa-summary-grid"><div><small>Total percakapan</small><strong>{summary.total}</strong></div><div><small>Belum dibaca</small><strong>{summary.unread}</strong></div><div><small>Menunggu petugas</small><strong>{summary.waiting}</strong></div><div><small>Bot menangani</small><strong>{summary.bot_active}</strong></div></div><section className={`wa-inbox-shell${mobileThread && selectedId ? ' wa-thread-open' : ''}${showProfile && selected ? ' wa-profile-open' : ''}`}>
       <aside className="wa-conversation-list">
         <div className="wa-list-heading"><div><span className="portal-eyebrow">PESAN MASUK</span><h2>Percakapan</h2></div><span className="wa-count">{conversations.length}</span></div>
         <input className="wa-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari nama, nomor, wilayah…" aria-label="Cari percakapan" />
         <div className="wa-filter-row">{[['all','Semua'],['open','Aktif'],['waiting','Menunggu'],['closed','Selesai']].map(([value,label])=><button type="button" key={value} className={filter===value?'selected':''} onClick={()=>setFilter(value)}>{label}</button>)}</div>
         <div className="wa-conversation-scroll">
-          {conversations.map(item=><button type="button" key={item.id} className={`wa-conversation-item ${selectedId===item.id?'selected':''}`} disabled={uploading||busy==='send'} onClick={()=>{setSelectedId(item.id);setDraft('');setMediaUrl('');}}>
+          {conversations.map(item=><button type="button" key={item.id} className={`wa-conversation-item ${selectedId===item.id?'selected':''}`} disabled={uploading||busy==='send'} onClick={()=>{setSelectedId(item.id);setMobileThread(true);setShowProfile(false);setDraft('');setMediaUrl('');}}>
             <span className="wa-avatar">{(item.lead_name || item.display_name || item.phone_e164).slice(0,1).toUpperCase()}</span>
             <span className="wa-contact-copy"><strong>{item.lead_name || item.display_name || item.phone_e164}</strong><small>{item.last_message_text || 'Belum ada pesan'}</small><small>{item.lead_city || item.phone_e164}</small></span>
             <span className="wa-contact-meta"><small>{time(item.last_message_at)}</small>{item.unread_count>0&&<b>{item.unread_count}</b>}</span>
@@ -223,6 +225,11 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
       </aside>
 
       <section className="wa-chat-panel">
+        <div className="wa-compact-actions">
+          <button type="button" className="wa-back-button" onClick={() => { setMobileThread(false); setShowProfile(false); }}>← Percakapan</button>
+          {selected && <button type="button" aria-expanded={showProfile} aria-controls="wa-customer-profile"
+            onClick={() => setShowProfile(value => !value)}>{showProfile ? 'Tutup profil' : 'Profil pelanggan'}</button>}
+        </div>
         {selected ? <>
           <header className="wa-chat-header"><div className="wa-chat-person"><span className="wa-avatar large">{(selected.lead_name || selected.display_name || selected.phone_e164).slice(0,1).toUpperCase()}</span><div><strong>{selected.lead_name || selected.display_name || selected.phone_e164}</strong><small>{selected.phone_e164} · {selected.lead_city || 'Wilayah belum tercatat'}</small></div></div><div className="wa-chat-actions"><span className={`wa-mode ${selected.bot_mode==='bot'?'bot':'human'}`}>{selected.bot_mode==='bot'?'Bot aktif':'Petugas'}</span><button type="button" disabled={busy==='mode'} onClick={()=>void setMode(selected.bot_mode==='bot'?'human':'bot')}>{selected.bot_mode==='bot'?'Ambil alih':'Aktifkan bot'}</button><button type="button" disabled={busy==='mode'} onClick={()=>void setMode('closed')}>Selesaikan</button></div></header>
           <div className="wa-chat-context"><span>{selected.lead_service || 'Layanan belum dipilih'}</span><span>Referensi: {selected.lead_id ? `KSF-${selected.lead_id}` : 'Belum terhubung'}</span><span>Status: {selected.lead_status || selected.status}</span></div>
@@ -231,10 +238,10 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
             {!messages.length&&<div className="wa-empty"><span>Belum ada riwayat pesan</span><small>Pesan masuk dan keluar akan disimpan di percakapan ini.</small></div>}
           </div>
           <form className="wa-composer" onSubmit={sendMessage}><div className="wa-composer-tools"><select aria-label="Pilih balasan cepat" defaultValue="" onChange={e=>{const item=replyOptions.find(reply=>String(reply.id)===e.target.value);if(item){setMediaUrl('media_url' in item ? String(item.media_url || '') : '');const name=selected?.lead_name||selected?.display_name||'Bapak/Ibu';setDraft(item.body.replace(/\{\{\s*nama\s*\}\}/gi,name).replace(/\{\{\s*kota\s*\}\}/gi,selected?.lead_city||'wilayah Anda').replace(/\{\{\s*referensi\s*\}\}/gi,selected?.lead_id?`KSF-${selected.lead_id}`:'belum tersedia'));}e.currentTarget.value='';}}><option value="">Balasan cepat…</option>{replyOptions.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select><small>Balasan manual akan mengambil alih chatbot.</small></div><AttachmentInput value={mediaUrl} onChange={setMediaUrl} onBusyChange={setUploading}/><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} rows={2} placeholder="Tulis balasan kepada pelanggan…" aria-label="Tulis pesan" /><div><small>Balasan hanya dapat dikirim dalam jendela 24 jam sejak pesan pelanggan terakhir.</small><button className="portal-primary" type="submit" disabled={uploading||busy==='send'||(!draft.trim()&&!mediaUrl)}>{busy==='send'?'Memasukkan…':'Kirim pesan'}</button></div></form>
-        </> : <div className="wa-empty wa-empty-main"><span>Pilih percakapan</span><small>Pilih pelanggan di sisi kiri untuk membaca riwayat dan membalas pesan.</small></div>}
+        </> : <div className="wa-empty wa-empty-main"><span>Pilih percakapan</span><small>Pilih pelanggan untuk membaca riwayat dan membalas pesan.</small></div>}
       </section>
 
-      <aside className="wa-profile-panel">
+      <aside id="wa-customer-profile" className="wa-profile-panel">
         {selected ? <><span className="portal-eyebrow">PROFIL PELANGGAN</span><h3>{selected.lead_name || selected.display_name || 'Kontak WhatsApp'}</h3><dl><dt>Nomor WhatsApp</dt><dd>{selected.phone_e164}</dd><dt>Domisili</dt><dd>{selected.lead_city || 'Belum tercatat'}</dd><dt>Layanan</dt><dd>{selected.lead_service || 'Belum dipilih'}</dd><dt>Status lead</dt><dd>{selected.lead_status || 'Belum terhubung'}</dd><dt>Penanggung jawab</dt><dd>{selected.assigned_promoter_code || 'Belum ditugaskan'}</dd><dt>Izin promosi WhatsApp</dt><dd>{selected.whatsapp_marketing_consent===true?'Disetujui':'Belum disetujui'}</dd><dt>Referensi</dt><dd>{selected.lead_id ? `KSF-${selected.lead_id}` : 'Belum ada'}</dd><dt>Pesan terakhir</dt><dd>{dateTime(selected.last_message_at)}</dd></dl><div className="wa-profile-actions">{isAdmin&&selected.lead_id&&<Link href="/admin/leads">Buka data lead ↗</Link>}<a href={`https://wa.me/${selected.phone_e164}`} target="_blank" rel="noreferrer">Buka WhatsApp Web ↗</a></div></> : <div className="wa-empty"><span>Informasi pelanggan</span><small>Profil dan data lead akan tampil setelah percakapan dipilih.</small></div>}
       </aside>
     </section></>}

@@ -158,9 +158,10 @@ export default function PromoterManager({
   const source = status.source;
 
   return <div className="promoter-admin-workspace">
-    <section className="promoter-source-status" aria-label="Status upstream promotor">
-      <header><div><span>STATUS UPSTREAM</span><h2>{source.source === 'none' ? 'Sumber belum tersedia' : `Mode ${source.mode}`}</h2></div><b className={source.stale ? 'stale' : 'fresh'}>{source.stale ? 'STALE FALLBACK' : 'FRESH'}</b></header>
+    <details className="promoter-source-status">
+      <summary>Status sumber data · {source.source === 'none' ? 'Belum tersedia' : source.stale ? 'Data cadangan' : 'Tersedia'}</summary>
       <dl>
+        <div><dt>Mode sumber</dt><dd>{source.mode}</dd></div>
         <div><dt>HTTP terakhir</dt><dd>{source.lastHttpStatus ?? '—'}</dd></div>
         <div><dt>Baris mentah</dt><dd>{source.rawRows.toLocaleString('id-ID')}</dd></div>
         <div><dt>Baris aman</dt><dd>{source.safeRows.toLocaleString('id-ID')}</dd></div>
@@ -171,7 +172,7 @@ export default function PromoterManager({
         <div><dt>Kategori error</dt><dd>{source.errorCategory || '—'}</dd></div>
       </dl>
       {source.message ? <p>{source.message}</p> : null}
-    </section>
+    </details>
 
     <section className="promoter-admin-toolbar">
       <form onSubmit={applyFilters}>

@@ -117,6 +117,12 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
   function selectGroup(group: CrmGroup) {
     ++detailSequence.current; selectedRef.current = null; setPage(1); setActiveGroup(group); setFilters(emptyFilters); setSelectedId(null); setDraft(null);
   }
+  useEffect(() => {
+    if (selectedId && window.matchMedia?.('(max-width: 760px)').matches) {
+      document.getElementById('admin-lead-detail')?.scrollIntoView();
+    }
+  }, [selectedId]);
+
   async function openLead(lead: StoredLead) {
     const sequence = ++detailSequence.current; selectedRef.current = lead.id;
     setSelectedId(lead.id); setDraft({ ...lead }); setError('');
@@ -168,7 +174,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
 
 
   return <main className="lead-admin">
-    <header><div><span>PORTAL TIM · CRM</span><h1>Klien & Promotor</h1><p>Kelola relasi, tindak lanjut, dan perkembangan jaringan dalam satu dashboard.</p></div><nav><a href="/admin/promotor">Direktori nasional</a><a href="/admin/artikel">Artikel & AI</a><Link href="/admin/pesanan">Pesanan & Pembayaran</Link></nav></header>
+    <header><div><span>PORTAL TIM · CRM</span><h1>Klien & Promotor</h1><p>Kelola relasi, tindak lanjut, dan perkembangan jaringan dalam satu dashboard.</p></div></header>
     {!databaseReady && <p className="interest-error">DATABASE_URL belum dikonfigurasi.</p>}
     {error && <p className="interest-error" role="alert">{error}</p>}
 
@@ -197,7 +203,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
       <button type="button" onClick={() => {setFilters(emptyFilters);setPage(1);}}>Reset filter</button>
     </section>
 
-    <nav aria-label="Halaman lead"><button disabled={loading || page<=1} onClick={()=>setPage(value=>value-1)}>Sebelumnya</button><span> Halaman {page} · {result.total} data </span><button disabled={loading || page*result.pageSize>=result.total} onClick={()=>setPage(value=>value+1)}>Berikutnya</button>{loading && <span role="status">Memuat daftar…</span>}</nav>
+    <nav className="lead-pagination" aria-label="Halaman lead"><button disabled={loading || page<=1} onClick={()=>setPage(value=>value-1)}>Sebelumnya</button><span> Halaman {page} · {result.total} data </span><button disabled={loading || page*result.pageSize>=result.total} onClick={()=>setPage(value=>value+1)}>Berikutnya</button>{loading && <span role="status">Memuat daftar…</span>}</nav>
     <div className={`lead-workspace ${draft ? 'has-detail' : ''}`}>
       <section className="lead-table" aria-label={`Daftar ${activeType === 'test_service' ? 'lead tes' : 'calon promotor'}`}>
         <div className="lead-row lead-head"><span>Lead</span><span>Wilayah dan layanan</span><span>Masuk</span><span>Status</span></div>
@@ -205,7 +211,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
         {!shown.length && <p className="lead-empty">Belum ada lead pada filter ini.</p>}
       </section>
 
-      {draft && <aside className="lead-detail" aria-label={`Detail Ref. KSF-${draft.id}`}>
+      {draft && <aside className="lead-detail" id="admin-lead-detail" aria-label={`Detail Ref. KSF-${draft.id}`}>
         <div className="lead-detail-head"><div><small>Ref. KSF-{draft.id}</small><h2>{draft.name}</h2><p>{draft.phone}{draft.email ? ` · ${draft.email}` : ''}</p></div><button type="button" aria-label="Tutup detail" onClick={() => { ++detailSequence.current; selectedRef.current=null; setSelectedId(null); setDraft(null); }}>×</button></div>
         <section className="lead-detail-section"><h3>Pipeline dan penanggung jawab</h3>
           <label>Nama lengkap<input value={draft.name} onChange={event => updateDraft('name', event.target.value)} /></label>

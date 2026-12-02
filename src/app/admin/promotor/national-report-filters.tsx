@@ -40,7 +40,7 @@ export default function NationalReportFilters(props: Props) {
     }
   }
 
-  return <form action="/admin/promotor#hasil-tes-nasional">
+  return <form className="admin-report-filters" action="/admin/promotor#hasil-tes-nasional">
     <label>Cabang <select name="laporanCabang" value={branch} required
       onChange={event => void chooseBranch(event.target.value)}>
       <option value="">Pilih cabang</option>
@@ -54,7 +54,7 @@ export default function NationalReportFilters(props: Props) {
     <label>Tanggal mulai <input type="date" name="mulai" defaultValue={props.start} required /></label>{' '}
     <label>Tanggal akhir <input type="date" name="akhir" defaultValue={props.end} required /></label>{' '}
     <button type="submit" disabled={!branch || loading}>Tampilkan</button>
-    {branch && <p>
+    {branch && <p className="admin-report-links">
       <a href={`/admin/promotor/cabang/${encodeURIComponent(branch)}`}>Buka profil cabang</a>
       {promoter && <>{' · '}<a href={`/admin/promotor/profil/${encodeURIComponent(promoter)}`}>Buka profil promotor</a></>}
     </p>}

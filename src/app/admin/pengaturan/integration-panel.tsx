@@ -53,7 +53,7 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
     try { const response = await fetch('/api/admin/integrations/moota/events/reconcile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: event.event_id, orderId }) }); const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Rekonsiliasi gagal.'); setMessage(data.message || 'Rekonsiliasi berhasil.'); await loadUnmatched(); }
     catch (e) { setError(e instanceof Error ? e.message : 'Rekonsiliasi gagal.'); }
   }
-  return <section className="portal-card" style={{ marginBottom: 20 }}>
+  return <section id="integrasi" className="portal-card" style={{ marginBottom: 20 }}>
     <h2>Integrasi eksternal</h2>
     <p>API key dan secret dapat diubah dari halaman ini tanpa redeploy. Nilai rahasia tidak pernah ditampilkan kembali setelah disimpan. Kosongkan kolom secret untuk mempertahankan nilai lama.</p>
     {!isOwner && <p className="portal-error">Hanya akun pemilik platform yang dapat mengubah kredensial integrasi.</p>}
