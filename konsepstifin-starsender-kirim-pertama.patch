@@ -1,0 +1,42 @@
+diff --git a/src/app/admin/jaringan/confirmation-actions.test.ts b/src/app/admin/jaringan/confirmation-actions.test.ts
+index 4830c50..30fdcf2 100644
+--- a/src/app/admin/jaringan/confirmation-actions.test.ts
++++ b/src/app/admin/jaringan/confirmation-actions.test.ts
+@@ -38,16 +38,14 @@ beforeEach(() => {
+   vi.mocked(sendStarSenderDeviceText).mockResolvedValue({ success: true, status: 200, message: '', response: {}, messageId: 'test' });
+ });
+ 
+-it('uses the server-side report recipient and the selected sender key', async () => {
+-  session.mockResolvedValue([{ active: true, opted_out_at: null }]);
++it('sends the first message to the report recipient using the selected sender key', async () => {
++  session.mockResolvedValue([]);
+   expect(await submit()).toMatchObject({ status: 'success' });
+   expect(sendStarSenderDeviceText).toHaveBeenCalledWith(device, '6281234000001', expect.stringContaining('Klien Uji'));
+ });
+ 
+-it('blocks a closed conversation and an opted-out client', async () => {
+-  session.mockResolvedValueOnce([{ active: false, opted_out_at: null }])
+-    .mockResolvedValueOnce([{ active: true, opted_out_at: new Date() }]);
+-  expect((await submit()).message).toContain('24 jam');
++it('blocks a client who requested to stop receiving messages', async () => {
++  session.mockResolvedValueOnce([{ opted_out_at: new Date() }]);
+   expect((await submit()).message).toContain('penghentian');
+   expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
+ });
+diff --git a/src/app/admin/jaringan/confirmation-actions.ts b/src/app/admin/jaringan/confirmation-actions.ts
+index 7ba204a..b7744e8 100644
+--- a/src/app/admin/jaringan/confirmation-actions.ts
++++ b/src/app/admin/jaringan/confirmation-actions.ts
+@@ -27,11 +27,10 @@ export async function sendConfirmation(_previous: SendState, form: FormData): Pr
+     if (!draft) return error('Hasil tes atau nomor klien tidak tersedia.');
+     const sql = getDatabaseClient();
+     const [session] = await sql`
+-      SELECT opted_out_at, last_inbound_at >= now() - interval '24 hours' AS active
++      SELECT opted_out_at
+       FROM whatsapp_inbound_sessions WHERE phone_e164 = ${draft.number}
+     `;
+     if (session?.opted_out_at) return error('Klien meminta penghentian pesan.');
+-    if (!session?.active) return error('Klien perlu mengirim pesan dalam 24 jam terakhir.');
+     const result = await sendStarSenderDeviceText(device, draft.number, draft.message);
+     return result.success
+       ? { status: 'success', message: 'Pesan diterima StarSender.' }
