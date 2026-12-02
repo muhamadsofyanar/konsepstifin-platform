@@ -51,8 +51,12 @@ it('shows report results and branch contacts only after admin authentication', a
   expect(whatsapp).toBeDefined();
   const link = new URL(whatsapp!);
   expect(link.pathname).toBe('/6281234000001');
-  expect(link.searchParams.get('text')).toContain('Nama untuk sertifikat: Peserta Uji');
-  expect(link.searchParams.get('text')).not.toContain('peserta@example.test');
+  const message = link.searchParams.get('text');
+  for (const line of [
+   '*Nama lengkap:* Peserta Uji', '*Tanggal lahir:* 3 Januari 2000', '*Email:* peserta@example.test',
+   '*Nomor HP:* 081234000001', '*Domisili (kota/kabupaten):* Belum tercatat',
+   '*Tanggal tes:* 6 November 2026', '*Sudah benar*',
+  ]) expect(message).toContain(line);
   expect(html).toContain('/certificate/BKS-HRA-40-2611-9999');
  } finally {
   vi.unstubAllEnvs();
