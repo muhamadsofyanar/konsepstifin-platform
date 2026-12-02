@@ -1,3 +1,4 @@
+import './reading.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -31,6 +32,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: article.excerpt,
     },
   };
+}
+
+// Authors can place a bibliographic link on its own paragraph in the existing editor.
+function ArticleParagraph({ text }: { text: string }) {
+  const link = /^\[([^\]]+)\]\((https:\/\/[^\s]+|\/edukasi\/[a-z0-9-]+)\)$/.exec(text);
+  return <p>{link ? <a href={link[2]}>{link[1]}</a> : text}</p>;
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -82,19 +89,30 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return <main id="main-content" className="article-main">
     <JsonLd data={articleSchema} />
-    <section className="article-heading"><Link href="/edukasi">← Kembali ke pusat edukasi</Link><div><span>{article.category}</span><span>{article.readTime}</span><time dateTime={article.publishedAt}>{article.publishedLabel}</time></div><h1>{article.title}</h1><p>{article.excerpt}</p></section>
-    <div className={`article-hero-cover article-cover ${article.tone}`}><span>{article.category}</span><b>WAWASAN<br/>UNTUK<br/>BERTUMBUH</b><small>KONSEP STIFIn · EDUKASI</small></div>
-    <div className="article-layout">
-      <article className="article-body">
-        {blocks.map((block) => <section key={block.heading}><h2>{block.heading}</h2>{block.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{block.bullets && <ul>{block.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}</section>)}
+    <header className="article-heading reading-heading">
+      <Link href="/edukasi">← Pusat edukasi</Link>
+      <div className="reading-meta"><span>{article.category}</span><span>{article.readTime}</span><time dateTime={article.publishedAt}>{article.publishedLabel}</time></div>
+      <section className="reading-cover"><h1>{article.title}</h1><p>{article.excerpt}</p></section>
+    </header>
+    <div className="article-layout reading-layout">
+      <nav className="reading-nav" aria-label="Daftar isi artikel"><strong>Dalam artikel ini</strong>
+        {blocks.map((block, index) => <a key={index} href={`#bagian-${index + 1}`}>{block.heading}</a>)}
+        <Link href="/edukasi/riset/pustaka">Pustaka penelitian ↗</Link>
+      </nav>
+      <article className="article-body reading-body">
+        {blocks.map((block, index) => <section key={index} id={`bagian-${index + 1}`}>
+          <h2>{block.heading}</h2>
+          {block.paragraphs.map((paragraph, n) => <ArticleParagraph key={n} text={paragraph} />)}
+          {block.bullets && <ul>{block.bullets.map((bullet, n) => <li key={n}>{bullet}</li>)}</ul>}
+        </section>)}
         {article.experienceEvidence && <aside className="article-experience-evidence"><span>BUKTI & KONTEKS PENGALAMAN</span><p>{article.experienceEvidence}</p></aside>}
         <aside className="article-takeaway"><span>INTI ARTIKEL</span><p>{article.takeaway}</p></aside>
-        {(article.reviewerName || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Ditulis dengan jejak sumber dan tinjauan manusia.</h2></header>{article.reviewerName && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
+        {(article.reviewerName || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Sumber dan informasi peninjauan</h2></header>{article.reviewerName && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
         {article.contentType !== 'education' && article.productName && article.productUrl && <ArticleProductCta slug={article.slug} contentType={article.contentType} productName={article.productName} productUrl={article.productUrl} ctaLabel={article.ctaLabel} />}
         <div className="article-disclaimer"><b>Catatan edukasi</b><p>Artikel ini bersifat umum dan tidak dimaksudkan sebagai diagnosis atau pengganti layanan medis, psikologis, pendidikan, maupun profesional lainnya.</p></div>
+        <Link href="/tes-stifin#layanan">Bandingkan layanan tes →</Link>
         <ArticleEngagement slug={article.slug} title={article.title} />
       </article>
-      <aside className="article-side"><div><span>TENTANG EDUKASI</span><p>Kami menyajikan materi sebagai bahan refleksi dan percakapan yang perlu disesuaikan dengan konteks pembaca.</p></div><Link className="public-cta" href="/tes-stifin#layanan">Bandingkan layanan tes →</Link></aside>
     </div>
 
     <section className="related-articles"><div className="education-section-head"><div><span>BACA SELANJUTNYA</span><h2>Artikel terkait.</h2></div><Link href="/edukasi">Lihat semua artikel →</Link></div><div className="related-grid">{related.map((item) => <Link href={`/edukasi/${item.slug}`} key={item.slug}><span>{item.category}</span><h3>{item.title}</h3><small>{item.readTime} →</small></Link>)}</div></section>

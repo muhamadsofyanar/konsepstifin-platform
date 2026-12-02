@@ -1,3 +1,5 @@
+import { edisiRiset } from './edisi-riset';
+
 export type ArticleTone = 'forest' | 'leaf' | 'sand' | 'mint' | 'charcoal';
 
 export type ArticleBlock = {
@@ -210,6 +212,7 @@ export const articles: Article[] = [
     ],
     takeaway: 'Kolaborasi tumbuh ketika perbedaan diterjemahkan menjadi kesepakatan kerja, tanggung jawab, dan komunikasi yang jelas.',
   },
+  ...edisiRiset,
 ];
 
 export const getArticleBySlug = (slug: string) => articles.find((article) => article.slug === slug);

@@ -23,6 +23,7 @@ export function staticSitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/jadi-promotor`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/promotor`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'daily', priority: 0.82 },
     { url: `${siteUrl}/affiliate`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.82 },
+    { url: `${siteUrl}/edukasi/riset/pustaka`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${siteUrl}/edukasi`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/wilayah`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.68 },
     { url: `${siteUrl}/tentang`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'monthly', priority: 0.55 },
