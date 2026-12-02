@@ -15,6 +15,10 @@ export function normalizeWhatsAppNumber(value: string): string {
 }
 export async function sendStarSenderText(to: string, body: string, attachment = ''): Promise<StarSenderResult> {
   const config = (await getIntegrationConfig()).starsender;
+  return sendStarSenderDeviceText(config, to, body, attachment);
+}
+
+export async function sendStarSenderDeviceText(config: { apiKey: string; apiUrl: string }, to: string, body: string, attachment = ''): Promise<StarSenderResult> {
   if (!config.apiKey) throw new Error('API key StarSender belum dikonfigurasi. Buka Admin → Pengaturan → Integrasi eksternal.');
   const mediaUrl = whatsappMediaUrl(attachment);
   const message = body.trim();

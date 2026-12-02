@@ -3,55 +3,23 @@ import { redirect } from 'next/navigation';
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { getNetworkOverview } from '@/lib/network-store';
 import { currentBranchReportMonth, getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
-import { normalizeWhatsAppNumber } from '@/lib/starsender-client';
+import { confirmationDraft } from './confirmation-draft';
+import { listConfirmationDevices } from './confirmation-devices';
+import ConfirmationSend from './confirmation-send';
 import InviteButton from './invite-button';
 import { readBranchAdminData } from './branch-admin-data';
 import './network.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
-const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
-const unrecorded = 'Belum tercatat';
-
-function displayDate(value: string) {
-  const date = new Date(value);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')
-    || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unrecorded;
-  return dateFormatter.format(date);
-}
-
-function confirmationLink({ phone, name, birthDate, email, testedOn }: {
-  phone: string; name: string; birthDate: string; email: string; testedOn: string;
-}) {
-  if (!/^\+?[0-9 ()\s-]+$/.test(phone)) return null;
-  let number: string;
-  try {
-    number = normalizeWhatsAppNumber(phone);
-  } catch {
-    return null;
-  }
-  if (!/^[1-9]\d{8,14}$/.test(number)) return null;
-  const message = [
-    'Halo, kami dari KonsepSTIFIn. Sebelum sertifikat dicetak, mohon cek data berikut.',
-    [
-      `*Nama lengkap:* ${name}`,
-      `*Tanggal lahir:* ${displayDate(birthDate)}`,
-      `*Email:* ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : unrecorded}`,
-      `*Nomor HP:* ${phone}`,
-      `*Domisili (kota/kabupaten):* ${unrecorded}`,
-      `*Tanggal tes:* ${displayDate(testedOn)}`,
-    ].join('\n'),
-    'Jika data yang tercantum sudah benar, cukup balas *Sudah benar*. Mohon sertakan domisili (kota/kabupaten) dan tuliskan data lain yang perlu dikoreksi atau dilengkapi.',
-    'Terima kasih.',
-  ].join('\n\n');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-}
-
 export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
   if (!await getAdminPrincipal()) redirect('/admin/login');
   const { promoterPhones } = readBranchAdminData(process.env.STIFIN_BRANCH_ADMIN_DATA);
   const selectedMonth = (await searchParams).bulan;
   const month = isBranchReportMonth(selectedMonth) ? selectedMonth : currentBranchReportMonth();
-  const [networkResponse, report] = await Promise.allSettled([getNetworkOverview(), getBranchTestReport(month)]);
+  const [networkResponse, report, senders] = await Promise.allSettled([
+    getNetworkOverview(), getBranchTestReport(month), listConfirmationDevices(),
+  ]);
+  const devices = senders.status === 'fulfilled' ? senders.value : [];
   const network = networkResponse.status === 'fulfilled' ? networkResponse.value : null;
   const testResults = report.status === 'fulfilled' ? report.value : [];
   return <main className="branch-network"><header className="network-header"><Link href="/admin">← Dashboard pengelola</Link><Link href="/admin/promotor">Pemetaan promotor nasional ↗</Link></header>
@@ -67,15 +35,19 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
         <label>Bulan tes <input type="month" name="bulan" defaultValue={month} required /></label>{' '}
         <button type="submit">Tampilkan</button>
       </form>
+      {senders.status === 'rejected' && <p role="alert">Konfigurasi nomor pengirim StarSender belum dapat dimuat.</p>}
       {report.status === 'rejected' && <p role="alert">Laporan STIFIn belum dapat dimuat. Coba lagi.</p>}
       {testResults.length ? <div className="network-table-wrap">
         <table>
           <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Konfirmasi data</th><th>Sertifikat</th></tr></thead>
           <tbody>{testResults.map(({ certificateId, name, phone, email, birthDate, testedOn, result }) => {
-            const whatsapp = confirmationLink({ phone, name, birthDate, email, testedOn });
+            const draft = confirmationDraft({ phone, name, birthDate, email, testedOn });
             return <tr key={certificateId}>
               <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
-              <td>{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Konfirmasi via WA</a> : '—'}</td>
+              <td>{draft ? <>
+                {devices.length > 0 && <ConfirmationSend month={month} certificateId={certificateId} devices={devices} />}
+                <a href={`https://wa.me/${draft.number}?text=${encodeURIComponent(draft.message)}`} target="_blank" rel="noreferrer">Konfirmasi via WA</a>
+              </> : '—'}</td>
               <td><a href={`/certificate/${certificateId}`} target="_blank" rel="noreferrer">Lihat sertifikat</a></td>
             </tr>;
           })}</tbody>

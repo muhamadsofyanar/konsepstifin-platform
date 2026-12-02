@@ -2,16 +2,16 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 type UnmatchedEvent = { event_id: string; event_type: string; amount: number | null; reference: string; processing_note: string; received_at: string; order_id: number | null };
-type PublicSettings = {
-  moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
-  starsender: { apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
-  mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
-  openai: { apiKeyConfigured: boolean; model: string };
-};
+import type { PublicIntegrationSettings as PublicSettings } from '@/lib/integration-settings';
+type DeviceDraft = PublicSettings['starsender']['confirmationDevices'][number] & { apiKey?: string };
 type Props = { moota: { apiConfigured: boolean; webhookConfigured: boolean; receiveMoneyPathConfigured: boolean; bankAccountConfigured: boolean }; starsender: { configured: boolean; endpoint: string }; settings: PublicSettings; isOwner: boolean; webhookUrl: string; starsenderWebhookUrl: string };
 export default function IntegrationPanel({ moota, starsender, settings: initial, isOwner, webhookUrl, starsenderWebhookUrl }: Props) {
   const router = useRouter();
   const [settings, setSettings] = useState(initial);
+  const [devices, setDevices] = useState<DeviceDraft[]>(initial.starsender.confirmationDevices);
+  function updateDevice(id: string, fields: Partial<DeviceDraft>) {
+    setDevices(current => current.map(device => device.id === id ? { ...device, ...fields } : device));
+  }
   const [apiToken, setApiToken] = useState(''), [webhookSecret, setWebhookSecret] = useState(''), [senderKey, setSenderKey] = useState(''), [senderWebhookSecret, setSenderWebhookSecret] = useState(''), [mailketingToken, setMailketingToken] = useState(''), [openaiKey, setOpenaiKey] = useState('');
   const [clearSecrets, setClearSecrets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState('');
@@ -23,10 +23,10 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
     event.preventDefault(); setBusy(true); setMessage(''); setError('');
     try {
       const response = await fetch('/api/admin/integrations/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        moota: { ...settings.moota, apiToken, webhookSecret }, starsender: { ...settings.starsender, apiKey: senderKey, webhookSecret: senderWebhookSecret }, mailketing: { ...settings.mailketing, apiToken: mailketingToken }, openai: { ...settings.openai, apiKey: openaiKey }, clearSecrets,
+        moota: { ...settings.moota, apiToken, webhookSecret }, starsender: { ...settings.starsender, apiKey: senderKey, webhookSecret: senderWebhookSecret, confirmationDevices: devices }, mailketing: { ...settings.mailketing, apiToken: mailketingToken }, openai: { ...settings.openai, apiKey: openaiKey }, clearSecrets,
       }) });
       const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Pengaturan integrasi gagal disimpan.');
-      setSettings(data.settings); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
+      setSettings(data.settings); setDevices(data.settings.starsender.confirmationDevices); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
       setMessage('Pengaturan integrasi tersimpan. Perubahan berlaku tanpa redeploy.'); router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : 'Pengaturan integrasi gagal disimpan.'); }
     finally { setBusy(false); }
@@ -75,6 +75,29 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
       <label>Nomor WhatsApp resmi KonsepSTIFIn<input type="tel" maxLength={24} value={settings.starsender.businessNumber} onChange={e => setSettings({ ...settings, starsender: { ...settings.starsender, businessNumber: e.target.value } })} placeholder="6281234567890" /><small className="integration-help">Nomor ini dipakai untuk membuat tombol agar calon klien memulai chat. Masukkan nomor perangkat WhatsApp yang terhubung ke StarSender.</small></label>
       <label>API key StarSender<input type="password" autoComplete="new-password" value={senderKey} onChange={e => { setSenderKey(e.target.value); toggleClear('starsender.apiKey', false); }} placeholder={settings.starsender.apiKeyConfigured ? 'Sudah tersimpan. Kosongkan untuk mempertahankan.' : 'Tempel Device API key StarSender'} /></label>
       {settings.starsender.apiKeyConfigured && <label><input type="checkbox" checked={clearSecrets.includes('starsender.apiKey')} onChange={e => toggleClear('starsender.apiKey', e.target.checked)} /> Hapus API key StarSender yang tersimpan</label>}
+      <fieldset disabled={busy}>
+        <legend>Nomor pengirim konfirmasi sertifikat</legend>
+        <p>Kelola hingga 20 perangkat termasuk nomor utama. Perubahan berlaku setelah pengaturan disimpan.</p>
+        {devices.map(device => {
+          const stored = settings.starsender.confirmationDevices.some(item => item.id === device.id);
+          return <fieldset key={device.id}>
+            <legend>{stored ? 'Perangkat tersimpan' : 'Perangkat baru'}</legend>
+            <label>Nama perangkat<input required maxLength={80} value={device.label}
+              onChange={event => updateDevice(device.id, { label: event.target.value })} /></label>
+            <label>Nomor WhatsApp<input type="tel" required maxLength={24} value={device.phone}
+              onChange={event => updateDevice(device.id, { phone: event.target.value })} /></label>
+            <label>Device API key<input type="password" required={!stored} maxLength={300} autoComplete="new-password"
+              placeholder={stored ? 'Tersimpan. Isi untuk mengganti.' : 'Tempel Device API key'}
+              value={device.apiKey ?? ''} onChange={event => updateDevice(device.id, { apiKey: event.target.value })} /></label>
+            <button type="button" onClick={() => setDevices(current => current.filter(item => item.id !== device.id))}>Hapus perangkat</button>
+          </fieldset>;
+        })}
+        <button type="button" disabled={devices.length >= 20 - Number(
+          !clearSecrets.includes('starsender.apiKey') && (settings.starsender.apiKeyConfigured || Boolean(senderKey.trim())),
+        )} onClick={() => setDevices(current => [...current, { id: crypto.randomUUID(), label: '', phone: '' }])}>
+          Tambah perangkat
+        </button>
+      </fieldset>
       <label>Secret webhook Premium pesan masuk & keluar<input type="password" autoComplete="new-password" value={senderWebhookSecret} onChange={e => { setSenderWebhookSecret(e.target.value); toggleClear('starsender.webhookSecret', false); }} placeholder={settings.starsender.webhookSecretConfigured ? 'Sudah tersimpan. Kosongkan untuk mempertahankan.' : 'Gunakan secret acak minimal 32 karakter'} /></label>
       <button type="button" onClick={() => { const bytes = crypto.getRandomValues(new Uint8Array(32)); setSenderWebhookSecret(Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')); toggleClear('starsender.webhookSecret', false); }}>Buat secret acak</button>
       {settings.starsender.webhookSecretConfigured && <label><input type="checkbox" checked={clearSecrets.includes('starsender.webhookSecret')} onChange={e => toggleClear('starsender.webhookSecret', e.target.checked)} /> Hapus secret webhook StarSender</label>}

@@ -9,13 +9,14 @@ function getDatabaseClient() {
 }
 
 type MootaConfig = { baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
-type StarSenderConfig = { apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
+type StarSenderDevice = { id: string; label: string; phone: string; apiKey: string };
+type StarSenderConfig = { confirmationDevices: StarSenderDevice[]; apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
 type MailketingConfig = { apiToken: string; apiUrl: string; fromName: string; fromEmail: string };
 type OpenAIConfig = { apiKey: string; model: string };
 export type IntegrationConfig = { moota: MootaConfig; starsender: StarSenderConfig; mailketing: MailketingConfig; openai: OpenAIConfig };
 export type PublicIntegrationSettings = {
   moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
-  starsender: { apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
+  starsender: { confirmationDevices: Omit<StarSenderDevice, 'apiKey'>[]; apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
   mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
   openai: { apiKeyConfigured: boolean; model: string };
 };
@@ -31,6 +32,7 @@ const envConfig = (): IntegrationConfig => ({
     timeoutMs: Math.min(30000, Math.max(3000, Number(process.env.MOOTA_API_TIMEOUT_MS) || 12000)),
   },
   starsender: {
+    confirmationDevices: [],
     apiKey: (process.env.STARSENDER_API_KEY || '').trim(),
     apiUrl: (process.env.STARSENDER_API_URL || 'https://api.starsender.online/api/send').trim(),
     webhookSecret: (process.env.STARSENDER_WEBHOOK_SECRET || '').trim(),
@@ -94,7 +96,7 @@ export async function getPublicIntegrationSettings(): Promise<PublicIntegrationS
   const c = await getIntegrationConfig();
   return {
     moota: { baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
-    starsender: { apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
+    starsender: { confirmationDevices: c.starsender.confirmationDevices.map(({ id, label, phone }) => ({ id, label, phone })), apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
     mailketing: { apiTokenConfigured: Boolean(c.mailketing.apiToken), apiUrl: c.mailketing.apiUrl, fromName: c.mailketing.fromName, fromEmail: c.mailketing.fromEmail },
     openai: { apiKeyConfigured: Boolean(c.openai.apiKey), model: c.openai.model },
   };
@@ -114,6 +116,31 @@ function normalizeBusinessNumber(value: unknown) {
   else if (number.startsWith('8')) number = `62${number}`;
   if (!/^62[0-9]{8,13}$/.test(number)) throw new Error('Nomor WhatsApp resmi harus memakai format Indonesia, misalnya 6281234567890.');
   return number;
+}
+
+function readConfirmationDevices(value: unknown, previous: StarSenderDevice[]) {
+  if (value === undefined) return previous;
+  if (!Array.isArray(value) || value.length > 20) throw new Error('Maksimal 20 perangkat StarSender.');
+  const ids = new Set<string>();
+  const phones = new Set<string>();
+  const keys = new Set<string>();
+  return value.map((entry): StarSenderDevice => {
+    if (!entry || typeof entry !== 'object') throw new Error('Data perangkat StarSender tidak valid.');
+    const id = typeof entry.id === 'string' ? entry.id : '';
+    const label = typeof entry.label === 'string' ? entry.label.trim() : '';
+    const phone = normalizeBusinessNumber(entry.phone);
+    const old = previous.find(device => device.id === id);
+    const apiKey = (typeof entry.apiKey === 'string' ? entry.apiKey.trim() : '') || old?.apiKey || '';
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !label || label.length > 80 || !phone
+      || !apiKey || apiKey.length > 300 || /[\r\n]/.test(apiKey)) {
+      throw new Error('Isi nama, nomor WhatsApp, dan Device API key untuk setiap perangkat StarSender baru.');
+    }
+    if (ids.has(id) || phones.has(phone) || keys.has(apiKey)) throw new Error('Perangkat, nomor, dan API key StarSender harus unik.');
+    ids.add(id);
+    phones.add(phone);
+    keys.add(apiKey);
+    return { id, label, phone, apiKey };
+  });
 }
 
 export async function saveIntegrationSettings(actor: string, input: Record<string, unknown>) {
@@ -136,11 +163,19 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
   if (moota.receiveMoneyCreatePath && (!moota.receiveMoneyCreatePath.startsWith('/') || moota.receiveMoneyCreatePath.startsWith('//') || /[\r\n]/.test(moota.receiveMoneyCreatePath))) throw new Error('Path Create Terima Uang harus berupa path internal yang dimulai dengan satu garis miring.');
   if (!/^[a-zA-Z][a-zA-Z0-9_]{0,79}$/.test(moota.bankAccountField)) throw new Error('Nama field rekening Moota tidak valid.');
   const starsender: StarSenderConfig = {
+    confirmationDevices: readConfirmationDevices(senderInput.confirmationDevices, current.starsender.confirmationDevices),
     apiKey: secret(senderInput.apiKey, current.starsender.apiKey, 'starsender.apiKey'),
     apiUrl: safeUrl(senderInput.apiUrl ?? current.starsender.apiUrl, 'URL API StarSender'),
     webhookSecret: secret(senderInput.webhookSecret, current.starsender.webhookSecret, 'starsender.webhookSecret'),
     businessNumber: normalizeBusinessNumber(senderInput.businessNumber ?? current.starsender.businessNumber),
   };
+  if (starsender.apiKey && starsender.confirmationDevices.some(device =>
+    device.apiKey === starsender.apiKey || device.phone === starsender.businessNumber)) {
+    throw new Error('Nomor atau API key perangkat tambahan sama dengan perangkat utama.');
+  }
+  if (starsender.confirmationDevices.length + Number(Boolean(starsender.apiKey)) > 20) {
+    throw new Error('Maksimal 20 perangkat StarSender termasuk perangkat utama.');
+  }
   if (starsender.webhookSecret && starsender.webhookSecret.length < 32) throw new Error('Secret webhook StarSender minimal 32 karakter.');
   const mailketing: MailketingConfig = {
     apiToken: secret(mailketingInput.apiToken, current.mailketing.apiToken, 'mailketing.apiToken'),
