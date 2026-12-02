@@ -23,7 +23,14 @@ export default async function BranchProfile({ params, searchParams }: {
     .sort((a, b) => a.name.localeCompare(b.name, 'id') || a.code.localeCompare(b.code));
   if (!catalogUnavailable && !members.length) notFound();
 
-  const branchName = branch === NETWORK_BRANCH.code ? 'Cabang Khusus Kab Pekalongan' : null;
+  const officialBranch = branch === NETWORK_BRANCH.code ? NETWORK_BRANCH : null;
+  const branchName = officialBranch ? 'Cabang Khusus Kab Pekalongan' : null;
+  const serviceAreas = new Map<string, string>();
+  for (const member of members) {
+    const area = [member.area, member.province].filter(Boolean).join(' · ');
+    if (area) serviceAreas.set(area.toLocaleLowerCase('id-ID'), area);
+  }
+  const areas = [...serviceAreas.values()].sort((a, b) => a.localeCompare(b, 'id'));
   const filters = await searchParams;
   const path = `/admin/promotor/cabang/${encodeURIComponent(branch)}`;
   const memberPageCount = Math.max(1, Math.ceil(members.length / 30));
@@ -35,16 +42,19 @@ export default async function BranchProfile({ params, searchParams }: {
     <header className="network-header"><Link href="/admin/promotor">← Direktori Nasional</Link></header>
     <section className="network-card"><h1>{branchName ?? `Profil cabang ${branch}`}</h1>
       {branchName && <p>Kode cabang: {branch}</p>}
+      <p><strong>Wilayah resmi cabang:</strong> {officialBranch?.regencyName ?? 'Belum terverifikasi'}</p>
+      {!catalogUnavailable && <p><strong>Area layanan promotor:</strong> {areas.length ? areas.join(', ') : 'Belum tercatat'}</p>}
       {!catalogUnavailable && <p>{members.length} promotor · {members.filter(row => row.active).length} aktif</p>}
       {catalogUnavailable && <p role="alert">Katalog promotor sementara tidak tersedia.</p>}
     </section>
     {!catalogUnavailable && <section className="network-card" id="promotor-cabang">
       <h2>Promotor cabang</h2>
       <div className="network-table-wrap"><table>
-        <thead><tr><th>Promotor</th><th>Kode</th><th>Area</th><th>Status</th></tr></thead>
-        <tbody>{members.slice((memberPage - 1) * 30, memberPage * 30).map(member => <tr key={member.code}>
+        <thead><tr><th scope="col">No.</th><th>Promotor</th><th>Kode</th><th>Area layanan</th><th>Provinsi</th><th>Status</th></tr></thead>
+        <tbody>{members.slice((memberPage - 1) * 30, memberPage * 30).map((member, index) => <tr key={member.code}>
+          <td>{(memberPage - 1) * 30 + index + 1}</td>
           <td><Link prefetch={false} href={`/admin/promotor/profil/${encodeURIComponent(member.code)}`}>{member.name}</Link></td>
-          <td>{member.code}</td><td>{member.area || '—'}</td><td>{member.active ? 'Aktif' : 'Nonaktif'}</td>
+          <td>{member.code}</td><td>{member.area || '—'}</td><td>{member.province || '—'}</td><td>{member.active ? 'Aktif' : 'Nonaktif'}</td>
         </tr>)}</tbody>
       </table></div>
       {memberPageCount > 1 && <nav className="network-header" aria-label="Halaman promotor cabang">

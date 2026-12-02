@@ -47,7 +47,7 @@ export default async function ProfileTestReport({ path, branch, promoter, params
     {error && <p role="alert">{error}</p>}
     {rows && <>
       <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
-      <NationalResultsTable rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
+      <NationalResultsTable offset={(page - 1) * pageSize} rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
       {totalPages > 1 && <nav className="network-header" aria-label="Halaman hasil tes">
         {page > 1 && <Link prefetch={false} href={pageHref(page - 1)}>← Sebelumnya</Link>}
         <span>Halaman {page} dari {totalPages}</span>

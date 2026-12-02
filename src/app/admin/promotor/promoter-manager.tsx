@@ -218,8 +218,8 @@ export default function PromoterManager({
     <section className="promoter-admin-list">
       <header><div><span>HASIL PEMETAAN</span><h2>{initialPage.total.toLocaleString('id-ID')} promotor</h2></div><p>Maksimal {initialPage.pageSize} baris per halaman</p></header>
       <div className="promoter-mapping-list">
-        {items.map((promoter) => <article key={promoter.code}>
-          <div><b>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
+        {items.map((promoter, index) => <article key={promoter.code}>
+          <div><b><span>{(initialPage.page - 1) * initialPage.pageSize + index + 1}. </span>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
           <a href={`/admin/promotor/profil/${encodeURIComponent(promoter.code)}`}>Profil promotor</a>
           {promoter.branchCode && <a href={`/admin/promotor?${new URLSearchParams({
             laporanCabang: promoter.branchCode, laporanPromotor: promoter.code,

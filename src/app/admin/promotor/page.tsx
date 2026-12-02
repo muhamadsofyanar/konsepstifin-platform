@@ -86,7 +86,7 @@ export default async function PromoterMappingPage({
     <header className="article-admin-header">
       <Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link>
       <nav><span>Portal Tim</span><b>Pemetaan Promotor</b></nav>
-      <div><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
+      <div><Link prefetch={false} href="/admin/promotor/cabang">Daftar cabang resmi</Link><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
     </header>
     <main>
       <section className="article-admin-title promoter-admin-title">

@@ -28,7 +28,7 @@ it('pages results for the selected promoter and preserves the chosen period', as
     ...profile, params: { mulai: '2026-11-25', akhir: '2026-12-02', halaman: '2' },
   }));
   expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'JML-CAB-62');
-  expect(html).toContain('Peserta 26');
+  expect(html).toContain('<td>26</td><td>Peserta 26</td>');
   expect(html).not.toContain('Peserta 25');
   expect(html).not.toContain('Peserta Cabang Lain');
   expect(html).toContain('mulai=2026-11-25&amp;akhir=2026-12-02&amp;halaman=1');
