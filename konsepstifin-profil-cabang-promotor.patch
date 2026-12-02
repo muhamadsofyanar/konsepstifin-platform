@@ -1,0 +1,280 @@
+diff --git a/src/app/admin/promotor/cabang/[branch]/page.tsx b/src/app/admin/promotor/cabang/[branch]/page.tsx
+new file mode 100644
+index 0000000..92e3b13
+--- /dev/null
++++ b/src/app/admin/promotor/cabang/[branch]/page.tsx
+@@ -0,0 +1,55 @@
++import Link from 'next/link';
++import { notFound, redirect } from 'next/navigation';
++import { isAdminAuthenticated } from '@/lib/admin-auth';
++import { normalizeBranchCode } from '@/lib/promoter-domain';
++import { loadPromoterSnapshot } from '@/lib/promoter-source';
++import ProfileTestReport, { type ProfileSearch } from '../../profile-test-report';
++import '../../../jaringan/network.css';
++
++export const metadata = { title: 'Profil Cabang | Konsep STIFIn' };
++export const dynamic = 'force-dynamic';
++
++export default async function BranchProfile({ params, searchParams }: {
++  params: Promise<{ branch: string }>;
++  searchParams: Promise<ProfileSearch & { anggota?: string }>;
++}) {
++  if (!await isAdminAuthenticated()) redirect('/admin/login');
++  const branch = normalizeBranchCode((await params).branch);
++  if (!branch) notFound();
++  const snapshot = await loadPromoterSnapshot().catch(() => null);
++  const catalogUnavailable = !snapshot || snapshot.status.source === 'none';
++  const members = (snapshot?.promoters ?? []).filter(row => row.branchCode === branch)
++    .sort((a, b) => a.name.localeCompare(b.name, 'id') || a.code.localeCompare(b.code));
++  if (!catalogUnavailable && !members.length) notFound();
++
++  const filters = await searchParams;
++  const path = `/admin/promotor/cabang/${encodeURIComponent(branch)}`;
++  const memberPageCount = Math.max(1, Math.ceil(members.length / 30));
++  const requested = Number(filters.anggota);
++  const memberPage = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, memberPageCount) : 1;
++  const memberHref = (page: number) => `${path}?anggota=${page}#promotor-cabang`;
++
++  return <main className="branch-network">
++    <header className="network-header"><Link href="/admin/promotor">← Direktori Nasional</Link></header>
++    <section className="network-card"><h1>Profil cabang {branch}</h1>
++      {!catalogUnavailable && <p>{members.length} promotor · {members.filter(row => row.active).length} aktif</p>}
++      {catalogUnavailable && <p role="alert">Katalog promotor sementara tidak tersedia.</p>}
++    </section>
++    {!catalogUnavailable && <section className="network-card" id="promotor-cabang">
++      <h2>Promotor cabang</h2>
++      <div className="network-table-wrap"><table>
++        <thead><tr><th>Promotor</th><th>Kode</th><th>Area</th><th>Status</th></tr></thead>
++        <tbody>{members.slice((memberPage - 1) * 30, memberPage * 30).map(member => <tr key={member.code}>
++          <td><Link prefetch={false} href={`/admin/promotor/profil/${encodeURIComponent(member.code)}`}>{member.name}</Link></td>
++          <td>{member.code}</td><td>{member.area || '—'}</td><td>{member.active ? 'Aktif' : 'Nonaktif'}</td>
++        </tr>)}</tbody>
++      </table></div>
++      {memberPageCount > 1 && <nav className="network-header" aria-label="Halaman promotor cabang">
++        {memberPage > 1 && <Link prefetch={false} href={memberHref(memberPage - 1)}>← Sebelumnya</Link>}
++        <span>Halaman {memberPage} dari {memberPageCount}</span>
++        {memberPage < memberPageCount && <Link prefetch={false} href={memberHref(memberPage + 1)}>Berikutnya →</Link>}
++      </nav>}
++    </section>}
++    <ProfileTestReport path={path} branch={branch} params={filters} />
++  </main>;
++}
+diff --git a/src/app/admin/promotor/national-report-filters.tsx b/src/app/admin/promotor/national-report-filters.tsx
+index 4b40390..09afd69 100644
+--- a/src/app/admin/promotor/national-report-filters.tsx
++++ b/src/app/admin/promotor/national-report-filters.tsx
+@@ -54,6 +54,10 @@ export default function NationalReportFilters(props: Props) {
+     <label>Tanggal mulai <input type="date" name="mulai" defaultValue={props.start} required /></label>{' '}
+     <label>Tanggal akhir <input type="date" name="akhir" defaultValue={props.end} required /></label>{' '}
+     <button type="submit" disabled={!branch || loading}>Tampilkan</button>
++    {branch && <p>
++      <a href={`/admin/promotor/cabang/${encodeURIComponent(branch)}`}>Buka profil cabang</a>
++      {promoter && <>{' · '}<a href={`/admin/promotor/profil/${encodeURIComponent(promoter)}`}>Buka profil promotor</a></>}
++    </p>}
+     {error && <p role="alert">{error} <button type="button" onClick={() => void chooseBranch(branch)}>Coba lagi</button></p>}
+   </form>;
+ }
+diff --git a/src/app/admin/promotor/national-results-table.tsx b/src/app/admin/promotor/national-results-table.tsx
+new file mode 100644
+index 0000000..6a4b7ab
+--- /dev/null
++++ b/src/app/admin/promotor/national-results-table.tsx
+@@ -0,0 +1,12 @@
++import type { getTestReportRange } from '@/lib/stifin-branch-report';
++
++export default function NationalResultsTable({ rows }: { rows: Awaited<ReturnType<typeof getTestReportRange>> }) {
++  return rows.length ? <div className="network-table-wrap"><table>
++      <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
++      <tbody>{rows.map(row => <tr key={row.certificateId}>
++        <td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
++        <td>{row.birthDate || '—'}</td><td>{row.testedOn || '—'}</td><td>{row.result || '—'}</td>
++        <td><a href={`/certificate/${row.certificateId}`} target="_blank" rel="noreferrer">{row.certificateId}</a></td>
++      </tr>)}</tbody>
++    </table></div> : <p>Belum ada hasil tes untuk pilihan ini.</p>;
++}
+diff --git a/src/app/admin/promotor/national-test-report.tsx b/src/app/admin/promotor/national-test-report.tsx
+index f3eef86..332582f 100644
+--- a/src/app/admin/promotor/national-test-report.tsx
++++ b/src/app/admin/promotor/national-test-report.tsx
+@@ -1,3 +1,4 @@
++import NationalResultsTable from './national-results-table';
+ import { loadPromoterSnapshot } from '@/lib/promoter-source';
+ import NationalReportFilters from './national-report-filters';
+ import { normalizeBranchCode } from '@/lib/promoter-domain';
+@@ -40,13 +41,6 @@ export default async function NationalTestReport(props: Props) {
+       promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
+       : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
+     {error && <p role="alert">{error}</p>}
+-    {rows && (rows.length ? <div className="network-table-wrap"><table>
+-      <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
+-      <tbody>{rows.map(row => <tr key={row.certificateId}>
+-        <td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
+-        <td>{row.birthDate || '—'}</td><td>{row.testedOn || '—'}</td><td>{row.result || '—'}</td>
+-        <td><a href={`/certificate/${row.certificateId}`} target="_blank" rel="noreferrer">{row.certificateId}</a></td>
+-      </tr>)}</tbody>
+-    </table></div> : <p>Belum ada hasil tes untuk pilihan ini.</p>)}
++    {rows && <NationalResultsTable rows={rows} />}
+   </section>;
+ }
+diff --git a/src/app/admin/promotor/profil/[code]/page.tsx b/src/app/admin/promotor/profil/[code]/page.tsx
+new file mode 100644
+index 0000000..5b8e688
+--- /dev/null
++++ b/src/app/admin/promotor/profil/[code]/page.tsx
+@@ -0,0 +1,39 @@
++import Link from 'next/link';
++import { notFound, redirect } from 'next/navigation';
++import { isAdminAuthenticated } from '@/lib/admin-auth';
++import { loadPromoterSnapshot } from '@/lib/promoter-source';
++import ProfileTestReport, { type ProfileSearch } from '../../profile-test-report';
++import '../../../jaringan/network.css';
++
++export const metadata = { title: 'Profil Promotor | Konsep STIFIn' };
++export const dynamic = 'force-dynamic';
++
++export default async function PromoterProfile({ params, searchParams }: {
++  params: Promise<{ code: string }>; searchParams: Promise<ProfileSearch>;
++}) {
++  if (!await isAdminAuthenticated()) redirect('/admin/login');
++  const code = (await params).code.trim().toUpperCase();
++  if (!code || code.length > 80) notFound();
++  const snapshot = await loadPromoterSnapshot().catch(() => null);
++  if (!snapshot || snapshot.status.source === 'none') return <main className="branch-network">
++    <Link href="/admin/promotor">← Direktori Nasional</Link>
++    <p role="alert">Katalog promotor sementara tidak tersedia.</p>
++  </main>;
++
++  const promoter = snapshot.promoters.find(row => row.code === code);
++  if (!promoter) notFound();
++  const path = `/admin/promotor/profil/${encodeURIComponent(code)}`;
++  return <main className="branch-network">
++    <header className="network-header">
++      <Link href="/admin/promotor">← Direktori Nasional</Link>
++      {promoter.branchCode && <Link href={`/admin/promotor/cabang/${encodeURIComponent(promoter.branchCode)}`}>Profil cabang {promoter.branchCode} →</Link>}
++    </header>
++    <section className="network-card">
++      <h1>{promoter.name}</h1>
++      <p>Kode promotor {promoter.code} · {promoter.active ? 'Aktif' : 'Nonaktif'}</p>
++      <p>{[promoter.area, promoter.province].filter(Boolean).join(' · ') || 'Wilayah belum tercatat'}</p>
++    </section>
++    {promoter.branchCode ? <ProfileTestReport path={path} branch={promoter.branchCode} promoter={promoter.code} params={await searchParams} />
++      : <p>Cabang promotor belum tercatat di katalog STIFIn.</p>}
++  </main>;
++}
+diff --git a/src/app/admin/promotor/profile-test-report.test.tsx b/src/app/admin/promotor/profile-test-report.test.tsx
+new file mode 100644
+index 0000000..d3ae076
+--- /dev/null
++++ b/src/app/admin/promotor/profile-test-report.test.tsx
+@@ -0,0 +1,35 @@
++import { renderToStaticMarkup } from 'react-dom/server';
++import { expect, it, vi } from 'vitest';
++import { getTestReportRange } from '@/lib/stifin-branch-report';
++import ProfileTestReport from './profile-test-report';
++
++vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
++  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
++  getTestReportRange: vi.fn(),
++}));
++
++const profile = { path: '/admin/promotor/profil/BKS-HRA-40', branch: 'JML-CAB-62', promoter: 'BKS-HRA-40' };
++
++it('loads a profile without requesting test records until dates are submitted', async () => {
++  const html = renderToStaticMarkup(await ProfileTestReport({ ...profile, params: {} }));
++  expect(html).toContain('Tanggal mulai');
++  expect(getTestReportRange).not.toHaveBeenCalled();
++});
++
++it('pages results for the selected promoter and preserves the chosen period', async () => {
++  const records = Array.from({ length: 26 }, (_, index) => ({
++    certificateId: `BKS-HRA-40-2612-${String(index + 1).padStart(4, '0')}`,
++    name: `Peserta ${index + 1}`, phone: '', email: '', birthDate: '', testedOn: '2026-12-01', result: 'Te',
++  }));
++  vi.mocked(getTestReportRange).mockResolvedValue([
++    ...records, { ...records[0], certificateId: 'KHU-ABU-01-2612-0001', name: 'Peserta Cabang Lain' },
++  ]);
++  const html = renderToStaticMarkup(await ProfileTestReport({
++    ...profile, params: { mulai: '2026-11-25', akhir: '2026-12-02', halaman: '2' },
++  }));
++  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'JML-CAB-62');
++  expect(html).toContain('Peserta 26');
++  expect(html).not.toContain('Peserta 25');
++  expect(html).not.toContain('Peserta Cabang Lain');
++  expect(html).toContain('mulai=2026-11-25&amp;akhir=2026-12-02&amp;halaman=1');
++});
+diff --git a/src/app/admin/promotor/profile-test-report.tsx b/src/app/admin/promotor/profile-test-report.tsx
+new file mode 100644
+index 0000000..51a9c9d
+--- /dev/null
++++ b/src/app/admin/promotor/profile-test-report.tsx
+@@ -0,0 +1,58 @@
++import Link from 'next/link';
++import {
++  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
++} from '@/lib/stifin-branch-report';
++import NationalResultsTable from './national-results-table';
++
++export type ProfileSearch = { mulai?: string | string[]; akhir?: string | string[]; halaman?: string };
++
++export default async function ProfileTestReport({ path, branch, promoter, params }: {
++  path: string; branch: string; promoter?: string; params: ProfileSearch;
++}) {
++  const defaults = branchReportMonthRange(currentBranchReportMonth());
++  const start = typeof params.mulai === 'string' ? params.mulai : defaults.start;
++  const end = typeof params.akhir === 'string' ? params.akhir : defaults.end;
++  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
++  let error = '';
++
++  if (params.mulai !== undefined || params.akhir !== undefined) {
++    if (typeof params.mulai !== 'string' || typeof params.akhir !== 'string' || !validReportRange(start, end)) {
++      error = 'Pilih tanggal mulai dan akhir yang valid.';
++    } else {
++      try {
++        const results = await getTestReportRange(start, end, branch);
++        rows = results.filter(row => !promoter || row.certificateId.startsWith(`${promoter}-`))
++          .sort((a, b) => b.testedOn.localeCompare(a.testedOn) || a.certificateId.localeCompare(b.certificateId));
++      } catch {
++        error = 'STIFIn belum mengembalikan laporan untuk cabang dan periode ini.';
++      }
++    }
++  }
++
++  const pageSize = 25;
++  const totalPages = Math.max(1, Math.ceil((rows?.length ?? 0) / pageSize));
++  const requested = Number(params.halaman);
++  const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
++  const pageHref = (number: number) => `${path}?${new URLSearchParams({
++    mulai: start, akhir: end, halaman: String(number),
++  })}#hasil-tes`;
++
++  return <section className="network-card" id="hasil-tes">
++    <h2>Hasil tes STIFIn</h2>
++    <form action={`${path}#hasil-tes`}>
++      <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
++      <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
++      <button type="submit">Tampilkan</button>
++    </form>
++    {error && <p role="alert">{error}</p>}
++    {rows && <>
++      <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
++      <NationalResultsTable rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
++      {totalPages > 1 && <nav className="network-header" aria-label="Halaman hasil tes">
++        {page > 1 && <Link prefetch={false} href={pageHref(page - 1)}>← Sebelumnya</Link>}
++        <span>Halaman {page} dari {totalPages}</span>
++        {page < totalPages && <Link prefetch={false} href={pageHref(page + 1)}>Berikutnya →</Link>}
++      </nav>}
++    </>}
++  </section>;
++}
+diff --git a/src/app/admin/promotor/promoter-manager.tsx b/src/app/admin/promotor/promoter-manager.tsx
+index 061af6a..502adf1 100644
+--- a/src/app/admin/promotor/promoter-manager.tsx
++++ b/src/app/admin/promotor/promoter-manager.tsx
+@@ -220,6 +220,7 @@ export default function PromoterManager({
+       <div className="promoter-mapping-list">
+         {items.map((promoter) => <article key={promoter.code}>
+           <div><b>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
++          <a href={`/admin/promotor/profil/${encodeURIComponent(promoter.code)}`}>Profil promotor</a>
+           {promoter.branchCode && <a href={`/admin/promotor?${new URLSearchParams({
+             laporanCabang: promoter.branchCode, laporanPromotor: promoter.code,
+           })}#hasil-tes-nasional`}>Lihat hasil tes</a>}
