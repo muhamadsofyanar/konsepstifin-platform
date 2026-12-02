@@ -1,0 +1,563 @@
+diff --git a/src/app/admin/jaringan/confirmation-actions.test.ts b/src/app/admin/jaringan/confirmation-actions.test.ts
+new file mode 100644
+index 0000000..4830c50
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-actions.test.ts
+@@ -0,0 +1,60 @@
++import { beforeEach, expect, it, vi } from 'vitest';
++import { getAdminPrincipal } from '@/lib/admin-auth';
++import { getBranchTestReport } from '@/lib/stifin-branch-report';
++import { sendStarSenderDeviceText } from '@/lib/starsender-client';
++import { sendConfirmation } from './confirmation-actions';
++
++const { session, device } = vi.hoisted(() => ({
++  session: vi.fn(),
++  device: { apiKey: 'selected-test-key', apiUrl: 'https://example.test/send' },
++}));
++vi.mock('@/lib/admin-auth', () => ({ getAdminPrincipal: vi.fn() }));
++vi.mock('@/lib/article-store', () => ({ getDatabaseClient: () => session }));
++vi.mock('./confirmation-devices', () => ({ resolveConfirmationDevice: async (id: string) => id === 'selected' ? device : null }));
++vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
++  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
++  getBranchTestReport: vi.fn(),
++}));
++vi.mock('@/lib/starsender-client', async importOriginal => ({
++  ...await importOriginal<typeof import('@/lib/starsender-client')>(),
++  sendStarSenderDeviceText: vi.fn(),
++}));
++
++function submit() {
++  const form = new FormData();
++  form.set('month', '2026-11');
++  form.set('certificate', 'BKS-HRA-40-2611-9999');
++  form.set('device', 'selected');
++  form.set('phone', '081299999999');
++  return sendConfirmation({ status: 'idle', message: '' }, form);
++}
++
++beforeEach(() => {
++  vi.mocked(getAdminPrincipal).mockResolvedValue({ userId: 'admin', email: 'admin@example.test', roles: ['admin'] });
++  vi.mocked(getBranchTestReport).mockResolvedValue([{
++    certificateId: 'BKS-HRA-40-2611-9999', name: 'Klien Uji', phone: '081234000001',
++    email: '', birthDate: '2000-01-03', testedOn: '2026-11-06', result: 'Te',
++  }]);
++  vi.mocked(sendStarSenderDeviceText).mockResolvedValue({ success: true, status: 200, message: '', response: {}, messageId: 'test' });
++});
++
++it('uses the server-side report recipient and the selected sender key', async () => {
++  session.mockResolvedValue([{ active: true, opted_out_at: null }]);
++  expect(await submit()).toMatchObject({ status: 'success' });
++  expect(sendStarSenderDeviceText).toHaveBeenCalledWith(device, '6281234000001', expect.stringContaining('Klien Uji'));
++});
++
++it('blocks a closed conversation and an opted-out client', async () => {
++  session.mockResolvedValueOnce([{ active: false, opted_out_at: null }])
++    .mockResolvedValueOnce([{ active: true, opted_out_at: new Date() }]);
++  expect((await submit()).message).toContain('24 jam');
++  expect((await submit()).message).toContain('penghentian');
++  expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
++});
++
++it('blocks unauthenticated requests before loading client data', async () => {
++  vi.mocked(getAdminPrincipal).mockResolvedValue(null);
++  expect(await submit()).toMatchObject({ status: 'error' });
++  expect(getBranchTestReport).not.toHaveBeenCalled();
++  expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
++});
+diff --git a/src/app/admin/jaringan/confirmation-actions.ts b/src/app/admin/jaringan/confirmation-actions.ts
+new file mode 100644
+index 0000000..7ba204a
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-actions.ts
+@@ -0,0 +1,42 @@
++'use server';
++
++import { getAdminPrincipal } from '@/lib/admin-auth';
++import { getDatabaseClient } from '@/lib/article-store';
++import { getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
++import { sendStarSenderDeviceText } from '@/lib/starsender-client';
++import { resolveConfirmationDevice } from './confirmation-devices';
++import { confirmationDraft } from './confirmation-draft';
++
++type SendState = { status: 'idle' | 'success' | 'error'; message: string };
++
++export async function sendConfirmation(_previous: SendState, form: FormData): Promise<SendState> {
++  const error = (message: string): SendState => ({ status: 'error', message });
++  if (!await getAdminPrincipal()) return error('Masuk sebagai admin untuk mengirim pesan.');
++  const month = form.get('month');
++  const certificate = form.get('certificate');
++  const deviceId = form.get('device');
++  if (!isBranchReportMonth(month) || typeof certificate !== 'string'
++    || !/^[A-Z]{3}-[A-Z]{3}-\d{2}-\d{4}-\d{4}$/.test(certificate) || typeof deviceId !== 'string') {
++    return error('Periksa periode, kode sertifikat, dan nomor pengirim.');
++  }
++  try {
++    const device = await resolveConfirmationDevice(deviceId);
++    if (!device) return error('Nomor pengirim tidak tersedia.');
++    const row = (await getBranchTestReport(month)).find(item => item.certificateId === certificate);
++    const draft = row && confirmationDraft(row);
++    if (!draft) return error('Hasil tes atau nomor klien tidak tersedia.');
++    const sql = getDatabaseClient();
++    const [session] = await sql`
++      SELECT opted_out_at, last_inbound_at >= now() - interval '24 hours' AS active
++      FROM whatsapp_inbound_sessions WHERE phone_e164 = ${draft.number}
++    `;
++    if (session?.opted_out_at) return error('Klien meminta penghentian pesan.');
++    if (!session?.active) return error('Klien perlu mengirim pesan dalam 24 jam terakhir.');
++    const result = await sendStarSenderDeviceText(device, draft.number, draft.message);
++    return result.success
++      ? { status: 'success', message: 'Pesan diterima StarSender.' }
++      : error('StarSender tidak menerima pesan. Periksa status perangkat pengirim.');
++  } catch {
++    return error('Status pengiriman tidak dapat dipastikan. Periksa riwayat StarSender sebelum mencoba lagi.');
++  }
++}
+diff --git a/src/app/admin/jaringan/confirmation-devices.test.ts b/src/app/admin/jaringan/confirmation-devices.test.ts
+new file mode 100644
+index 0000000..c5ae2cf
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-devices.test.ts
+@@ -0,0 +1,21 @@
++import { expect, it, vi } from 'vitest';
++import { listConfirmationDevices, resolveConfirmationDevice } from './confirmation-devices';
++
++vi.mock('@/lib/integration-settings', () => ({
++  getIntegrationConfig: async () => ({
++    starsender: {
++      apiKey: 'primary-secret', businessNumber: '6281234000001', apiUrl: 'https://api.starsender.online/api/send',
++      confirmationDevices: [{ id: 'branch', label: 'WA Cabang', phone: '6281234000002', apiKey: 'branch-secret' }],
++    },
++  }),
++}));
++
++it('lists stored senders without exposing keys and resolves only the chosen credential', async () => {
++  const devices = await listConfirmationDevices();
++  expect(devices).toEqual([
++    { id: 'default', label: 'WhatsApp utama', phone: '6281234000001' },
++    { id: 'branch', label: 'WA Cabang', phone: '6281234000002' },
++  ]);
++  expect(await resolveConfirmationDevice('branch')).toMatchObject({ apiKey: 'branch-secret' });
++  expect(await resolveConfirmationDevice('unlisted')).toBeNull();
++});
+diff --git a/src/app/admin/jaringan/confirmation-devices.ts b/src/app/admin/jaringan/confirmation-devices.ts
+new file mode 100644
+index 0000000..7f3b879
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-devices.ts
+@@ -0,0 +1,24 @@
++import 'server-only';
++import { getIntegrationConfig } from '@/lib/integration-settings';
++
++export type ConfirmationDevice = { id: string; label: string; phone: string };
++
++async function confirmationDevices() {
++  const { starsender } = await getIntegrationConfig();
++  const devices = [...starsender.confirmationDevices];
++  if (starsender.apiKey) {
++    devices.unshift({ id: 'default', label: 'WhatsApp utama', phone: starsender.businessNumber, apiKey: starsender.apiKey });
++  }
++  return { devices, apiUrl: starsender.apiUrl };
++}
++
++export async function listConfirmationDevices(): Promise<ConfirmationDevice[]> {
++  const { devices } = await confirmationDevices();
++  return devices.map(({ id, label, phone }) => ({ id, label, phone }));
++}
++
++export async function resolveConfirmationDevice(id: string) {
++  const { devices, apiUrl } = await confirmationDevices();
++  const device = devices.find(item => item.id === id);
++  return device ? { apiUrl, apiKey: device.apiKey } : null;
++}
+diff --git a/src/app/admin/jaringan/confirmation-draft.ts b/src/app/admin/jaringan/confirmation-draft.ts
+new file mode 100644
+index 0000000..a66b687
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-draft.ts
+@@ -0,0 +1,39 @@
++import 'server-only';
++import { normalizeWhatsAppNumber } from '@/lib/starsender-client';
++
++const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
++const unrecorded = 'Belum tercatat';
++
++function displayDate(value: string) {
++  const date = new Date(value);
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')
++    || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unrecorded;
++  return dateFormatter.format(date);
++}
++
++export function confirmationDraft({ phone, name, birthDate, email, testedOn }: {
++  phone: string; name: string; birthDate: string; email: string; testedOn: string;
++}) {
++  if (!/^\+?[0-9 ()\s-]+$/.test(phone)) return null;
++  let number: string;
++  try {
++    number = normalizeWhatsAppNumber(phone);
++  } catch {
++    return null;
++  }
++  if (!/^[1-9]\d{8,14}$/.test(number)) return null;
++  const message = [
++    'Halo, kami dari KonsepSTIFIn. Sebelum sertifikat dicetak, mohon cek data berikut.',
++    [
++      `*Nama lengkap:* ${name}`,
++      `*Tanggal lahir:* ${displayDate(birthDate)}`,
++      `*Email:* ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : unrecorded}`,
++      `*Nomor HP:* ${phone}`,
++      `*Domisili (kota/kabupaten):* ${unrecorded}`,
++      `*Tanggal tes:* ${displayDate(testedOn)}`,
++    ].join('\n'),
++    'Jika data yang tercantum sudah benar, cukup balas *Sudah benar*. Mohon sertakan domisili (kota/kabupaten) dan tuliskan data lain yang perlu dikoreksi atau dilengkapi.',
++    'Terima kasih.',
++  ].join('\n\n');
++  return { number, message };
++}
+diff --git a/src/app/admin/jaringan/confirmation-send.tsx b/src/app/admin/jaringan/confirmation-send.tsx
+new file mode 100644
+index 0000000..2f69fd5
+--- /dev/null
++++ b/src/app/admin/jaringan/confirmation-send.tsx
+@@ -0,0 +1,25 @@
++'use client';
++
++import { useActionState } from 'react';
++import type { ConfirmationDevice } from './confirmation-devices';
++import { sendConfirmation } from './confirmation-actions';
++
++export default function ConfirmationSend({ month, certificateId, devices }: {
++  month: string; certificateId: string; devices: ConfirmationDevice[];
++}) {
++  const [state, action, pending] = useActionState(sendConfirmation, { status: 'idle' as const, message: '' });
++  return <form action={action}>
++    <input type="hidden" name="month" value={month} />
++    <input type="hidden" name="certificate" value={certificateId} />
++    <label>Nomor pengirim <select name="device" required defaultValue={devices.length === 1 ? devices[0].id : ''}>
++      {devices.length > 1 && <option value="" disabled>Pilih nomor</option>}
++      {devices.map(device => <option key={device.id} value={device.id}>
++        {device.phone ? `${device.label} (+${device.phone})` : device.label}
++      </option>)}
++    </select></label>
++    <button type="submit" disabled={pending || state.status === 'success'}>
++      {pending ? 'Mengirim…' : 'Kirim via StarSender'}
++    </button>
++    {state.message && <span role={state.status === 'error' ? 'alert' : 'status'}>{state.message}</span>}
++  </form>;
++}
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+index d25c14c..88776df 100644
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -3,55 +3,23 @@ import { redirect } from 'next/navigation';
+ import { getAdminPrincipal } from '@/lib/admin-auth';
+ import { getNetworkOverview } from '@/lib/network-store';
+ import { currentBranchReportMonth, getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
+-import { normalizeWhatsAppNumber } from '@/lib/starsender-client';
++import { confirmationDraft } from './confirmation-draft';
++import { listConfirmationDevices } from './confirmation-devices';
++import ConfirmationSend from './confirmation-send';
+ import InviteButton from './invite-button';
+ import { readBranchAdminData } from './branch-admin-data';
+ import './network.css';
+ export const dynamic = 'force-dynamic';
+ export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
+-const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
+-const unrecorded = 'Belum tercatat';
+-
+-function displayDate(value: string) {
+-  const date = new Date(value);
+-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')
+-    || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unrecorded;
+-  return dateFormatter.format(date);
+-}
+-
+-function confirmationLink({ phone, name, birthDate, email, testedOn }: {
+-  phone: string; name: string; birthDate: string; email: string; testedOn: string;
+-}) {
+-  if (!/^\+?[0-9 ()\s-]+$/.test(phone)) return null;
+-  let number: string;
+-  try {
+-    number = normalizeWhatsAppNumber(phone);
+-  } catch {
+-    return null;
+-  }
+-  if (!/^[1-9]\d{8,14}$/.test(number)) return null;
+-  const message = [
+-    'Halo, kami dari KonsepSTIFIn. Sebelum sertifikat dicetak, mohon cek data berikut.',
+-    [
+-      `*Nama lengkap:* ${name}`,
+-      `*Tanggal lahir:* ${displayDate(birthDate)}`,
+-      `*Email:* ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : unrecorded}`,
+-      `*Nomor HP:* ${phone}`,
+-      `*Domisili (kota/kabupaten):* ${unrecorded}`,
+-      `*Tanggal tes:* ${displayDate(testedOn)}`,
+-    ].join('\n'),
+-    'Jika data yang tercantum sudah benar, cukup balas *Sudah benar*. Mohon sertakan domisili (kota/kabupaten) dan tuliskan data lain yang perlu dikoreksi atau dilengkapi.',
+-    'Terima kasih.',
+-  ].join('\n\n');
+-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+-}
+-
+ export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
+   if (!await getAdminPrincipal()) redirect('/admin/login');
+   const { promoterPhones } = readBranchAdminData(process.env.STIFIN_BRANCH_ADMIN_DATA);
+   const selectedMonth = (await searchParams).bulan;
+   const month = isBranchReportMonth(selectedMonth) ? selectedMonth : currentBranchReportMonth();
+-  const [networkResponse, report] = await Promise.allSettled([getNetworkOverview(), getBranchTestReport(month)]);
++  const [networkResponse, report, senders] = await Promise.allSettled([
++    getNetworkOverview(), getBranchTestReport(month), listConfirmationDevices(),
++  ]);
++  const devices = senders.status === 'fulfilled' ? senders.value : [];
+   const network = networkResponse.status === 'fulfilled' ? networkResponse.value : null;
+   const testResults = report.status === 'fulfilled' ? report.value : [];
+   return <main className="branch-network"><header className="network-header"><Link href="/admin">← Dashboard pengelola</Link><Link href="/admin/promotor">Pemetaan promotor nasional ↗</Link></header>
+@@ -67,15 +35,19 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+         <label>Bulan tes <input type="month" name="bulan" defaultValue={month} required /></label>{' '}
+         <button type="submit">Tampilkan</button>
+       </form>
++      {senders.status === 'rejected' && <p role="alert">Konfigurasi nomor pengirim StarSender belum dapat dimuat.</p>}
+       {report.status === 'rejected' && <p role="alert">Laporan STIFIn belum dapat dimuat. Coba lagi.</p>}
+       {testResults.length ? <div className="network-table-wrap">
+         <table>
+           <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Konfirmasi data</th><th>Sertifikat</th></tr></thead>
+           <tbody>{testResults.map(({ certificateId, name, phone, email, birthDate, testedOn, result }) => {
+-            const whatsapp = confirmationLink({ phone, name, birthDate, email, testedOn });
++            const draft = confirmationDraft({ phone, name, birthDate, email, testedOn });
+             return <tr key={certificateId}>
+               <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
+-              <td>{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Konfirmasi via WA</a> : '—'}</td>
++              <td>{draft ? <>
++                {devices.length > 0 && <ConfirmationSend month={month} certificateId={certificateId} devices={devices} />}
++                <a href={`https://wa.me/${draft.number}?text=${encodeURIComponent(draft.message)}`} target="_blank" rel="noreferrer">Konfirmasi via WA</a>
++              </> : '—'}</td>
+               <td><a href={`/certificate/${certificateId}`} target="_blank" rel="noreferrer">Lihat sertifikat</a></td>
+             </tr>;
+           })}</tbody>
+diff --git a/src/app/admin/pengaturan/integration-panel.tsx b/src/app/admin/pengaturan/integration-panel.tsx
+index 501d544..cd01ab9 100644
+--- a/src/app/admin/pengaturan/integration-panel.tsx
++++ b/src/app/admin/pengaturan/integration-panel.tsx
+@@ -2,16 +2,16 @@
+ import { useState, type FormEvent } from 'react';
+ import { useRouter } from 'next/navigation';
+ type UnmatchedEvent = { event_id: string; event_type: string; amount: number | null; reference: string; processing_note: string; received_at: string; order_id: number | null };
+-type PublicSettings = {
+-  moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+-  starsender: { apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
+-  mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
+-  openai: { apiKeyConfigured: boolean; model: string };
+-};
++import type { PublicIntegrationSettings as PublicSettings } from '@/lib/integration-settings';
++type DeviceDraft = PublicSettings['starsender']['confirmationDevices'][number] & { apiKey?: string };
+ type Props = { moota: { apiConfigured: boolean; webhookConfigured: boolean; receiveMoneyPathConfigured: boolean; bankAccountConfigured: boolean }; starsender: { configured: boolean; endpoint: string }; settings: PublicSettings; isOwner: boolean; webhookUrl: string; starsenderWebhookUrl: string };
+ export default function IntegrationPanel({ moota, starsender, settings: initial, isOwner, webhookUrl, starsenderWebhookUrl }: Props) {
+   const router = useRouter();
+   const [settings, setSettings] = useState(initial);
++  const [devices, setDevices] = useState<DeviceDraft[]>(initial.starsender.confirmationDevices);
++  function updateDevice(id: string, fields: Partial<DeviceDraft>) {
++    setDevices(current => current.map(device => device.id === id ? { ...device, ...fields } : device));
++  }
+   const [apiToken, setApiToken] = useState(''), [webhookSecret, setWebhookSecret] = useState(''), [senderKey, setSenderKey] = useState(''), [senderWebhookSecret, setSenderWebhookSecret] = useState(''), [mailketingToken, setMailketingToken] = useState(''), [openaiKey, setOpenaiKey] = useState('');
+   const [clearSecrets, setClearSecrets] = useState<string[]>([]);
+   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState('');
+@@ -23,10 +23,10 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
+     event.preventDefault(); setBusy(true); setMessage(''); setError('');
+     try {
+       const response = await fetch('/api/admin/integrations/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+-        moota: { ...settings.moota, apiToken, webhookSecret }, starsender: { ...settings.starsender, apiKey: senderKey, webhookSecret: senderWebhookSecret }, mailketing: { ...settings.mailketing, apiToken: mailketingToken }, openai: { ...settings.openai, apiKey: openaiKey }, clearSecrets,
++        moota: { ...settings.moota, apiToken, webhookSecret }, starsender: { ...settings.starsender, apiKey: senderKey, webhookSecret: senderWebhookSecret, confirmationDevices: devices }, mailketing: { ...settings.mailketing, apiToken: mailketingToken }, openai: { ...settings.openai, apiKey: openaiKey }, clearSecrets,
+       }) });
+       const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Pengaturan integrasi gagal disimpan.');
+-      setSettings(data.settings); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
++      setSettings(data.settings); setDevices(data.settings.starsender.confirmationDevices); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
+       setMessage('Pengaturan integrasi tersimpan. Perubahan berlaku tanpa redeploy.'); router.refresh();
+     } catch (e) { setError(e instanceof Error ? e.message : 'Pengaturan integrasi gagal disimpan.'); }
+     finally { setBusy(false); }
+@@ -75,6 +75,29 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
+       <label>Nomor WhatsApp resmi KonsepSTIFIn<input type="tel" maxLength={24} value={settings.starsender.businessNumber} onChange={e => setSettings({ ...settings, starsender: { ...settings.starsender, businessNumber: e.target.value } })} placeholder="6281234567890" /><small className="integration-help">Nomor ini dipakai untuk membuat tombol agar calon klien memulai chat. Masukkan nomor perangkat WhatsApp yang terhubung ke StarSender.</small></label>
+       <label>API key StarSender<input type="password" autoComplete="new-password" value={senderKey} onChange={e => { setSenderKey(e.target.value); toggleClear('starsender.apiKey', false); }} placeholder={settings.starsender.apiKeyConfigured ? 'Sudah tersimpan. Kosongkan untuk mempertahankan.' : 'Tempel Device API key StarSender'} /></label>
+       {settings.starsender.apiKeyConfigured && <label><input type="checkbox" checked={clearSecrets.includes('starsender.apiKey')} onChange={e => toggleClear('starsender.apiKey', e.target.checked)} /> Hapus API key StarSender yang tersimpan</label>}
++      <fieldset disabled={busy}>
++        <legend>Nomor pengirim konfirmasi sertifikat</legend>
++        <p>Kelola hingga 20 perangkat termasuk nomor utama. Perubahan berlaku setelah pengaturan disimpan.</p>
++        {devices.map(device => {
++          const stored = settings.starsender.confirmationDevices.some(item => item.id === device.id);
++          return <fieldset key={device.id}>
++            <legend>{stored ? 'Perangkat tersimpan' : 'Perangkat baru'}</legend>
++            <label>Nama perangkat<input required maxLength={80} value={device.label}
++              onChange={event => updateDevice(device.id, { label: event.target.value })} /></label>
++            <label>Nomor WhatsApp<input type="tel" required maxLength={24} value={device.phone}
++              onChange={event => updateDevice(device.id, { phone: event.target.value })} /></label>
++            <label>Device API key<input type="password" required={!stored} maxLength={300} autoComplete="new-password"
++              placeholder={stored ? 'Tersimpan. Isi untuk mengganti.' : 'Tempel Device API key'}
++              value={device.apiKey ?? ''} onChange={event => updateDevice(device.id, { apiKey: event.target.value })} /></label>
++            <button type="button" onClick={() => setDevices(current => current.filter(item => item.id !== device.id))}>Hapus perangkat</button>
++          </fieldset>;
++        })}
++        <button type="button" disabled={devices.length >= 20 - Number(
++          !clearSecrets.includes('starsender.apiKey') && (settings.starsender.apiKeyConfigured || Boolean(senderKey.trim())),
++        )} onClick={() => setDevices(current => [...current, { id: crypto.randomUUID(), label: '', phone: '' }])}>
++          Tambah perangkat
++        </button>
++      </fieldset>
+       <label>Secret webhook Premium pesan masuk & keluar<input type="password" autoComplete="new-password" value={senderWebhookSecret} onChange={e => { setSenderWebhookSecret(e.target.value); toggleClear('starsender.webhookSecret', false); }} placeholder={settings.starsender.webhookSecretConfigured ? 'Sudah tersimpan. Kosongkan untuk mempertahankan.' : 'Gunakan secret acak minimal 32 karakter'} /></label>
+       <button type="button" onClick={() => { const bytes = crypto.getRandomValues(new Uint8Array(32)); setSenderWebhookSecret(Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')); toggleClear('starsender.webhookSecret', false); }}>Buat secret acak</button>
+       {settings.starsender.webhookSecretConfigured && <label><input type="checkbox" checked={clearSecrets.includes('starsender.webhookSecret')} onChange={e => toggleClear('starsender.webhookSecret', e.target.checked)} /> Hapus secret webhook StarSender</label>}
+diff --git a/src/lib/integration-settings.ts b/src/lib/integration-settings.ts
+index cd902f2..4b44591 100644
+--- a/src/lib/integration-settings.ts
++++ b/src/lib/integration-settings.ts
+@@ -9,13 +9,14 @@ function getDatabaseClient() {
+ }
+ 
+ type MootaConfig = { baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+-type StarSenderConfig = { apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
++type StarSenderDevice = { id: string; label: string; phone: string; apiKey: string };
++type StarSenderConfig = { confirmationDevices: StarSenderDevice[]; apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
+ type MailketingConfig = { apiToken: string; apiUrl: string; fromName: string; fromEmail: string };
+ type OpenAIConfig = { apiKey: string; model: string };
+ export type IntegrationConfig = { moota: MootaConfig; starsender: StarSenderConfig; mailketing: MailketingConfig; openai: OpenAIConfig };
+ export type PublicIntegrationSettings = {
+   moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+-  starsender: { apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
++  starsender: { confirmationDevices: Omit<StarSenderDevice, 'apiKey'>[]; apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
+   mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
+   openai: { apiKeyConfigured: boolean; model: string };
+ };
+@@ -31,6 +32,7 @@ const envConfig = (): IntegrationConfig => ({
+     timeoutMs: Math.min(30000, Math.max(3000, Number(process.env.MOOTA_API_TIMEOUT_MS) || 12000)),
+   },
+   starsender: {
++    confirmationDevices: [],
+     apiKey: (process.env.STARSENDER_API_KEY || '').trim(),
+     apiUrl: (process.env.STARSENDER_API_URL || 'https://api.starsender.online/api/send').trim(),
+     webhookSecret: (process.env.STARSENDER_WEBHOOK_SECRET || '').trim(),
+@@ -94,7 +96,7 @@ export async function getPublicIntegrationSettings(): Promise<PublicIntegrationS
+   const c = await getIntegrationConfig();
+   return {
+     moota: { baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
+-    starsender: { apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
++    starsender: { confirmationDevices: c.starsender.confirmationDevices.map(({ id, label, phone }) => ({ id, label, phone })), apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
+     mailketing: { apiTokenConfigured: Boolean(c.mailketing.apiToken), apiUrl: c.mailketing.apiUrl, fromName: c.mailketing.fromName, fromEmail: c.mailketing.fromEmail },
+     openai: { apiKeyConfigured: Boolean(c.openai.apiKey), model: c.openai.model },
+   };
+@@ -116,6 +118,31 @@ function normalizeBusinessNumber(value: unknown) {
+   return number;
+ }
+ 
++function readConfirmationDevices(value: unknown, previous: StarSenderDevice[]) {
++  if (value === undefined) return previous;
++  if (!Array.isArray(value) || value.length > 20) throw new Error('Maksimal 20 perangkat StarSender.');
++  const ids = new Set<string>();
++  const phones = new Set<string>();
++  const keys = new Set<string>();
++  return value.map((entry): StarSenderDevice => {
++    if (!entry || typeof entry !== 'object') throw new Error('Data perangkat StarSender tidak valid.');
++    const id = typeof entry.id === 'string' ? entry.id : '';
++    const label = typeof entry.label === 'string' ? entry.label.trim() : '';
++    const phone = normalizeBusinessNumber(entry.phone);
++    const old = previous.find(device => device.id === id);
++    const apiKey = (typeof entry.apiKey === 'string' ? entry.apiKey.trim() : '') || old?.apiKey || '';
++    if (!/^[0-9a-f-]{36}$/i.test(id) || !label || label.length > 80 || !phone
++      || !apiKey || apiKey.length > 300 || /[\r\n]/.test(apiKey)) {
++      throw new Error('Isi nama, nomor WhatsApp, dan Device API key untuk setiap perangkat StarSender baru.');
++    }
++    if (ids.has(id) || phones.has(phone) || keys.has(apiKey)) throw new Error('Perangkat, nomor, dan API key StarSender harus unik.');
++    ids.add(id);
++    phones.add(phone);
++    keys.add(apiKey);
++    return { id, label, phone, apiKey };
++  });
++}
++
+ export async function saveIntegrationSettings(actor: string, input: Record<string, unknown>) {
+   const current = await getIntegrationConfig();
+   const clear = Array.isArray(input.clearSecrets) ? input.clearSecrets.map(String) : [];
+@@ -136,11 +163,19 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
+   if (moota.receiveMoneyCreatePath && (!moota.receiveMoneyCreatePath.startsWith('/') || moota.receiveMoneyCreatePath.startsWith('//') || /[\r\n]/.test(moota.receiveMoneyCreatePath))) throw new Error('Path Create Terima Uang harus berupa path internal yang dimulai dengan satu garis miring.');
+   if (!/^[a-zA-Z][a-zA-Z0-9_]{0,79}$/.test(moota.bankAccountField)) throw new Error('Nama field rekening Moota tidak valid.');
+   const starsender: StarSenderConfig = {
++    confirmationDevices: readConfirmationDevices(senderInput.confirmationDevices, current.starsender.confirmationDevices),
+     apiKey: secret(senderInput.apiKey, current.starsender.apiKey, 'starsender.apiKey'),
+     apiUrl: safeUrl(senderInput.apiUrl ?? current.starsender.apiUrl, 'URL API StarSender'),
+     webhookSecret: secret(senderInput.webhookSecret, current.starsender.webhookSecret, 'starsender.webhookSecret'),
+     businessNumber: normalizeBusinessNumber(senderInput.businessNumber ?? current.starsender.businessNumber),
+   };
++  if (starsender.apiKey && starsender.confirmationDevices.some(device =>
++    device.apiKey === starsender.apiKey || device.phone === starsender.businessNumber)) {
++    throw new Error('Nomor atau API key perangkat tambahan sama dengan perangkat utama.');
++  }
++  if (starsender.confirmationDevices.length + Number(Boolean(starsender.apiKey)) > 20) {
++    throw new Error('Maksimal 20 perangkat StarSender termasuk perangkat utama.');
++  }
+   if (starsender.webhookSecret && starsender.webhookSecret.length < 32) throw new Error('Secret webhook StarSender minimal 32 karakter.');
+   const mailketing: MailketingConfig = {
+     apiToken: secret(mailketingInput.apiToken, current.mailketing.apiToken, 'mailketing.apiToken'),
+diff --git a/src/lib/starsender-client.ts b/src/lib/starsender-client.ts
+index 37c496b..fa75c4b 100644
+--- a/src/lib/starsender-client.ts
++++ b/src/lib/starsender-client.ts
+@@ -15,6 +15,10 @@ export function normalizeWhatsAppNumber(value: string): string {
+ }
+ export async function sendStarSenderText(to: string, body: string, attachment = ''): Promise<StarSenderResult> {
+   const config = (await getIntegrationConfig()).starsender;
++  return sendStarSenderDeviceText(config, to, body, attachment);
++}
++
++export async function sendStarSenderDeviceText(config: { apiKey: string; apiUrl: string }, to: string, body: string, attachment = ''): Promise<StarSenderResult> {
+   if (!config.apiKey) throw new Error('API key StarSender belum dikonfigurasi. Buka Admin → Pengaturan → Integrasi eksternal.');
+   const mediaUrl = whatsappMediaUrl(attachment);
+   const message = body.trim();
+diff --git a/src/lib/starsender-device-settings.test.ts b/src/lib/starsender-device-settings.test.ts
+new file mode 100644
+index 0000000..af5c65e
+--- /dev/null
++++ b/src/lib/starsender-device-settings.test.ts
+@@ -0,0 +1,46 @@
++import { afterEach, expect, it, vi } from 'vitest';
++import { getIntegrationConfig, saveIntegrationSettings } from './integration-settings';
++
++const database = vi.hoisted(() => ({ row: null as null | Record<string, string> }));
++vi.mock('postgres', () => ({
++  default: () => {
++    const sql = async (query: TemplateStringsArray, ...args: string[]) => {
++      if (query[0].startsWith('SELECT iv')) return database.row ? [database.row] : [];
++      if (query[0].includes('INSERT INTO platform_integrations')) {
++        const [iv, ciphertext, auth_tag] = args;
++        database.row = { iv, ciphertext, auth_tag };
++      }
++      return [];
++    };
++    return Object.assign(sql, { begin: (work: (tx: typeof sql) => Promise<void>) => work(sql) });
++  },
++}));
++
++afterEach(() => { database.row = null; vi.unstubAllEnvs(); });
++
++const actor = '00000000-0000-4000-8000-000000000001';
++const device = { id: '00000000-0000-4000-8000-000000000002', label: 'WA Cabang', phone: '081234000002' };
++
++it('encrypts device keys, redacts them from settings, preserves blank edits, and rotates on replacement', async () => {
++  vi.stubEnv('DATABASE_URL', 'postgres://test@localhost/test');
++  const save = (entry: object) => saveIntegrationSettings(actor, { starsender: { confirmationDevices: [entry] } });
++  const saved = await save({ ...device, apiKey: 'first-secret' });
++  expect(saved.starsender.confirmationDevices).toEqual([{ ...device, phone: '6281234000002' }]);
++  expect(JSON.stringify(database.row)).not.toContain('first-secret');
++  await save({ ...device, label: 'WA Cabang Baru' });
++  expect((await getIntegrationConfig()).starsender.confirmationDevices[0].apiKey).toBe('first-secret');
++  await save({ ...device, apiKey: 'second-secret' });
++  expect((await getIntegrationConfig()).starsender.confirmationDevices[0].apiKey).toBe('second-secret');
++  await saveIntegrationSettings(actor, { starsender: { confirmationDevices: [] } });
++  expect((await getIntegrationConfig()).starsender.confirmationDevices).toEqual([]);
++});
++
++it('counts the main device toward the limit of 20', async () => {
++  vi.stubEnv('DATABASE_URL', 'postgres://test@localhost/test');
++  vi.stubEnv('STARSENDER_API_KEY', 'main-secret');
++  const confirmationDevices = Array.from({ length: 20 }, (_, i) => ({
++    ...device, id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
++    phone: String(6281234000010 + i), apiKey: `secret-${i}`,
++  }));
++  await expect(saveIntegrationSettings(actor, { starsender: { confirmationDevices } })).rejects.toThrow('Maksimal 20');
++});
