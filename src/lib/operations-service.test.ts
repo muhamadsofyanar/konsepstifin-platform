@@ -38,6 +38,25 @@ describe('admin settings and accounts',()=>{
    await expect(service.createAdmin(actor,'third@example.com',hash)).rejects.toThrow(/Akses/);
   }finally{await db.close();}
  });
+ it('lists registered members and lets the owner grant affiliate without replacing member access', async () => {
+  const { db, service, actor } = await setup();
+  try {
+   for (const migration of ['004-promoter-network.sql', '005-referrals.sql']) {
+    await db.exec(await readFile(`scripts/migrations/${migration}`, 'utf8'));
+   }
+   const id = randomUUID();
+   await db.query('INSERT INTO platform_users(id,email,password_hash) VALUES($1,$2,$3)', [id, 'member@example.test', hash]);
+   await db.query("INSERT INTO platform_user_roles VALUES($1,'member')", [id]);
+   expect(await service.registeredMembers()).toMatchObject([{ id, alias: null, roles: ['member'] }]);
+   await expect(service.grantAffiliate(actor, id)).rejects.toThrow('pemilik');
+   await db.query("INSERT INTO platform_user_roles VALUES($1,'super_admin')", [actor]);
+   await service.grantAffiliate(actor, id);
+   await service.grantAffiliate(actor, id);
+   await db.query("INSERT INTO platform_referral_aliases(alias,user_id,is_current) VALUES('mitra-uji',$1,true)", [id]);
+   expect(await service.registeredMembers()).toMatchObject([{ id, alias: 'mitra-uji', roles: ['affiliate', 'member'] }]);
+   expect((await service.recentAudit()).filter(row => row.action === 'account.affiliate_granted')).toHaveLength(1);
+  } finally { await db.close(); }
+ });
  it('rolls back settings when audit fails and protects super admin from regular admin edits',async()=>{
   const {db,service,actor}=await setup();
   try{

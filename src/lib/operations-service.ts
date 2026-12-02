@@ -3,6 +3,7 @@ export type OperationQuery = (text: string, args?: (string|number|boolean|null)[
 export type OperationTransaction = <T>(work: (query: OperationQuery) => Promise<T>) => Promise<T>;
 export type PaymentSettings = {bankName:string; accountNumber:string; accountHolder:string; instructions:string};
 export type AdminAccount = {id:string;email:string;active:boolean;roles:string[];createdAt:string};
+export type RegisteredMember = AdminAccount & { alias: string | null };
 const passwordPattern=/^scrypt\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/;
 function text(value:unknown,max:number){if(typeof value!=='string'||value.length>max)throw new Error('Isian tidak valid atau terlalu panjang.');return value.trim();}
 function settingsInput(input:Partial<PaymentSettings>):PaymentSettings{
@@ -25,6 +26,40 @@ export class OperationsService {
  async settings():Promise<PaymentSettings>{const [row]=await this.query('SELECT bank_name,account_number,account_holder,instructions FROM platform_settings WHERE id=1');if(!row)throw new Error('Migrasi pengaturan belum dijalankan.');return{bankName:String(row.bank_name),accountNumber:String(row.account_number),accountHolder:String(row.account_holder),instructions:String(row.instructions)};}
  async saveSettings(actor:string,input:Partial<PaymentSettings>){const value=settingsInput(input);return this.transaction(async query=>{await this.authorize(query,actor);await query('UPDATE platform_settings SET bank_name=$1,account_number=$2,account_holder=$3,instructions=$4,updated_at=now() WHERE id=1',[value.bankName,value.accountNumber,value.accountHolder,value.instructions]);await this.audit(query,actor,'settings.updated','payment');return value;});}
  async accounts():Promise<AdminAccount[]>{const rows=await this.query("SELECT u.id,u.email,u.active,u.created_at,json_agg(r.role ORDER BY r.role) AS roles FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id GROUP BY u.id HAVING bool_or(r.role IN ('admin','super_admin')) ORDER BY u.created_at,u.id");return rows.map(r=>({id:String(r.id),email:String(r.email),active:r.active===true,roles:r.roles as string[],createdAt:new Date(r.created_at as string).toISOString()}));}
+ async registeredMembers(): Promise<RegisteredMember[]> {
+  const rows = await this.query(`
+    SELECT u.id, u.email, u.active, u.created_at, a.alias, json_agg(r.role ORDER BY r.role) AS roles
+    FROM platform_users u
+    JOIN platform_user_roles r ON r.user_id = u.id
+    LEFT JOIN platform_referral_aliases a ON a.user_id = u.id AND a.is_current
+    GROUP BY u.id, a.alias
+    HAVING bool_or(r.role IN ('member', 'affiliate'))
+    ORDER BY u.created_at DESC, u.id
+  `);
+  return rows.map(row => ({
+   id: String(row.id), email: String(row.email), active: row.active === true, roles: row.roles as string[],
+   createdAt: new Date(row.created_at as string).toISOString(), alias: typeof row.alias === 'string' ? row.alias : null,
+  }));
+ }
+ async grantAffiliate(actor: string, memberId: string) {
+  return this.transaction(async query => {
+   if (!(await this.authorize(query, actor)).includes('super_admin')) {
+    throw new Error('Hanya pemilik platform yang dapat mengaktifkan affiliate.');
+   }
+   const [member] = await query(`
+    SELECT u.id FROM platform_users u
+    WHERE u.id = $1 AND u.active AND EXISTS (
+      SELECT 1 FROM platform_user_roles r WHERE r.user_id = u.id AND r.role = 'member'
+    ) FOR UPDATE
+   `, [memberId]);
+   if (!member) throw new Error('Akun peserta aktif tidak ditemukan.');
+   const [granted] = await query(`
+    INSERT INTO platform_user_roles (user_id, role) VALUES ($1, 'affiliate')
+    ON CONFLICT DO NOTHING RETURNING user_id
+   `, [memberId]);
+   if (granted) await this.audit(query, actor, 'account.affiliate_granted', memberId);
+  });
+ }
  async createAdmin(actor:string,email:string,passwordHash:string){email=text(email,254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!passwordPattern.test(passwordHash))throw new Error('Email atau kata sandi tidak valid.');return this.transaction(async query=>{await this.authorize(query,actor);const id=randomUUID();await query('INSERT INTO platform_users(id,email,password_hash) VALUES($1,$2,$3)',[id,email,passwordHash]);await query("INSERT INTO platform_user_roles(user_id,role) VALUES($1,'admin')",[id]);await this.audit(query,actor,'account.created',id);return id;});}
  async updateAccount(actor:string,id:string,change:{active?:boolean;passwordHash?:string}){
   if((change.active!==undefined&&typeof change.active!=='boolean')||(change.passwordHash!==undefined&&!passwordPattern.test(change.passwordHash))||(change.active===undefined&&change.passwordHash===undefined))throw new Error('Perubahan akun tidak valid.');
