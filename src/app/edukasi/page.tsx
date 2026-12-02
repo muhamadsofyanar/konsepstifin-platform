@@ -13,12 +13,14 @@ export const metadata: Metadata = {
 export default async function EducationPage() {
   const [featured, ...otherArticles] = await getPublishedArticles();
 
+  const hasProfileGuide = [featured, ...otherArticles].some((item) => item?.slug === 'sembilan-profil-stifin');
+
   if (!featured) return <main id="main-content" className="education-main"><section className="education-empty"><span>PUSAT EDUKASI</span><h1>Artikel sedang disiapkan.</h1><p>Tim kami sedang menyiapkan materi edukasi terbaru. Silakan kembali lagi dalam beberapa waktu.</p><Link className="public-cta" href="/">Kembali ke beranda</Link></section></main>;
 
   return <main id="main-content" className="education-main">
     <section className="education-hero">
-      <div><span>PUSAT EDUKASI</span><h1>Cari bacaan sesuai pertanyaan yang sedang Anda hadapi.</h1><p>Pilih materi tentang penggunaan hasil, komunikasi keluarga, proses belajar, atau kolaborasi. Setiap artikel diposisikan sebagai bahan refleksi, bukan diagnosis atau keputusan tunggal.</p></div>
-      <aside><b>Prinsip kami</b><p>Informasi menjadi pembuka percakapan dan refleksi, bukan label yang membatasi seseorang.</p></aside>
+      <div><span>PUSAT EDUKASI</span><h1>Artikel dan riset STIFIn</h1><p>Pilih materi tentang penggunaan hasil, komunikasi keluarga, proses belajar, atau kolaborasi. Temukan pula sembilan profil STIFIn dan penelitian yang membahas penerapannya.</p>{hasProfileGuide && <Link className="public-cta" href="/edukasi/sembilan-profil-stifin">Jelajahi sembilan profil →</Link>}</div>
+      <aside><b>Pustaka penelitian</b><p>Telusuri publikasi STIFIn dari 2015 hingga 2026 beserta sumbernya.</p><Link href="/edukasi/riset/pustaka">Buka bibliografi →</Link></aside>
     </section>
 
     <section className="featured-article">

@@ -1,0 +1,13 @@
+.research-library { max-width: 55rem; margin: auto; padding: 4rem clamp(1.25rem, 5vw, 3rem); color: #193c32; }
+.research-library header { margin: 2rem 0; }
+.research-library header > p:first-child { font-weight: 700; color: #18634b; }
+.research-library h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -.045em; margin: .65em 0 .4em; }
+.research-library h2 { font-size: 1.7rem; line-height: 1.25; margin: 2rem 0 1rem; }
+.research-library p { margin: .7em 0; line-height: 1.7; }
+.research-library a, .reading-body a { color: #075c46; text-decoration: underline; text-underline-offset: .18em; }
+.research-library summary { cursor: pointer; padding: 1rem .25rem; font-weight: 700; }
+.research-library details { border-bottom: 1px solid #cedad2; }
+.research-library summary span { margin-inline-start: .8rem; font-weight: 400; }
+.research-library ol { list-style: decimal; padding-left: 1.75rem; }
+.research-library li { margin: 1.4rem 0; overflow-wrap: anywhere; }
+.research-library li p { margin: .25rem 0; font-size: .92rem; }

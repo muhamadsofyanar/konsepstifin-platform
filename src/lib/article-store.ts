@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { catatanPenelitian } from '@/app/edukasi/catatan-penelitian';
 import { articles, type ArticleBlock, type ArticleTone } from '@/app/edukasi/articles';
 import { isInternalServiceUrl } from '@/app/site-config';
 import type { KnowledgeReference } from '@/lib/knowledge-store';
@@ -200,7 +201,7 @@ function fallbackArticles(): StoredArticle[] {
     readTime: article.readTime,
     tone: article.tone,
     featured: Boolean(article.featured),
-    body: blocksToBody(article.blocks),
+    body: blocksToBody(article.blocks.concat(catatanPenelitian[article.slug] ?? [])),
     takeaway: article.takeaway,
     status: 'published',
     contentType: 'education',
@@ -271,6 +272,16 @@ export async function ensureArticleSchema() {
             (${article.slug}, ${article.category}, ${article.title}, ${article.excerpt}, ${article.publishedAt}, ${article.readTime}, ${article.tone}, ${article.featured}, ${article.body}, ${article.takeaway}, 'published')
           ON CONFLICT (slug) DO NOTHING
         `;
+        // Upgrade only an untouched published seed. Preserve concurrent CMS edits.
+        const supplement = catatanPenelitian[article.slug];
+        if (supplement) {
+          const original = articles.find((item) => item.slug === article.slug)!;
+          await sql`
+            UPDATE education_articles SET body = ${article.body}, updated_at = NOW()
+            WHERE slug = ${article.slug} AND status = 'published'
+              AND body = ${blocksToBody(original.blocks)}
+          `;
+        }
       }
     })().catch((error) => {
       globalForDatabase.konsepStifinSchema = undefined;
