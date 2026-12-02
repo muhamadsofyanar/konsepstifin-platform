@@ -102,7 +102,7 @@ export default async function PromoterMappingPage({
       {!status.source.configured ? <section className="admin-setup-warning"><b>Sumber promotor belum dikonfigurasi</b><p>{status.source.message}</p></section> : null}
       {sourceError ? <section className="admin-setup-warning"><b>API promotor gagal dibaca</b><p>{sourceError}</p></section> : null}
       <NationalTestReport branch={firstValue(params.laporanCabang, 40)}
-        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} />
+        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} page={firstValue(params.halamanLaporan, 12)} />
       <PromoterManager
         initialPage={page}
         status={status}

@@ -34,3 +34,17 @@ it('calls only the selected branch, then filters its results by certificate prom
   expect(html).not.toContain('Cabang Lain');
   expect(html).not.toContain('Peserta Dua');
 });
+
+it('renders the requested page with continuous numbering and preserves the branch and dates', async () => {
+  const rows = Array.from({ length: 26 }, (_, index) => ({
+    certificateId: `BKS-HRA-40-2612-${String(index + 1).padStart(4, '0')}`,
+    name: `Peserta ${index + 1}`, phone: '', email: '', birthDate: '', testedOn: '2026-12-01', result: 'Te',
+  }));
+  vi.mocked(loadTestReportRange).mockResolvedValue({ rows, skippedRows: 0 });
+  const html = renderToStaticMarkup(await NationalTestReport({
+    branch: 'BDG-CAB-01', promoter: 'BKS-HRA-40', start: '2026-11-25', end: '2026-12-02', page: '2',
+  }));
+  expect(html).toContain('<td>26</td><td>Peserta 26</td>');
+  expect(html).not.toContain('Peserta 25');
+  expect(html).toContain('laporanCabang=BDG-CAB-01&amp;laporanPromotor=BKS-HRA-40&amp;mulai=2026-11-25&amp;akhir=2026-12-02&amp;halamanLaporan=1');
+});

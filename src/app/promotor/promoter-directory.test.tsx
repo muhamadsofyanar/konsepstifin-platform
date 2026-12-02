@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { PublicPromoter } from '@/lib/promoter-domain';
-import { directoryMetadata, PromoterDirectoryView } from './page';
+import { directoryMetadata, PromoterDirectoryView } from './promoter-directory';
 
 function promoter(index: number): PublicPromoter {
   return {

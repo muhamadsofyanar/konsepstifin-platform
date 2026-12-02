@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { POST, publicInterestErrorResponse } from './route';
+import { POST } from './route';
+import { publicInterestErrorResponse } from './error-response';
 import { submitInterest } from '@/lib/interest-service';
 
 const referral = vi.hoisted(()=>({resolveToken:vi.fn(),resolveRegistered:vi.fn()}));
