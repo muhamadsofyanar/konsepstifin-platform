@@ -1,0 +1,198 @@
+diff --git a/src/app/admin/promotor/national-report-filters.test.tsx b/src/app/admin/promotor/national-report-filters.test.tsx
+new file mode 100644
+index 0000000..3b46b13
+--- /dev/null
++++ b/src/app/admin/promotor/national-report-filters.test.tsx
+@@ -0,0 +1,28 @@
++// @vitest-environment jsdom
++import { cleanup, fireEvent, render, screen } from '@testing-library/react';
++import { afterEach, expect, it, vi } from 'vitest';
++import NationalReportFilters from './national-report-filters';
++
++afterEach(() => {
++  cleanup();
++  vi.unstubAllGlobals();
++});
++
++it('clears the previous promoter and loads choices only for the new branch', async () => {
++  const fetchMock = vi.fn().mockResolvedValue(Response.json({
++    promoters: [{ code: 'BKS-HRA-41', name: 'Promotor Bandung' }],
++  }));
++  vi.stubGlobal('fetch', fetchMock);
++  render(<NationalReportFilters branches={['JML-CAB-62', 'BDG-CAB-01']}
++    branch="JML-CAB-62" promoter="KHU-ABU-01"
++    promoters={[{ code: 'KHU-ABU-01', name: 'Promotor Lama' }]}
++    start="2026-11-25" end="2026-12-02" />);
++  const promoter = screen.getByLabelText<HTMLSelectElement>('Promotor');
++  expect(promoter.value).toBe('KHU-ABU-01');
++  fireEvent.change(screen.getByLabelText('Cabang'), { target: { value: 'BDG-CAB-01' } });
++  expect(promoter.value).toBe('');
++  expect(screen.queryByRole('option', { name: /Promotor Lama/ })).toBeNull();
++  await screen.findByRole('option', { name: /Promotor Bandung/ });
++  expect(fetchMock).toHaveBeenCalledWith('/api/admin/promotor/report-options?branch=BDG-CAB-01', expect.anything());
++  expect(screen.getByLabelText<HTMLInputElement>('Tanggal mulai').value).toBe('2026-11-25');
++});
+diff --git a/src/app/admin/promotor/national-report-filters.tsx b/src/app/admin/promotor/national-report-filters.tsx
+new file mode 100644
+index 0000000..4b40390
+--- /dev/null
++++ b/src/app/admin/promotor/national-report-filters.tsx
+@@ -0,0 +1,59 @@
++'use client';
++
++import { useRef, useState } from 'react';
++
++type Option = { code: string; name: string };
++type Props = {
++  branches: string[]; branch: string; promoter: string;
++  promoters: Option[]; start: string; end: string;
++};
++
++export default function NationalReportFilters(props: Props) {
++  const [branch, setBranch] = useState(props.branch);
++  const [promoter, setPromoter] = useState(props.promoter);
++  const [options, setOptions] = useState(props.promoters);
++  const [loading, setLoading] = useState(false);
++  const [error, setError] = useState('');
++  const request = useRef<AbortController | null>(null);
++
++  async function chooseBranch(next: string) {
++    request.current?.abort();
++    setBranch(next);
++    setPromoter('');
++    setOptions([]);
++    setError('');
++    setLoading(Boolean(next));
++    if (!next) return;
++
++    const controller = new AbortController();
++    request.current = controller;
++    try {
++      const params = new URLSearchParams({ branch: next });
++      const response = await fetch(`/api/admin/promotor/report-options?${params}`, { signal: controller.signal });
++      if (!response.ok) throw new Error('Daftar belum tersedia');
++      const data: { promoters: Option[] } = await response.json();
++      if (!controller.signal.aborted) setOptions(data.promoters);
++    } catch {
++      if (!controller.signal.aborted) setError('Daftar promotor belum dapat dimuat.');
++    } finally {
++      if (!controller.signal.aborted) setLoading(false);
++    }
++  }
++
++  return <form action="/admin/promotor#hasil-tes-nasional">
++    <label>Cabang <select name="laporanCabang" value={branch} required
++      onChange={event => void chooseBranch(event.target.value)}>
++      <option value="">Pilih cabang</option>
++      {props.branches.map(code => <option key={code} value={code}>{code}</option>)}
++    </select></label>{' '}
++    <label>Promotor <select name="laporanPromotor" value={promoter} disabled={!branch || loading || Boolean(error)}
++      onChange={event => setPromoter(event.target.value)}>
++      <option value="">{loading ? 'Memuat promotor…' : 'Semua promotor'}</option>
++      {options.map(option => <option key={option.code} value={option.code}>{option.name} ({option.code})</option>)}
++    </select></label>{' '}
++    <label>Tanggal mulai <input type="date" name="mulai" defaultValue={props.start} required /></label>{' '}
++    <label>Tanggal akhir <input type="date" name="akhir" defaultValue={props.end} required /></label>{' '}
++    <button type="submit" disabled={!branch || loading}>Tampilkan</button>
++    {error && <p role="alert">{error} <button type="button" onClick={() => void chooseBranch(branch)}>Coba lagi</button></p>}
++  </form>;
++}
+diff --git a/src/app/admin/promotor/national-test-report.test.tsx b/src/app/admin/promotor/national-test-report.test.tsx
+index f8423f8..777c9a3 100644
+--- a/src/app/admin/promotor/national-test-report.test.tsx
++++ b/src/app/admin/promotor/national-test-report.test.tsx
+@@ -3,6 +3,13 @@ import { expect, it, vi } from 'vitest';
+ import { getTestReportRange } from '@/lib/stifin-branch-report';
+ import NationalTestReport from './national-test-report';
+ 
++vi.mock('@/lib/promoter-source', () => ({
++  loadPromoterSnapshot: async () => ({ promoters: [
++    { code: 'BKS-HRA-40', name: 'Promotor Uji', branchCode: 'BDG-CAB-01' },
++    { code: 'KHU-ABU-01', name: 'Cabang Lain', branchCode: 'JML-CAB-62' },
++  ] }),
++}));
++
+ vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+   getTestReportRange: vi.fn(),
+@@ -21,5 +28,8 @@ it('calls only the selected branch, then filters its results by certificate prom
+   }));
+   expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
+   expect(html).toContain('Peserta Satu');
++  expect(html).toContain('JML-CAB-62');
++  expect(html).toContain('Promotor Uji');
++  expect(html).not.toContain('Cabang Lain');
+   expect(html).not.toContain('Peserta Dua');
+ });
+diff --git a/src/app/admin/promotor/national-test-report.tsx b/src/app/admin/promotor/national-test-report.tsx
+index 51a658c..f3eef86 100644
+--- a/src/app/admin/promotor/national-test-report.tsx
++++ b/src/app/admin/promotor/national-test-report.tsx
+@@ -1,3 +1,5 @@
++import { loadPromoterSnapshot } from '@/lib/promoter-source';
++import NationalReportFilters from './national-report-filters';
+ import { normalizeBranchCode } from '@/lib/promoter-domain';
+ import {
+   branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
+@@ -11,10 +13,14 @@ export default async function NationalTestReport(props: Props) {
+   const end = props.end || defaults.end;
+   const branch = normalizeBranchCode(props.branch);
+   const promoter = props.promoter.trim().toUpperCase();
++  const catalog = await loadPromoterSnapshot().catch(() => null);
++  const entries = catalog?.promoters ?? [];
++  const branches = [...new Set(entries.map(row => row.branchCode).filter(Boolean))].sort();
++  const promoters = entries.filter(row => row.branchCode === branch).map(({ code, name }) => ({ code, name }));
+   let error = '';
+   let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
+   if (props.branch || props.promoter) {
+-    if (!branch || !validReportRange(start, end) || (promoter && !/^[A-Z]{3}-[A-Z]{3}-\d{2}$/.test(promoter))) {
++    if (!branches.includes(branch) || !validReportRange(start, end) || (promoter && !promoters.some(row => row.code === promoter))) {
+       error = 'Periksa kode cabang, kode promotor, dan rentang tanggal.';
+     } else {
+       try {
+@@ -28,14 +34,11 @@ export default async function NationalTestReport(props: Props) {
+ 
+   return <section className="network-card" id="hasil-tes-nasional">
+     <h2>Hasil tes jaringan nasional</h2>
+-    <p>Pilih kode cabang untuk melihat hasilnya. Isi kode promotor untuk memfilter hasil dalam cabang tersebut.</p>
+-    <form action="/admin/promotor#hasil-tes-nasional">
+-      <label>Kode cabang <input name="laporanCabang" defaultValue={props.branch} placeholder="JML-CAB-62" maxLength={40} required /></label>{' '}
+-      <label>Kode promotor (opsional) <input name="laporanPromotor" defaultValue={promoter} maxLength={10} /></label>{' '}
+-      <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
+-      <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
+-      <button type="submit">Tampilkan</button>
+-    </form>
++    <p>Pilih cabang, lalu pilih promotor jika ingin membatasi hasil.</p>
++    {branches.length ? <NationalReportFilters key={JSON.stringify(props)} branches={branches}
++      branch={branches.includes(branch) ? branch : ''} promoters={promoters}
++      promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
++      : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
+     {error && <p role="alert">{error}</p>}
+     {rows && (rows.length ? <div className="network-table-wrap"><table>
+       <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
+diff --git a/src/app/api/admin/promotor/report-options/route.ts b/src/app/api/admin/promotor/report-options/route.ts
+new file mode 100644
+index 0000000..cd49984
+--- /dev/null
++++ b/src/app/api/admin/promotor/report-options/route.ts
+@@ -0,0 +1,20 @@
++import { isAdminAuthenticated } from '@/lib/admin-auth';
++import { normalizeBranchCode } from '@/lib/promoter-domain';
++import { loadPromoterSnapshot } from '@/lib/promoter-source';
++
++export async function GET(request: Request) {
++  const headers = { 'Cache-Control': 'no-store' };
++  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401, headers });
++  const branch = normalizeBranchCode(new URL(request.url).searchParams.get('branch'));
++  if (!branch) return Response.json({ message: 'Kode cabang tidak valid.' }, { status: 400, headers });
++
++  try {
++    const snapshot = await loadPromoterSnapshot();
++    if (snapshot.status.source === 'none') throw new Error('Sumber tidak tersedia');
++    const promoters = snapshot.promoters.filter(row => row.branchCode === branch)
++      .map(({ code, name }) => ({ code, name }));
++    return Response.json({ promoters }, { headers });
++  } catch {
++    return Response.json({ message: 'Daftar promotor cabang belum dapat dimuat.' }, { status: 503, headers });
++  }
++}
