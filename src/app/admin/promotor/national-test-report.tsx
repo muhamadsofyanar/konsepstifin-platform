@@ -1,3 +1,4 @@
+import NationalResultsTable from './national-results-table';
 import { loadPromoterSnapshot } from '@/lib/promoter-source';
 import NationalReportFilters from './national-report-filters';
 import { normalizeBranchCode } from '@/lib/promoter-domain';
@@ -40,13 +41,6 @@ export default async function NationalTestReport(props: Props) {
       promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
       : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
     {error && <p role="alert">{error}</p>}
-    {rows && (rows.length ? <div className="network-table-wrap"><table>
-      <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
-      <tbody>{rows.map(row => <tr key={row.certificateId}>
-        <td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
-        <td>{row.birthDate || '—'}</td><td>{row.testedOn || '—'}</td><td>{row.result || '—'}</td>
-        <td><a href={`/certificate/${row.certificateId}`} target="_blank" rel="noreferrer">{row.certificateId}</a></td>
-      </tr>)}</tbody>
-    </table></div> : <p>Belum ada hasil tes untuk pilihan ini.</p>)}
+    {rows && <NationalResultsTable rows={rows} />}
   </section>;
 }

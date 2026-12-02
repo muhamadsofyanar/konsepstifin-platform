@@ -54,6 +54,10 @@ export default function NationalReportFilters(props: Props) {
     <label>Tanggal mulai <input type="date" name="mulai" defaultValue={props.start} required /></label>{' '}
     <label>Tanggal akhir <input type="date" name="akhir" defaultValue={props.end} required /></label>{' '}
     <button type="submit" disabled={!branch || loading}>Tampilkan</button>
+    {branch && <p>
+      <a href={`/admin/promotor/cabang/${encodeURIComponent(branch)}`}>Buka profil cabang</a>
+      {promoter && <>{' · '}<a href={`/admin/promotor/profil/${encodeURIComponent(promoter)}`}>Buka profil promotor</a></>}
+    </p>}
     {error && <p role="alert">{error} <button type="button" onClick={() => void chooseBranch(branch)}>Coba lagi</button></p>}
   </form>;
 }
