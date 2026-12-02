@@ -33,10 +33,13 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
   const [templateCategory, setTemplateCategory] = useState('umum');
   const [templateBody, setTemplateBody] = useState('');
   const [selectedId, setSelectedId] = useState('');
-  const [selected, setSelected] = useState<Conversation | null>(null);
+  const [conversationDetail, setConversationDetail] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const selected = conversationDetail?.id === selectedId && conversations.some(row => row.id === selectedId)
+    ? conversationDetail
+    : null;
   const [draft, setDraft] = useState('');
   const [mediaUrl,setMediaUrl] = useState('');
   const [templateMediaUrl,setTemplateMediaUrl] = useState('');
@@ -80,7 +83,7 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
     const response = await fetch(`/api/admin/whatsapp/inbox?conversationId=${encodeURIComponent(id)}`, { cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Percakapan gagal dimuat.');
-    setSelected(result.conversation as Conversation);
+    setConversationDetail(result.conversation as Conversation);
     setMessages(Array.isArray(result.messages) ? result.messages as Message[] : []);
   }, []);
 
@@ -211,7 +214,11 @@ export default function WhatsappWorkspace({ isAdmin, groupWebhookUrl }: { isAdmi
             <span className="wa-contact-copy"><strong>{item.lead_name || item.display_name || item.phone_e164}</strong><small>{item.last_message_text || 'Belum ada pesan'}</small><small>{item.lead_city || item.phone_e164}</small></span>
             <span className="wa-contact-meta"><small>{time(item.last_message_at)}</small>{item.unread_count>0&&<b>{item.unread_count}</b>}</span>
           </button>)}
-          {!conversations.length && <div className="wa-empty"><span>Belum ada percakapan</span><small>Pesan masuk dari pelanggan akan tampil di sini setelah webhook StarSender Premium diterima.</small></div>}
+          {!conversations.length && <div className="wa-empty"><span>Belum ada percakapan</span><small>{filter !== 'all' || search.trim()
+            ? 'Tidak ada percakapan yang cocok. Ubah filter atau kata pencarian.'
+            : isAdmin
+              ? 'Pesan masuk akan tampil setelah webhook StarSender Premium diterima.'
+              : 'Admin pusat perlu menugaskan lead kepada Anda. Percakapan muncul setelah nomor WhatsApp cocok dengan lead yang setuju datanya dibagikan.'}</small></div>}
         </div>
       </aside>
 
