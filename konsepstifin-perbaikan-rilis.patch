@@ -1,0 +1,558 @@
+diff --git a/Dockerfile b/Dockerfile
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -9,7 +9,7 @@
+ COPY . .
+ # Fail during build, not after rollout, if Node cannot resolve the voucher worker runtime imports.
+ RUN node -e "import('./src/lib/voucher-service.ts').then(() => console.log('Voucher worker runtime imports OK'))"
+-RUN node -e "Promise.all([import('./src/lib/starsender-client.ts'), import('./src/lib/integration-settings.ts')]).then(() => console.log('WhatsApp worker runtime imports OK'))"
++RUN node -e "Promise.all([import('./src/lib/starsender-client.ts'), import('./src/lib/integration-settings.ts'), import('./src/lib/mailketing-client.ts')]).then(() => console.log('WhatsApp and email worker runtime imports OK'))"
+ RUN npm run build
+ 
+ FROM node:24-alpine AS runner
+@@ -25,7 +25,7 @@
+ COPY --from=builder /app/src/lib/network-domain.ts /app/src/lib/network-service.ts ./src/lib/
+ COPY --from=builder /app/src/lib/voucher-domain.ts /app/src/lib/voucher-api.ts /app/src/lib/voucher-service.ts ./src/lib/
+ COPY --from=deps /app/node_modules/postgres ./node_modules/postgres
+-COPY --from=builder /app/src/lib/learning-service.ts /app/src/lib/slug.ts /app/src/lib/portal-ui.ts /app/src/lib/starsender-client.ts /app/src/lib/whatsapp-media.ts /app/src/lib/integration-settings.ts /app/src/lib/whatsapp-store.ts ./src/lib/
++COPY --from=builder /app/src/lib/learning-service.ts /app/src/lib/slug.ts /app/src/lib/portal-ui.ts /app/src/lib/starsender-client.ts /app/src/lib/whatsapp-media.ts /app/src/lib/integration-settings.ts /app/src/lib/whatsapp-store.ts /app/src/lib/mailketing-client.ts ./src/lib/
+ RUN mkdir -p /app/storage/learning /app/storage/stifin-sources && chown -R node:node /app
+ USER node
+ EXPOSE 3000
+diff --git a/scripts/start-with-worker.mjs b/scripts/start-with-worker.mjs
+--- a/scripts/start-with-worker.mjs
++++ b/scripts/start-with-worker.mjs
+@@ -1,4 +1,4 @@
+-/** Container entrypoint: web, fulfillment, learning, notification, and WhatsApp automation workers share the container lifecycle. */
++/** Container entrypoint: web, fulfillment, learning, notification, email, and WhatsApp automation workers share the container lifecycle. */
+ import {spawn} from 'node:child_process';
+ const children=[];
+ let stopping=false;
+@@ -23,6 +23,10 @@
+ notificationWorker.on('error',()=>{console.error('Notification worker could not start.');stop('SIGTERM',1);});
+ notificationWorker.on('exit',code=>{if(!stopping){console.error('Notification worker exited.');stop('SIGTERM',code||1);}});
+ 
++const emailWorker=spawn(process.execPath,['scripts/email-notification-worker.mjs'],{stdio:'inherit',env:process.env});children.push(emailWorker);
++emailWorker.on('error',()=>{console.error('Email notification worker could not start.');stop('SIGTERM',1);});
++emailWorker.on('exit',code=>{if(!stopping){console.error('Email notification worker exited.');stop('SIGTERM',code||1);}});
++
+ const whatsappWorker=spawn(process.execPath,['scripts/whatsapp-worker.mjs'],{stdio:'inherit',env:process.env});children.push(whatsappWorker);
+ whatsappWorker.on('error',()=>{console.error('WhatsApp automation worker could not start.');stop('SIGTERM',1);});
+ whatsappWorker.on('exit',code=>{if(!stopping){console.error('WhatsApp automation worker exited.');stop('SIGTERM',code||1);}});
+diff --git a/src/app/api/interests/route.ts b/src/app/api/interests/route.ts
+--- a/src/app/api/interests/route.ts
++++ b/src/app/api/interests/route.ts
+@@ -12,14 +12,7 @@
+ import { getPublicIntegrationSettings } from '@/lib/integration-settings';
+ import { queueWhatsAppMessage, stableNotificationKey } from '@/lib/notification-outbox';
+ 
+-export function publicInterestErrorResponse(error: unknown) {
+-  const message = error instanceof Error ? error.message : 'Permintaan belum dapat disimpan.';
+-  const status = /belum|perlu|minimal|valid|lengkap|pilih|persetujuan|sesuai|promo|aktif|skema|berlaku/i.test(message) ? 400 : 500;
+-  if (status === 500) console.error('Gagal menyimpan formulir minat.', message);
+-  return NextResponse.json({
+-    error: status === 400 ? message : 'Permintaan belum dapat disimpan. Silakan coba kembali.',
+-  }, { status });
+-}
++import { publicInterestErrorResponse } from './error-response';
+ 
+ export async function POST(request: NextRequest) {
+   try {
+diff --git a/src/app/api/interests/route.test.ts b/src/app/api/interests/route.test.ts
+--- a/src/app/api/interests/route.test.ts
++++ b/src/app/api/interests/route.test.ts
+@@ -1,6 +1,7 @@
+ import { NextRequest } from 'next/server';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+-import { POST, publicInterestErrorResponse } from './route';
++import { POST } from './route';
++import { publicInterestErrorResponse } from './error-response';
+ import { submitInterest } from '@/lib/interest-service';
+ 
+ const referral = vi.hoisted(()=>({resolveToken:vi.fn(),resolveRegistered:vi.fn()}));
+diff --git a/src/app/api/interests/error-response.ts b/src/app/api/interests/error-response.ts
+new file mode 100644
+--- /dev/null
++++ b/src/app/api/interests/error-response.ts
+@@ -0,0 +1,10 @@
++import { NextResponse } from 'next/server';
++
++export function publicInterestErrorResponse(error: unknown) {
++  const message = error instanceof Error ? error.message : 'Permintaan belum dapat disimpan.';
++  const status = /belum|perlu|minimal|valid|lengkap|pilih|persetujuan|sesuai|promo|aktif|skema|berlaku/i.test(message) ? 400 : 500;
++  if (status === 500) console.error('Gagal menyimpan formulir minat.', message);
++  return NextResponse.json({
++    error: status === 400 ? message : 'Permintaan belum dapat disimpan. Silakan coba kembali.',
++  }, { status });
++}
+diff --git a/src/app/promotor/page.tsx b/src/app/promotor/page.tsx
+--- a/src/app/promotor/page.tsx
++++ b/src/app/promotor/page.tsx
+@@ -1,181 +1,9 @@
+-import type { Metadata } from 'next';
+-import Link from 'next/link';
+-import {
+-  getPromoterCatalogStatus,
+-  queryPromoters,
+-  type PromoterPage,
+-  type PromoterQuery,
+-} from '@/lib/promoter-store';
+-import { promoterProfileSlug } from '@/lib/local-seo';
+-import { getProvinceRegencyCatalog, type ProvinceWithRegencies } from '@/lib/wilayah';
+-
+-type DirectorySearchParams = Record<string, string | string[] | undefined>;
+-type DirectoryQuery = Pick<PromoterQuery, 'q' | 'province' | 'regency' | 'branch' | 'page'>;
+-
+-const DIRECTORY_KEYS = ['q', 'province', 'regency', 'branch', 'page'] as const;
++import { directoryMetadata, PromoterDirectoryPage, type DirectorySearchParams } from './promoter-directory';
+ 
+ export const dynamic = 'force-dynamic';
+ 
+-function firstValue(value: string | string[] | undefined, maxLength = 120) {
+-  return (Array.isArray(value) ? value[0] : value)?.trim().slice(0, maxLength) ?? '';
+-}
+-
+-function normalizeDirectoryQuery(searchParams: DirectorySearchParams): DirectoryQuery {
+-  const parsedPage = Number.parseInt(firstValue(searchParams.page, 8), 10);
+-  return {
+-    q: firstValue(searchParams.q),
+-    province: firstValue(searchParams.province),
+-    regency: firstValue(searchParams.regency),
+-    branch: firstValue(searchParams.branch, 80),
+-    page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
+-  };
+-}
+-
+-function hasDirectoryQuery(searchParams: DirectorySearchParams) {
+-  return DIRECTORY_KEYS.some((key) => firstValue(searchParams[key]).length > 0);
+-}
+-
+-export function directoryMetadata(searchParams: DirectorySearchParams): Metadata {
+-  const filtered = hasDirectoryQuery(searchParams);
+-  return {
+-    title: 'Direktori Promotor STIFIn Aktif | Konsep STIFIn',
+-    description: 'Cari data promotor aktif berdasarkan nama, KodeID, cabang, provinsi, atau kabupaten/kota. Jadwal berdasarkan konfirmasi.',
+-    alternates: { canonical: '/promotor' },
+-    robots: { index: !filtered, follow: true },
+-  };
+-}
+-
+-export async function generateMetadata({
+-  searchParams,
+-}: {
+-  searchParams: Promise<DirectorySearchParams>;
+-}): Promise<Metadata> {
++export async function generateMetadata({ searchParams }: { searchParams: Promise<DirectorySearchParams> }) {
+   return directoryMetadata(await searchParams);
+ }
+ 
+-function queryHref(query: DirectoryQuery, page: number) {
+-  const params = new URLSearchParams();
+-  if (query.q) params.set('q', query.q);
+-  if (query.province) params.set('province', query.province);
+-  if (query.regency) params.set('regency', query.regency);
+-  if (query.branch) params.set('branch', query.branch);
+-  if (page > 1) params.set('page', String(page));
+-  const suffix = params.toString();
+-  return suffix ? `/promotor?${suffix}` : '/promotor';
+-}
+-
+-function FilterOptions({ regions }: { regions: ProvinceWithRegencies[] }) {
+-  return <>
+-    <datalist id="promoter-provinces">
+-      {regions.map((province) => <option key={province.code} value={province.name}>{province.code}</option>)}
+-    </datalist>
+-    <datalist id="promoter-regencies">
+-      {regions.flatMap((province) => province.regencies.map((regency) => (
+-        <option key={regency.code} value={regency.name}>{province.name}</option>
+-      )))}
+-    </datalist>
+-  </>;
+-}
+-
+-export function PromoterDirectoryView({
+-  page,
+-  query,
+-  regions = [],
+-  updatedAt = null,
+-  error = '',
+-}: {
+-  page: PromoterPage;
+-  query: DirectoryQuery;
+-  regions?: ProvinceWithRegencies[];
+-  updatedAt?: string | null;
+-  error?: string;
+-}) {
+-  const start = page.total ? (page.page - 1) * page.pageSize + 1 : 0;
+-  const end = page.total ? Math.min(page.page * page.pageSize, page.total) : 0;
+-
+-  return <main id="main-content" className="region-page promoter-directory">
+-    <nav className="region-breadcrumb"><Link href="/">Beranda</Link><span> / Jaringan Promotor</span></nav>
+-    <header className="region-hero promoter-directory-hero">
+-      <span>JARINGAN PROMOTOR STIFIN</span>
+-      <h1>Cari data promotor aktif tanpa membuka kontak pribadi.</h1>
+-      <p>Gunakan nama, KodeID, cabang, provinsi, atau kabupaten/kota. Hasil menunjukkan identitas layanan yang aman; penugasan dan jadwal baru dikonfirmasi setelah permintaan dikirim.</p>
+-    </header>
+-
+-    <section className="region-section promoter-directory-workspace">
+-      <form className="promoter-search" action="/promotor" method="get">
+-        <label className="promoter-search-wide">Nama atau KodeID
+-          <input type="search" name="q" defaultValue={query.q} placeholder="Contoh: Siti atau P-001" />
+-        </label>
+-        <label>Provinsi
+-          <input name="province" defaultValue={query.province} list="promoter-provinces" placeholder="Jawa Barat" />
+-        </label>
+-        <label>Kabupaten/kota
+-          <input name="regency" defaultValue={query.regency} list="promoter-regencies" placeholder="Kabupaten Bandung" />
+-        </label>
+-        <label>Cabang
+-          <input name="branch" defaultValue={query.branch} placeholder="BDG-CAB-1" />
+-        </label>
+-        <div className="promoter-search-actions">
+-          <button type="submit">Tampilkan hasil</button>
+-          <Link href="/promotor">Reset</Link>
+-        </div>
+-        <FilterOptions regions={regions} />
+-      </form>
+-
+-      <div className="promoter-directory-summary" aria-live="polite">
+-        <div><span>HASIL DIREKTORI</span><h2>{page.total.toLocaleString('id-ID')} promotor aktif</h2></div>
+-        <p>{page.total ? `Menampilkan ${start}–${end}` : 'Tidak ada hasil untuk filter ini.'}{updatedAt ? ` · Diperbarui ${new Date(updatedAt).toLocaleDateString('id-ID')}` : ''}</p>
+-      </div>
+-
+-      {error ? <p className="promoter-directory-error" role="alert">{error}</p> : null}
+-      {page.items.length ? <div className="region-promoters promoter-card-grid">
+-        {page.items.map((promoter) => <article key={promoter.code}>
+-          <div className="promoter-card-heading">
+-            <span>{promoter.mappingSource === 'unresolved' ? 'WILAYAH BELUM DIPETAKAN' : 'PROMOTOR AKTIF'}</span>
+-            <h3><Link href={`/promotor/${promoterProfileSlug(promoter)}`}>{promoter.name}</Link></h3>
+-          </div>
+-          <dl className="promoter-card-meta">
+-            <div><dt>Identitas</dt><dd>KodeID {promoter.code}</dd></div>
+-            <div><dt>Cabang</dt><dd>{promoter.branchCode || 'Belum tersedia'}</dd></div>
+-            <div><dt>Wilayah</dt><dd>{[promoter.area, promoter.province].filter(Boolean).join(', ') || 'Belum tersedia'}</dd></div>
+-          </dl>
+-          <small>Jadwal berdasarkan konfirmasi</small>
+-          <Link className="promoter-card-action" href={`/tes-stifin?province=${encodeURIComponent(promoter.province)}&regency=${encodeURIComponent(promoter.area)}&promoter=${encodeURIComponent(promoter.code)}`}>Ajukan kebutuhan tes →</Link>
+-        </article>)}
+-      </div> : !error ? <div className="promoter-directory-empty"><h3>Promotor belum ditemukan</h3><p>Ubah kata kunci atau hapus salah satu filter untuk memperluas hasil.</p></div> : null}
+-
+-      {page.totalPages > 1 ? <nav className="promoter-pagination" aria-label="Paginasi promotor">
+-        {page.page > 1 ? <Link href={queryHref(query, page.page - 1)} rel="prev">← Sebelumnya</Link> : <span aria-disabled="true">← Sebelumnya</span>}
+-        <p>Halaman <b>{page.page}</b> dari <b>{page.totalPages}</b></p>
+-        {page.page < page.totalPages ? <Link href={queryHref(query, page.page + 1)} rel="next">Berikutnya →</Link> : <span aria-disabled="true">Berikutnya →</span>}
+-      </nav> : null}
+-    </section>
+-  </main>;
+-}
+-
+-const EMPTY_PAGE: PromoterPage = { items: [], total: 0, page: 1, pageSize: 24, totalPages: 0 };
+-
+-export default async function PromoterDirectoryPage({
+-  searchParams,
+-}: {
+-  searchParams: Promise<DirectorySearchParams>;
+-}) {
+-  const rawSearchParams = await searchParams;
+-  const query = normalizeDirectoryQuery(rawSearchParams);
+-  let page = EMPTY_PAGE;
+-  let regions: ProvinceWithRegencies[] = [];
+-  let updatedAt: string | null = null;
+-  let error = '';
+-
+-  const [pageResult, statusResult, regionResult] = await Promise.allSettled([
+-    queryPromoters({ ...query, pageSize: 24 }),
+-    getPromoterCatalogStatus(),
+-    getProvinceRegencyCatalog(),
+-  ]);
+-  if (pageResult.status === 'fulfilled') page = pageResult.value;
+-  else error = 'Direktori promotor sedang tidak tersedia. Silakan coba kembali.';
+-  if (statusResult.status === 'fulfilled') updatedAt = statusResult.value.updatedAt;
+-  if (regionResult.status === 'fulfilled') regions = regionResult.value;
+-
+-  return <PromoterDirectoryView page={page} query={query} regions={regions} updatedAt={updatedAt} error={error} />;
+-}
++export default PromoterDirectoryPage;
+diff --git a/src/app/promotor/promoter-directory.tsx b/src/app/promotor/promoter-directory.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/app/promotor/promoter-directory.tsx
+@@ -0,0 +1,171 @@
++import type { Metadata } from 'next';
++import Link from 'next/link';
++import {
++  getPromoterCatalogStatus,
++  queryPromoters,
++  type PromoterPage,
++  type PromoterQuery,
++} from '@/lib/promoter-store';
++import { promoterProfileSlug } from '@/lib/local-seo';
++import { getProvinceRegencyCatalog, type ProvinceWithRegencies } from '@/lib/wilayah';
++
++export type DirectorySearchParams = Record<string, string | string[] | undefined>;
++type DirectoryQuery = Pick<PromoterQuery, 'q' | 'province' | 'regency' | 'branch' | 'page'>;
++
++const DIRECTORY_KEYS = ['q', 'province', 'regency', 'branch', 'page'] as const;
++
++function firstValue(value: string | string[] | undefined, maxLength = 120) {
++  return (Array.isArray(value) ? value[0] : value)?.trim().slice(0, maxLength) ?? '';
++}
++
++function normalizeDirectoryQuery(searchParams: DirectorySearchParams): DirectoryQuery {
++  const parsedPage = Number.parseInt(firstValue(searchParams.page, 8), 10);
++  return {
++    q: firstValue(searchParams.q),
++    province: firstValue(searchParams.province),
++    regency: firstValue(searchParams.regency),
++    branch: firstValue(searchParams.branch, 80),
++    page: Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1,
++  };
++}
++
++function hasDirectoryQuery(searchParams: DirectorySearchParams) {
++  return DIRECTORY_KEYS.some((key) => firstValue(searchParams[key]).length > 0);
++}
++
++export function directoryMetadata(searchParams: DirectorySearchParams): Metadata {
++  const filtered = hasDirectoryQuery(searchParams);
++  return {
++    title: 'Direktori Promotor STIFIn Aktif | Konsep STIFIn',
++    description: 'Cari data promotor aktif berdasarkan nama, KodeID, cabang, provinsi, atau kabupaten/kota. Jadwal berdasarkan konfirmasi.',
++    alternates: { canonical: '/promotor' },
++    robots: { index: !filtered, follow: true },
++  };
++}
++
++function queryHref(query: DirectoryQuery, page: number) {
++  const params = new URLSearchParams();
++  if (query.q) params.set('q', query.q);
++  if (query.province) params.set('province', query.province);
++  if (query.regency) params.set('regency', query.regency);
++  if (query.branch) params.set('branch', query.branch);
++  if (page > 1) params.set('page', String(page));
++  const suffix = params.toString();
++  return suffix ? `/promotor?${suffix}` : '/promotor';
++}
++
++function FilterOptions({ regions }: { regions: ProvinceWithRegencies[] }) {
++  return <>
++    <datalist id="promoter-provinces">
++      {regions.map((province) => <option key={province.code} value={province.name}>{province.code}</option>)}
++    </datalist>
++    <datalist id="promoter-regencies">
++      {regions.flatMap((province) => province.regencies.map((regency) => (
++        <option key={regency.code} value={regency.name}>{province.name}</option>
++      )))}
++    </datalist>
++  </>;
++}
++
++export function PromoterDirectoryView({
++  page,
++  query,
++  regions = [],
++  updatedAt = null,
++  error = '',
++}: {
++  page: PromoterPage;
++  query: DirectoryQuery;
++  regions?: ProvinceWithRegencies[];
++  updatedAt?: string | null;
++  error?: string;
++}) {
++  const start = page.total ? (page.page - 1) * page.pageSize + 1 : 0;
++  const end = page.total ? Math.min(page.page * page.pageSize, page.total) : 0;
++
++  return <main id="main-content" className="region-page promoter-directory">
++    <nav className="region-breadcrumb"><Link href="/">Beranda</Link><span> / Jaringan Promotor</span></nav>
++    <header className="region-hero promoter-directory-hero">
++      <span>JARINGAN PROMOTOR STIFIN</span>
++      <h1>Cari data promotor aktif tanpa membuka kontak pribadi.</h1>
++      <p>Gunakan nama, KodeID, cabang, provinsi, atau kabupaten/kota. Hasil menunjukkan identitas layanan yang aman; penugasan dan jadwal baru dikonfirmasi setelah permintaan dikirim.</p>
++    </header>
++
++    <section className="region-section promoter-directory-workspace">
++      <form className="promoter-search" action="/promotor" method="get">
++        <label className="promoter-search-wide">Nama atau KodeID
++          <input type="search" name="q" defaultValue={query.q} placeholder="Contoh: Siti atau P-001" />
++        </label>
++        <label>Provinsi
++          <input name="province" defaultValue={query.province} list="promoter-provinces" placeholder="Jawa Barat" />
++        </label>
++        <label>Kabupaten/kota
++          <input name="regency" defaultValue={query.regency} list="promoter-regencies" placeholder="Kabupaten Bandung" />
++        </label>
++        <label>Cabang
++          <input name="branch" defaultValue={query.branch} placeholder="BDG-CAB-1" />
++        </label>
++        <div className="promoter-search-actions">
++          <button type="submit">Tampilkan hasil</button>
++          <Link href="/promotor">Reset</Link>
++        </div>
++        <FilterOptions regions={regions} />
++      </form>
++
++      <div className="promoter-directory-summary" aria-live="polite">
++        <div><span>HASIL DIREKTORI</span><h2>{page.total.toLocaleString('id-ID')} promotor aktif</h2></div>
++        <p>{page.total ? `Menampilkan ${start}–${end}` : 'Tidak ada hasil untuk filter ini.'}{updatedAt ? ` · Diperbarui ${new Date(updatedAt).toLocaleDateString('id-ID')}` : ''}</p>
++      </div>
++
++      {error ? <p className="promoter-directory-error" role="alert">{error}</p> : null}
++      {page.items.length ? <div className="region-promoters promoter-card-grid">
++        {page.items.map((promoter) => <article key={promoter.code}>
++          <div className="promoter-card-heading">
++            <span>{promoter.mappingSource === 'unresolved' ? 'WILAYAH BELUM DIPETAKAN' : 'PROMOTOR AKTIF'}</span>
++            <h3><Link href={`/promotor/${promoterProfileSlug(promoter)}`}>{promoter.name}</Link></h3>
++          </div>
++          <dl className="promoter-card-meta">
++            <div><dt>Identitas</dt><dd>KodeID {promoter.code}</dd></div>
++            <div><dt>Cabang</dt><dd>{promoter.branchCode || 'Belum tersedia'}</dd></div>
++            <div><dt>Wilayah</dt><dd>{[promoter.area, promoter.province].filter(Boolean).join(', ') || 'Belum tersedia'}</dd></div>
++          </dl>
++          <small>Jadwal berdasarkan konfirmasi</small>
++          <Link className="promoter-card-action" href={`/tes-stifin?province=${encodeURIComponent(promoter.province)}&regency=${encodeURIComponent(promoter.area)}&promoter=${encodeURIComponent(promoter.code)}`}>Ajukan kebutuhan tes →</Link>
++        </article>)}
++      </div> : !error ? <div className="promoter-directory-empty"><h3>Promotor belum ditemukan</h3><p>Ubah kata kunci atau hapus salah satu filter untuk memperluas hasil.</p></div> : null}
++
++      {page.totalPages > 1 ? <nav className="promoter-pagination" aria-label="Paginasi promotor">
++        {page.page > 1 ? <Link href={queryHref(query, page.page - 1)} rel="prev">← Sebelumnya</Link> : <span aria-disabled="true">← Sebelumnya</span>}
++        <p>Halaman <b>{page.page}</b> dari <b>{page.totalPages}</b></p>
++        {page.page < page.totalPages ? <Link href={queryHref(query, page.page + 1)} rel="next">Berikutnya →</Link> : <span aria-disabled="true">Berikutnya →</span>}
++      </nav> : null}
++    </section>
++  </main>;
++}
++
++const EMPTY_PAGE: PromoterPage = { items: [], total: 0, page: 1, pageSize: 24, totalPages: 0 };
++
++export async function PromoterDirectoryPage({
++  searchParams,
++}: {
++  searchParams: Promise<DirectorySearchParams>;
++}) {
++  const rawSearchParams = await searchParams;
++  const query = normalizeDirectoryQuery(rawSearchParams);
++  let page = EMPTY_PAGE;
++  let regions: ProvinceWithRegencies[] = [];
++  let updatedAt: string | null = null;
++  let error = '';
++
++  const [pageResult, statusResult, regionResult] = await Promise.allSettled([
++    queryPromoters({ ...query, pageSize: 24 }),
++    getPromoterCatalogStatus(),
++    getProvinceRegencyCatalog(),
++  ]);
++  if (pageResult.status === 'fulfilled') page = pageResult.value;
++  else error = 'Direktori promotor sedang tidak tersedia. Silakan coba kembali.';
++  if (statusResult.status === 'fulfilled') updatedAt = statusResult.value.updatedAt;
++  if (regionResult.status === 'fulfilled') regions = regionResult.value;
++
++  return <PromoterDirectoryView page={page} query={query} regions={regions} updatedAt={updatedAt} error={error} />;
++}
+diff --git a/src/app/promotor/promoter-directory.test.tsx b/src/app/promotor/promoter-directory.test.tsx
+--- a/src/app/promotor/promoter-directory.test.tsx
++++ b/src/app/promotor/promoter-directory.test.tsx
+@@ -2,7 +2,7 @@
+ import { render, screen } from '@testing-library/react';
+ import { describe, expect, it } from 'vitest';
+ import type { PublicPromoter } from '@/lib/promoter-domain';
+-import { directoryMetadata, PromoterDirectoryView } from './page';
++import { directoryMetadata, PromoterDirectoryView } from './promoter-directory';
+ 
+ function promoter(index: number): PublicPromoter {
+   return {
+diff --git a/src/app/admin/promotor/page.tsx b/src/app/admin/promotor/page.tsx
+--- a/src/app/admin/promotor/page.tsx
++++ b/src/app/admin/promotor/page.tsx
+@@ -102,7 +102,7 @@
+       {!status.source.configured ? <section className="admin-setup-warning"><b>Sumber promotor belum dikonfigurasi</b><p>{status.source.message}</p></section> : null}
+       {sourceError ? <section className="admin-setup-warning"><b>API promotor gagal dibaca</b><p>{sourceError}</p></section> : null}
+       <NationalTestReport branch={firstValue(params.laporanCabang, 40)}
+-        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} />
++        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} page={firstValue(params.halamanLaporan, 12)} />
+       <PromoterManager
+         initialPage={page}
+         status={status}
+diff --git a/src/app/admin/promotor/national-test-report.tsx b/src/app/admin/promotor/national-test-report.tsx
+--- a/src/app/admin/promotor/national-test-report.tsx
++++ b/src/app/admin/promotor/national-test-report.tsx
+@@ -1,3 +1,4 @@
++import Link from 'next/link';
+ import NationalResultsTable from './national-results-table';
+ import { loadPromoterSnapshot } from '@/lib/promoter-source';
+ import NationalReportFilters from './national-report-filters';
+@@ -6,7 +7,7 @@
+   branchReportMonthRange, currentBranchReportMonth, loadTestReportRange, validReportRange,
+ } from '@/lib/stifin-branch-report';
+ 
+-type Props = { branch: string; promoter: string; start: string; end: string };
++type Props = { branch: string; promoter: string; start: string; end: string; page?: string };
+ 
+ export default async function NationalTestReport(props: Props) {
+   const defaults = branchReportMonthRange(currentBranchReportMonth());
+@@ -35,6 +36,15 @@
+     }
+   }
+ 
++  const pageSize = 25;
++  const totalPages = Math.max(1, Math.ceil((rows?.length ?? 0) / pageSize));
++  const requestedPage = Number(props.page);
++  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, totalPages) : 1;
++  const offset = (page - 1) * pageSize;
++  const pageHref = (number: number) => `/admin/promotor?${new URLSearchParams({
++    laporanCabang: branch, laporanPromotor: promoter, mulai: start, akhir: end, halamanLaporan: String(number),
++  })}#hasil-tes-nasional`;
++
+   return <section className="network-card" id="hasil-tes-nasional">
+     <h2>Hasil tes jaringan nasional</h2>
+     <p>Pilih cabang, lalu pilih promotor jika ingin membatasi hasil.</p>
+@@ -44,6 +54,14 @@
+       : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
+     {error && <p role="alert">{error}</p>}
+     {skippedRows > 0 && <p role="status">{skippedRows.toLocaleString('id-ID')} baris laporan cabang dilewati karena datanya tidak valid.</p>}
+-    {rows && <NationalResultsTable rows={rows} />}
++    {rows && <>
++      <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
++      <NationalResultsTable rows={rows.slice(offset, offset + pageSize)} offset={offset} />
++      {totalPages > 1 && <nav className="network-header" aria-label="Halaman hasil tes jaringan nasional">
++        {page > 1 && <Link prefetch={false} href={pageHref(page - 1)}>← Sebelumnya</Link>}
++        <span>Halaman {page} dari {totalPages}</span>
++        {page < totalPages && <Link prefetch={false} href={pageHref(page + 1)}>Berikutnya →</Link>}
++      </nav>}
++    </>}
+   </section>;
+ }
+diff --git a/src/app/admin/promotor/national-test-report.test.tsx b/src/app/admin/promotor/national-test-report.test.tsx
+--- a/src/app/admin/promotor/national-test-report.test.tsx
++++ b/src/app/admin/promotor/national-test-report.test.tsx
+@@ -34,3 +34,17 @@
+   expect(html).not.toContain('Cabang Lain');
+   expect(html).not.toContain('Peserta Dua');
+ });
++
++it('renders the requested page with continuous numbering and preserves the branch and dates', async () => {
++  const rows = Array.from({ length: 26 }, (_, index) => ({
++    certificateId: `BKS-HRA-40-2612-${String(index + 1).padStart(4, '0')}`,
++    name: `Peserta ${index + 1}`, phone: '', email: '', birthDate: '', testedOn: '2026-12-01', result: 'Te',
++  }));
++  vi.mocked(loadTestReportRange).mockResolvedValue({ rows, skippedRows: 0 });
++  const html = renderToStaticMarkup(await NationalTestReport({
++    branch: 'BDG-CAB-01', promoter: 'BKS-HRA-40', start: '2026-11-25', end: '2026-12-02', page: '2',
++  }));
++  expect(html).toContain('<td>26</td><td>Peserta 26</td>');
++  expect(html).not.toContain('Peserta 25');
++  expect(html).toContain('laporanCabang=BDG-CAB-01&amp;laporanPromotor=BKS-HRA-40&amp;mulai=2026-11-25&amp;akhir=2026-12-02&amp;halamanLaporan=1');
++});
+diff --git a/scripts/smoke-release.mjs b/scripts/smoke-release.mjs
+index d12da6b..be725d4 100644
+--- a/scripts/smoke-release.mjs
++++ b/scripts/smoke-release.mjs
+@@ -28,7 +28,7 @@ try{
+  await cp(app+'/.next/standalone',image,{recursive:true});await cp(app+'/public',image+'/public',{recursive:true});await mkdir(image+'/.next',{recursive:true});await cp(app+'/.next/static',image+'/.next/static',{recursive:true});await cp(app+'/scripts',image+'/scripts',{recursive:true});await mkdir(image+'/src/lib',{recursive:true});await cp(app+'/src/lib/identity',image+'/src/lib/identity',{recursive:true});await cp(app+'/node_modules/postgres',image+'/node_modules/postgres',{recursive:true});
+  await cp(app+'/src/lib/network-domain.ts',image+'/src/lib/network-domain.ts');
+  await command(['scripts/identity-admin.mjs','migrate']);
+- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
++ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
+  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
+  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));
