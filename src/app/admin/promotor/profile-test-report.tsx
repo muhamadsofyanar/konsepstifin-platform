@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
+  branchReportMonthRange, currentBranchReportMonth, loadTestReportRange, validReportRange,
 } from '@/lib/stifin-branch-report';
 import NationalResultsTable from './national-results-table';
 
@@ -12,19 +12,21 @@ export default async function ProfileTestReport({ path, branch, promoter, params
   const defaults = branchReportMonthRange(currentBranchReportMonth());
   const start = typeof params.mulai === 'string' ? params.mulai : defaults.start;
   const end = typeof params.akhir === 'string' ? params.akhir : defaults.end;
-  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
+  let rows: Awaited<ReturnType<typeof loadTestReportRange>>['rows'] | null = null;
   let error = '';
+  let skippedRows = 0;
 
   if (params.mulai !== undefined || params.akhir !== undefined) {
     if (typeof params.mulai !== 'string' || typeof params.akhir !== 'string' || !validReportRange(start, end)) {
       error = 'Pilih tanggal mulai dan akhir yang valid.';
     } else {
       try {
-        const results = await getTestReportRange(start, end, branch);
-        rows = results.filter(row => !promoter || row.certificateId.startsWith(`${promoter}-`))
+        const report = await loadTestReportRange(start, end, branch);
+        skippedRows = report.skippedRows;
+        rows = report.rows.filter(row => !promoter || row.certificateId.startsWith(`${promoter}-`))
           .sort((a, b) => b.testedOn.localeCompare(a.testedOn) || a.certificateId.localeCompare(b.certificateId));
       } catch {
-        error = 'STIFIn belum mengembalikan laporan untuk cabang dan periode ini.';
+        error = 'Laporan STIFIn untuk cabang dan periode ini gagal dimuat.';
       }
     }
   }
@@ -45,6 +47,7 @@ export default async function ProfileTestReport({ path, branch, promoter, params
       <button type="submit">Tampilkan</button>
     </form>
     {error && <p role="alert">{error}</p>}
+    {skippedRows > 0 && <p role="status">{skippedRows.toLocaleString('id-ID')} baris laporan cabang dilewati karena datanya tidak valid.</p>}
     {rows && <>
       <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
       <NationalResultsTable offset={(page - 1) * pageSize} rows={rows.slice((page - 1) * pageSize, page * pageSize)} />

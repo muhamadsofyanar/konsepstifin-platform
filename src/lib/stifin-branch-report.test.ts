@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { currentBranchReportMonth, getBranchTestReport, getTestReportRange } from './stifin-branch-report';
+import { currentBranchReportMonth, getBranchTestReport, getTestReportRange, loadTestReportRange } from './stifin-branch-report';
 
 it('requests the documented branch report and preserves leading zeroes in client phones', async () => {
   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
@@ -35,4 +35,15 @@ it('requests one cross-month period for the selected branch and rejects invalid 
   await expect(getTestReportRange('2026-11-31', '2026-12-02', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
   await expect(getTestReportRange('2026-12-02', '2026-11-25', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
   expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('keeps valid results when individual branch report rows are invalid', async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+    Pesan: 'Success',
+    data: [null, { KodeID: 'TGS-GEN-55-2408-0007', Nama: 'Peserta Uji' }, { KodeID: 'invalid' }],
+  }));
+  await expect(loadTestReportRange('2024-08-01', '2024-08-31', 'TGS-CAB-03', fetcher)).resolves.toMatchObject({
+    rows: [{ certificateId: 'TGS-GEN-55-2408-0007', name: 'Peserta Uji' }],
+    skippedRows: 2,
+  });
 });

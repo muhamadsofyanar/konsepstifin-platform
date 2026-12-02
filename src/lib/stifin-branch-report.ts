@@ -51,6 +51,10 @@ export async function getBranchTestReport(month: string, fetcher = fetch): Promi
 }
 
 export async function getTestReportRange(start: string, end: string, branch: string = NETWORK_BRANCH.code, fetcher = fetch): Promise<TestResult[]> {
+  return (await loadTestReportRange(start, end, branch, fetcher)).rows;
+}
+
+export async function loadTestReportRange(start: string, end: string, branch: string = NETWORK_BRANCH.code, fetcher = fetch) {
   if (!validReportRange(start, end)) throw new Error('Rentang tanggal tidak valid.');
   if (!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(branch) || branch.length > 80) throw new Error('Kode cabang tidak valid.');
   const apiDate = (date: string) => date.split('-').map(Number).join('-');
@@ -71,12 +75,17 @@ export async function getTestReportRange(start: string, end: string, branch: str
   }
 
   const results = new Map<string, TestResult>();
+  let skippedRows = 0;
   for (const row of payload.data) {
-    if (!isRecord(row)) throw new Error('Baris laporan STIFIn tidak valid.');
+    if (!isRecord(row)) {
+      skippedRows++;
+      continue;
+    }
     const certificateId = field(row, 'KodeID').toUpperCase();
     const name = field(row, 'Nama');
     if (!/^[A-Z]{3}-[A-Z]{3}-\d{2}-\d{4}-\d{4}$/.test(certificateId) || !name) {
-      throw new Error('Data peserta pada laporan STIFIn tidak valid.');
+      skippedRows++;
+      continue;
     }
     const birthDate = field(row, 'TglLahir');
     results.set(certificateId, {
@@ -85,5 +94,8 @@ export async function getTestReportRange(start: string, end: string, branch: str
       testedOn: field(row, 'TglTes'), result: field(row, 'KetHasil'),
     });
   }
-  return [...results.values()];
+  if (skippedRows > 0 && results.size === 0) {
+    throw new Error('Data peserta pada laporan STIFIn tidak valid.');
+  }
+  return { rows: [...results.values()], skippedRows };
 }

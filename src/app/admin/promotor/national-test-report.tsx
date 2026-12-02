@@ -3,7 +3,7 @@ import { loadPromoterSnapshot } from '@/lib/promoter-source';
 import NationalReportFilters from './national-report-filters';
 import { normalizeBranchCode } from '@/lib/promoter-domain';
 import {
-  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
+  branchReportMonthRange, currentBranchReportMonth, loadTestReportRange, validReportRange,
 } from '@/lib/stifin-branch-report';
 
 type Props = { branch: string; promoter: string; start: string; end: string };
@@ -19,14 +19,16 @@ export default async function NationalTestReport(props: Props) {
   const branches = [...new Set(entries.map(row => row.branchCode).filter(Boolean))].sort();
   const promoters = entries.filter(row => row.branchCode === branch).map(({ code, name }) => ({ code, name }));
   let error = '';
-  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
+  let skippedRows = 0;
+  let rows: Awaited<ReturnType<typeof loadTestReportRange>>['rows'] | null = null;
   if (props.branch || props.promoter) {
     if (!branches.includes(branch) || !validReportRange(start, end) || (promoter && !promoters.some(row => row.code === promoter))) {
       error = 'Periksa kode cabang, kode promotor, dan rentang tanggal.';
     } else {
       try {
-        const report = await getTestReportRange(start, end, branch);
-        rows = promoter ? report.filter(row => row.certificateId.startsWith(`${promoter}-`)) : report;
+        const report = await loadTestReportRange(start, end, branch);
+        skippedRows = report.skippedRows;
+        rows = promoter ? report.rows.filter(row => row.certificateId.startsWith(`${promoter}-`)) : report.rows;
       } catch {
         error = 'Laporan cabang belum dapat dimuat dari STIFIn.';
       }
@@ -41,6 +43,7 @@ export default async function NationalTestReport(props: Props) {
       promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
       : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
     {error && <p role="alert">{error}</p>}
+    {skippedRows > 0 && <p role="status">{skippedRows.toLocaleString('id-ID')} baris laporan cabang dilewati karena datanya tidak valid.</p>}
     {rows && <NationalResultsTable rows={rows} />}
   </section>;
 }
