@@ -1,0 +1,244 @@
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+index 6d912e6..c5a15ca 100644
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -29,7 +29,7 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+     <section className="network-title"><span>JARINGAN CABANG SENDIRI</span><h1>Akun promotor cabang</h1><p>Kelola anggota cabang dan siapkan akses pribadi mereka.</p></section>
+     {!network || !network.members.length ? <section className="network-card"><h2>Jaringan belum disiapkan</h2><p>Jalankan migrasi akun dan impor jaringan melalui <code>scripts/promoter-admin.mjs import</code> di server. Impor memvalidasi data anggota dari API cabang, termasuk kepala cabang.</p><p>Setelah impor berhasil, muat ulang halaman ini untuk menerbitkan tautan aktivasi pribadi.</p></section> : <>
+       <section className="network-summary network-card"><div><span>CABANG RESMI</span><h2>{network.branch.name}</h2><p>{network.branch.code} · {network.branch.regencyName} ({network.branch.regencyCode})</p><p>Kepala cabang: {network.members.find(member => member.isManager)?.name || network.branch.managerCode}</p></div><div className="network-metrics"><div><strong>{network.members.length}</strong><span>Anggota termasuk kepala</span></div><div><strong>{network.members.filter(member => member.active).length}</strong><span>Akun aktif</span></div><div><strong>{network.members.filter(member => !member.active).length}</strong><span>Menunggu aktivasi</span></div></div></section>
+-      <section className="network-card"><h2>Anggota jaringan</h2><p>Kontak anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map(member => <tr key={member.userId}><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span><span>{promoterPhones.get(member.promoterCode) || 'Nomor telepon belum tercatat'}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
++      <section className="network-card"><h2>Anggota jaringan</h2><p>Kontak anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th scope="col">No.</th><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map((member, index) => <tr key={member.userId}><td>{index + 1}</td><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span><span>{promoterPhones.get(member.promoterCode) || 'Nomor telepon belum tercatat'}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
+       <section className="network-card"><h2>Alur voucher cabang</h2><p>Promotor membeli voucher dari cabang sendiri. Modul saldo, harga, dan transaksi voucher belum terhubung. Halaman ini menyiapkan keanggotaan dan akses akun.</p></section>
+     </>}
+     <section className="network-card" id="hasil-tes">
+@@ -44,11 +44,11 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+       {report.status === 'rejected' && <p role="alert">Laporan STIFIn belum dapat dimuat. Coba lagi.</p>}
+       {testResults.length ? <div className="network-table-wrap">
+         <table>
+-          <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Konfirmasi data</th><th>Sertifikat</th></tr></thead>
+-          <tbody>{testResults.map(({ certificateId, name, phone, email, birthDate, testedOn, result }) => {
++          <thead><tr><th scope="col">No.</th><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Konfirmasi data</th><th>Sertifikat</th></tr></thead>
++          <tbody>{testResults.map(({ certificateId, name, phone, email, birthDate, testedOn, result }, index) => {
+             const draft = confirmationDraft({ phone, name, birthDate, email, testedOn });
+             return <tr key={certificateId}>
+-              <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
++              <td>{index + 1}</td><td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
+               <td>{draft ? <>
+                 {devices.length > 0 && <ConfirmationSend start={start} end={end} certificateId={certificateId} devices={devices} />}
+                 <a href={`https://wa.me/${draft.number}?text=${encodeURIComponent(draft.message)}`} target="_blank" rel="noreferrer">Konfirmasi via WA</a>
+diff --git a/src/app/admin/promotor/cabang/[branch]/page.tsx b/src/app/admin/promotor/cabang/[branch]/page.tsx
+index fcd4843..41152c4 100644
+--- a/src/app/admin/promotor/cabang/[branch]/page.tsx
++++ b/src/app/admin/promotor/cabang/[branch]/page.tsx
+@@ -50,8 +50,9 @@ export default async function BranchProfile({ params, searchParams }: {
+     {!catalogUnavailable && <section className="network-card" id="promotor-cabang">
+       <h2>Promotor cabang</h2>
+       <div className="network-table-wrap"><table>
+-        <thead><tr><th>Promotor</th><th>Kode</th><th>Area layanan</th><th>Provinsi</th><th>Status</th></tr></thead>
+-        <tbody>{members.slice((memberPage - 1) * 30, memberPage * 30).map(member => <tr key={member.code}>
++        <thead><tr><th scope="col">No.</th><th>Promotor</th><th>Kode</th><th>Area layanan</th><th>Provinsi</th><th>Status</th></tr></thead>
++        <tbody>{members.slice((memberPage - 1) * 30, memberPage * 30).map((member, index) => <tr key={member.code}>
++          <td>{(memberPage - 1) * 30 + index + 1}</td>
+           <td><Link prefetch={false} href={`/admin/promotor/profil/${encodeURIComponent(member.code)}`}>{member.name}</Link></td>
+           <td>{member.code}</td><td>{member.area || '—'}</td><td>{member.province || '—'}</td><td>{member.active ? 'Aktif' : 'Nonaktif'}</td>
+         </tr>)}</tbody>
+diff --git a/src/app/admin/promotor/cabang/page.tsx b/src/app/admin/promotor/cabang/page.tsx
+new file mode 100644
+index 0000000..053bbae
+--- /dev/null
++++ b/src/app/admin/promotor/cabang/page.tsx
+@@ -0,0 +1,44 @@
++import Link from 'next/link';
++import { redirect } from 'next/navigation';
++import { isAdminAuthenticated } from '@/lib/admin-auth';
++import { getOfficialBranches } from '@/lib/stifin-official-branches';
++import '../../jaringan/network.css';
++
++const path = '/admin/promotor/cabang';
++const pageSize = 25;
++export const metadata = { title: 'Daftar Cabang STIFIn | Konsep STIFIn' };
++export const dynamic = 'force-dynamic';
++
++export default async function OfficialBranchDirectory({ searchParams }: {
++  searchParams: Promise<{ halaman?: string }>;
++}) {
++  if (!await isAdminAuthenticated()) redirect('/admin/login');
++  const [params, branches] = await Promise.all([searchParams, getOfficialBranches().catch(() => null)]);
++  const totalPages = Math.max(1, Math.ceil((branches?.length ?? 0) / pageSize));
++  const requested = Number(params.halaman);
++  const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
++  const offset = (page - 1) * pageSize;
++
++  return <main className="branch-network">
++    <header className="network-header"><Link href="/admin/promotor">← Direktori Nasional</Link></header>
++    <section className="network-card">
++      <h1>Daftar cabang resmi STIFIn</h1>
++      {branches === null ? <p role="alert">Daftar cabang belum dapat dimuat dari STIFIn.</p>
++        : branches.length ? <>
++          <p>{branches.length} cabang dari direktori STIFIn. Profil operasional tersedia untuk cabang yang kodenya sudah cocok.</p>
++          <div className="network-table-wrap"><table>
++            <thead><tr><th scope="col">No.</th><th scope="col">Nama cabang</th><th scope="col">Provinsi</th><th scope="col">Alamat</th><th scope="col">Kode operasional</th></tr></thead>
++            <tbody>{branches.slice(offset, offset + pageSize).map((branch, index) => <tr key={branch.id}>
++              <td>{offset + index + 1}</td><td>{branch.name}</td><td>{branch.province || '—'}</td><td>{branch.address || '—'}</td>
++              <td>{branch.code ? <Link prefetch={false} href={`${path}/${branch.code}`}>{branch.code} · Buka profil</Link> : 'Belum terverifikasi'}</td>
++            </tr>)}</tbody>
++          </table></div>
++          {totalPages > 1 && <nav className="network-header" aria-label="Halaman daftar cabang">
++            {page > 1 && <Link prefetch={false} href={`${path}?halaman=${page - 1}`}>← Sebelumnya</Link>}
++            <span>Halaman {page} dari {totalPages}</span>
++            {page < totalPages && <Link prefetch={false} href={`${path}?halaman=${page + 1}`}>Berikutnya →</Link>}
++          </nav>}
++        </> : <p>Belum ada cabang di direktori STIFIn.</p>}
++    </section>
++  </main>;
++}
+diff --git a/src/app/admin/promotor/national-results-table.tsx b/src/app/admin/promotor/national-results-table.tsx
+index 6a4b7ab..7c4cdba 100644
+--- a/src/app/admin/promotor/national-results-table.tsx
++++ b/src/app/admin/promotor/national-results-table.tsx
+@@ -1,10 +1,10 @@
+ import type { getTestReportRange } from '@/lib/stifin-branch-report';
+ 
+-export default function NationalResultsTable({ rows }: { rows: Awaited<ReturnType<typeof getTestReportRange>> }) {
++export default function NationalResultsTable({ rows, offset = 0 }: { rows: Awaited<ReturnType<typeof getTestReportRange>>; offset?: number }) {
+   return rows.length ? <div className="network-table-wrap"><table>
+-      <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
+-      <tbody>{rows.map(row => <tr key={row.certificateId}>
+-        <td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
++      <thead><tr><th scope="col">No.</th><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
++      <tbody>{rows.map((row, index) => <tr key={row.certificateId}>
++        <td>{offset + index + 1}</td><td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
+         <td>{row.birthDate || '—'}</td><td>{row.testedOn || '—'}</td><td>{row.result || '—'}</td>
+         <td><a href={`/certificate/${row.certificateId}`} target="_blank" rel="noreferrer">{row.certificateId}</a></td>
+       </tr>)}</tbody>
+diff --git a/src/app/admin/promotor/page.tsx b/src/app/admin/promotor/page.tsx
+index 565c38b..dbefafc 100644
+--- a/src/app/admin/promotor/page.tsx
++++ b/src/app/admin/promotor/page.tsx
+@@ -86,7 +86,7 @@ export default async function PromoterMappingPage({
+     <header className="article-admin-header">
+       <Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link>
+       <nav><span>Portal Tim</span><b>Pemetaan Promotor</b></nav>
+-      <div><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
++      <div><Link prefetch={false} href="/admin/promotor/cabang">Daftar cabang resmi</Link><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
+     </header>
+     <main>
+       <section className="article-admin-title promoter-admin-title">
+diff --git a/src/app/admin/promotor/profile-test-report.test.tsx b/src/app/admin/promotor/profile-test-report.test.tsx
+index d3ae076..27721c9 100644
+--- a/src/app/admin/promotor/profile-test-report.test.tsx
++++ b/src/app/admin/promotor/profile-test-report.test.tsx
+@@ -28,7 +28,7 @@ it('pages results for the selected promoter and preserves the chosen period', as
+     ...profile, params: { mulai: '2026-11-25', akhir: '2026-12-02', halaman: '2' },
+   }));
+   expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'JML-CAB-62');
+-  expect(html).toContain('Peserta 26');
++  expect(html).toContain('<td>26</td><td>Peserta 26</td>');
+   expect(html).not.toContain('Peserta 25');
+   expect(html).not.toContain('Peserta Cabang Lain');
+   expect(html).toContain('mulai=2026-11-25&amp;akhir=2026-12-02&amp;halaman=1');
+diff --git a/src/app/admin/promotor/profile-test-report.tsx b/src/app/admin/promotor/profile-test-report.tsx
+index 51a9c9d..1841ccb 100644
+--- a/src/app/admin/promotor/profile-test-report.tsx
++++ b/src/app/admin/promotor/profile-test-report.tsx
+@@ -47,7 +47,7 @@ export default async function ProfileTestReport({ path, branch, promoter, params
+     {error && <p role="alert">{error}</p>}
+     {rows && <>
+       <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
+-      <NationalResultsTable rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
++      <NationalResultsTable offset={(page - 1) * pageSize} rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
+       {totalPages > 1 && <nav className="network-header" aria-label="Halaman hasil tes">
+         {page > 1 && <Link prefetch={false} href={pageHref(page - 1)}>← Sebelumnya</Link>}
+         <span>Halaman {page} dari {totalPages}</span>
+diff --git a/src/app/admin/promotor/promoter-manager.tsx b/src/app/admin/promotor/promoter-manager.tsx
+index 502adf1..84e030b 100644
+--- a/src/app/admin/promotor/promoter-manager.tsx
++++ b/src/app/admin/promotor/promoter-manager.tsx
+@@ -218,8 +218,8 @@ export default function PromoterManager({
+     <section className="promoter-admin-list">
+       <header><div><span>HASIL PEMETAAN</span><h2>{initialPage.total.toLocaleString('id-ID')} promotor</h2></div><p>Maksimal {initialPage.pageSize} baris per halaman</p></header>
+       <div className="promoter-mapping-list">
+-        {items.map((promoter) => <article key={promoter.code}>
+-          <div><b>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
++        {items.map((promoter, index) => <article key={promoter.code}>
++          <div><b><span>{(initialPage.page - 1) * initialPage.pageSize + index + 1}. </span>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
+           <a href={`/admin/promotor/profil/${encodeURIComponent(promoter.code)}`}>Profil promotor</a>
+           {promoter.branchCode && <a href={`/admin/promotor?${new URLSearchParams({
+             laporanCabang: promoter.branchCode, laporanPromotor: promoter.code,
+diff --git a/src/lib/stifin-official-branches.test.ts b/src/lib/stifin-official-branches.test.ts
+new file mode 100644
+index 0000000..c848f45
+--- /dev/null
++++ b/src/lib/stifin-official-branches.test.ts
+@@ -0,0 +1,17 @@
++import { expect, it, vi } from 'vitest';
++import { getOfficialBranches } from './stifin-official-branches';
++
++it('reads the grouped official directory and only links the verified operational code', async () => {
++  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [{
++    provinsi: 'Jawa Tengah',
++    data: [
++      { id: '74', nama_cabang: 'STIFIn Cabang Pekalongan', alamat: 'Alamat publik' },
++      { id: 61, nama_cabang: 'Cabang lain' },
++    ],
++  }] }));
++  expect(await getOfficialBranches(fetcher)).toEqual([
++    { id: '61', name: 'Cabang lain', province: 'Jawa Tengah', address: '', code: null },
++    { id: '74', name: 'STIFIn Cabang Pekalongan', province: 'Jawa Tengah', address: 'Alamat publik', code: 'JML-CAB-62' },
++  ]);
++  expect(fetcher).toHaveBeenCalledWith('https://stifin.com/api/cabang', expect.anything());
++});
+diff --git a/src/lib/stifin-official-branches.ts b/src/lib/stifin-official-branches.ts
+new file mode 100644
+index 0000000..a4b921e
+--- /dev/null
++++ b/src/lib/stifin-official-branches.ts
+@@ -0,0 +1,48 @@
++import 'server-only';
++import { NETWORK_BRANCH } from './network-domain';
++
++type OfficialBranch = {
++  id: string;
++  name: string;
++  province: string;
++  address: string;
++  code: string | null;
++};
++
++function record(value: unknown): Record<string, unknown> {
++  return value !== null && typeof value === 'object' && !Array.isArray(value)
++    ? value as Record<string, unknown> : {};
++}
++
++function field(value: unknown) {
++  return typeof value === 'string' ? value.trim() : '';
++}
++
++export async function getOfficialBranches(fetcher = fetch): Promise<OfficialBranch[]> {
++  const response = await fetcher('https://stifin.com/api/cabang', {
++    headers: { Accept: 'application/json' },
++    next: { revalidate: 3600 },
++    signal: AbortSignal.timeout(12000),
++  });
++  if (!response.ok) throw new Error('Direktori cabang STIFIn tidak tersedia.');
++  const source = record(await response.json()).data;
++  if (!Array.isArray(source)) throw new Error('Format direktori cabang STIFIn tidak valid.');
++
++  const branches = new Map<string, OfficialBranch>();
++  for (const entry of source) {
++    const group = record(entry);
++    if (!Array.isArray(group.data)) continue;
++    for (const item of group.data) {
++      const row = record(item);
++      const id = typeof row.id === 'number' ? String(row.id) : field(row.id);
++      const name = field(row.nama_cabang);
++      if (!id || !name) continue;
++      const province = field(row.provinsi) || field(group.provinsi);
++      // The public directory ID and operational branch code are separate identifiers.
++      const code = id === '74' && /^stifin cabang pekalongan$/i.test(name) ? NETWORK_BRANCH.code : null;
++      branches.set(id, { id, name, province, address: field(row.alamat), code });
++    }
++  }
++  if (source.length && !branches.size) throw new Error('Format direktori cabang STIFIn tidak valid.');
++  return [...branches.values()].sort((a, b) => a.province.localeCompare(b.province, 'id') || a.name.localeCompare(b.name, 'id'));
++}
