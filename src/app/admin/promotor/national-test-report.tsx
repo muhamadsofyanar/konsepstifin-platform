@@ -1,3 +1,5 @@
+import { loadPromoterSnapshot } from '@/lib/promoter-source';
+import NationalReportFilters from './national-report-filters';
 import { normalizeBranchCode } from '@/lib/promoter-domain';
 import {
   branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
@@ -11,10 +13,14 @@ export default async function NationalTestReport(props: Props) {
   const end = props.end || defaults.end;
   const branch = normalizeBranchCode(props.branch);
   const promoter = props.promoter.trim().toUpperCase();
+  const catalog = await loadPromoterSnapshot().catch(() => null);
+  const entries = catalog?.promoters ?? [];
+  const branches = [...new Set(entries.map(row => row.branchCode).filter(Boolean))].sort();
+  const promoters = entries.filter(row => row.branchCode === branch).map(({ code, name }) => ({ code, name }));
   let error = '';
   let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
   if (props.branch || props.promoter) {
-    if (!branch || !validReportRange(start, end) || (promoter && !/^[A-Z]{3}-[A-Z]{3}-\d{2}$/.test(promoter))) {
+    if (!branches.includes(branch) || !validReportRange(start, end) || (promoter && !promoters.some(row => row.code === promoter))) {
       error = 'Periksa kode cabang, kode promotor, dan rentang tanggal.';
     } else {
       try {
@@ -28,14 +34,11 @@ export default async function NationalTestReport(props: Props) {
 
   return <section className="network-card" id="hasil-tes-nasional">
     <h2>Hasil tes jaringan nasional</h2>
-    <p>Pilih kode cabang untuk melihat hasilnya. Isi kode promotor untuk memfilter hasil dalam cabang tersebut.</p>
-    <form action="/admin/promotor#hasil-tes-nasional">
-      <label>Kode cabang <input name="laporanCabang" defaultValue={props.branch} placeholder="JML-CAB-62" maxLength={40} required /></label>{' '}
-      <label>Kode promotor (opsional) <input name="laporanPromotor" defaultValue={promoter} maxLength={10} /></label>{' '}
-      <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
-      <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
-      <button type="submit">Tampilkan</button>
-    </form>
+    <p>Pilih cabang, lalu pilih promotor jika ingin membatasi hasil.</p>
+    {branches.length ? <NationalReportFilters key={JSON.stringify(props)} branches={branches}
+      branch={branches.includes(branch) ? branch : ''} promoters={promoters}
+      promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
+      : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
     {error && <p role="alert">{error}</p>}
     {rows && (rows.length ? <div className="network-table-wrap"><table>
       <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>

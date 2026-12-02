@@ -3,6 +3,13 @@ import { expect, it, vi } from 'vitest';
 import { getTestReportRange } from '@/lib/stifin-branch-report';
 import NationalTestReport from './national-test-report';
 
+vi.mock('@/lib/promoter-source', () => ({
+  loadPromoterSnapshot: async () => ({ promoters: [
+    { code: 'BKS-HRA-40', name: 'Promotor Uji', branchCode: 'BDG-CAB-01' },
+    { code: 'KHU-ABU-01', name: 'Cabang Lain', branchCode: 'JML-CAB-62' },
+  ] }),
+}));
+
 vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
   getTestReportRange: vi.fn(),
@@ -21,5 +28,8 @@ it('calls only the selected branch, then filters its results by certificate prom
   }));
   expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
   expect(html).toContain('Peserta Satu');
+  expect(html).toContain('JML-CAB-62');
+  expect(html).toContain('Promotor Uji');
+  expect(html).not.toContain('Cabang Lain');
   expect(html).not.toContain('Peserta Dua');
 });
