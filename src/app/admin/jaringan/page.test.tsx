@@ -47,6 +47,12 @@ it('shows report results and branch contacts only after admin authentication', a
   for (const value of ['081234000001', 'peserta@example.test', '2000-01-03', '2026-11-06']) expect(html).toContain(value);
   expect(html).toContain('member@example.test</span><span>6281234567890');
   expect(html).toContain('>Te</td>');
+  const whatsapp = html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)?.[1];
+  expect(whatsapp).toBeDefined();
+  const link = new URL(whatsapp!);
+  expect(link.pathname).toBe('/6281234000001');
+  expect(link.searchParams.get('text')).toContain('Nama untuk sertifikat: Peserta Uji');
+  expect(link.searchParams.get('text')).not.toContain('peserta@example.test');
   expect(html).toContain('/certificate/BKS-HRA-40-2611-9999');
  } finally {
   vi.unstubAllEnvs();
