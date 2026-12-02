@@ -1,0 +1,242 @@
+diff --git a/src/app/admin/promotor/national-test-report.test.tsx b/src/app/admin/promotor/national-test-report.test.tsx
+index 777c9a3..d25841a 100644
+--- a/src/app/admin/promotor/national-test-report.test.tsx
++++ b/src/app/admin/promotor/national-test-report.test.tsx
+@@ -1,6 +1,6 @@
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { expect, it, vi } from 'vitest';
+-import { getTestReportRange } from '@/lib/stifin-branch-report';
++import { loadTestReportRange } from '@/lib/stifin-branch-report';
+ import NationalTestReport from './national-test-report';
+ 
+ vi.mock('@/lib/promoter-source', () => ({
+@@ -12,7 +12,7 @@ vi.mock('@/lib/promoter-source', () => ({
+ 
+ vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+-  getTestReportRange: vi.fn(),
++  loadTestReportRange: vi.fn(),
+ }));
+ 
+ it('calls only the selected branch, then filters its results by certificate promoter code', async () => {
+@@ -20,13 +20,14 @@ it('calls only the selected branch, then filters its results by certificate prom
+     certificateId: 'BKS-HRA-40-2612-0001', name: 'Peserta Satu', phone: '', email: '',
+     birthDate: '', testedOn: '2026-12-01', result: 'Te',
+   };
+-  vi.mocked(getTestReportRange).mockResolvedValue([
++  vi.mocked(loadTestReportRange).mockResolvedValue({ skippedRows: 2, rows: [
+     first, { ...first, name: 'Peserta Dua', certificateId: 'KHU-ABU-01-2612-0002' },
+-  ]);
++  ] });
+   const html = renderToStaticMarkup(await NationalTestReport({
+     branch: 'BDG-CAB-01', promoter: 'BKS-HRA-40', start: '2026-11-25', end: '2026-12-02',
+   }));
+-  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
++  expect(loadTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
++  expect(html).toContain('2 baris laporan cabang dilewati');
+   expect(html).toContain('Peserta Satu');
+   expect(html).toContain('JML-CAB-62');
+   expect(html).toContain('Promotor Uji');
+diff --git a/src/app/admin/promotor/national-test-report.tsx b/src/app/admin/promotor/national-test-report.tsx
+index 332582f..f4d5c4d 100644
+--- a/src/app/admin/promotor/national-test-report.tsx
++++ b/src/app/admin/promotor/national-test-report.tsx
+@@ -3,7 +3,7 @@ import { loadPromoterSnapshot } from '@/lib/promoter-source';
+ import NationalReportFilters from './national-report-filters';
+ import { normalizeBranchCode } from '@/lib/promoter-domain';
+ import {
+-  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
++  branchReportMonthRange, currentBranchReportMonth, loadTestReportRange, validReportRange,
+ } from '@/lib/stifin-branch-report';
+ 
+ type Props = { branch: string; promoter: string; start: string; end: string };
+@@ -19,14 +19,16 @@ export default async function NationalTestReport(props: Props) {
+   const branches = [...new Set(entries.map(row => row.branchCode).filter(Boolean))].sort();
+   const promoters = entries.filter(row => row.branchCode === branch).map(({ code, name }) => ({ code, name }));
+   let error = '';
+-  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
++  let skippedRows = 0;
++  let rows: Awaited<ReturnType<typeof loadTestReportRange>>['rows'] | null = null;
+   if (props.branch || props.promoter) {
+     if (!branches.includes(branch) || !validReportRange(start, end) || (promoter && !promoters.some(row => row.code === promoter))) {
+       error = 'Periksa kode cabang, kode promotor, dan rentang tanggal.';
+     } else {
+       try {
+-        const report = await getTestReportRange(start, end, branch);
+-        rows = promoter ? report.filter(row => row.certificateId.startsWith(`${promoter}-`)) : report;
++        const report = await loadTestReportRange(start, end, branch);
++        skippedRows = report.skippedRows;
++        rows = promoter ? report.rows.filter(row => row.certificateId.startsWith(`${promoter}-`)) : report.rows;
+       } catch {
+         error = 'Laporan cabang belum dapat dimuat dari STIFIn.';
+       }
+@@ -41,6 +43,7 @@ export default async function NationalTestReport(props: Props) {
+       promoter={promoters.some(row => row.code === promoter) ? promoter : ''} start={start} end={end} />
+       : <p role="alert">Daftar cabang belum tersedia di katalog promotor.</p>}
+     {error && <p role="alert">{error}</p>}
++    {skippedRows > 0 && <p role="status">{skippedRows.toLocaleString('id-ID')} baris laporan cabang dilewati karena datanya tidak valid.</p>}
+     {rows && <NationalResultsTable rows={rows} />}
+   </section>;
+ }
+diff --git a/src/app/admin/promotor/profile-test-report.test.tsx b/src/app/admin/promotor/profile-test-report.test.tsx
+index 27721c9..96d3b63 100644
+--- a/src/app/admin/promotor/profile-test-report.test.tsx
++++ b/src/app/admin/promotor/profile-test-report.test.tsx
+@@ -1,11 +1,11 @@
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { expect, it, vi } from 'vitest';
+-import { getTestReportRange } from '@/lib/stifin-branch-report';
++import { loadTestReportRange } from '@/lib/stifin-branch-report';
+ import ProfileTestReport from './profile-test-report';
+ 
+ vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+-  getTestReportRange: vi.fn(),
++  loadTestReportRange: vi.fn(),
+ }));
+ 
+ const profile = { path: '/admin/promotor/profil/BKS-HRA-40', branch: 'JML-CAB-62', promoter: 'BKS-HRA-40' };
+@@ -13,7 +13,7 @@ const profile = { path: '/admin/promotor/profil/BKS-HRA-40', branch: 'JML-CAB-62
+ it('loads a profile without requesting test records until dates are submitted', async () => {
+   const html = renderToStaticMarkup(await ProfileTestReport({ ...profile, params: {} }));
+   expect(html).toContain('Tanggal mulai');
+-  expect(getTestReportRange).not.toHaveBeenCalled();
++  expect(loadTestReportRange).not.toHaveBeenCalled();
+ });
+ 
+ it('pages results for the selected promoter and preserves the chosen period', async () => {
+@@ -21,13 +21,14 @@ it('pages results for the selected promoter and preserves the chosen period', as
+     certificateId: `BKS-HRA-40-2612-${String(index + 1).padStart(4, '0')}`,
+     name: `Peserta ${index + 1}`, phone: '', email: '', birthDate: '', testedOn: '2026-12-01', result: 'Te',
+   }));
+-  vi.mocked(getTestReportRange).mockResolvedValue([
++  vi.mocked(loadTestReportRange).mockResolvedValue({ skippedRows: 2, rows: [
+     ...records, { ...records[0], certificateId: 'KHU-ABU-01-2612-0001', name: 'Peserta Cabang Lain' },
+-  ]);
++  ] });
+   const html = renderToStaticMarkup(await ProfileTestReport({
+     ...profile, params: { mulai: '2026-11-25', akhir: '2026-12-02', halaman: '2' },
+   }));
+-  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'JML-CAB-62');
++  expect(loadTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'JML-CAB-62');
++  expect(html).toContain('2 baris laporan cabang dilewati');
+   expect(html).toContain('<td>26</td><td>Peserta 26</td>');
+   expect(html).not.toContain('Peserta 25');
+   expect(html).not.toContain('Peserta Cabang Lain');
+diff --git a/src/app/admin/promotor/profile-test-report.tsx b/src/app/admin/promotor/profile-test-report.tsx
+index 1841ccb..b52ff93 100644
+--- a/src/app/admin/promotor/profile-test-report.tsx
++++ b/src/app/admin/promotor/profile-test-report.tsx
+@@ -1,6 +1,6 @@
+ import Link from 'next/link';
+ import {
+-  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
++  branchReportMonthRange, currentBranchReportMonth, loadTestReportRange, validReportRange,
+ } from '@/lib/stifin-branch-report';
+ import NationalResultsTable from './national-results-table';
+ 
+@@ -12,19 +12,21 @@ export default async function ProfileTestReport({ path, branch, promoter, params
+   const defaults = branchReportMonthRange(currentBranchReportMonth());
+   const start = typeof params.mulai === 'string' ? params.mulai : defaults.start;
+   const end = typeof params.akhir === 'string' ? params.akhir : defaults.end;
+-  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
++  let rows: Awaited<ReturnType<typeof loadTestReportRange>>['rows'] | null = null;
+   let error = '';
++  let skippedRows = 0;
+ 
+   if (params.mulai !== undefined || params.akhir !== undefined) {
+     if (typeof params.mulai !== 'string' || typeof params.akhir !== 'string' || !validReportRange(start, end)) {
+       error = 'Pilih tanggal mulai dan akhir yang valid.';
+     } else {
+       try {
+-        const results = await getTestReportRange(start, end, branch);
+-        rows = results.filter(row => !promoter || row.certificateId.startsWith(`${promoter}-`))
++        const report = await loadTestReportRange(start, end, branch);
++        skippedRows = report.skippedRows;
++        rows = report.rows.filter(row => !promoter || row.certificateId.startsWith(`${promoter}-`))
+           .sort((a, b) => b.testedOn.localeCompare(a.testedOn) || a.certificateId.localeCompare(b.certificateId));
+       } catch {
+-        error = 'STIFIn belum mengembalikan laporan untuk cabang dan periode ini.';
++        error = 'Laporan STIFIn untuk cabang dan periode ini gagal dimuat.';
+       }
+     }
+   }
+@@ -45,6 +47,7 @@ export default async function ProfileTestReport({ path, branch, promoter, params
+       <button type="submit">Tampilkan</button>
+     </form>
+     {error && <p role="alert">{error}</p>}
++    {skippedRows > 0 && <p role="status">{skippedRows.toLocaleString('id-ID')} baris laporan cabang dilewati karena datanya tidak valid.</p>}
+     {rows && <>
+       <p>{rows.length.toLocaleString('id-ID')} hasil tes pada periode ini</p>
+       <NationalResultsTable offset={(page - 1) * pageSize} rows={rows.slice((page - 1) * pageSize, page * pageSize)} />
+diff --git a/src/lib/stifin-branch-report.test.ts b/src/lib/stifin-branch-report.test.ts
+index abcb664..eaf2563 100644
+--- a/src/lib/stifin-branch-report.test.ts
++++ b/src/lib/stifin-branch-report.test.ts
+@@ -1,5 +1,5 @@
+ import { expect, it, vi } from 'vitest';
+-import { currentBranchReportMonth, getBranchTestReport, getTestReportRange } from './stifin-branch-report';
++import { currentBranchReportMonth, getBranchTestReport, getTestReportRange, loadTestReportRange } from './stifin-branch-report';
+ 
+ it('requests the documented branch report and preserves leading zeroes in client phones', async () => {
+   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+@@ -36,3 +36,14 @@ it('requests one cross-month period for the selected branch and rejects invalid
+   await expect(getTestReportRange('2026-12-02', '2026-11-25', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
+   expect(fetcher).toHaveBeenCalledTimes(1);
+ });
++
++it('keeps valid results when individual branch report rows are invalid', async () => {
++  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
++    Pesan: 'Success',
++    data: [null, { KodeID: 'TGS-GEN-55-2408-0007', Nama: 'Peserta Uji' }, { KodeID: 'invalid' }],
++  }));
++  await expect(loadTestReportRange('2024-08-01', '2024-08-31', 'TGS-CAB-03', fetcher)).resolves.toMatchObject({
++    rows: [{ certificateId: 'TGS-GEN-55-2408-0007', name: 'Peserta Uji' }],
++    skippedRows: 2,
++  });
++});
+diff --git a/src/lib/stifin-branch-report.ts b/src/lib/stifin-branch-report.ts
+index 4525373..0708a85 100644
+--- a/src/lib/stifin-branch-report.ts
++++ b/src/lib/stifin-branch-report.ts
+@@ -51,6 +51,10 @@ export async function getBranchTestReport(month: string, fetcher = fetch): Promi
+ }
+ 
+ export async function getTestReportRange(start: string, end: string, branch: string = NETWORK_BRANCH.code, fetcher = fetch): Promise<TestResult[]> {
++  return (await loadTestReportRange(start, end, branch, fetcher)).rows;
++}
++
++export async function loadTestReportRange(start: string, end: string, branch: string = NETWORK_BRANCH.code, fetcher = fetch) {
+   if (!validReportRange(start, end)) throw new Error('Rentang tanggal tidak valid.');
+   if (!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(branch) || branch.length > 80) throw new Error('Kode cabang tidak valid.');
+   const apiDate = (date: string) => date.split('-').map(Number).join('-');
+@@ -71,12 +75,17 @@ export async function getTestReportRange(start: string, end: string, branch: str
+   }
+ 
+   const results = new Map<string, TestResult>();
++  let skippedRows = 0;
+   for (const row of payload.data) {
+-    if (!isRecord(row)) throw new Error('Baris laporan STIFIn tidak valid.');
++    if (!isRecord(row)) {
++      skippedRows++;
++      continue;
++    }
+     const certificateId = field(row, 'KodeID').toUpperCase();
+     const name = field(row, 'Nama');
+     if (!/^[A-Z]{3}-[A-Z]{3}-\d{2}-\d{4}-\d{4}$/.test(certificateId) || !name) {
+-      throw new Error('Data peserta pada laporan STIFIn tidak valid.');
++      skippedRows++;
++      continue;
+     }
+     const birthDate = field(row, 'TglLahir');
+     results.set(certificateId, {
+@@ -85,5 +94,8 @@ export async function getTestReportRange(start: string, end: string, branch: str
+       testedOn: field(row, 'TglTes'), result: field(row, 'KetHasil'),
+     });
+   }
+-  return [...results.values()];
++  if (skippedRows > 0 && results.size === 0) {
++    throw new Error('Data peserta pada laporan STIFIn tidak valid.');
++  }
++  return { rows: [...results.values()], skippedRows };
+ }
