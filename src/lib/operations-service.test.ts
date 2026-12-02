@@ -57,6 +57,24 @@ describe('admin settings and accounts',()=>{
    expect((await service.recentAudit()).filter(row => row.action === 'account.affiliate_granted')).toHaveLength(1);
   } finally { await db.close(); }
  });
+ it('lets admins reset member and promoter passwords and revoke their sessions', async () => {
+  const { db, service, actor } = await setup();
+  const newHash = hash.replaceAll('ab', 'cd');
+  try {
+   for (const role of ['member', 'promoter']) {
+    const id = randomUUID();
+    await db.query('INSERT INTO platform_users(id,email,password_hash) VALUES($1,$2,$3)', [id, `${role}@example.test`, hash]);
+    await db.query('INSERT INTO platform_user_roles VALUES($1,$2)', [id, role]);
+    await db.query("INSERT INTO platform_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",
+      [(role === 'member' ? 'a' : 'b').repeat(64), id]);
+    await expect(service.updateAccount(actor, id, { active: false })).rejects.toThrow('Perubahan status');
+    await service.updateAccount(actor, id, { passwordHash: newHash });
+    expect((await db.query('SELECT password_hash,active FROM platform_users WHERE id=$1', [id])).rows)
+      .toEqual([{ password_hash: newHash, active: true }]);
+    expect((await db.query<{ revoked_at: string | null }>('SELECT revoked_at FROM platform_sessions WHERE user_id=$1', [id])).rows[0].revoked_at).not.toBeNull();
+   }
+  } finally { await db.close(); }
+ });
  it('rolls back settings when audit fails and protects super admin from regular admin edits',async()=>{
   const {db,service,actor}=await setup();
   try{

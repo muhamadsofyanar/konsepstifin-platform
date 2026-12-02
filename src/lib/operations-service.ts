@@ -3,7 +3,7 @@ export type OperationQuery = (text: string, args?: (string|number|boolean|null)[
 export type OperationTransaction = <T>(work: (query: OperationQuery) => Promise<T>) => Promise<T>;
 export type PaymentSettings = {bankName:string; accountNumber:string; accountHolder:string; instructions:string};
 export type AdminAccount = {id:string;email:string;active:boolean;roles:string[];createdAt:string};
-export type RegisteredMember = AdminAccount & { alias: string | null };
+export type RegisteredMember = AdminAccount & { alias: string | null; promoterCode: string | null; name: string | null };
 const passwordPattern=/^scrypt\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/;
 function text(value:unknown,max:number){if(typeof value!=='string'||value.length>max)throw new Error('Isian tidak valid atau terlalu panjang.');return value.trim();}
 function settingsInput(input:Partial<PaymentSettings>):PaymentSettings{
@@ -28,17 +28,21 @@ export class OperationsService {
  async accounts():Promise<AdminAccount[]>{const rows=await this.query("SELECT u.id,u.email,u.active,u.created_at,json_agg(r.role ORDER BY r.role) AS roles FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id GROUP BY u.id HAVING bool_or(r.role IN ('admin','super_admin')) ORDER BY u.created_at,u.id");return rows.map(r=>({id:String(r.id),email:String(r.email),active:r.active===true,roles:r.roles as string[],createdAt:new Date(r.created_at as string).toISOString()}));}
  async registeredMembers(): Promise<RegisteredMember[]> {
   const rows = await this.query(`
-    SELECT u.id, u.email, u.active, u.created_at, a.alias, json_agg(r.role ORDER BY r.role) AS roles
+    SELECT u.id, u.email, u.active, u.created_at, a.alias, p.promoter_code, profile.name, json_agg(r.role ORDER BY r.role) AS roles
     FROM platform_users u
     JOIN platform_user_roles r ON r.user_id = u.id
     LEFT JOIN platform_referral_aliases a ON a.user_id = u.id AND a.is_current
-    GROUP BY u.id, a.alias
-    HAVING bool_or(r.role IN ('member', 'affiliate'))
+    LEFT JOIN platform_promoter_accounts p ON p.user_id = u.id
+    LEFT JOIN platform_promoter_profiles profile ON profile.user_id = u.id
+    GROUP BY u.id, a.alias, p.promoter_code, profile.name
+    HAVING bool_or(r.role IN ('member', 'affiliate', 'promoter'))
     ORDER BY u.created_at DESC, u.id
   `);
   return rows.map(row => ({
    id: String(row.id), email: String(row.email), active: row.active === true, roles: row.roles as string[],
    createdAt: new Date(row.created_at as string).toISOString(), alias: typeof row.alias === 'string' ? row.alias : null,
+   promoterCode: typeof row.promoter_code === 'string' ? row.promoter_code : null,
+   name: typeof row.name === 'string' ? row.name : null,
   }));
  }
  async grantAffiliate(actor: string, memberId: string) {
@@ -65,8 +69,11 @@ export class OperationsService {
   if((change.active!==undefined&&typeof change.active!=='boolean')||(change.passwordHash!==undefined&&!passwordPattern.test(change.passwordHash))||(change.active===undefined&&change.passwordHash===undefined))throw new Error('Perubahan akun tidak valid.');
   return this.transaction(async query=>{
    const actorRoles=await this.authorize(query,actor);
-   const target=await query("SELECT u.id,u.active,r.role FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.id=$1 AND r.role IN ('admin','super_admin')",[id]);
-   if(!target.length)throw new Error('Akun admin tidak ditemukan.');
+   const target=await query("SELECT u.id,u.active,r.role FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.id=$1",[id]);
+   const roles=target.map(row=>String(row.role));
+   const staff=roles.some(role=>role==='admin'||role==='super_admin');
+   if(!staff&&!roles.some(role=>['member','affiliate','promoter'].includes(role)))throw new Error('Akun tidak ditemukan.');
+   if(!staff&&change.active!==undefined)throw new Error('Perubahan status hanya tersedia untuk akun admin.');
    if(target.some(r=>r.role==='super_admin')&&!actorRoles.includes('super_admin'))throw new Error('Akun pemilik hanya dapat diubah oleh pemilik.');
    if(change.active===false&&target[0].active===true){const [{total}]=await query("SELECT count(DISTINCT u.id)::int AS total FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.active=true AND r.role IN ('admin','super_admin')");if(Number(total)<=1)throw new Error('Minimal satu admin aktif harus tersedia.');}
    if(change.active!==undefined)await query('UPDATE platform_users SET active=$1 WHERE id=$2',[change.active,id]);
