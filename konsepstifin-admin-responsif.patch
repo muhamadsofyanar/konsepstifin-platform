@@ -1,0 +1,627 @@
+diff --git a/src/app/admin/admin-responsive.css b/src/app/admin/admin-responsive.css
+new file mode 100644
+--- /dev/null
++++ b/src/app/admin/admin-responsive.css
+@@ -0,0 +1,90 @@
++/* Shared admin navigation and report controls. */
++.admin-frame { min-width: 0; min-height: 100dvh; }
++.admin-frame .portal-bar .crm-portal-nav { gap: 14px; }
++.admin-frame .portal-bar .portal-links { align-items: center; min-width: 0; gap: 4px; }
++.admin-frame .portal-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
++.admin-frame .portal-links a[aria-current] { background: #e4f2ea; color: #075d43; }
++.admin-frame .portal-subnav { gap: 8px 20px; }
++.admin-frame .portal-subnav a { display: inline-flex; align-items: center; min-height: 40px; }
++.admin-frame .portal-account button,
++.admin-frame .portal-menu-toggle { min-height: 44px; }
++.portal-menu-toggle { display: none; background: #edf5ef; border: 1px solid #cadcd1; border-radius: 8px; color: #075d43; padding: 8px 12px; font: inherit; font-weight: 700; cursor: pointer; }
++.admin-frame .portal-bar :focus-visible,
++.admin-frame .network-table-wrap:focus-visible { outline: 2px solid #087453; outline-offset: 3px; }
++.admin-frame .admin-page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
++.admin-frame .admin-page-actions a { display: inline-flex; align-items: center; min-height: 44px; color: #075d43; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
++.admin-frame .network-card { min-width: 0; }
++.admin-frame .admin-report-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; gap: 12px; margin-block: 14px 20px; }
++.admin-frame .admin-report-filters label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 650; }
++.admin-frame .admin-report-filters :is(select, input) { box-sizing: border-box; min-height: 44px; width: 100%; min-width: 0; border: 1px solid #cbdad1; border-radius: 8px; background: #fff; color: #193f30; padding: 8px 10px; font: inherit; }
++.admin-frame .admin-report-filters button { min-height: 44px; border: 0; border-radius: 8px; background: #075d43; color: #fff; padding: 8px 13px; font-weight: 700; cursor: pointer; }
++.admin-frame .admin-report-filters button:disabled { opacity: .55; cursor: not-allowed; }
++.admin-frame .admin-report-filters p { grid-column: 1 / -1; margin: 0; }
++.admin-frame .network-table-wrap { max-width: 100%; overflow-x: auto; }
++.admin-frame .network-table-wrap table { width: 100%; border-collapse: collapse; }
++.admin-frame #hasil-tes-nasional table { min-width: 800px; }
++.admin-frame #hasil-tes-nasional :is(th, td) { text-align: left; padding: 11px 10px; border-bottom: 1px solid #e4ece6; overflow-wrap: anywhere; }
++.admin-frame #hasil-tes-nasional th { background: #f1f6f2; }
++.admin-frame :is(.portal-card, .lead-row, .network-card) :is(code, small) { overflow-wrap: anywhere; }
++.admin-frame :is(.portal-columns, .lead-workspace, .lr-workspace, .wa-automation-grid) > * { min-width: 0; }
++.admin-frame .portal-form input[type="checkbox"] { display: inline-block; width: auto; margin: 0 6px 0 0; }
++.wa-compact-actions { display: none; }
++@media (max-width: 1100px) {
++  .admin-frame .wa-compact-actions { display: flex; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
++  .admin-frame .wa-compact-actions button { min-height: 44px; padding: 7px 10px; border: 1px solid #cadcd1; border-radius: 8px; color: #075d43; background: #fff; cursor: pointer; }
++  .admin-frame .wa-compact-actions .wa-back-button { display: none; }
++  .admin-frame .wa-profile-open { height: auto; }
++  .admin-frame .wa-profile-open .wa-profile-panel { display: flex; grid-column: 1 / -1; border-top: 1px solid #dce7df; }
++}
++@media (max-width: 900px) {
++  .admin-frame .portal-bar .crm-portal-nav { gap: 8px; padding-block: 10px; }
++  .admin-frame .portal-menu-toggle { display: inline-flex; align-items: center; margin-left: auto; }
++  .admin-frame .portal-account { margin-left: 0; }
++  .admin-frame .portal-account span { display: none; }
++  .admin-frame .portal-bar .portal-links { display: none; }
++  .admin-frame .portal-bar .portal-links.is-open { display: grid; flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .admin-frame .portal-bar .portal-links a { font-size: 13px !important; }
++  .admin-frame .portal-subnav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
++  .admin-frame .portal-subnav a { flex: 0 0 auto; white-space: nowrap; font-size: 13px; }
++}
++@media (max-width: 760px) {
++  .admin-frame .wa-inbox-shell:not(.wa-thread-open) .wa-chat-panel { display: none; }
++  .admin-frame .wa-inbox-shell.wa-thread-open .wa-conversation-list { display: none; }
++  .admin-frame .wa-inbox-shell:not(.wa-thread-open) .wa-conversation-list { height: clamp(260px, 64dvh, 680px); }
++  .admin-frame .wa-thread-open .wa-back-button { display: inline-block; }
++  .admin-frame .wa-thread-open .wa-message-list { min-height: 180px; }
++  .admin-frame .portal-heading { flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
++  .admin-frame .portal-page { padding-top: 22px; }
++  .admin-frame .portal-stat { padding: 14px; }
++  .admin-frame .portal-stat strong { margin-block: 6px; }
++  .admin-frame .branch-network { min-height: auto; padding: 16px 12px 40px; }
++  .admin-frame .network-header, .admin-frame .lead-pagination { flex-wrap: wrap; justify-content: flex-start; }
++  .admin-frame .network-card { padding: 16px; }
++  .admin-frame .admin-page-actions { justify-content: flex-start; }
++  .admin-frame :is(.portal-form, .admin-report-filters, .wa-composer, .lead-filters, .commerce-form-grid) :is(input, textarea, select) { font-size: 16px; max-width: 100%; }
++}
++.admin-frame .promoter-source-status summary { padding-block: 8px; color: #075d43; font-weight: 700; cursor: pointer; }
++.admin-frame .promoter-source-status[open] summary { margin-bottom: 12px; }
++@media (max-width: 760px) {
++  .admin-frame .lead-workspace.has-detail { display: flex; flex-direction: column; }
++  .admin-frame .lead-workspace.has-detail .lead-detail { order: -1; width: 100%; scroll-margin-block-start: 12px; }
++}
++.admin-frame .admin-section-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
++.admin-frame .admin-section-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 13px; border: 1px solid #cadcd1; border-radius: 8px; color: #075d43; background: #fff; font-size: 13px; text-decoration: none; }
++.admin-frame #member-terdaftar { margin-bottom: 20px; }
++.admin-frame :is(#integrasi, #promo-pusat, #member-terdaftar, #pembayaran-admin, #akun-admin, #penyimpanan-admin) { scroll-margin-block-start: 16px; }
++@media (max-width: 760px) {
++  .admin-frame :is(.article-manager, .article-editor-form, .intelligence-panel, .intelligence-hero > div) { min-width: 0; }
++  .admin-frame .intelligence-hero > div > div { flex-wrap: wrap; gap: 12px; }
++  .admin-frame .intelligence-hero h1 { font-size: clamp(28px, 8vw, 38px); overflow-wrap: anywhere; }
++  .admin-frame .intelligence-panel > header { flex-wrap: wrap; gap: 8px; }
++  .admin-frame .intelligence-table { max-width: 100%; }
++}
++@media (max-width: 360px) {
++  .admin-frame .article-manager-filters { grid-template-columns: minmax(0, 1fr); }
++  .admin-frame .article-editor-form :is(input, select, textarea) { min-width: 0; max-width: 100%; }
++}
++@media (max-width: 360px) {
++  .admin-frame .readiness-scores { min-width: 0; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
++  .admin-frame .readiness-scores > span { padding-inline: 6px; }
++}
+diff --git a/src/app/admin/artikel/article-editor.tsx b/src/app/admin/artikel/article-editor.tsx
+--- a/src/app/admin/artikel/article-editor.tsx
++++ b/src/app/admin/artikel/article-editor.tsx
+@@ -1,6 +1,5 @@
+ 'use client';
+ 
+-import Image from 'next/image';
+ import Link from 'next/link';
+ import { FormEvent, useCallback, useMemo, useState } from 'react';
+ import { useRouter } from 'next/navigation';
+@@ -447,11 +446,6 @@
+     await loadEngagement();
+   }
+ 
+-  async function logout() {
+-    await fetch('/api/admin/logout', { method: 'POST' });
+-    router.replace('/admin/login');
+-    router.refresh();
+-  }
+ 
+   function openEngagement() {
+     setPanel('engagement');
+@@ -459,8 +453,9 @@
+   }
+ 
+   return <div className="article-admin">
+-    <header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Artikel & Edukasi</b></nav><div><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/admin/produk">Produk & Harga</Link><Link href="/admin/pustaka">Pustaka STIFIn</Link><Link href="/edukasi" target="_blank">Lihat edukasi ↗</Link><button onClick={logout}>Keluar</button></div></header>
++
+     <main>
++      <div className="admin-page-actions"><Link href="/edukasi" target="_blank" rel="noreferrer">Lihat edukasi ↗</Link></div>
+       <section className="article-admin-title"><div><span>DASHBOARD KONTEN</span><h1>{panel === 'articles' ? 'Kelola artikel edukasi' : 'Interaksi pembaca'}</h1><p>{panel === 'articles' ? 'Buat dengan AI, jadwalkan, tinjau, lalu terbitkan ke website.' : 'Pantau performa dan moderasi percakapan pembaca.'}</p></div><div className="article-admin-metrics">{panel === 'articles' ? <><span><small>Total</small><b>{articles.length}</b></span><span><small>Terbit</small><b>{publishedCount}</b></span><span><small>Review</small><b>{reviewCount}</b></span><span><small>Terjadwal</small><b>{scheduledCount}</b></span><span><small>Draf</small><b>{draftCount}</b></span><span><small>Arsip</small><b>{archivedCount}</b></span></> : <><span><small>Dilihat</small><b>{engagement.metrics.views}</b></span><span><small>Bermanfaat</small><b>{engagement.metrics.likes}</b></span><span><small>Perlu diperiksa</small><b>{engagement.metrics.pendingComments}</b></span></>}</div></section>
+ 
+       {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> pada Environment Variables Coolify agar editor dan interaksi dapat disimpan.</p></section>}
+diff --git a/src/app/admin/intelligence/page.tsx b/src/app/admin/intelligence/page.tsx
+--- a/src/app/admin/intelligence/page.tsx
++++ b/src/app/admin/intelligence/page.tsx
+@@ -1,4 +1,3 @@
+-import Image from 'next/image';
+ import Link from 'next/link';
+ import { redirect } from 'next/navigation';
+ import { isAdminAuthenticated } from '@/lib/admin-auth';
+@@ -28,8 +27,9 @@
+   }).sort((left, right) => right.coverage.length - left.coverage.length || left.province.name.localeCompare(right.province.name, 'id'));
+ 
+   return <div className="article-admin intelligence-admin">
+-    <header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Content Intelligence</b></nav><div><Link href="/admin/artikel">Artikel & AI</Link><Link href="/admin/produk">Produk & Harga</Link><Link href="/admin/pustaka">Pustaka STIFIn</Link><Link href="/admin/promotor">Pemetaan Promotor</Link><Link href="/edukasi" target="_blank">Lihat edukasi ↗</Link></div></header>
++
+     <main>
++      <div className="admin-page-actions"><Link href="/edukasi" target="_blank" rel="noreferrer">Lihat edukasi ↗</Link></div>
+       <section className="intelligence-hero"><div><span>SEO · AEO · GEO READINESS</span><h1>Pusat kendali topical authority.</h1><p>Audit ini mengukur faktor yang dapat dikendalikan tim: intent, pilar–cluster, kedalaman, sumber, pengalaman nyata, reviewer, freshness, dan internal link. Nilai bukan jaminan ranking atau kutipan AI.</p><div><Link className="public-cta" href="/admin/artikel">Perbaiki artikel →</Link><a href="/sitemap-index.xml" target="_blank" rel="noreferrer">Periksa sitemap ↗</a></div></div><aside className="readiness-scores"><span><small>SEO</small><strong>{intelligence.metrics.averageSeo}</strong></span><span><small>AEO</small><strong>{intelligence.metrics.averageAeo}</strong></span><span><small>GEO</small><strong>{intelligence.metrics.averageGeo}</strong></span></aside></section>
+ 
+       {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar dashboard dapat membaca dan mengaudit artikel.</p></section>}
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -25,16 +25,15 @@
+   const devices = senders.status === 'fulfilled' ? senders.value : [];
+   const network = networkResponse.status === 'fulfilled' ? networkResponse.value : null;
+   const testResults = report.status === 'fulfilled' ? report.value : [];
+-  return <main className="branch-network"><header className="network-header"><Link href="/admin">← Dashboard pengelola</Link><Link href="/admin/promotor">Pemetaan promotor nasional ↗</Link></header>
++  return <main className="branch-network"><header className="network-header"><a href="#anggota-jaringan">Anggota jaringan</a><a href="#hasil-tes">Hasil tes cabang</a><Link href="/admin/voucher">Voucher mitra</Link></header>
+     <section className="network-title"><span>JARINGAN CABANG SENDIRI</span><h1>Akun promotor cabang</h1><p>Kelola anggota cabang dan siapkan akses pribadi mereka.</p></section>
+     {!network || !network.members.length ? <section className="network-card"><h2>Jaringan belum disiapkan</h2><p>Jalankan migrasi akun dan impor jaringan melalui <code>scripts/promoter-admin.mjs import</code> di server. Impor memvalidasi data anggota dari API cabang, termasuk kepala cabang.</p><p>Setelah impor berhasil, muat ulang halaman ini untuk menerbitkan tautan aktivasi pribadi.</p></section> : <>
+       <section className="network-summary network-card"><div><span>CABANG RESMI</span><h2>{network.branch.name}</h2><p>{network.branch.code} · {network.branch.regencyName} ({network.branch.regencyCode})</p><p>Kepala cabang: {network.members.find(member => member.isManager)?.name || network.branch.managerCode}</p></div><div className="network-metrics"><div><strong>{network.members.length}</strong><span>Anggota termasuk kepala</span></div><div><strong>{network.members.filter(member => member.active).length}</strong><span>Akun aktif</span></div><div><strong>{network.members.filter(member => !member.active).length}</strong><span>Menunggu aktivasi</span></div></div></section>
+-      <section className="network-card"><h2>Anggota jaringan</h2><p>Kontak anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th scope="col">No.</th><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map((member, index) => <tr key={member.userId}><td>{index + 1}</td><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span><span>{promoterPhones.get(member.promoterCode) || 'Nomor telepon belum tercatat'}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
+-      <section className="network-card"><h2>Alur voucher cabang</h2><p>Promotor membeli voucher dari cabang sendiri. Modul saldo, harga, dan transaksi voucher belum terhubung. Halaman ini menyiapkan keanggotaan dan akses akun.</p></section>
++      <section className="network-card" id="anggota-jaringan"><h2>Anggota jaringan</h2><p>Kontak anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th scope="col">No.</th><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map((member, index) => <tr key={member.userId}><td>{index + 1}</td><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span><span>{promoterPhones.get(member.promoterCode) || 'Nomor telepon belum tercatat'}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
+     </>}
+     <section className="network-card" id="hasil-tes">
+       <h2>Hasil tes STIFIn</h2>
+-      <form action="/admin/jaringan#hasil-tes">
++      <form className="admin-report-filters" action="/admin/jaringan#hasil-tes">
+         <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
+         <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
+         <button type="submit">Tampilkan</button>
+diff --git a/src/app/admin/konten/page.tsx b/src/app/admin/konten/page.tsx
+--- a/src/app/admin/konten/page.tsx
++++ b/src/app/admin/konten/page.tsx
+@@ -3,5 +3,5 @@
+ import {isAdminAuthenticated} from '@/lib/admin-auth';
+ export const metadata={title:'Konten & Layanan | Konsep STIFIn'};
+ export default async function ContentHub(){if(!await isAdminAuthenticated())redirect('/admin/login');return <main className="portal-page"><header className="portal-heading"><div><span className="portal-eyebrow">KONTEN & LAYANAN</span><h1>Kelola materi dan penawaran</h1><p>Gunakan pustaka sebagai referensi. Tinjau artikel sebelum menerbitkan.</p></div></header><section className="portal-hub">{[
+- ['/admin/artikel','01','Artikel & AI','Tulis artikel, buat draf berbantuan AI, tinjau, dan terbitkan.'],['/admin/pustaka','02','Pustaka STIFIn','Simpan dokumen sumber dan tentukan materi yang boleh dipakai.'],['/admin/intelligence','03','Pemeriksaan SEO','Periksa struktur, keyword, sumber, dan tautan antarkonten.'],['/admin/produk','04','Layanan & Harga','Perbarui nama layanan, harga tampilan, manfaat, dan ketersediaan.'],
+- ].map(([href,no,title,description])=><Link className="portal-card portal-hub-item" key={href} href={href}><span>{no}</span><h2>{title}</h2><p>{description}</p><b>Buka →</b></Link>)}</section></main>;}
++ ['/admin/artikel','Artikel & AI','Tulis artikel, buat draf berbantuan AI, tinjau, dan terbitkan.'],['/admin/pustaka','Pustaka STIFIn','Simpan dokumen sumber dan tentukan materi yang boleh dipakai.'],['/admin/intelligence','Pemeriksaan SEO','Periksa struktur, keyword, sumber, dan tautan antarkonten.'],['/admin/produk','Layanan & Harga','Perbarui nama layanan, harga tampilan, manfaat, dan ketersediaan.'],
++ ].map(([href,title,description])=><Link className="portal-card portal-hub-item" key={href} href={href}><h2>{title}</h2><p>{description}</p></Link>)}</section></main>;}
+diff --git a/src/app/admin/layout.tsx b/src/app/admin/layout.tsx
+--- a/src/app/admin/layout.tsx
++++ b/src/app/admin/layout.tsx
+@@ -1,6 +1,7 @@
+ import type { Metadata } from 'next';
+ import PortalNavigation from './portal-navigation';
+ import './crm.css';
++import './admin-responsive.css';
+ import { getAccountPrincipal } from '@/lib/identity/server';
+ 
+ export const metadata: Metadata = {
+@@ -10,5 +11,5 @@
+ export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+   let principal: Awaited<ReturnType<typeof getAccountPrincipal>> = null;
+   try { principal = await getAccountPrincipal(); } catch { /* Layout remains renderable; protected pages enforce their own access checks. */ }
+-  return <><PortalNavigation email={principal?.email??''} roles={principal?.roles??[]} />{children}</>;
++  return <div className="admin-frame"><PortalNavigation email={principal?.email??''} roles={principal?.roles??[]} />{children}</div>;
+ }
+diff --git a/src/app/admin/leads/lead-manager.tsx b/src/app/admin/leads/lead-manager.tsx
+--- a/src/app/admin/leads/lead-manager.tsx
++++ b/src/app/admin/leads/lead-manager.tsx
+@@ -117,6 +117,12 @@
+   function selectGroup(group: CrmGroup) {
+     ++detailSequence.current; selectedRef.current = null; setPage(1); setActiveGroup(group); setFilters(emptyFilters); setSelectedId(null); setDraft(null);
+   }
++  useEffect(() => {
++    if (selectedId && window.matchMedia?.('(max-width: 760px)').matches) {
++      document.getElementById('admin-lead-detail')?.scrollIntoView();
++    }
++  }, [selectedId]);
++
+   async function openLead(lead: StoredLead) {
+     const sequence = ++detailSequence.current; selectedRef.current = lead.id;
+     setSelectedId(lead.id); setDraft({ ...lead }); setError('');
+@@ -168,7 +174,7 @@
+ 
+ 
+   return <main className="lead-admin">
+-    <header><div><span>PORTAL TIM · CRM</span><h1>Klien & Promotor</h1><p>Kelola relasi, tindak lanjut, dan perkembangan jaringan dalam satu dashboard.</p></div><nav><a href="/admin/promotor">Direktori nasional</a><a href="/admin/artikel">Artikel & AI</a><Link href="/admin/pesanan">Pesanan & Pembayaran</Link></nav></header>
++    <header><div><span>PORTAL TIM · CRM</span><h1>Klien & Promotor</h1><p>Kelola relasi, tindak lanjut, dan perkembangan jaringan dalam satu dashboard.</p></div></header>
+     {!databaseReady && <p className="interest-error">DATABASE_URL belum dikonfigurasi.</p>}
+     {error && <p className="interest-error" role="alert">{error}</p>}
+ 
+@@ -197,7 +203,7 @@
+       <button type="button" onClick={() => {setFilters(emptyFilters);setPage(1);}}>Reset filter</button>
+     </section>
+ 
+-    <nav aria-label="Halaman lead"><button disabled={loading || page<=1} onClick={()=>setPage(value=>value-1)}>Sebelumnya</button><span> Halaman {page} · {result.total} data </span><button disabled={loading || page*result.pageSize>=result.total} onClick={()=>setPage(value=>value+1)}>Berikutnya</button>{loading && <span role="status">Memuat daftar…</span>}</nav>
++    <nav className="lead-pagination" aria-label="Halaman lead"><button disabled={loading || page<=1} onClick={()=>setPage(value=>value-1)}>Sebelumnya</button><span> Halaman {page} · {result.total} data </span><button disabled={loading || page*result.pageSize>=result.total} onClick={()=>setPage(value=>value+1)}>Berikutnya</button>{loading && <span role="status">Memuat daftar…</span>}</nav>
+     <div className={`lead-workspace ${draft ? 'has-detail' : ''}`}>
+       <section className="lead-table" aria-label={`Daftar ${activeType === 'test_service' ? 'lead tes' : 'calon promotor'}`}>
+         <div className="lead-row lead-head"><span>Lead</span><span>Wilayah dan layanan</span><span>Masuk</span><span>Status</span></div>
+@@ -205,7 +211,7 @@
+         {!shown.length && <p className="lead-empty">Belum ada lead pada filter ini.</p>}
+       </section>
+ 
+-      {draft && <aside className="lead-detail" aria-label={`Detail Ref. KSF-${draft.id}`}>
++      {draft && <aside className="lead-detail" id="admin-lead-detail" aria-label={`Detail Ref. KSF-${draft.id}`}>
+         <div className="lead-detail-head"><div><small>Ref. KSF-{draft.id}</small><h2>{draft.name}</h2><p>{draft.phone}{draft.email ? ` · ${draft.email}` : ''}</p></div><button type="button" aria-label="Tutup detail" onClick={() => { ++detailSequence.current; selectedRef.current=null; setSelectedId(null); setDraft(null); }}>×</button></div>
+         <section className="lead-detail-section"><h3>Pipeline dan penanggung jawab</h3>
+           <label>Nama lengkap<input value={draft.name} onChange={event => updateDraft('name', event.target.value)} /></label>
+diff --git a/src/app/admin/pengaturan/integration-panel.tsx b/src/app/admin/pengaturan/integration-panel.tsx
+--- a/src/app/admin/pengaturan/integration-panel.tsx
++++ b/src/app/admin/pengaturan/integration-panel.tsx
+@@ -53,7 +53,7 @@
+     try { const response = await fetch('/api/admin/integrations/moota/events/reconcile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: event.event_id, orderId }) }); const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Rekonsiliasi gagal.'); setMessage(data.message || 'Rekonsiliasi berhasil.'); await loadUnmatched(); }
+     catch (e) { setError(e instanceof Error ? e.message : 'Rekonsiliasi gagal.'); }
+   }
+-  return <section className="portal-card" style={{ marginBottom: 20 }}>
++  return <section id="integrasi" className="portal-card" style={{ marginBottom: 20 }}>
+     <h2>Integrasi eksternal</h2>
+     <p>API key dan secret dapat diubah dari halaman ini tanpa redeploy. Nilai rahasia tidak pernah ditampilkan kembali setelah disimpan. Kosongkan kolom secret untuk mempertahankan nilai lama.</p>
+     {!isOwner && <p className="portal-error">Hanya akun pemilik platform yang dapat mengubah kredensial integrasi.</p>}
+diff --git a/src/app/admin/pengaturan/page.tsx b/src/app/admin/pengaturan/page.tsx
+--- a/src/app/admin/pengaturan/page.tsx
++++ b/src/app/admin/pengaturan/page.tsx
+@@ -22,11 +22,16 @@
+  const [moota,starsender,integrationSettings,promotions,fullIntegrationConfig]=await Promise.all([mootaStatus(),starsenderStatus(),getPublicIntegrationSettings(),getPromotionSettings(),getIntegrationConfig()]);
+  const states=[{label:'Database',ready:results[3].status==='fulfilled'},{label:'Migrasi pengaturan',ready:Boolean(settings)},{label:'Alamat aplikasi',ready:Boolean(process.env.PLATFORM_ORIGIN)},{label:'Integrasi Moota',ready:moota.apiConfigured},{label:'StarSender',ready:starsender.configured},{label:'AI Chatbot',ready:integrationSettings.openai.apiKeyConfigured},{label:'Mailketing',ready:integrationSettings.mailketing.apiTokenConfigured},{label:'Promo pusat',ready:Boolean(promotions.updatedAt)}];
+  return <main className="portal-page"><header className="portal-heading"><div><span className="portal-eyebrow">PENGATURAN</span><h1>Atur operasional platform</h1><p>Kelola kredensial integrasi, promo pusat, pembayaran, dan akses admin tanpa mengubah environment untuk setiap pembaruan.</p></div><span className="portal-version">Versi 0.10.21</span></header>
++ <nav className="admin-section-links" aria-label="Bagian pengaturan">
++   <a href="#integrasi">Integrasi</a><a href="#promo-pusat">Promo</a>
++   <a href="#member-terdaftar">Member</a><a href="#pembayaran-admin">Pembayaran</a>
++   <a href="#akun-admin">Akun admin</a><a href="#penyimpanan-admin">Penyimpanan</a>
++ </nav>
+  <section className="portal-status-grid" aria-label="Status sistem">{states.map(state=><div key={state.label}><span className={state.ready?'status-dot ready':'status-dot'} /><b>{state.label}</b><small>{state.ready?'Tersedia':'Belum tersedia'}</small></div>)}</section>
+  {!settings&&<p className="portal-error" role="alert">Pengaturan belum dapat dimuat. Pastikan database terhubung dan migrasi operasi sudah dijalankan. Perubahan tidak disimpan sebelum database siap.</p>}
+  <IntegrationPanel moota={moota} starsender={starsender} settings={integrationSettings} isOwner={actor.roles.includes('super_admin')} webhookUrl={`${(process.env.PLATFORM_ORIGIN || '').replace(/\/$/, '')}/api/webhooks/moota`} starsenderWebhookUrl={actor.roles.includes('super_admin') && Boolean(process.env.PLATFORM_ORIGIN) && fullIntegrationConfig.starsender.webhookSecret ? `${(process.env.PLATFORM_ORIGIN || '').replace(/\/$/, '')}/api/webhooks/starsender?token=${encodeURIComponent(fullIntegrationConfig.starsender.webhookSecret)}` : ''} />
+  <PromotionManager initialSettings={promotions} isOwner={actor.roles.includes('super_admin')} />
+  <MemberDirectory members={results[4].status === 'fulfilled' ? results[4].value : null} isOwner={actor.roles.includes('super_admin')} />
+  <SettingsManager initialSettings={settings} initialAccounts={accounts} actorId={actor.userId} isOwner={actor.roles.includes('super_admin')}/>
+- <div className="portal-columns"><section className="portal-card"><h2>Penyimpanan & pemulihan</h2><p>Dokumen pustaka disimpan di direktori <code>/app/storage</code>. Pasang volume persisten di Coolify agar file tetap tersedia saat redeploy.</p><p>Cadangkan database PostgreSQL dan direktori file sebelum pembaruan. Jadwal backup dan uji pemulihan dikelola melalui server/Coolify.</p><p>Token integrasi Moota dan StarSender kini dapat diperbarui dari Pengaturan Admin tanpa redeploy. Nilai rahasia disimpan terenkripsi di database; DATABASE_URL tetap menjadi konfigurasi dasar server.</p></section><section className="portal-card"><h2>Aktivitas administrasi</h2>{audit.length?<ul className="portal-records">{audit.map(row=><li key={String(row.id)}><div><b>{({'settings.updated':'Pengaturan diperbarui','account.created':'Admin ditambahkan','account.updated':'Akun diperbarui','account.affiliate_granted':'Akses affiliate diaktifkan'} as Record<string,string>)[String(row.action)]||String(row.action)}</b><span>{String(row.email)}</span><time>{new Date(row.created_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{results[2].status==='rejected'?'Riwayat belum tersedia.':'Belum ada perubahan administrasi.'}</p>}</section></div></main>;
++ <div className="portal-columns"><section className="portal-card" id="penyimpanan-admin"><h2>Penyimpanan & pemulihan</h2><p>Dokumen pustaka disimpan di direktori <code>/app/storage</code>. Pasang volume persisten di Coolify agar file tetap tersedia saat redeploy.</p><p>Cadangkan database PostgreSQL dan direktori file sebelum pembaruan. Jadwal backup dan uji pemulihan dikelola melalui server/Coolify.</p><p>Token integrasi Moota dan StarSender kini dapat diperbarui dari Pengaturan Admin tanpa redeploy. Nilai rahasia disimpan terenkripsi di database; DATABASE_URL tetap menjadi konfigurasi dasar server.</p></section><section className="portal-card"><h2>Aktivitas administrasi</h2>{audit.length?<ul className="portal-records">{audit.map(row=><li key={String(row.id)}><div><b>{({'settings.updated':'Pengaturan diperbarui','account.created':'Admin ditambahkan','account.updated':'Akun diperbarui','account.affiliate_granted':'Akses affiliate diaktifkan'} as Record<string,string>)[String(row.action)]||String(row.action)}</b><span>{String(row.email)}</span><time>{new Date(row.created_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{results[2].status==='rejected'?'Riwayat belum tersedia.':'Belum ada perubahan administrasi.'}</p>}</section></div></main>;
+ }
+diff --git a/src/app/admin/pengaturan/promotion-manager.tsx b/src/app/admin/pengaturan/promotion-manager.tsx
+--- a/src/app/admin/pengaturan/promotion-manager.tsx
++++ b/src/app/admin/pengaturan/promotion-manager.tsx
+@@ -23,7 +23,7 @@
+     } catch (e) { setError(e instanceof Error ? e.message : 'Promo belum tersimpan.'); }
+     finally { setBusy(false); }
+   }
+-  return <section className="portal-card" style={{ marginBottom: 20 }}>
++  return <section id="promo-pusat" className="portal-card" style={{ marginBottom: 20 }}>
+     <div className="portal-heading"><div><span className="portal-eyebrow">PROGRAM DARI PUSAT</span><h2>Promo Family Test & Year-End Workshop</h2><p>Atur periode, skema promo keluarga, dan harga workshop. Tarif dasar per tes untuk skema tambahan tidak dapat diturunkan di bawah Rp500.000.</p></div><span className="portal-version">2026</span></div>
+     {!isOwner && <p className="portal-error">Hanya pemilik platform yang dapat mengubah ketentuan promo pusat.</p>}
+     <form className="portal-form" onSubmit={save}><fieldset disabled={busy || !isOwner}>
+diff --git a/src/app/admin/pengaturan/settings-manager.tsx b/src/app/admin/pengaturan/settings-manager.tsx
+--- a/src/app/admin/pengaturan/settings-manager.tsx
++++ b/src/app/admin/pengaturan/settings-manager.tsx
+@@ -11,8 +11,8 @@
+  function saveSettings(event:FormEvent){event.preventDefault();if(!settings)return;void run('settings',async()=>{const result=await send('/api/admin/settings','PUT',settings);setSettings(result.settings);setMessage('Pengaturan pembayaran tersimpan.');router.refresh();});}
+  function createAccount(event:FormEvent){event.preventDefault();void run('create',async()=>{await send('/api/admin/accounts','POST',{email,password});setEmail('');setPassword('');await refreshAccounts();setMessage('Akun admin berhasil ditambahkan. Sampaikan akses melalui kanal pribadi.');});}
+  function changeAccount(id:string,change:object){void run(id,async()=>{const result=await send('/api/admin/accounts','PATCH',{id,...change});if(result.signOut){router.replace('/admin/login');router.refresh();return;}await refreshAccounts();setMessage('Akun diperbarui. Sesi dicabut jika akun dinonaktifkan atau kata sandi diganti.');setResetId('');setResetPassword('');});}
+- return <>{error&&<p className="portal-error" role="alert">{error}</p>}{message&&<p className="portal-success" role="status">{message}</p>}<div className="portal-columns settings-columns"><section className="portal-card"><h2>Pembayaran transfer</h2><p>Petunjuk ini dipakai admin untuk menyampaikan tagihan. Verifikasi mutasi rekening sebelum mencatat pembayaran.</p>{settings&&<form className="portal-form" onSubmit={saveSettings}><fieldset disabled={Boolean(busy)}><label>Nama bank<input value={settings.bankName} maxLength={80} onChange={e=>setSettings({...settings,bankName:e.target.value})}/></label><label>Nomor rekening<input inputMode="numeric" value={settings.accountNumber} maxLength={60} onChange={e=>setSettings({...settings,accountNumber:e.target.value})}/></label><label>Nama pemilik rekening<input value={settings.accountHolder} maxLength={120} onChange={e=>setSettings({...settings,accountHolder:e.target.value})}/></label><label>Petunjuk pembayaran<textarea rows={5} value={settings.instructions} maxLength={1500} onChange={e=>setSettings({...settings,instructions:e.target.value})}/></label><button className="portal-primary" type="submit">{busy==='settings'?'Menyimpan…':'Simpan pengaturan'}</button></fieldset></form>}</section>
+- <section className="portal-card"><h2>Akun admin</h2><p>Setiap admin memakai akun sendiri. Menonaktifkan akun langsung mencabut aksesnya.</p><ul className="portal-accounts">{accounts.map(account=><li key={account.id}><div><b>{account.email}{account.id===actorId?' (Anda)':''}</b><span>{account.roles.includes('super_admin')?'Pemilik':'Admin'} · {account.active?'Aktif':'Nonaktif'}</span></div><div className="portal-actions"><button disabled={Boolean(busy)||(!isOwner&&account.roles.includes('super_admin'))} onClick={()=>{setResetId(account.id);setResetPassword('');}}>Ganti sandi</button><button disabled={Boolean(busy)||(!isOwner&&account.roles.includes('super_admin'))} onClick={()=>{if(window.confirm(account.active?'Nonaktifkan akun dan cabut seluruh sesinya?':'Aktifkan kembali akun ini?'))changeAccount(account.id,{active:!account.active});}}>{account.active?'Nonaktifkan':'Aktifkan'}</button></div></li>)}</ul>
++ return <>{error&&<p className="portal-error" role="alert">{error}</p>}{message&&<p className="portal-success" role="status">{message}</p>}<div className="portal-columns settings-columns" id="pembayaran-admin"><section className="portal-card"><h2>Pembayaran transfer</h2><p>Petunjuk ini dipakai admin untuk menyampaikan tagihan. Verifikasi mutasi rekening sebelum mencatat pembayaran.</p>{settings&&<form className="portal-form" onSubmit={saveSettings}><fieldset disabled={Boolean(busy)}><label>Nama bank<input value={settings.bankName} maxLength={80} onChange={e=>setSettings({...settings,bankName:e.target.value})}/></label><label>Nomor rekening<input inputMode="numeric" value={settings.accountNumber} maxLength={60} onChange={e=>setSettings({...settings,accountNumber:e.target.value})}/></label><label>Nama pemilik rekening<input value={settings.accountHolder} maxLength={120} onChange={e=>setSettings({...settings,accountHolder:e.target.value})}/></label><label>Petunjuk pembayaran<textarea rows={5} value={settings.instructions} maxLength={1500} onChange={e=>setSettings({...settings,instructions:e.target.value})}/></label><button className="portal-primary" type="submit">{busy==='settings'?'Menyimpan…':'Simpan pengaturan'}</button></fieldset></form>}</section>
++ <section className="portal-card" id="akun-admin"><h2>Akun admin</h2><p>Setiap admin memakai akun sendiri. Menonaktifkan akun langsung mencabut aksesnya.</p><ul className="portal-accounts">{accounts.map(account=><li key={account.id}><div><b>{account.email}{account.id===actorId?' (Anda)':''}</b><span>{account.roles.includes('super_admin')?'Pemilik':'Admin'} · {account.active?'Aktif':'Nonaktif'}</span></div><div className="portal-actions"><button disabled={Boolean(busy)||(!isOwner&&account.roles.includes('super_admin'))} onClick={()=>{setResetId(account.id);setResetPassword('');}}>Ganti sandi</button><button disabled={Boolean(busy)||(!isOwner&&account.roles.includes('super_admin'))} onClick={()=>{if(window.confirm(account.active?'Nonaktifkan akun dan cabut seluruh sesinya?':'Aktifkan kembali akun ini?'))changeAccount(account.id,{active:!account.active});}}>{account.active?'Nonaktifkan':'Aktifkan'}</button></div></li>)}</ul>
+  {resetId&&<form className="portal-form portal-inline-form" onSubmit={e=>{e.preventDefault();changeAccount(resetId,{password:resetPassword});}}><h3>Ganti sandi {accounts.find(a=>a.id===resetId)?.email}</h3><label>Kata sandi baru<input type="password" autoComplete="new-password" minLength={12} maxLength={1024} required value={resetPassword} onChange={e=>setResetPassword(e.target.value)}/></label><div className="portal-actions"><button disabled={Boolean(busy)} type="submit">Simpan sandi</button><button type="button" onClick={()=>setResetId('')}>Batal</button></div><small>Jika mengganti sandi sendiri, Anda perlu login kembali.</small></form>}
+  <details className="portal-add-admin"><summary>Tambah admin</summary><form className="portal-form" onSubmit={createAccount}><fieldset disabled={Boolean(busy)||!initialSettings}><label>Email<input type="email" autoComplete="off" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Kata sandi awal<input type="password" autoComplete="new-password" minLength={12} maxLength={1024} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="portal-primary" type="submit">{busy==='create'?'Menambahkan…':'Tambahkan admin'}</button></fieldset></form></details></section></div></>;
+ }
+diff --git a/src/app/admin/portal-navigation.tsx b/src/app/admin/portal-navigation.tsx
+--- a/src/app/admin/portal-navigation.tsx
++++ b/src/app/admin/portal-navigation.tsx
+@@ -1,19 +1,102 @@
+ 'use client';
++
+ import Link from 'next/link';
+-import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
+ import { usePathname, useRouter } from 'next/navigation';
+ import { useState } from 'react';
+-const contentPaths=['/admin/konten','/admin/artikel','/admin/pustaka','/admin/intelligence','/admin/produk'];
+-const contentLinks=[['/admin/artikel','Artikel & AI'],['/admin/pustaka','Pustaka'],['/admin/intelligence','Pemeriksaan SEO'],['/admin/kelas?section=products','Semua produk']];
+-export default function PortalNavigation({email,roles}:{email:string;roles:readonly string[]}){
+- const path=usePathname(),router=useRouter();const [busy,setBusy]=useState(false),[error,setError]=useState('');
+- if(path==='/admin/login'||!email)return null;
+- const admin=roles.some(role=>role==='admin'||role==='super_admin');
+- const promoterOnly=!admin&&roles.includes('promoter');
+- if(!admin&&!promoterOnly)return null;
+- const content=contentPaths.some(p=>path.startsWith(p));
+- const people=path.startsWith('/admin/leads')||path.startsWith('/admin/promotor')||path.startsWith('/admin/jaringan');
+- const links: ReadonlyArray<readonly [string,string,boolean]> = promoterOnly ? [['/akun/pesan','Pesan Admin',false],['/admin/whatsapp','WhatsApp Inbox',path.startsWith('/admin/whatsapp')]] : [['/admin','Ringkasan',path==='/admin'],['/admin/leads','Klien & Promotor',people],['/admin/pesanan','Pesanan & Pembayaran',path.startsWith('/admin/pesanan')||path.startsWith('/admin/voucher')],['/admin/pesan','Pesan Akun',path.startsWith('/admin/pesan')],['/admin/whatsapp','WhatsApp',path.startsWith('/admin/whatsapp')],['/admin/marketing','Marketing',path.startsWith('/admin/marketing')],['/admin/konten','Konten & Layanan',content],['/admin/kelas','Produk & Mitra',path.startsWith('/admin/kelas')],['/admin/pengaturan','Pengaturan',path.startsWith('/admin/pengaturan')]];
+- async function logout(){setBusy(true);setError('');try{const response=await fetch('/api/admin/logout',{method:'POST'});if(!response.ok)throw new Error('Keluar belum berhasil. Coba lagi.');router.replace('/admin/login');router.refresh();}catch(err){setError(err instanceof Error?err.message:'Keluar gagal.');}finally{setBusy(false);}}
+- return <div className="portal-bar"><nav className="crm-portal-nav" aria-label="Menu admin"><Link href={promoterOnly?'/admin/whatsapp':'/admin'} className="portal-brand">Konsep<span>STIFIn</span><small>{promoterOnly?'RUANG PROMOTOR':'RUANG ADMIN'}</small></Link><div className="portal-links">{links.map(([href,label,active])=><Link key={href} href={href} aria-current={active?'page':undefined}>{label}{(href==='/admin/pesan'||href==='/akun/pesan')&&<ChatUnreadBadge/>}</Link>)}</div><div className="portal-account"><span title={email}>{email}</span><button onClick={logout} disabled={busy}>{busy?'Keluar…':'Keluar'}</button></div></nav>{!promoterOnly&&(path.startsWith('/admin/pesanan')||path.startsWith('/admin/voucher'))&&<nav className="portal-subnav" aria-label="Menu pesanan"><Link href="/admin/pesanan" aria-current={path.startsWith('/admin/pesanan')?'page':undefined}>Pesanan &amp; Pembayaran</Link><Link href="/admin/voucher" aria-current={path.startsWith('/admin/voucher')?'page':undefined}>Voucher Mitra</Link></nav>}{!promoterOnly&&content&&<nav className="portal-subnav" aria-label="Menu konten">{contentLinks.map(([href,label])=><Link href={href} key={href} aria-current={path.startsWith(href)?'page':undefined}>{label}</Link>)}</nav>}{!promoterOnly&&people&&<nav className="portal-subnav" aria-label="Menu klien dan promotor"><Link href="/admin/leads" aria-current={path.startsWith('/admin/leads')?'page':undefined}>CRM Jaringan</Link><Link href="/admin/jaringan" aria-current={path.startsWith('/admin/jaringan')?'page':undefined}>Promotor Cabang</Link><Link href="/admin/promotor" aria-current={path.startsWith('/admin/promotor')?'page':undefined}>Direktori Nasional</Link></nav>}{error&&<p className="portal-error" role="alert">{error}</p>}</div>;
++import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
++
++type MenuItem = { href: string; label: string; unread?: boolean };
++type MenuGroup = MenuItem & { items?: MenuItem[] };
++
++const groups: MenuGroup[] = [
++  { href: '/admin', label: 'Ringkasan' },
++  { href: '/admin/leads', label: 'Klien & Promotor', items: [
++    { href: '/admin/leads', label: 'CRM Jaringan' },
++    { href: '/admin/jaringan', label: 'Promotor Cabang' },
++    { href: '/admin/promotor', label: 'Direktori Nasional' },
++    { href: '/admin/promotor/cabang', label: 'Daftar Cabang' },
++  ] },
++  { href: '/admin/pesanan', label: 'Pesanan & Pembayaran', items: [
++    { href: '/admin/pesanan', label: 'Pesanan' },
++    { href: '/admin/voucher', label: 'Voucher Mitra' },
++  ] },
++  { href: '/admin/pesan', label: 'Komunikasi', unread: true, items: [
++    { href: '/admin/pesan', label: 'Pesan Akun' },
++    { href: '/admin/whatsapp', label: 'WhatsApp' },
++    { href: '/admin/marketing', label: 'Kampanye' },
++  ] },
++  { href: '/admin/konten', label: 'Konten', items: [
++    { href: '/admin/konten', label: 'Ringkasan Konten' },
++    { href: '/admin/artikel', label: 'Artikel & AI' },
++    { href: '/admin/pustaka', label: 'Pustaka' },
++    { href: '/admin/intelligence', label: 'Pemeriksaan SEO' },
++    { href: '/admin/produk', label: 'Layanan & Harga' },
++  ] },
++  { href: '/admin/kelas', label: 'Produk & Mitra' },
++  { href: '/admin/pengaturan', label: 'Pengaturan' },
++];
++
++const promoterGroups: MenuGroup[] = [
++  { href: '/akun/pesan', label: 'Pesan Admin', unread: true },
++  { href: '/admin/whatsapp', label: 'WhatsApp Inbox' },
++];
++
++const match = (path: string, href: string) => path === href || (href !== '/admin' && path.startsWith(href + '/'));
++
++export default function PortalNavigation({ email, roles }: { email: string; roles: readonly string[] }) {
++  const path = usePathname();
++  const router = useRouter();
++  const [openedPath, setOpenedPath] = useState<string | null>(null);
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState('');
++  const admin = roles.some(role => role === 'admin' || role === 'super_admin');
++  const promoterOnly = !admin && roles.includes('promoter');
++  if (path === '/admin/login' || !email || (!admin && !promoterOnly)) return null;
++
++  const menu = promoterOnly ? promoterGroups : groups;
++  const current = menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
++  const currentItem = current?.items?.filter(item => match(path, item.href))
++    .sort((a, b) => b.href.length - a.href.length)[0];
++  const expanded = openedPath === path;
++  const closeMenu = () => setOpenedPath(null);
++
++  async function logout() {
++    setBusy(true);
++    setError('');
++    try {
++      const response = await fetch('/api/admin/logout', { method: 'POST' });
++      if (!response.ok) throw new Error('Keluar belum berhasil. Coba lagi.');
++      closeMenu();
++      router.replace('/admin/login');
++      router.refresh();
++    } catch (err) {
++      setError(err instanceof Error ? err.message : 'Keluar gagal.');
++    } finally {
++      setBusy(false);
++    }
++  }
++
++  return <header className="portal-bar">
++    <div className="crm-portal-nav">
++      <Link href={promoterOnly ? '/admin/whatsapp' : '/admin'} onClick={closeMenu} className="portal-brand">
++        Konsep<span>STIFIn</span><small>{promoterOnly ? 'RUANG PROMOTOR' : 'RUANG ADMIN'}</small>
++      </Link>
++      <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
++        onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
++      <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu admin">
++        {menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
++          aria-current={current === item ? (currentItem && currentItem.href !== item.href ? 'true' : 'page') : undefined}>
++          {item.label}{item.unread && <ChatUnreadBadge />}
++        </Link>)}
++      </nav>
++      <div className="portal-account"><span title={email}>{email}</span>
++        <button type="button" onClick={logout} disabled={busy}>{busy ? 'Keluar…' : 'Keluar'}</button>
++      </div>
++    </div>
++    {current?.items && <nav className="portal-subnav" aria-label={`Menu ${current.label}`}>
++      {current.items.map(item => <Link href={item.href} key={item.href} onClick={closeMenu}
++        aria-current={currentItem === item ? 'page' : undefined}>{item.label}</Link>)}
++    </nav>}
++    {error && <p className="portal-error" role="alert">{error}</p>}
++  </header>;
+ }
+diff --git a/src/app/admin/produk/product-manager.tsx b/src/app/admin/produk/product-manager.tsx
+--- a/src/app/admin/produk/product-manager.tsx
++++ b/src/app/admin/produk/product-manager.tsx
+@@ -1,6 +1,5 @@
+ 'use client';
+ 
+-import Image from 'next/image';
+ import Link from 'next/link';
+ import { FormEvent, useMemo, useState } from 'react';
+ import { useRouter } from 'next/navigation';
+@@ -31,9 +30,9 @@
+     } catch(e) { setError(e instanceof Error ? e.message : 'Produk gagal disimpan. Coba kembali.'); }
+     finally { setSaving(false); }
+   }
+-  async function logout() { await fetch('/api/admin/logout', { method: 'POST' }); router.replace('/admin/login'); router.refresh(); }
+ 
+-  return <div className="article-admin product-admin"><header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Produk & Harga</b></nav><div><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/admin/artikel">Artikel</Link><Link href="/admin/pustaka">Pustaka</Link><Link href="/" target="_blank">Lihat website ↗</Link><button onClick={logout}>Keluar</button></div></header><main>
++  return <div className="article-admin product-admin"><main>
++      <div className="admin-page-actions"><Link href="/" target="_blank" rel="noreferrer">Lihat website ↗</Link></div>
+     <p className="admin-success"><Link href="/admin/kelas?section=products">Buka semua produk, atur komisi affiliate, dan kelola ebook →</Link></p><section className="article-admin-title"><div><span>PUSAT PRODUK</span><h1>Kelola layanan dan harga</h1><p>Satu perubahan di sini digunakan oleh homepage dan landing page terkait.</p></div><div className="article-admin-metrics"><span><small>Total produk</small><b>{products.length}</b></span><span><small>Aktif</small><b>{products.filter((item) => item.active).length}</b></span></div></section>
+     {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan DATABASE_URL agar pengaturan dapat disimpan.</p></section>}
+     <div className="product-admin-tabs">{(Object.keys(groupLabels) as ProductGroup[]).map((key) => <button key={key} className={group === key ? 'active' : ''} onClick={() => selectGroup(key)}>{groupLabels[key]}</button>)}</div>
+diff --git a/src/app/admin/promotor/national-report-filters.tsx b/src/app/admin/promotor/national-report-filters.tsx
+--- a/src/app/admin/promotor/national-report-filters.tsx
++++ b/src/app/admin/promotor/national-report-filters.tsx
+@@ -40,7 +40,7 @@
+     }
+   }
+ 
+-  return <form action="/admin/promotor#hasil-tes-nasional">
++  return <form className="admin-report-filters" action="/admin/promotor#hasil-tes-nasional">
+     <label>Cabang <select name="laporanCabang" value={branch} required
+       onChange={event => void chooseBranch(event.target.value)}>
+       <option value="">Pilih cabang</option>
+@@ -54,7 +54,7 @@
+     <label>Tanggal mulai <input type="date" name="mulai" defaultValue={props.start} required /></label>{' '}
+     <label>Tanggal akhir <input type="date" name="akhir" defaultValue={props.end} required /></label>{' '}
+     <button type="submit" disabled={!branch || loading}>Tampilkan</button>
+-    {branch && <p>
++    {branch && <p className="admin-report-links">
+       <a href={`/admin/promotor/cabang/${encodeURIComponent(branch)}`}>Buka profil cabang</a>
+       {promoter && <>{' · '}<a href={`/admin/promotor/profil/${encodeURIComponent(promoter)}`}>Buka profil promotor</a></>}
+     </p>}
+diff --git a/src/app/admin/promotor/national-results-table.tsx b/src/app/admin/promotor/national-results-table.tsx
+--- a/src/app/admin/promotor/national-results-table.tsx
++++ b/src/app/admin/promotor/national-results-table.tsx
+@@ -1,7 +1,7 @@
+ import type { getTestReportRange } from '@/lib/stifin-branch-report';
+ 
+ export default function NationalResultsTable({ rows, offset = 0 }: { rows: Awaited<ReturnType<typeof getTestReportRange>>; offset?: number }) {
+-  return rows.length ? <div className="network-table-wrap"><table>
++  return rows.length ? <div className="network-table-wrap" role="region" aria-label="Tabel hasil tes, dapat digeser" tabIndex={0}><table>
+       <thead><tr><th scope="col">No.</th><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
+       <tbody>{rows.map((row, index) => <tr key={row.certificateId}>
+         <td>{offset + index + 1}</td><td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
+diff --git a/src/app/admin/promotor/page.tsx b/src/app/admin/promotor/page.tsx
+--- a/src/app/admin/promotor/page.tsx
++++ b/src/app/admin/promotor/page.tsx
+@@ -1,4 +1,3 @@
+-import Image from 'next/image';
+ import Link from 'next/link';
+ import { redirect } from 'next/navigation';
+ import { isAdminAuthenticated } from '@/lib/admin-auth';
+@@ -83,19 +82,16 @@
+     : '';
+ 
+   return <div className="article-admin promoter-admin">
+-    <header className="article-admin-header">
+-      <Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link>
+-      <nav><span>Portal Tim</span><b>Pemetaan Promotor</b></nav>
+-      <div><Link prefetch={false} href="/admin/promotor/cabang">Daftar cabang resmi</Link><Link href="/admin/leads">Lead</Link><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/promotor" target="_blank">Direktori publik ↗</Link></div>
+-    </header>
++
+     <main>
++      <div className="admin-page-actions"><Link href="/promotor" target="_blank" rel="noreferrer">Lihat direktori publik ↗</Link></div>
+       <section className="article-admin-title promoter-admin-title">
+-        <div><span>JARINGAN NASIONAL</span><h1>Kelola promotor tanpa memuat seluruh katalog</h1><p>Cari, petakan, impor, dan ekspor data melalui halaman maksimal 100 baris.</p></div>
++        <div><span>JARINGAN NASIONAL</span><h1>Direktori Nasional</h1><p>Cari promotor, cek hasil tes, dan kelola pemetaan wilayah.</p></div>
+         <div className="article-admin-metrics">
+           <span><small>Dipetakan</small><b>{status.mapped.toLocaleString('id-ID')}</b></span>
+           <span><small>Otomatis</small><b>{status.automatic.toLocaleString('id-ID')}</b></span>
+-          <span><small>Unresolved</small><b>{status.unresolved.toLocaleString('id-ID')}</b></span>
+-          <span><small>Hasil</small><b>{page.total.toLocaleString('id-ID')}</b></span>
++          <span><small>Belum dipetakan</small><b>{status.unresolved.toLocaleString('id-ID')}</b></span>
++          <span><small>Total promotor</small><b>{page.total.toLocaleString('id-ID')}</b></span>
+         </div>
+       </section>
+       {!databaseConfigured() ? <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar mapping dan override cakupan dapat disimpan.</p></section> : null}
+diff --git a/src/app/admin/promotor/profile-test-report.tsx b/src/app/admin/promotor/profile-test-report.tsx
+--- a/src/app/admin/promotor/profile-test-report.tsx
++++ b/src/app/admin/promotor/profile-test-report.tsx
+@@ -41,7 +41,7 @@
+ 
+   return <section className="network-card" id="hasil-tes">
+     <h2>Hasil tes STIFIn</h2>
+-    <form action={`${path}#hasil-tes`}>
++    <form className="admin-report-filters" action={`${path}#hasil-tes`}>
+       <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
+       <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
+       <button type="submit">Tampilkan</button>
+diff --git a/src/app/admin/promotor/promoter-manager.tsx b/src/app/admin/promotor/promoter-manager.tsx
+--- a/src/app/admin/promotor/promoter-manager.tsx
++++ b/src/app/admin/promotor/promoter-manager.tsx
+@@ -158,9 +158,10 @@
+   const source = status.source;
+ 
+   return <div className="promoter-admin-workspace">
+-    <section className="promoter-source-status" aria-label="Status upstream promotor">
+-      <header><div><span>STATUS UPSTREAM</span><h2>{source.source === 'none' ? 'Sumber belum tersedia' : `Mode ${source.mode}`}</h2></div><b className={source.stale ? 'stale' : 'fresh'}>{source.stale ? 'STALE FALLBACK' : 'FRESH'}</b></header>
++    <details className="promoter-source-status">
++      <summary>Status sumber data · {source.source === 'none' ? 'Belum tersedia' : source.stale ? 'Data cadangan' : 'Tersedia'}</summary>
+       <dl>
++        <div><dt>Mode sumber</dt><dd>{source.mode}</dd></div>
+         <div><dt>HTTP terakhir</dt><dd>{source.lastHttpStatus ?? '—'}</dd></div>
+         <div><dt>Baris mentah</dt><dd>{source.rawRows.toLocaleString('id-ID')}</dd></div>
+         <div><dt>Baris aman</dt><dd>{source.safeRows.toLocaleString('id-ID')}</dd></div>
+@@ -171,7 +172,7 @@
+         <div><dt>Kategori error</dt><dd>{source.errorCategory || '—'}</dd></div>
+       </dl>
+       {source.message ? <p>{source.message}</p> : null}
+-    </section>
++    </details>
+ 
+     <section className="promoter-admin-toolbar">
+       <form onSubmit={applyFilters}>
+diff --git a/src/app/admin/pustaka/knowledge-manager.tsx b/src/app/admin/pustaka/knowledge-manager.tsx
+--- a/src/app/admin/pustaka/knowledge-manager.tsx
++++ b/src/app/admin/pustaka/knowledge-manager.tsx
+@@ -1,6 +1,5 @@
+ 'use client';
+ 
+-import Image from 'next/image';
+ import Link from 'next/link';
+ import { ChangeEvent, FormEvent, useMemo, useRef, useState } from 'react';
+ import { useRouter } from 'next/navigation';
+@@ -166,15 +165,11 @@
+     await refresh();
+   }
+ 
+-  async function logout() {
+-    await fetch('/api/admin/logout', { method: 'POST' });
+-    router.replace('/admin/login');
+-    router.refresh();
+-  }
+ 
+   return <div className="article-admin knowledge-admin">
+-    <header className="article-admin-header"><Link href="/"><Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority /></Link><nav><span>Portal Tim</span><b>Pustaka STIFIn</b></nav><div><Link href="/admin/intelligence">Content Intelligence</Link><Link href="/admin/produk">Produk & Harga</Link><Link href="/admin/artikel">Kelola artikel</Link><Link href="/edukasi" target="_blank">Lihat edukasi ↗</Link><button onClick={logout}>Keluar</button></div></header>
++
+     <main>
++      <div className="admin-page-actions"><Link href="/edukasi" target="_blank" rel="noreferrer">Lihat edukasi ↗</Link></div>
+       <section className="article-admin-title"><div><span>PUSAT SUMBER</span><h1>Pustaka STIFIn terverifikasi</h1><p>Simpan PDF secara privat, periksa hasil ekstraksi, lalu izinkan sumber yang boleh dipakai AI.</p></div><div className="article-admin-metrics"><span><small>Sumber</small><b>{sources.length}</b></span><span><small>Halaman</small><b>{totalPages}</b></span><span><small>Aktif untuk AI</small><b>{activeCount}</b></span><span><small>Terbatas</small><b>{restrictedCount}</b></span></div></section>
+ 
+       {!databaseReady && <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> sebelum mengunggah sumber.</p></section>}
+diff --git a/src/app/admin/whatsapp/whatsapp-workspace.tsx b/src/app/admin/whatsapp/whatsapp-workspace.tsx
+--- a/src/app/admin/whatsapp/whatsapp-workspace.tsx
++++ b/src/app/admin/whatsapp/whatsapp-workspace.tsx
+@@ -33,6 +33,8 @@
+   const [templateCategory, setTemplateCategory] = useState('umum');
+   const [templateBody, setTemplateBody] = useState('');
+   const [selectedId, setSelectedId] = useState('');
++  const [mobileThread, setMobileThread] = useState(false);
++  const [showProfile, setShowProfile] = useState(false);
+   const [conversationDetail, setConversationDetail] = useState<Conversation | null>(null);
+   const [messages, setMessages] = useState<Message[]>([]);
+   const [search, setSearch] = useState('');
+@@ -203,13 +205,13 @@
+     {notice && <p className="portal-success" role="status">{notice}</p>}
+     {isAdmin && <div className="wa-tabs" role="tablist" aria-label="Modul WhatsApp"><button type="button" role="tab" aria-selected={tab==='inbox'} className={tab==='inbox'?'active':''} onClick={()=>setTab('inbox')}>Inbox</button><button type="button" role="tab" aria-selected={tab==='automation'} className={tab==='automation'?'active':''} onClick={()=>setTab('automation')}>Chatbot &amp; Automasi</button><button type="button" role="tab" aria-selected={tab==='groups'} className={tab==='groups'?'active':''} onClick={()=>setTab('groups')}>Grup &amp; Broadcast</button><button type="button" role="tab" aria-selected={tab==='content'} className={tab==='content'?'active':''} onClick={()=>setTab('content')}>Bank konten</button><Link href="/admin/marketing">Broadcast &amp; persetujuan ↗</Link></div>}
+ 
+-    {tab === 'inbox' && <><div className="wa-summary-grid"><div><small>Total percakapan</small><strong>{summary.total}</strong></div><div><small>Belum dibaca</small><strong>{summary.unread}</strong></div><div><small>Menunggu petugas</small><strong>{summary.waiting}</strong></div><div><small>Bot menangani</small><strong>{summary.bot_active}</strong></div></div><section className="wa-inbox-shell">
++    {tab === 'inbox' && <><div className="wa-summary-grid"><div><small>Total percakapan</small><strong>{summary.total}</strong></div><div><small>Belum dibaca</small><strong>{summary.unread}</strong></div><div><small>Menunggu petugas</small><strong>{summary.waiting}</strong></div><div><small>Bot menangani</small><strong>{summary.bot_active}</strong></div></div><section className={`wa-inbox-shell${mobileThread && selectedId ? ' wa-thread-open' : ''}${showProfile && selected ? ' wa-profile-open' : ''}`}>
+       <aside className="wa-conversation-list">
+         <div className="wa-list-heading"><div><span className="portal-eyebrow">PESAN MASUK</span><h2>Percakapan</h2></div><span className="wa-count">{conversations.length}</span></div>
+         <input className="wa-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari nama, nomor, wilayah…" aria-label="Cari percakapan" />
+         <div className="wa-filter-row">{[['all','Semua'],['open','Aktif'],['waiting','Menunggu'],['closed','Selesai']].map(([value,label])=><button type="button" key={value} className={filter===value?'selected':''} onClick={()=>setFilter(value)}>{label}</button>)}</div>
+         <div className="wa-conversation-scroll">
+-          {conversations.map(item=><button type="button" key={item.id} className={`wa-conversation-item ${selectedId===item.id?'selected':''}`} disabled={uploading||busy==='send'} onClick={()=>{setSelectedId(item.id);setDraft('');setMediaUrl('');}}>
++          {conversations.map(item=><button type="button" key={item.id} className={`wa-conversation-item ${selectedId===item.id?'selected':''}`} disabled={uploading||busy==='send'} onClick={()=>{setSelectedId(item.id);setMobileThread(true);setShowProfile(false);setDraft('');setMediaUrl('');}}>
+             <span className="wa-avatar">{(item.lead_name || item.display_name || item.phone_e164).slice(0,1).toUpperCase()}</span>
+             <span className="wa-contact-copy"><strong>{item.lead_name || item.display_name || item.phone_e164}</strong><small>{item.last_message_text || 'Belum ada pesan'}</small><small>{item.lead_city || item.phone_e164}</small></span>
+             <span className="wa-contact-meta"><small>{time(item.last_message_at)}</small>{item.unread_count>0&&<b>{item.unread_count}</b>}</span>
+@@ -223,6 +225,11 @@
+       </aside>
+ 
+       <section className="wa-chat-panel">
++        <div className="wa-compact-actions">
++          <button type="button" className="wa-back-button" onClick={() => { setMobileThread(false); setShowProfile(false); }}>← Percakapan</button>
++          {selected && <button type="button" aria-expanded={showProfile} aria-controls="wa-customer-profile"
++            onClick={() => setShowProfile(value => !value)}>{showProfile ? 'Tutup profil' : 'Profil pelanggan'}</button>}
++        </div>
+         {selected ? <>
+           <header className="wa-chat-header"><div className="wa-chat-person"><span className="wa-avatar large">{(selected.lead_name || selected.display_name || selected.phone_e164).slice(0,1).toUpperCase()}</span><div><strong>{selected.lead_name || selected.display_name || selected.phone_e164}</strong><small>{selected.phone_e164} · {selected.lead_city || 'Wilayah belum tercatat'}</small></div></div><div className="wa-chat-actions"><span className={`wa-mode ${selected.bot_mode==='bot'?'bot':'human'}`}>{selected.bot_mode==='bot'?'Bot aktif':'Petugas'}</span><button type="button" disabled={busy==='mode'} onClick={()=>void setMode(selected.bot_mode==='bot'?'human':'bot')}>{selected.bot_mode==='bot'?'Ambil alih':'Aktifkan bot'}</button><button type="button" disabled={busy==='mode'} onClick={()=>void setMode('closed')}>Selesaikan</button></div></header>
+           <div className="wa-chat-context"><span>{selected.lead_service || 'Layanan belum dipilih'}</span><span>Referensi: {selected.lead_id ? `KSF-${selected.lead_id}` : 'Belum terhubung'}</span><span>Status: {selected.lead_status || selected.status}</span></div>
+@@ -231,10 +238,10 @@
+             {!messages.length&&<div className="wa-empty"><span>Belum ada riwayat pesan</span><small>Pesan masuk dan keluar akan disimpan di percakapan ini.</small></div>}
+           </div>
+           <form className="wa-composer" onSubmit={sendMessage}><div className="wa-composer-tools"><select aria-label="Pilih balasan cepat" defaultValue="" onChange={e=>{const item=replyOptions.find(reply=>String(reply.id)===e.target.value);if(item){setMediaUrl('media_url' in item ? String(item.media_url || '') : '');const name=selected?.lead_name||selected?.display_name||'Bapak/Ibu';setDraft(item.body.replace(/\{\{\s*nama\s*\}\}/gi,name).replace(/\{\{\s*kota\s*\}\}/gi,selected?.lead_city||'wilayah Anda').replace(/\{\{\s*referensi\s*\}\}/gi,selected?.lead_id?`KSF-${selected.lead_id}`:'belum tersedia'));}e.currentTarget.value='';}}><option value="">Balasan cepat…</option>{replyOptions.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select><small>Balasan manual akan mengambil alih chatbot.</small></div><AttachmentInput value={mediaUrl} onChange={setMediaUrl} onBusyChange={setUploading}/><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} rows={2} placeholder="Tulis balasan kepada pelanggan…" aria-label="Tulis pesan" /><div><small>Balasan hanya dapat dikirim dalam jendela 24 jam sejak pesan pelanggan terakhir.</small><button className="portal-primary" type="submit" disabled={uploading||busy==='send'||(!draft.trim()&&!mediaUrl)}>{busy==='send'?'Memasukkan…':'Kirim pesan'}</button></div></form>
+-        </> : <div className="wa-empty wa-empty-main"><span>Pilih percakapan</span><small>Pilih pelanggan di sisi kiri untuk membaca riwayat dan membalas pesan.</small></div>}
++        </> : <div className="wa-empty wa-empty-main"><span>Pilih percakapan</span><small>Pilih pelanggan untuk membaca riwayat dan membalas pesan.</small></div>}
+       </section>
+ 
+-      <aside className="wa-profile-panel">
++      <aside id="wa-customer-profile" className="wa-profile-panel">
+         {selected ? <><span className="portal-eyebrow">PROFIL PELANGGAN</span><h3>{selected.lead_name || selected.display_name || 'Kontak WhatsApp'}</h3><dl><dt>Nomor WhatsApp</dt><dd>{selected.phone_e164}</dd><dt>Domisili</dt><dd>{selected.lead_city || 'Belum tercatat'}</dd><dt>Layanan</dt><dd>{selected.lead_service || 'Belum dipilih'}</dd><dt>Status lead</dt><dd>{selected.lead_status || 'Belum terhubung'}</dd><dt>Penanggung jawab</dt><dd>{selected.assigned_promoter_code || 'Belum ditugaskan'}</dd><dt>Izin promosi WhatsApp</dt><dd>{selected.whatsapp_marketing_consent===true?'Disetujui':'Belum disetujui'}</dd><dt>Referensi</dt><dd>{selected.lead_id ? `KSF-${selected.lead_id}` : 'Belum ada'}</dd><dt>Pesan terakhir</dt><dd>{dateTime(selected.last_message_at)}</dd></dl><div className="wa-profile-actions">{isAdmin&&selected.lead_id&&<Link href="/admin/leads">Buka data lead ↗</Link>}<a href={`https://wa.me/${selected.phone_e164}`} target="_blank" rel="noreferrer">Buka WhatsApp Web ↗</a></div></> : <div className="wa-empty"><span>Informasi pelanggan</span><small>Profil dan data lead akan tampil setelah percakapan dipilih.</small></div>}
+       </aside>
+     </section></>}
