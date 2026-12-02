@@ -1,0 +1,2309 @@
+diff --git a/src/app/edukasi/[slug]/page.tsx b/src/app/edukasi/[slug]/page.tsx
+index d3d7b4fed29cf296345668f8402780642056368e..09009d19b295b1f312fffdba71e1591117561d0e 100644
+--- a/src/app/edukasi/[slug]/page.tsx
++++ b/src/app/edukasi/[slug]/page.tsx
+@@ -1,3 +1,4 @@
++import './reading.css';
+ import type { Metadata } from 'next';
+ import Link from 'next/link';
+ import { notFound } from 'next/navigation';
+@@ -33,6 +34,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
+   };
+ }
+ 
++// Authors can place a bibliographic link on its own paragraph in the existing editor.
++function ArticleParagraph({ text }: { text: string }) {
++  const link = /^\[([^\]]+)\]\((https:\/\/[^\s]+|\/edukasi\/[a-z0-9-]+)\)$/.exec(text);
++  return <p>{link ? <a href={link[2]}>{link[1]}</a> : text}</p>;
++}
++
+ export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+   const { slug } = await params;
+   const article = await getPublishedArticleBySlug(slug);
+@@ -82,19 +89,30 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug:
+ 
+   return <main id="main-content" className="article-main">
+     <JsonLd data={articleSchema} />
+-    <section className="article-heading"><Link href="/edukasi">← Kembali ke pusat edukasi</Link><div><span>{article.category}</span><span>{article.readTime}</span><time dateTime={article.publishedAt}>{article.publishedLabel}</time></div><h1>{article.title}</h1><p>{article.excerpt}</p></section>
+-    <div className={`article-hero-cover article-cover ${article.tone}`}><span>{article.category}</span><b>WAWASAN<br/>UNTUK<br/>BERTUMBUH</b><small>KONSEP STIFIn · EDUKASI</small></div>
+-    <div className="article-layout">
+-      <article className="article-body">
+-        {blocks.map((block) => <section key={block.heading}><h2>{block.heading}</h2>{block.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{block.bullets && <ul>{block.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}</section>)}
++    <header className="article-heading reading-heading">
++      <Link href="/edukasi">← Pusat edukasi</Link>
++      <div className="reading-meta"><span>{article.category}</span><span>{article.readTime}</span><time dateTime={article.publishedAt}>{article.publishedLabel}</time></div>
++      <section className="reading-cover"><h1>{article.title}</h1><p>{article.excerpt}</p></section>
++    </header>
++    <div className="article-layout reading-layout">
++      <nav className="reading-nav" aria-label="Daftar isi artikel"><strong>Dalam artikel ini</strong>
++        {blocks.map((block, index) => <a key={index} href={`#bagian-${index + 1}`}>{block.heading}</a>)}
++        <Link href="/edukasi/riset/pustaka">Pustaka penelitian ↗</Link>
++      </nav>
++      <article className="article-body reading-body">
++        {blocks.map((block, index) => <section key={index} id={`bagian-${index + 1}`}>
++          <h2>{block.heading}</h2>
++          {block.paragraphs.map((paragraph, n) => <ArticleParagraph key={n} text={paragraph} />)}
++          {block.bullets && <ul>{block.bullets.map((bullet, n) => <li key={n}>{bullet}</li>)}</ul>}
++        </section>)}
+         {article.experienceEvidence && <aside className="article-experience-evidence"><span>BUKTI & KONTEKS PENGALAMAN</span><p>{article.experienceEvidence}</p></aside>}
+         <aside className="article-takeaway"><span>INTI ARTIKEL</span><p>{article.takeaway}</p></aside>
+-        {(article.reviewerName || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Ditulis dengan jejak sumber dan tinjauan manusia.</h2></header>{article.reviewerName && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
++        {(article.reviewerName || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Sumber dan informasi peninjauan</h2></header>{article.reviewerName && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
+         {article.contentType !== 'education' && article.productName && article.productUrl && <ArticleProductCta slug={article.slug} contentType={article.contentType} productName={article.productName} productUrl={article.productUrl} ctaLabel={article.ctaLabel} />}
+         <div className="article-disclaimer"><b>Catatan edukasi</b><p>Artikel ini bersifat umum dan tidak dimaksudkan sebagai diagnosis atau pengganti layanan medis, psikologis, pendidikan, maupun profesional lainnya.</p></div>
++        <Link href="/tes-stifin#layanan">Bandingkan layanan tes →</Link>
+         <ArticleEngagement slug={article.slug} title={article.title} />
+       </article>
+-      <aside className="article-side"><div><span>TENTANG EDUKASI</span><p>Kami menyajikan materi sebagai bahan refleksi dan percakapan yang perlu disesuaikan dengan konteks pembaca.</p></div><Link className="public-cta" href="/tes-stifin#layanan">Bandingkan layanan tes →</Link></aside>
+     </div>
+ 
+     <section className="related-articles"><div className="education-section-head"><div><span>BACA SELANJUTNYA</span><h2>Artikel terkait.</h2></div><Link href="/edukasi">Lihat semua artikel →</Link></div><div className="related-grid">{related.map((item) => <Link href={`/edukasi/${item.slug}`} key={item.slug}><span>{item.category}</span><h3>{item.title}</h3><small>{item.readTime} →</small></Link>)}</div></section>
+diff --git a/src/app/edukasi/[slug]/reading.css b/src/app/edukasi/[slug]/reading.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..7543638b02a16e177eed1c14fd86182e7bfa96d5
+--- /dev/null
++++ b/src/app/edukasi/[slug]/reading.css
+@@ -0,0 +1,21 @@
++.article-main .reading-heading { text-align: left; max-width: 1120px; padding-bottom: 2rem; }
++.reading-cover { position: relative; isolation: isolate; overflow: hidden; background: #103e34; color: #fff; padding: clamp(1.5rem, 5vw, 4rem); border-radius: 1rem; margin-top: 1.5rem; }
++.reading-cover::after { content: ''; position: absolute; z-index: -1; width: 15rem; height: 15rem; right: -5rem; bottom: -9rem; border: 2.25rem solid #d6eab1; border-radius: 50%; opacity: .16; }
++.article-heading .reading-cover h1 { max-width: 20ch; font-size: clamp(2rem, 5vw, 3.8rem); margin: .35em 0; }
++.reading-cover p { max-width: 65ch; line-height: 1.65; }
++.article-heading .reading-meta { justify-content: flex-start; }
++.article-main .reading-layout { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); }
++.reading-nav { position: sticky; top: 7rem; max-height: calc(100vh - 8rem); overflow: auto; }
++.reading-nav a { display: block; border-left: 2px solid #a8bcb2; padding: .4rem .8rem; line-height: 1.45; color: #294c3d; }
++.reading-nav strong { display: block; margin-bottom: .6rem; }
++.reading-nav a:hover, .reading-nav a:focus-visible { border-color: #166549; background: #ecf4ef; }
++.reading-body section { scroll-margin-top: 7rem; }
++.reading-body a { color: #075c46; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
++@media (max-width: 800px) {
++  .article-main .reading-layout { grid-template-columns: minmax(0, 1fr); }
++  .reading-nav { position: static; max-height: none; }
++}
++.reading-body section:has(> h2 + ul):first-child { background: #edf4ef; border: 1px solid #cbdcd2; border-radius: 1rem; padding: 1.4rem; }
++.reading-body section:first-child h2 + ul { gap: 0; margin: 0; }
++.reading-body section:first-child h2 + ul li { padding: .65rem 0; border-top: 1px solid #cbdcd2; border-radius: 0; background: none; }
++.reading-body section:first-child h2 + ul li::before { content: none; }
+diff --git a/src/app/edukasi/articles.ts b/src/app/edukasi/articles.ts
+index 37eac43ba425b5e2a3dd61d21ffa0d60a8e21702..4ad4334ce8f4b8366b7e29e5aded4f058e924773 100644
+--- a/src/app/edukasi/articles.ts
++++ b/src/app/edukasi/articles.ts
+@@ -1,3 +1,5 @@
++import { edisiRiset } from './edisi-riset';
++
+ export type ArticleTone = 'forest' | 'leaf' | 'sand' | 'mint' | 'charcoal';
+ 
+ export type ArticleBlock = {
+@@ -210,6 +212,7 @@ export const articles: Article[] = [
+     ],
+     takeaway: 'Kolaborasi tumbuh ketika perbedaan diterjemahkan menjadi kesepakatan kerja, tanggung jawab, dan komunikasi yang jelas.',
+   },
++  ...edisiRiset,
+ ];
+ 
+ export const getArticleBySlug = (slug: string) => articles.find((article) => article.slug === slug);
+diff --git a/src/app/edukasi/bibliografi.json b/src/app/edukasi/bibliografi.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c77d6b09116eac49c4cab629eb75024c18b1a84
+--- /dev/null
++++ b/src/app/edukasi/bibliografi.json
+@@ -0,0 +1,858 @@
++[
++  {
++    "year": 2015,
++    "title": "Comparison between Tobit and Interval Censored Regression Model in STIFIN Test and GPA Prediction",
++    "authors": "Eka Rusdiana; Nilayani; Sri Pra Viana Elina; Liza Setyaning Pertiwi",
++    "journal": "International Journal of Science and Research (IJSR)",
++    "url": "https://www.ijsr.net/archive/v4i3/SUB152758.pdf",
++    "mention": "Judul"
++  },
++  {
++    "year": 2015,
++    "title": "Nonparametric Estimation of a Censored Regression Model with an Application to STIFIN Test",
++    "authors": "Liza Setyaning Pertiwi; Meliya Ningrum; Fadillah Khairunnisa Rambe; Wilma Handayani",
++    "journal": "International Journal of Science and Research (IJSR)",
++    "url": "https://www.ijsr.net/archive/v4i3/SUB152757.pdf",
++    "mention": "Judul"
++  },
++  {
++    "year": 2016,
++    "title": "Tobit Censored NonParametric Regression Model in Plotting Employees",
++    "authors": "Winda Rahma Ningrum; Helmi Agustina Hasibuan; Yulia Fitri",
++    "journal": "International Journal of Science and Research (IJSR)",
++    "url": "https://www.ijsr.net/archive/v5i5/NOV163569.pdf",
++    "mention": "Isi teks"
++  },
++  {
++    "year": 2017,
++    "title": "ANALYSIS OF STUDENTS' MATHEMATICAL POWER IN TERMS OF STIFIN TEST",
++    "authors": "Isna Rafianti; Heni Pujiastuti",
++    "journal": "Infinity Journal",
++    "url": "https://doi.org/10.22460/infinity.v6i1.p29-36",
++    "mention": "Judul"
++  },
++  {
++    "year": 2017,
++    "title": "Implementasi Metode STIFIn dalam Meningkatkan Kemampuan Menghafal Al-Qur’an di Rumah Qur’an STIFIn Paiton Probolinggo",
++    "authors": "Akmal Mundiri; Irma Zahra",
++    "journal": "Jurnal Pendidikan Agama Islam (Journal of Islamic Education Studies)",
++    "url": "https://doi.org/10.15642/jpai.2017.5.2.201-223",
++    "mention": "Judul"
++  },
++  {
++    "year": 2017,
++    "title": "MANAJEMEN PEMBELAJARAN BERBASIS SEKOLAH ALAM DALAM MEMBENTUK KARAKTER PESERTA DIDIK",
++    "authors": "Siti Laili Izzati; Emnis Anwar",
++    "journal": "TADBIR MUWAHHID",
++    "url": "https://doi.org/10.30997/jtm.v1i1.840",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2018,
++    "title": "Al-Quran Teaching and Learning by Al-Qabisi Model: A Study Towards Excellent Students Ulul Albab Tahfiz Model and Tahfiz Stifin",
++    "authors": "Zubaidah Binti Jaafar; Julia Binti Madzalan; Sedek Bin Ariffin",
++    "journal": "Advanced Science Letters",
++    "url": "https://doi.org/10.1166/asl.2018.11948",
++    "mention": "Judul"
++  },
++  {
++    "year": 2018,
++    "title": "Kajian Aksiologi Metode STIFIn dalam Pemetaan Mesin Kecerdasan Manusia",
++    "authors": "Afridha Laily Alindra",
++    "journal": "Titian Ilmu: Jurnal Ilmiah Multi Sciences",
++    "url": "https://doi.org/10.30599/jti.v10i2.206",
++    "mention": "Judul"
++  },
++  {
++    "year": 2018,
++    "title": "Kajian Aksiologi Metode Stifin dalam Pemetaan Mesin Kecerdasan Manusia",
++    "authors": "Afridha Laily Alindra",
++    "journal": "Jurnal Filsafat Indonesia",
++    "url": "https://doi.org/10.23887/jfi.v1i1.13971",
++    "mention": "Judul"
++  },
++  {
++    "year": 2018,
++    "title": "استراتيجية مهارة القراءة في نظرية ستيفين",
++    "authors": "Zulli Umri Siregar",
++    "journal": "Izdihar Journal of Arabic Language Teaching Linguistics and Literature",
++    "url": "https://doi.org/10.22219/izdihar.v1i1.6566",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2019,
++    "title": "Bimbingan Karir Farid Poniman dan Relevansinya dengan Konsep Islam: Telaah STIFIn Test",
++    "authors": "Hermi Pasmawati",
++    "journal": "Jurnal Ilmiah Syi'ar",
++    "url": "https://doi.org/10.29300/syr.v19i2.2476",
++    "mention": "Judul"
++  },
++  {
++    "year": 2019,
++    "title": "HUBUNGAN STIFIN DENGAN PROFESIONALITAS GURU",
++    "authors": "Agnia Sundari; Amir Mahrudin; Abdul Kholik",
++    "journal": "TADBIR MUWAHHID",
++    "url": "https://doi.org/10.30997/jtm.v3i1.1793",
++    "mention": "Judul"
++  },
++  {
++    "year": 2019,
++    "title": "STIFIn Method as Intelligence Machine in Enhancing Children's Intelligence Potential in Pesantren",
++    "authors": "Hasan Baharun; Syafiqiyah Adhimiy",
++    "journal": "TARBIYA: Journal of Education in Muslim Society",
++    "url": "https://doi.org/10.15408/tjems.v6i2.9247",
++    "mention": "Judul"
++  },
++  {
++    "year": 2019,
++    "title": "STUDI LAYANAN INFORMASI BERBASIS STIFIn UNTUK SISWA KELAS IX DI SMP IT ROBBANI BANJARBARU",
++    "authors": "Rahmadani Rahmadani; Jarkawi Jarkawi; Eka Sri Handayani",
++    "journal": "Jurnal Mahasiswa BK An-Nur : Berbeda, Bermakna, Mulia",
++    "url": "https://doi.org/10.31602/jmbkan.v5i2.2078",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "A Grand Theory of STIFIn Personality: Basic Functions Theory Revisited",
++    "authors": "Farid Poniman",
++    "journal": "International Journal of Psychosocial Rehabilitation",
++    "url": "https://doi.org/10.37200/ijpr/v24i5/pr201737",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "APPLYING THE THEORY OF STIFIn PERSONALITY: INVESTIGATING THE EFFECT OF HR MANAGEMENT PRACTICES ON JOB PERFORMANCE",
++    "authors": "Yayan Hadiyat; Nina Sri Indrawati; Iswahyudi Iswahyudi",
++    "journal": "JIMFE (Jurnal Ilmiah Manajemen Fakultas Ekonomi)",
++    "url": "https://doi.org/10.34203/jimfe.v6i1.2025",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "DESCRIPTION OF STRUCTURAL OFFICERS STIFIn TEST RESULTS OF UIN ALAUDDIN MAKASSAR",
++    "authors": "Muhammad Amri; Ulfiani Rahman",
++    "journal": "Lentera Pendidikan : Jurnal Ilmu Tarbiyah dan Keguruan",
++    "url": "https://doi.org/10.24252/lp.2020v23n1i1",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "DOES GENETIC PERSONALITY AND PARENTING STYLE INFLUENCE STUDENTS` CHARACTER BUILDING?",
++    "authors": "Dewiana Novitasari; Dhaniel Hutagalung; Jumiran; Yunianto Agung Nugroho; Tias Pramono; Masduki Asbari; Yulis Nuryanti; Teguh Yuwono",
++    "journal": "Journal of Critical Reviews",
++    "url": "https://www.jcreview.com/?mno=102003",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2020,
++    "title": "Implementasi Metode STIFIn dalam Proses Menghafal Al-Quran Santri Remaja di Ma’had Tahfiz Baitul Quran Aceh Besar",
++    "authors": "Iqramullah Iqramullah",
++    "journal": "Tadabbur: Jurnal Peradaban Islam",
++    "url": "https://doi.org/10.22373/tadabbur.v2i2.391",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "KOMUNIKASI INTERPERSONAL DALAM DAKWAH BERBASIS STIFIn",
++    "authors": "Fatimatu Rahmah",
++    "journal": "DECODING: Jurnal Mahasiswa KPI",
++    "url": "https://doi.org/10.24127/decoding.v1i1.387",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "Pengaruh Genetic Personality dan Authoritative Parenting Style terhadap Pendidikan Karakter di Aya Sophia Islamic School",
++    "authors": "Masduki Asbari; Wakhida Nurhayati; Agus Joko Purwanto; Firdaus Putra",
++    "journal": "Edumaspul - Jurnal Pendidikan",
++    "url": "https://doi.org/10.33487/edumaspul.v4i1.341",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2020,
++    "title": "Situational Leadership with the STIFIn Genetic Intelligence Approach",
++    "authors": "Andhika Putra Widyadharma; Nurul Ulfatin; Sugeng Utaya; Achmad Sani Supriyanto",
++    "journal": "Systematic Reviews in Pharmacy",
++    "url": "https://www.sysrevpharm.org/articles/situational-leadership-with-the-stifin-genetic-intelligence-approach.pdf",
++    "mention": "Judul"
++  },
++  {
++    "year": 2020,
++    "title": "The effect of parenting style and genetic personality on children character development",
++    "authors": "Masduki Asbari; Wakhida Nurhayati; Agus Joko Purwanto",
++    "journal": "Jurnal Penelitian dan Evaluasi Pendidikan",
++    "url": "https://doi.org/10.21831/pep.v23i2.28151",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2021,
++    "title": "DESKRIPSI HASIL BELAJAR MATEMATIKA SISWA MENGGUNAKAN KONSEP STIFIN LEARNING PADA JENJANG SMP DAN SMA DI KOTA MAKASSAR",
++    "authors": "Lestari Ratu Ayu",
++    "journal": "ELIPS: Jurnal Pendidikan Matematika",
++    "url": "https://doi.org/10.47650/elips.v2i1.194",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "Does genetic personality and parenting style influence on student character building",
++    "authors": "Masduki Asbari; Laksmi Mayesti Wijayanti; Choi Chi Hyun; Agus Joko Purwanto",
++    "journal": "International Journal of Evaluation and Research in Education (IJERE)",
++    "url": "https://ijere.iaescore.com/index.php/IJERE/article/view/20483",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2021,
++    "title": "Genetic Based EFL Classroom Management",
++    "authors": "Roslina Roslina",
++    "journal": "JTP - Jurnal Teknologi Pendidikan",
++    "url": "https://doi.org/10.21009/jtp.v23i3.23818",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2021,
++    "title": "Kecerdasan Dan Kepribadian Siswa di SMP IT Fathona Palembang Dan Pengaruhnya Terhadap Kemampuan Berbicara",
++    "authors": "Nurul Hidayah; Mukmin Mukmin; Monika Rahma",
++    "journal": "Taqdir",
++    "url": "https://doi.org/10.19109/taqdir.v7i1.8455",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2021,
++    "title": "METODE STIFIN SEBAGAI ALTERNATIF DALAM MENCEGAH TERJADINYA PERCERAIAN DI KOTA MEDAN",
++    "authors": "Uswatun Hasanah",
++    "journal": "Jurnal AL-MAQASID: Jurnal Ilmu Kesyariahan dan Keperdataan",
++    "url": "https://doi.org/10.24952/almaqasid.v7i1.3814",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "Perencanaan Karir Siswa Sekolah Menengah Atas dengan Pendekatan Konsep STIFIn untuk Menghadapi Perilaku Kapitalisme di Era Revolusi Industri 4.0",
++    "authors": "Hengki Yandri; Eko Sujadi; Dosi Juliawati",
++    "journal": "Educational Guidance and Counseling Development Journal",
++    "url": "https://ejournal.uin-suska.ac.id/index.php/EGCDJ/article/view/13987",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "Soft Skill Development Strengthening Program Business Entrepreneurship",
++    "authors": "Nugroho J. Setiadi; Agung Hari Sasongko; Jajat Sudrajat; Meiryani Meiryani",
++    "journal": "Social Economics and Ecology International Journal (SEEIJ)",
++    "url": "https://doi.org/10.21512/seeij.v5i1.7371",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2021,
++    "title": "Strategi Pendidikan Karakter Anak Usia Dini Menggunakan Perangkat Kepribadian Genetik STIFIn",
++    "authors": "Arief Setiawan; Rony Sandra Yofa Zebua; Sunarti Sunarti",
++    "journal": "Jurnal Obsesi : Jurnal Pendidikan Anak Usia Dini",
++    "url": "https://doi.org/10.31004/obsesi.v6i3.1860",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "Students Learning Achievement with Different STIFIn by using E-Learning Scientific Approach",
++    "authors": "Nurhafni Siregar; Yulia Sari Harahap",
++    "journal": "Electronic Research Journal of Social Sciences and Humanities",
++    "url": "https://stifin.com/page/journal_download/students-learning-achievement-with-different-stifin-by-using-e-learning-scientific-approach",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach",
++    "authors": "Alfaiz Alfaiz",
++    "journal": "Psychology and Psychotherapy Research Study",
++    "url": "https://doi.org/10.31031/pprs.2021.04.000600",
++    "mention": "Judul"
++  },
++  {
++    "year": 2021,
++    "title": "The Management of Tahfidz Al-Qur'an Learning at Homeschooling Public Learning Center",
++    "authors": "Raudhah Saragih; Mesiono Mesiono; Inom Nasution",
++    "journal": "Nidhomul Haq Jurnal Manajemen Pendidikan Islam",
++    "url": "https://doi.org/10.31538/ndh.v6i3.1704",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2022,
++    "title": "AN EXPLORATION ON STUDENTS’ PUBLIC SPEAKING ANXIETY: STIFIn PERSPECTIVE",
++    "authors": "Benni Ichsanda Rahman Hz",
++    "journal": "LLT Journal: A Journal on Language and Language Teaching",
++    "url": "https://doi.org/10.24071/llt.v25i1.4502",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "Aplikasi Metode STIFIn dan ILHAM terhadap Hasil Hafalan Al-Qur’an (Eksperimen terhadap Mahasantri Institut Ilmu Al-Qur’an Jakarta)",
++    "authors": "Khusna Farida",
++    "journal": "Jurnal Lentera",
++    "url": "https://ejournal.staimnglawak.ac.id/index.php/lentera/article/view/611",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "APPLICATION OF INTRODUCTION TO PERSONALITY PSYCHOLOGY 5 GENETIC INTELLIGENCE THROUGH THE CONCEPT OF STIFIn TEST",
++    "authors": "Pernandus Simanullang",
++    "journal": "ENGGANG: Jurnal Pendidikan, Bahasa, Sastra, Seni, dan Budaya",
++    "url": "https://doi.org/10.37304/enggang.v3i1.5214",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "IMPLEMENTASI TES STIFIN DALAM PENENTUAN WALI KELAS UPAYA MENINGKATKAN KOMPETENSI PAEDAGOGIK GURU SD AL WASLIYAH BROMO MEDAN",
++    "authors": "Siti Aisyah; Suhendra Suhendra; Yusmar Ali; Wardayani Wardayani",
++    "journal": "Jurnal AbdiMas Nusa Mandiri",
++    "url": "https://doi.org/10.33480/abdimas.v4i2.3572",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "MENGATASI KESULITAN BELAJAR DENGAN MEMAHAMI GAYA BELAJAR",
++    "authors": "Ahmad Sukartawan",
++    "journal": "CONS-IEDU",
++    "url": "https://doi.org/10.51192/cons.v2i1.374",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2022,
++    "title": "MODEL MANAJERIAL DAN GAYA KEPEMIMPINAN BERBASIS STIFIN DALAM MENINGKATKAN MUTU PENDIDIKAN (Studi Kasus di Yayasan Tahfidz Daarul Mu’minin Nusantara, Cilegon, Banten)",
++    "authors": "Muchyi Annisa",
++    "journal": "MATAAZIR: Jurnal Administrasi dan Manajemen Pendidikan",
++    "url": "https://doi.org/10.56874/jamp.v3i1.807",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "PARENTING SELF-EFFICACY BASED ON STIFIN AS INTELLEGENCE MECHINE OF LEARNING",
++    "authors": "Eka Diana; Siti Wardatus Sholehah",
++    "journal": "PEDAGOGIK: Jurnal Pendidikan",
++    "url": "https://doi.org/10.33650/pjp.v9i1.3446",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "PENGARUH PENGGUNAAAN TES STIFIN TERHADAP PENENTUAN MINAT DAN BAKAT SISWA SMP IT DARUL HASAN PADANGSIDIMPUAN",
++    "authors": "Nur Syaidah; Lili Nur Indah Sari",
++    "journal": "LINGUISTIK : Jurnal Bahasa dan Sastra",
++    "url": "https://doi.org/10.31604/linguistik.v7i1.91-102",
++    "mention": "Judul"
++  },
++  {
++    "year": 2022,
++    "title": "THE EFFECTIVENESS OF CLASS DIVISION BASED ON STIFIN (INTELLIGENCE MACHINE) AT THE SUKMA MEDAN COLLEGE OF MANAGEMENT SCIENCES, ESPECIALLY IN KIP STUDENTS IN THE SECOND SEMESTER OF THE AFTERNOON CLASS",
++    "authors": "Cece Harahap",
++    "journal": "Indonesian Journal of Multidisciplinary Science",
++    "url": "https://doi.org/10.55324/ijoms.v1i12.242",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Alat Ukur STIFIn untuk Mengukur Perilaku Pemimpin dalam Bisnis",
++    "authors": "Rico Riandika Teguh Saputra; Rindi Ardika Melsalasa Saputri; Annisa Mardiyyah",
++    "journal": "LITERATUS",
++    "url": "https://doi.org/10.37010/lit.v5i2.1305",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Analisis Bakat Dan Minat Remaja Berdasarkan Hasil Tes STIFIn Medan",
++    "authors": "Nanda Nur Sakinah; Dika Sahputra",
++    "journal": "Jurnal Bimbingan Konseling Indonesia",
++    "url": "https://stifin.com/page/journal_download/analisis-bakat-dan-minat-remaja-berdasarkan-hasil-tes-stifin-medan",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Learning Differentiation in ECE Based on Sensing, Thinking, Intuiting, Feeling and Instinct (STIFIn) Intelligence Test Results",
++    "authors": "Sofa Muthohar; Nilal Muna Fatmawati",
++    "journal": "JPUD - Jurnal Pendidikan Usia Dini",
++    "url": "https://doi.org/10.21009/jpud.172.10",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Metode Sensing, Thinking, Intuiting, Feeling dan Insting (STIFIn) dalam Pembentukan Karakter Peserta Didik di Sekolah Dasar Alam Insan Kamil Kabupaten Gowa",
++    "authors": "Hasmaniah; Hasibuddin Hasibuddin; Rosmiati",
++    "journal": "Journal of Gurutta Education",
++    "url": "https://doi.org/10.33096/jge.v2i2.1366",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Penerapan Metode STIFIN Dalam Memahami Gaya Belajar Siswa",
++    "authors": "Nur Aisyah; Sholehatun mahdia",
++    "journal": "PEDAGOGIKA",
++    "url": "https://doi.org/10.37411/pedagogika.v14i1.2202",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Pengaruh Strategi STIFIn (Sensing, Thinking, Intuiting, Feeling, Insting) Dan Motivasi Belajar Terhadap Kemampuan Menghafal Al-Quran Siswa",
++    "authors": "Annisa Muharmina; Nurmawati; Salminawati",
++    "journal": "G-Couns: Jurnal Bimbingan dan Konseling",
++    "url": "https://doi.org/10.31316/gcouns.v8i01.5490",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Peran Surirumah “Multitaskng” Menuju Masyarakat Global 5.0",
++    "authors": "Venny Oktaviany",
++    "journal": "Jurnal Sociohumaniora Kodepena (JSK)",
++    "url": "https://doi.org/10.54423/jsk.v4i2.158",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2023,
++    "title": "PROSES PENGEMBANGAN POTENSI PESERTA DIDIK MELALUI PENERAPAN KONSEP STIFIn DI SD UNGGULAN USWATUN HASANAH CILEGON",
++    "authors": "Fairuz Hasna Safinatun Najah; Encep Andriana; Reksa Adya Pribadi",
++    "journal": "JRPD (Jurnal Riset Pendidikan Dasar)",
++    "url": "https://doi.org/10.26618/jrpd.v6i2.11239",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Student Learning Difficulties in Terms of the STIF in Framework of Fractional Material",
++    "authors": "Kamid Kamid; Rina Kusuma Dewi; Dwi Agus Kurniawan; Miftahul Zannah Azzahra; Ahmad Mansur Nawahdani",
++    "journal": "Jurnal Penelitian dan Pengembangan Pendidikan",
++    "url": "https://doi.org/10.23887/jppp.v7i2.57371",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "Tes Stifin Sebagai Alternatif Pemetaan Potensi Siswa Dalam Pembelajaran Berdiferensiasi Kurikulum Merdeka",
++    "authors": "Ahmad Fahimi; Mochammad Ronaldy Aji Saputra; Suryadi",
++    "journal": "Sociocouns: Journal of Islamic Guidance and Counseling",
++    "url": "https://doi.org/10.35719/sjigc.v3i1.95",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "THE EFFECT OF SERVICE QUALITY AND EMOTIONAL CLOSENESS TO CLIENT LOYALTY AT STIFIn MEDAN",
++    "authors": "Dona Dona; Syamsul Bahri",
++    "journal": "Jurnal Ekonomi",
++    "url": "https://ejournal.seaninstitute.or.id/index.php/Ekonomi/article/view/2124",
++    "mention": "Judul"
++  },
++  {
++    "year": 2023,
++    "title": "UPAYA MEMPERTAHANKAN HUBUNGAN PERNIKAHAN BAGI CALON PENGANTIN DENGAN MENGGUNAKAN PENDEKATAN KONSEP STIFIn",
++    "authors": "Moh Rosil Fathony",
++    "journal": "SAMAWA : Jurnal Hukum Keluarga Islam",
++    "url": "https://doi.org/10.53948/samawa.v3i2.81",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "ANALISI METODE STIFIN DALAM MENGEJAWANTAHKAN NILAI-NILAI KARAKTER BERBASIS AL-QUR’AN (Studi Rumah al-Qur’an Stifin Desa Telaga, Kec. Pegantenan, Kab. Pamekasan)",
++    "authors": "Nashrul Mu’minin; Yajid Latif; Siti Muafatun; Sri Bulan",
++    "journal": "PROFICIO",
++    "url": "https://doi.org/10.36728/jpf.v5i2.3403",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Analysis of Learning Difficulties In Problem Solving Viewed From STIFIn Personality",
++    "authors": "Fany Fachri Rhamadan; Kamid Kamid; Muhammad Haris Effendi",
++    "journal": "PRISMA",
++    "url": "https://doi.org/10.35194/jp.v13i1.3394",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "DEVELOPMENT OF INTERACTIVE LEARNING MEDIA BY PROSPECTIVE MATHEMATICS TEACHERS FOR DYSCALCULiA STUDENTS BASED ON THE STIFIN CONCEPT IN MONTESSORI LEARNING",
++    "authors": "Dyah Ayu Sulistyaning Cipta; Dian Fitri Argarini",
++    "journal": "International Seminar On Islamic Education & Peace",
++    "url": "https://ejournal.uniramalang.ac.id/isiep/article/view/6236",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Efektivitas Metode STIFIn Dalam Meningkatkan Motivasi Dan Kemampuan Belajar Al-Qur’an Santri SMA Motivator Qur’an Bogor",
++    "authors": "Anita Karolina; Sri Tuti Rahmawati",
++    "journal": "Taqrib : Journal of Islamic Studies and Education",
++    "url": "https://doi.org/10.61994/taqrib.v2i2.599",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "EXPLORING INDONESIAN EFL WRITING ERRORS: INSIGHTS FROM THE STIFIN PERSPECTIVE",
++    "authors": "Benni Ichsanda Rahman Hz; Soraya Grabiella Dinamika",
++    "journal": "ELT Echo : The Journal of English Language Teaching in Foreign Language Context",
++    "url": "https://doi.org/10.24235/eltecho.v9i1.15396",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "IMPLEMENTASI KONSEP STIFIn DALAM MEMBENTUK PENDIDIKAN KARAKTER ANAK USIA DINI PADA TK ABI‘ ND UMMI",
++    "authors": "MUNAZIR; ASMIDAR PARAPAT",
++    "journal": "Incrementapedia : Jurnal Pendidikan Anak Usia Dini",
++    "url": "https://doi.org/10.36456/incrementapedia.vol6.no1.a8644",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Implementation of STIFIn Concept in Tahfizh al-Qur’an Learning at SMP IT Madani Payakumbuh",
++    "authors": "Difa Dian Fadilah; Muhammad Rizqi; Efizal A",
++    "journal": "Al Bahri: Journal of Islamic Education",
++    "url": "https://doi.org/10.69880/albahri.v1i1.111",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Its Role In Self Regulated Learning Case Study On Junior High School Students Of It Madani Islamic School",
++    "authors": "Rahmaniyah Madwa Ista; Tarmidi Tarmidi; Fasti Rola",
++    "journal": "Eduvest - Journal Of Universal Studies",
++    "url": "https://doi.org/10.59188/eduvest.v4i10.44703",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2024,
++    "title": "Manajemen Pemasaran Pendidikan di Pondok Pesantren Nurul Islam 1 Jember",
++    "authors": "M. Ilmil Zawawi",
++    "journal": "MANAGIERE Journal of Islamic Educational Management",
++    "url": "https://doi.org/10.35719/managiere.v3i1.1983",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2024,
++    "title": "Meningkatkan Manajemen Sumber Daya Manusia dan Personal Branding Santri melalui Metode STIFIn di Pondok Tahfiz Putri Bani Ibrahim Palangka Raya",
++    "authors": "Normery Andani",
++    "journal": "Welfare : Jurnal Pengabdian Masyarakat",
++    "url": "https://doi.org/10.30762/welfare.v2i2.1494",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "PENGEMBANGAN MEDIA PEMBELAJARAN SMART BOARDGAME BERBASIS STIFIN LEARNING DALAM MENCIPTAKAN PEMBELAJARAN EFEKTIF",
++    "authors": "Lestari Ratu Ayu; Abdul Saman; Muhammad Akil Musi; M. Said Zainuddin",
++    "journal": "Jurnal Bimbingan dan Konseling Borneo",
++    "url": "https://doi.org/10.35334/jbkb.v5i2.4314",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Pola Kepemimpinan Kepala Sekolah Dalam Memaksimalkan Pembelajaran Sikap Peserta Didik Perspektif STIFIN di SMP Islam Ibnu Hajar Bogor",
++    "authors": "Akhmad Shunhaji; Dinda Agnesia Al Amamu",
++    "journal": "Equilibrium: Jurnal Pendidikan",
++    "url": "https://doi.org/10.26618/equilibrium.v12i2.15110",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING",
++    "authors": "Kamid Kamid; Sutrisno Sutrisno; Khairul Anwar; Rina Kusuma Dewi",
++    "journal": "AKSIOMA: Jurnal Program Studi Pendidikan Matematika",
++    "url": "https://doi.org/10.24127/ajpm.v13i2.6249",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Qur’anic Insights on Farid Poniman’s STIFIn Concept: Wawasan Al-Qur’an tentang Konsep STIFIn Farid Poniman",
++    "authors": "Muhammad Gibran; Mardan; Aisyah Arsyad; Muahammad Agus; Salehuddin Mattawang",
++    "journal": "Kasyful Murad",
++    "url": "https://journal.uin-alauddin.ac.id/index.php/kasyfulmurad/article/view/50615",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Sosialisasi Penerapan Teori STIFIn Untuk Mengenali Gaya Belajar Siswa Di UPT SD Negeri 067250",
++    "authors": "Nurhafni Siregar; Yulia Sari Harahap; Disna Anum Siregar",
++    "journal": "Ihsan: Jurnal Pengabdian Masyarakat",
++    "url": "https://stifin.com/page/journal_download/sosialisasi-penerapan-teori-stifin-untuk-mengenali-gaya-belajar-siswa-di-upt-sd-negeri-067250",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "Strategi Ketahanan Keluarga Dengan Konsep Stifin Personality Perspektif Maqashid Al-Syari’ah",
++    "authors": "Muhammad Subhan; Arisman Arisman; Jumni Nelli",
++    "journal": "Al Yasini : Jurnal Keislaman, Sosial, hukum dan Pendidikan",
++    "url": "https://doi.org/10.55102/alyasini.v9i2.6446",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "The Quranic Memorization Learning Process Based on STIFIn Intelligence Test Results",
++    "authors": "Muhammad Yusuf; Rizka Harfiani; Hasrian Rudi Setiawan",
++    "journal": "Dinasti International Journal of Education Management And Social Science",
++    "url": "https://doi.org/10.38035/dijemss.v5i5.2683",
++    "mention": "Judul"
++  },
++  {
++    "year": 2024,
++    "title": "The Stifin Method As An Effort To Increase The Effectiveness Of Student Learning At Nurul Jadid Islamic Boarding School",
++    "authors": "Khalifatunnisa; Lukman Sholeh; Shabrina Ratu Alam Shufiatuddin",
++    "journal": "Relevancia: Jurnal Pendidikan dan Pembelajaran",
++    "url": "https://doi.org/10.70610/rjp.v1i01.246",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "AI dalam Komunikasi: Analisis penggunaan Chatbot Layanan Pelanggan Tes STIFIn Personality",
++    "authors": "Ramdhani Mulyadi; Stefani Made Ayu Artharini Koesanto",
++    "journal": "Communicatio: Jurnal Ilmu Komunikasi",
++    "url": "https://doi.org/10.33830/communicatio.v1i1.11783",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Analisis Penerapan Metode STIFIN Pada Pembelajaran Seni Musik: Implikasi Terhadap Kecerdasan Interpersonal dan Intrapersonal Mahasiswa di Lingkungan PGSD FIP UNIMED",
++    "authors": "Putra Afriadi; Anada Leo Virganta; Merdy Roy Sunarya Togatorop; Natalia Silalahi; Eva Betty Simanjuntak",
++    "journal": "JGK (Jurnal Guru Kita)",
++    "url": "https://doi.org/10.24114/jgk.v10i1.72129",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Analysis of Al-Qur'an Memorization Ability based on STIFIn Intuiting and Feeling Test Results on Tahfidz Program Students of MTs Unggulan Nuris Jember",
++    "authors": "Binti Risalatus Salafiyah; Moh. Sahlan; Indah Wahyuni",
++    "journal": "Journal of Science and Education (JSE)",
++    "url": "https://doi.org/10.58905/jse.v5i2.475",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Application of STIFIn-Based Intelligence Concept on Students' Qur'an Memorization Achievement",
++    "authors": "Diana Kholidah; Asriana Kibtiyah; Khoirotul Idawati; Hanifudin Hanifudin",
++    "journal": "Urwatul Wutsqo: Jurnal Studi Kependidikan dan Keislaman",
++    "url": "https://doi.org/10.54437/urwatulwutsqo.v14i1.2231",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "DARI GENETIK KE KINERJA: IMPLEMENTASI KONSEP STIFIN DALAM PEMETAAN DAN PENGUKURAN KEY PERFORMANCE INDICATOR SDM SEKOLAH",
++    "authors": "Jumadi Subur; Solver Reza Milady",
++    "journal": "Journal Central Publisher",
++    "url": "https://centralpublisher.co.id/jurnalcentralpublisher/index.php/Publish/article/view/640",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept",
++    "authors": "Siti Zulaiha; Feri Ferdiyanto; Raudhatul Islam",
++    "journal": "ETDC: Indonesian Journal of Research and Educational Review",
++    "url": "https://doi.org/10.51574/ijrer.v4i3.3192",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Human Fingerprint Study from Zaqlul An-Najjar's Perspective with the STIFIn Method: Study of the Meaning of Banan in the Qur'an",
++    "authors": "Siti Aisyah; Muhammad Ihsan Mahbub",
++    "journal": "QiST: Journal of Quran and Tafseer Studies",
++    "url": "https://doi.org/10.23917/qist.v4i1.8440",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "HUMAN RESOURCES STIFIn AS A HUMAN RESOURCES MANAGEMENT INNOVATION: ITS IMPACT ON EMPLOYEE PERFORMANCE IN ISLAMIC SCHOOLS",
++    "authors": "Danang Karasna; Didip Diandra; Fahri Haikal; Agung Priyono",
++    "journal": "Journal of Management and Leadership",
++    "url": "https://doi.org/10.47970/jml.v8i2.853",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Implementasi Metode Stifin Dalam Optimalisasi Pengembangan Bakat Murni Santri Di Pesantren Muhajirin Bandung",
++    "authors": "Arif Samsudin; Hanafiah; Faiz Karim Fatkhullah; Badru Sohim",
++    "journal": "Innovative: Journal of Social Science Research",
++    "url": "https://j-innovative.org/index.php/Innovative/article/view/17639",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Implementing the STIFIn Method in Memorizing the Qur'an at the Al-Fuad Fahmi Islamic Boarding School",
++    "authors": "Kholidatun Nur Wahidiyah; Nasrulloh Nasrulloh; Muhammad Fadlan",
++    "journal": "Jurnal Studi Al-Qur'an",
++    "url": "https://doi.org/10.21009/jsq.21.2.06",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Islamic Counseling for Identifying Students’ Talents: A Comparison of STIFIn and EduTalent",
++    "authors": "Ashaabul Jannah; Dadang Ahmad Fajar; Aep Kusnawan",
++    "journal": "JIGC (Journal of Islamic Guidance and Counseling)",
++    "url": "https://doi.org/10.30631/jigc.v9i2.4985",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Kepemimpinan Dalam Perspektif Berbagai Teori Dan Peranannya Dalam Perumusan Visi Lembaga Pendidikan",
++    "authors": "Rotim Rotim; Diana Tasliman; Tamsik Udin",
++    "journal": "JURNAL ILMIAH WAHANA PENDIDIKAN",
++    "url": "https://jurnal.peneliti.net/index.php/JIWP/article/view/9837",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2025,
++    "title": "Manajemen Peserta Didik Melalui Hasil Tes StiFIn di Sekolah Menengah Pertama Nuris Jember",
++    "authors": "Muhammad Ferdi Faurandra; Nur Ittihadatul Ummah",
++    "journal": "Jurnal Budi Pekerti Agama Islam",
++    "url": "https://doi.org/10.61132/jbpai.v3i6.1663",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Menyambung Jarak, Meningkatkan Interaksi: Komunikasi Kunci Pembelajaran Dalam Talian yang Berkesan melalui Pendekatan STIFIn",
++    "authors": "Norazzila Shafie; Rosmaria Omar",
++    "journal": "Innovative Teaching and Learning Journal",
++    "url": "https://doi.org/10.11113/itlj.v9.181",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "METODE PEMBELAJARAN BERDASARKAN KONSEP STIFIN DALAM BUKU I KNOW YOU SCHOOL KARYA MISS HIDAY",
++    "authors": "Anisa Anisa; Lastaria Lastaria; Hunainah Hunainah",
++    "journal": "Jurnal Hadratul Madaniyah",
++    "url": "https://doi.org/10.33084/jhm.v11i2.7846",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "PEMANFAATAN TES STIFIN DALAM KEGIATAN KEPENDIDIKAN DI SD IT MADANI 2ISLAMIC SCHOOL PAYAKUMBUH",
++    "authors": "Gusti Mulia Sari; Bambang Trisno; Wita Wulandari",
++    "journal": "JURNAL PENDIDIKAN DAN KEGURUAN",
++    "url": "https://jutepe-joln.net/index.php/JURPERU/article/view/864",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Pendekatan Religius dan Psikologis dalam Mengatasi Dekadensi Moral Peserta Didik di Sekolah Berbasis Islam",
++    "authors": "Alfa Rohmatin; Jannah Salsabila; Ajeng Zahra Haroki; A. Mentari Nurul Putri",
++    "journal": "Jurnal Manajemen dan Pendidikan Agama Islam",
++    "url": "https://doi.org/10.61132/jmpai.v3i6.1585",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2025,
++    "title": "Penerapan Digital Marketing dan Peran Content Creator untuk Peningkatan Brand Awareness STIFIn Genetic",
++    "authors": "NUR ALLIZAH NOVIANI; Muhamad Muslih",
++    "journal": "Jurnal Pengabdian Kepada Masyarakat Abdi Putra",
++    "url": "https://doi.org/10.52005/n8beca37",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Pengaruh Pola Asuh dan Metode STIFin terhadap Hasil Belajar Pendidikan Karakter dalam Pembelajaran PKn Siswa Kelas IV SD",
++    "authors": "Tiah Mutiah; Sardjijo; Jaka Warsihna",
++    "journal": "Muallimun: Jurnal Kajian Pendidikan dan Keguruan",
++    "url": "https://doi.org/10.23971/muallimun.v5i1.10201",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Pengenalan Karakter Diri Melalui Konsep STIFIN untuk Melatih Kemampuan Literasi Numerasi Pemuda Desa Kerakas",
++    "authors": "Iis Juniati Lathiifah; Putri Cahyani Agustine; Hevitria Hevitria",
++    "journal": "PROGRESIF Jurnal Pengabdian Komunitas Pendidikan",
++    "url": "https://journal.steipress.org/index.php/progresif/article/view/229",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Penguatan Kompetensi Guru Madrasah Tsanawiyah Berbasis Kecerdasan Genetik sebagai Solusi Pembelajaran dan Bimbingan Efektif",
++    "authors": "Asriana Kibtiyah; Jasminto Jasminto; Khoirotul Idawati; Anggara Dwinata; Masyhudan Dardiri; Mohammad Arif Setyabudi",
++    "journal": "GUYUB Journal of Community Engagement",
++    "url": "https://doi.org/10.33650/guyub.v6i3.12456",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2025,
++    "title": "Strategi Penerapan Diferensiasi dalam Implementasi Kurikulum Merdeka melalui STIFIn Tes",
++    "authors": "Indra Fadriana; Fadly Azhar",
++    "journal": "Firdaus Journal",
++    "url": "https://doi.org/10.37134/firdaus.vol5.2.4.2025",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Strategi Psikopendagogis Guru Homeschooling Jambipreneur School dalam Pembelajaran Siswa Inklusi",
++    "authors": "Risdaliani Risdaliani; Yantoro Yantoro; Risdalina Risdalina",
++    "journal": "Pendas Jurnal Ilmiah Pendidikan Dasar",
++    "url": "https://journal.unpas.ac.id/index.php/pendas/article/view/38194",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2025,
++    "title": "Tes STIFIn: Inovasi Tes Psikologis yang Relevan bagi Generasi Z",
++    "authors": "Shafira Devi Puspitasari; Veni Meisya Putri; Sabrina Azis Azzahroh",
++    "journal": "ARIMA : Jurnal Sosial Dan Humaniora",
++    "url": "https://doi.org/10.62017/arima.v2i4.4767",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "The Influence of Differentiated Learning Model Based on STIFIn Test on Fiqh Learning Outcomes",
++    "authors": "Ahmad Romadhon; Abdul Malik Karim Amrullah; Ahmad Sholeh",
++    "journal": "Jurnal Pendidikan Islam",
++    "url": "https://doi.org/10.38073/jpi.v15i1.2648",
++    "mention": "Judul"
++  },
++  {
++    "year": 2025,
++    "title": "Upaya Rehabilitasi Kecemasan Santri Baru melalui Klinik Solver di Pesantren",
++    "authors": "Malik Abdul Malik Al Karim; Nurjannah",
++    "journal": "PARIKESIT Jurnal Psikologi dan Konseling",
++    "url": "https://doi.org/10.59966/parikesit.v1i3.1824",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2026,
++    "title": "A Comparative Multisite Study of Guidance and Counseling Management Planning to Enhance Career Decision Self-Efficacy among Santri in Islamic Boarding Schools",
++    "authors": "Ira Wirtati; Mesiono Mesiono; Abdurrahman Abdurrahman",
++    "journal": "EDUKASIA Jurnal Pendidikan dan Pembelajaran",
++    "url": "https://doi.org/10.62775/edukasia.v7i1.1860",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2026,
++    "title": "EFEKTIVITAS KONSEP STIFIN DALAM MENGATASI KESULITAN BELAJAR SANTRI DI PONDOK PESANTREN DARUL FAROH KOTA BATAM",
++    "authors": "Galuh Sulistiyo; Muji; Salfiah; Neli Artika Yanti; Mia Erika Febriana",
++    "journal": "Pendas Jurnal Ilmiah Pendidikan Dasar",
++    "url": "https://journal.unpas.ac.id/index.php/pendas/article/view/46446",
++    "mention": "Judul"
++  },
++  {
++    "year": 2026,
++    "title": "Efektivitas Pemanfaatan Hasil Tes Stifin terhadap Hasil Belajar PAI Siswa SD IT Madani 2 Payakumbuh",
++    "authors": "Gusti Mulia Sari; Siska Yulia Rahmi",
++    "journal": "YASIN",
++    "url": "https://doi.org/10.58578/yasin.v6i3.9999",
++    "mention": "Judul"
++  },
++  {
++    "year": 2026,
++    "title": "From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning",
++    "authors": "Ema Ummiyatul Khusnah; Nuril Mufidah; Ahmad Mubaligh; Azman Che Mat",
++    "journal": "JURNAL PAJAR (Pendidikan dan Pengajaran)",
++    "url": "https://doi.org/10.33578/pjr.v10i6.1785",
++    "mention": "Judul"
++  },
++  {
++    "year": 2026,
++    "title": "Influence of Leadership Style and Managerial Competence of School Principals on Teacher Performance Through Interpersonal Communication Based on Stifin",
++    "authors": "Karmilah Ilyas; Uli Wildan Nuryanto; Yolla Sukma Handayani",
++    "journal": "Jurnal Lingua Idea",
++    "url": "https://doi.org/10.20884/1.jli.2026.17.1.13261",
++    "mention": "Judul"
++  },
++  {
++    "year": 2026,
++    "title": "Miskonsepsi Matematis pada Soal Model PISA: Studi Kualitatif Ditinjau dari Tipe Kepribadian STIFIn",
++    "authors": "Nabila Wardah; Indah Wahyuni",
++    "journal": "Circle: Jurnal Pendidikan Matematika",
++    "url": "https://doi.org/10.28918/circle.v6i2.2616",
++    "mention": "Judul"
++  },
++  {
++    "year": 2026,
++    "title": "Pendampingan Optimalisasi Potensi Genetik Siswa SMA melalui Deteksi Dini Minat dan Bakat",
++    "authors": "Indah Widiati; Rahma Qudsi; Endang Istikomah; Suripah",
++    "journal": "Community Education Engagement Journal",
++    "url": "https://doi.org/10.25299/ceej.v7i2.26826",
++    "mention": "Abstrak"
++  },
++  {
++    "year": 2026,
++    "title": "Personalising Divorce Mediation: Integrating the STIFIn Personality Model into Court-Annexed Mediation in Religious Courts",
++    "authors": "rofiqqoula; Aljihad Fathonah; Ramdani Wahyu Sururie; Nurrohman; Rica Irma Dhayanti",
++    "journal": "Al-Risalah Jurnal Ilmu Syariah dan Hukum",
++    "url": "https://journal.uin-alauddin.ac.id/index.php/al_risalah/article/view/69347",
++    "mention": "Judul"
++  }
++]
+diff --git a/src/app/edukasi/catatan-penelitian.ts b/src/app/edukasi/catatan-penelitian.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..699e972c1ed24c7622d9454fa6e631dcfc7fa17e
+--- /dev/null
++++ b/src/app/edukasi/catatan-penelitian.ts
+@@ -0,0 +1,44 @@
++import type { ArticleBlock } from './articles';
++
++export const catatanPenelitian: Partial<Record<string, ArticleBlock>> = {
++  "alur-tes-stifin-offline": {
++    "heading": "Catatan penelitian",
++    "paragraphs": [
++      "Artikel tentang perencanaan karier siswa ini menggabungkan kajian literatur dan data praktik konseling. Penulis membahas bagaimana siswa mengenali pilihan. Untuk menilai daya prediksi tes, kita masih memerlukan data tentang pilihan aktual, pengalaman kerja, dan hasil beberapa tahun kemudian.",
++      "Saat sesi pembahasan, mintalah contoh bagaimana satu saran dapat diuji dalam kegiatan sehari-hari.",
++      "[The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach (2021)](https://doi.org/10.31031/pprs.2021.04.000600)"
++    ]
++  },
++  "mendengar-sebelum-menilai-dalam-keluarga": {
++    "heading": "Catatan penelitian",
++    "paragraphs": [
++      "Kajian ketahanan keluarga ini menafsirkan STIFIn melalui literatur dan perspektif maqashid al-syariah. Ia menawarkan cara membicarakan tanggung jawab dalam keluarga. Kajian pustaka tersebut tidak mengukur keberhasilan pasangan tertentu atau peluang dua tipe untuk tetap bersama.",
++      "Dalam percakapan keluarga, kesepakatan tentang siapa melakukan apa dapat diamati dan ditinjau kembali bersama.",
++      "[Strategi Ketahanan Keluarga Dengan Konsep Stifin Personality Perspektif Maqashid Al-Syari’ah (2024)](https://doi.org/10.55102/alyasini.v9i2.6446)"
++    ]
++  },
++  "memilih-program-pengembangan-diri": {
++    "heading": "Catatan penelitian",
++    "paragraphs": [
++      "Dalam studi kualitatif Zulaiha dan rekan, guru dan siswa diwawancarai tentang pelajaran berbicara. Siswa menceritakan perubahan rasa percaya diri. Kesaksian itu menjelaskan pengalaman mereka; untuk menilai perubahan keterampilan, pembaca juga perlu melihat hasil tugas berbicara sebelum dan sesudah pembelajaran.",
++      "Saat membandingkan program, bedakan laporan kepuasan peserta dari penilaian keterampilan melalui tugas yang setara.",
++      "[Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept (2025)](https://doi.org/10.51574/ijrer.v4i3.3192)"
++    ]
++  },
++  "mendampingi-anak-belajar-tanpa-label": {
++    "heading": "Catatan penelitian",
++    "paragraphs": [
++      "Di MI Syihabuddin Malang, Khusnah dan rekan mengamati pelajaran bahasa Arab, mewawancarai informan, dan menelaah dokumen. Guru memvariasikan media, tempo, serta penilaian. Siswa tetap bisa mencoba beberapa cara. Studi kasus satu sekolah ini memberi contoh rancangan kelas, dengan ruang untuk hasil yang berbeda di sekolah lain.",
++      "Di rumah, sediakan dua cara mencoba tugas yang sama dan dengarkan alasan anak saat memilih salah satunya.",
++      "[From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning (2026)](https://doi.org/10.33578/pjr.v10i6.1785)"
++    ]
++  },
++  "kolaborasi-tim-dari-perbedaan-cara-kerja": {
++    "heading": "Catatan penelitian",
++    "paragraphs": [
++      "Penelitian pada 51 mahasiswa manajemen mencatat kecemasan berbicara di depan umum dan membandingkan rata-rata kelompok STIFIn. Rata-rata kelompok tidak cukup untuk menebak perasaan seorang mahasiswa saat ia akan presentasi. Pertanyaan tentang situasi dan pengalaman orang itu tetap diperlukan.",
++      "Sebelum membagi peran presentasi, tanyakan siapa yang ingin berlatih, berbagi giliran, atau mendapat waktu persiapan.",
++      "[AN EXPLORATION ON STUDENTS’ PUBLIC SPEAKING ANXIETY: STIFIn PERSPECTIVE (2022)](https://doi.org/10.24071/llt.v25i1.4502)"
++    ]
++  }
++};
+diff --git a/src/app/edukasi/edisi-riset.ts b/src/app/edukasi/edisi-riset.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..87d11903cc60a2e9894b5ad80388de28166bdb55
+--- /dev/null
++++ b/src/app/edukasi/edisi-riset.ts
+@@ -0,0 +1,1108 @@
++import type { Article } from './articles';
++
++export const edisiRiset: Article[] = [
++  {
++    "slug": "thinking-introvert-ti",
++    "title": "Thinking introvert (Ti) — Menelusuri alasan di balik keputusan",
++    "excerpt": "Saat angka penjualan berbeda di dua laporan, Rani menunda rapat sepuluh menit. Ia ingin tahu apakah kedua laporan memakai tanggal transaksi atau tanggal pembayaran. Pertanyaannya kecil, tetapi jawabannya mengubah keputusan seluruh tim.",
++    "category": "Profil STIFIn",
++    "tone": "forest",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Ti.",
++          "Kecenderungan menurut model: memeriksa alasan di balik sebuah hasil.",
++          "Contoh untuk dicoba: mengaudit dua angka yang berbeda."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Dalam kosakata STIFIn, Ti menggambarkan minat untuk menyelidiki persoalan secara mandiri dan menyusun penjelasan yang runtut. Pembaca bisa mengenali kebiasaan itu pada satu tugas dan tetap menyukai diskusi ramai untuk tugas lain."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Ketelitian membantu saat selisih kecil memengaruhi keputusan. Ia juga dapat memperlambat tim bila semua rincian diperlakukan sama penting. Sepakati lebih dahulu berapa besar kesalahan yang masih dapat diterima."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Ambil dua jawaban berbeda untuk satu soal. Tandai langkah pertama yang membuat hasil keduanya menyimpang. Tutup contoh, lalu jelaskan kembali alasan koreksinya dengan kata sendiri."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba tugas audit sederhana: telusuri satu angka dalam laporan sampai ke bukti asalnya. Catat bagian yang ingin Anda ulangi dan bagian yang terasa membosankan sebelum mempertimbangkan jurusan atau pekerjaan terkait."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Kirim pertanyaan sebelum rapat dan sepakati waktu keputusan. Di rumah, tanyakan “Mau waktu untuk berpikir, atau kita bahas sekarang?” Kesepakatan waktu membantu kedua pihak tetap terhubung."
++        ]
++      },
++      {
++        "heading": "Menimbang pengeluaran",
++        "paragraphs": [
++          "Untuk pembelian besar, tentukan dulu batas anggaran dan dua kriteria utama. Bandingkan dua pilihan pada kriteria itu. Bila selisih manfaatnya kecil, hitung juga waktu yang habis untuk terus membandingkan."
++        ]
++      },
++      {
++        "heading": "Apakah semua Ti unggul dalam matematika?",
++        "paragraphs": [
++          "Label Ti tidak memberi nilai untuk tugas matematika seseorang. Untuk mengetahui letak kesulitan, minta ia menjelaskan satu langkah penyelesaian, lalu coba soal lain yang memakai prinsip serupa."
++        ]
++      },
++      {
++        "heading": "Apakah saya harus memilih pekerjaan teknis?",
++        "paragraphs": [
++          "Cobalah tugas teknis dan tugas lain yang menarik Anda. Bandingkan kesenangan saat belajar, kualitas hasil, dan masukan orang yang berpengalaman sebelum memilih."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Studi pecahan di Jambi melibatkan 16 siswa kelas IV. Peneliti memakai soal pecahan dan wawancara untuk melihat cara siswa bernalar. Saat membandingkan dua pecahan, misalnya, siswa bisa memakai setengah sebagai patokan atau menggambar luas bidang. Penelitian itu membahas kelompok Thinking dan Feeling; hasilnya tidak memisahkan Ti dari Te atau Fi dari Fe."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING (2024)](https://doi.org/10.24127/ajpm.v13i2.6249)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/thinking-introvert-ti/)"
++        ]
++      }
++    ],
++    "takeaway": "Sepakati kapan penyelidikan selesai dan kapan keputusan harus diambil.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "thinking-extrovert-te",
++    "title": "Thinking extrovert (Te) — Membuat keputusan yang dapat diperiksa tim",
++    "excerpt": "Tiga pesanan terlambat. Bagas mengajak rekan gudang menelusuri urutan dari pembayaran sampai pengiriman, lalu meminta setiap orang menunjukkan titik tunggunya.",
++    "category": "Profil STIFIn",
++    "tone": "sand",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Te.",
++          "Kecenderungan menurut model: menyusun alur kerja bersama.",
++          "Contoh untuk dicoba: membagi tugas untuk satu proyek kecil."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Te dipakai dalam model STIFIn untuk membicarakan kecenderungan menata pekerjaan lewat keputusan dan koordinasi."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Arahan singkat membantu saat antrean menumpuk. Sebelum mengubah alur, dengarkan orang yang mengerjakan langkah paling lambat; kendalanya mungkin berada di luar kewenangannya."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Susun bagan proses bersama teman. Minta ia mengerjakan tugas dari bagan itu tanpa penjelasan lisan. Revisi langkah yang menimbulkan dua tafsir."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba mengoordinasi proyek kecil. Nilai hasil dari tenggat, kualitas, dan beban anggota; ketiganya bisa memberi cerita berbeda."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Saat membagi tugas keluarga, tawarkan dua pilihan dan beri kesempatan menawar. Kejelasan menjadi lebih berguna jika semua orang bisa ikut menentukan."
++        ]
++      },
++      {
++        "heading": "Bagaimana tahu arahan saya sudah jelas?",
++        "paragraphs": [
++          "Minta rekan menyebutkan hasil yang ia pahami, kewenangannya, dan kapan ia perlu kembali berdiskusi. Cocokkan jawabannya dengan kesepakatan awal."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Studi pecahan di Jambi melibatkan 16 siswa kelas IV. Peneliti memakai soal pecahan dan wawancara untuk melihat cara siswa bernalar. Saat membandingkan dua pecahan, misalnya, siswa bisa memakai setengah sebagai patokan atau menggambar luas bidang. Penelitian itu membahas kelompok Thinking dan Feeling; hasilnya tidak memisahkan Ti dari Te atau Fi dari Fe."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING (2024)](https://doi.org/10.24127/ajpm.v13i2.6249)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/thinking-extrovert-te/)"
++        ]
++      }
++    ],
++    "takeaway": "Tutup rapat dengan satu penanggung jawab dan satu kesempatan untuk mengoreksi keputusan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "sensing-introvert-si",
++    "title": "Sensing introvert (Si) — Belajar dari contoh yang dapat diulang",
++    "excerpt": "Maya menyimpan satu contoh kuitansi yang pernah ditolak. Saat mengisi formulir berikutnya, ia membandingkan kolom demi kolom dan menemukan nomor yang terlewat.",
++    "category": "Profil STIFIn",
++    "tone": "mint",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Si.",
++          "Kecenderungan menurut model: menyelidiki detail dari contoh nyata.",
++          "Contoh untuk dicoba: mengulang tugas dengan satu kondisi baru."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Si menggambarkan perhatian pada pengalaman konkret dan kebiasaan berlatih dalam bahasa STIFIn."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Arsip contoh membantu menjaga mutu. Ketika aturan berubah, beri tanggal pada contoh lama agar kebiasaan yang dahulu benar tidak menjadi sumber salah."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Kerjakan satu contoh sambil melihat panduan, kemudian ulang tanpa panduan. Besok, ganti satu kondisi untuk melihat apakah prinsipnya ikut dipahami."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba membuat inventaris kegiatan kelas. Periksa apakah pekerjaan mencatat, memeriksa, atau memperbaiki selisih terasa paling menarik."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Sepakati contoh hasil jadi sebelum bekerja bersama. Saat rencana keluarga berubah, jelaskan bagian yang berubah dan apa yang masih bisa dipersiapkan."
++        ]
++      },
++      {
++        "heading": "Bagaimana bila saya mudah bosan dengan rutinitas?",
++        "paragraphs": [
++          "Ceritakan kapan rutinitas membantu dan kapan terasa menghambat. Gunakan perbedaan itu untuk memilih tugas atau tingkat tantangan berikutnya."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Di MI Syihabuddin Malang, Khusnah dan rekan mengamati pelajaran bahasa Arab, mewawancarai informan, dan menelaah dokumen. Guru memvariasikan media, tempo, serta penilaian. Siswa tetap bisa mencoba beberapa cara. Studi kasus satu sekolah ini memberi contoh rancangan kelas, dengan ruang untuk hasil yang berbeda di sekolah lain."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning (2026)](https://doi.org/10.33578/pjr.v10i6.1785)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/sensing-introvert-si/)"
++        ]
++      }
++    ],
++    "takeaway": "Simpan contoh kerja yang sudah diperiksa dan tulis tanggal berlakunya.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "sensing-extrovert-se",
++    "title": "Sensing extrovert (Se) — Menguji gagasan lewat praktik langsung",
++    "excerpt": "Di bazar sekolah, Dimas mencoba dua susunan meja. Ia menghitung pengunjung yang berhenti pada masing-masing susunan sebelum memilih letak papan harga.",
++    "category": "Profil STIFIn",
++    "tone": "charcoal",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Se.",
++          "Kecenderungan menurut model: menanggapi situasi lewat tindakan.",
++          "Contoh untuk dicoba: membandingkan dua percobaan lapangan."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Se merupakan istilah STIFIn untuk menggambarkan minat pada tindakan dan tanggapan dari lingkungan sekitar."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Respons cepat bermanfaat saat ada antrean. Namun keramaian bisa menipu: meja dekat pintu mungkin ramai karena lokasinya. Ubah satu hal setiap kali mencoba."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Latih dialog dengan pasangan, lalu tukar peran. Setelah dua putaran, dengarkan rekaman dan pilih satu bagian yang makin jelas."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Jajal pelayanan langsung selama satu sesi, lalu minta pelanggan dan rekan menjelaskan apa yang terbantu dari tindakan Anda."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Saat seorang teman bercerita, tanyakan dahulu apakah ia ingin bantuan praktis atau ditemani. Kecepatan bertindak baru berguna setelah kebutuhan jelas."
++        ]
++      },
++      {
++        "heading": "Apakah belajar teori tetap berguna?",
++        "paragraphs": [
++          "Sesudah percobaan pertama, tulis dugaan tentang penyebab hasilnya. Pakai teori untuk merancang percobaan kedua yang bisa membedakan dua kemungkinan penyebab."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Dalam studi kualitatif Zulaiha dan rekan, guru dan siswa diwawancarai tentang pelajaran berbicara. Siswa menceritakan perubahan rasa percaya diri. Kesaksian itu menjelaskan pengalaman mereka; untuk menilai perubahan keterampilan, pembaca juga perlu melihat hasil tugas berbicara sebelum dan sesudah pembelajaran."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept (2025)](https://doi.org/10.51574/ijrer.v4i3.3192)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/sensing-extrovert-se/)"
++        ]
++      }
++    ],
++    "takeaway": "Ubah satu hal pada percobaan berikutnya supaya hasilnya mudah dibandingkan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "intuiting-introvert-ii",
++    "title": "Intuiting introvert (Ii) — Memberi bentuk pada ide yang masih samar",
++    "excerpt": "Nisa menggambar perpustakaan keliling di pinggir buku. Baru setelah mencoba membuat jadwal rute, ia menyadari dua kampung belum mendapat giliran.",
++    "category": "Profil STIFIn",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Ii.",
++          "Kecenderungan menurut model: mengembangkan gagasan saat merenung.",
++          "Contoh untuk dicoba: menguji purwarupa pada satu pengguna."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Ii dalam STIFIn mengacu pada kecenderungan menjelajahi gagasan secara mandiri."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Membayangkan kemungkinan memberi ruang pada solusi yang terlewat. Bawa sketsa awal ke calon pengguna sebelum menghabiskan waktu memperhalus bagian yang belum mereka perlukan."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Buat peta gagasan dari ingatan. Buka sumber dan tandai satu hubungan yang keliru. Jelaskan mengapa hubungan yang baru lebih masuk akal."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Uji pekerjaan desain dengan satu purwarupa murah. Apakah Anda menikmati revisi setelah dikritik sama seperti ketika menggagasnya?"
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Gunakan gambar atau contoh saat menyampaikan ide. Minta orang lain menceritakan kembali apa yang ia pahami; perbedaan tafsir menjadi bahan revisi."
++        ]
++      },
++      {
++        "heading": "Bagaimana bila ide saya sulit dipahami?",
++        "paragraphs": [
++          "Tunjukkan orang yang akan menggunakannya, masalah yang mereka hadapi, dan apa yang berubah sesudah memakai ide itu. Gambar sederhana sering cukup untuk diskusi pertama."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Di MI Syihabuddin Malang, Khusnah dan rekan mengamati pelajaran bahasa Arab, mewawancarai informan, dan menelaah dokumen. Guru memvariasikan media, tempo, serta penilaian. Siswa tetap bisa mencoba beberapa cara. Studi kasus satu sekolah ini memberi contoh rancangan kelas, dengan ruang untuk hasil yang berbeda di sekolah lain."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning (2026)](https://doi.org/10.33578/pjr.v10i6.1785)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/intuiting-introvert-ii/)"
++        ]
++      }
++    ],
++    "takeaway": "Tunjukkan sketsa sebelum menghabiskan waktu menyempurnakannya.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "intuiting-extrovert-ie",
++    "title": "Intuiting extrovert (Ie) — Mengolah banyak usulan menjadi satu percobaan",
++    "excerpt": "Satu percakapan tentang sampah kantin menghasilkan lima usulan dari Bima. Tim baru bergerak ketika mereka memilih satu ide yang dapat dicoba sebelum Jumat.",
++    "category": "Profil STIFIn",
++    "tone": "forest",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Ie.",
++          "Kecenderungan menurut model: menghubungkan ide lewat percakapan.",
++          "Contoh untuk dicoba: memilih satu usulan yang dapat diuji."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Ie dipakai untuk membicarakan kecenderungan mengembangkan kemungkinan lewat interaksi."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Sesi ide memperluas pilihan, tetapi setiap ide membawa biaya. Tuliskan tanda keberhasilan dan batas biaya untuk satu percobaan sebelum membuka percobaan berikutnya."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Mintalah dua teman memberi penjelasan berbeda atas satu fenomena. Pilih pengamatan yang bisa membedakan penjelasan pertama dan kedua."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba mewawancarai tiga pengguna tentang masalah yang sama. Pisahkan komentar yang berulang dari usul menarik yang hanya muncul sekali."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Tandai dengan jelas kapan Anda sedang bertukar ide dan kapan kelompok perlu memutuskan. Orang lain dapat menikmati percakapan tanpa merasa rencana terus berubah."
++        ]
++      },
++      {
++        "heading": "Bagaimana menghentikan diskusi yang melebar?",
++        "paragraphs": [
++          "Simpan gagasan lain dalam catatan. Sepakati satu pertanyaan yang harus terjawab dari uji minggu ini sebelum tim membuka arah baru."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Artikel tentang perencanaan karier siswa ini menggabungkan kajian literatur dan data praktik konseling. Penulis membahas bagaimana siswa mengenali pilihan. Untuk menilai daya prediksi tes, kita masih memerlukan data tentang pilihan aktual, pengalaman kerja, dan hasil beberapa tahun kemudian."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach (2021)](https://doi.org/10.31031/pprs.2021.04.000600)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/intuiting-extrovert-ie/)"
++        ]
++      }
++    ],
++    "takeaway": "Pilih satu usulan, satu ukuran keberhasilan, dan satu tenggat percobaan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "feeling-introvert-fi",
++    "title": "Feeling introvert (Fi) — Menyampaikan nilai pribadi dengan jelas",
++    "excerpt": "Waktu jadwal piket diubah sepihak, Sari diam selama rapat. Setelahnya ia menulis bahwa masalahnya adalah kesempatan setiap orang untuk ikut memutuskan.",
++    "category": "Profil STIFIn",
++    "tone": "sand",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Fi.",
++          "Kecenderungan menurut model: mencermati makna pribadi dalam keputusan.",
++          "Contoh untuk dicoba: mengutarakan satu kebutuhan yang spesifik."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Fi adalah istilah STIFIn untuk menggambarkan perhatian pada nilai, makna pribadi, dan hubungan."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Kepekaan pada keadilan dapat menyingkap masalah yang belum terdengar. Orang lain sulit menanggapi keberatan yang masih tersimpan; pilih satu contoh konkret untuk disampaikan."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Sesudah membaca cerita, tulis alasan tokoh mengambil keputusan. Cari kalimat dalam teks yang mendukung atau melemahkan tafsir itu."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba menjadi pendamping sebaya pada kegiatan kampus. Perhatikan apakah Anda menikmati menyimak, merangkum kebutuhan, atau menyusun tindak lanjut."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Mulai dengan kejadian yang dapat diamati, sebutkan dampaknya, lalu ajukan permintaan. Misalnya, “Jadwal berubah saat saya di jalan. Besok bisa kabari dulu?”"
++        ]
++      },
++      {
++        "heading": "Apakah profil Fi berarti saya harus selalu mengalah?",
++        "paragraphs": [
++          "Anda tetap dapat meminta perubahan dan menolak tugas tambahan. Jelaskan dampaknya dan, bila memungkinkan, usulkan waktu atau cara lain."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Studi pecahan di Jambi melibatkan 16 siswa kelas IV. Peneliti memakai soal pecahan dan wawancara untuk melihat cara siswa bernalar. Saat membandingkan dua pecahan, misalnya, siswa bisa memakai setengah sebagai patokan atau menggambar luas bidang. Penelitian itu membahas kelompok Thinking dan Feeling; hasilnya tidak memisahkan Ti dari Te atau Fi dari Fe."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING (2024)](https://doi.org/10.24127/ajpm.v13i2.6249)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/feeling-introvert-fi/)"
++        ]
++      }
++    ],
++    "takeaway": "Ubah keberatan yang masih samar menjadi satu permintaan yang bisa dijawab.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "feeling-extrovert-fe",
++    "title": "Feeling extrovert (Fe) — Membaca suasana tanpa menebak kebutuhan",
++    "excerpt": "Saat diskusi kelas sepi, Tia mengira semua orang setuju. Sebuah kertas tanggapan anonim justru memunculkan dua pertanyaan yang belum berani disampaikan.",
++    "category": "Profil STIFIn",
++    "tone": "mint",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: Fe.",
++          "Kecenderungan menurut model: membuka percakapan dan merawat partisipasi.",
++          "Contoh untuk dicoba: meminta tanggapan lewat dua saluran."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Fe menggambarkan orientasi pada hubungan dan interaksi dalam kerangka STIFIn."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Kemampuan membuka percakapan dapat mengajak orang masuk. Sisakan cara ikut serta lewat tulisan agar anggota yang perlu waktu berpikir mendapat ruang yang sama."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Ajarkan kembali satu konsep pada teman. Minta ia menunjukkan bagian yang jelas dan satu bagian yang masih membingungkan."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Fasilitasi satu diskusi dengan target keputusan sederhana. Setelahnya ukur siapa yang belum mendapat giliran, selain menilai suasana rapat."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Tawarkan bantuan yang bisa ditolak. Kalimat “Mau saya temani, atau perlu waktu sendiri?” memberi ruang bagi jawaban yang berbeda dari dugaan Anda."
++        ]
++      },
++      {
++        "heading": "Bagaimana mengetahui apakah semua merasa didengar?",
++        "paragraphs": [
++          "Setelah rapat, undang satu masukan tertulis dari tiap peserta. Tindak lanjuti keberatan yang belum sempat memperoleh jawaban."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Dalam studi kualitatif Zulaiha dan rekan, guru dan siswa diwawancarai tentang pelajaran berbicara. Siswa menceritakan perubahan rasa percaya diri. Kesaksian itu menjelaskan pengalaman mereka; untuk menilai perubahan keterampilan, pembaca juga perlu melihat hasil tugas berbicara sebelum dan sesudah pembelajaran."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept (2025)](https://doi.org/10.51574/ijrer.v4i3.3192)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/feeling-extrovert-fe/)"
++        ]
++      }
++    ],
++    "takeaway": "Beri rekan pilihan untuk berbicara, menulis, atau meminta waktu.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "instinct-in",
++    "title": "Instinct (In) — Menentukan prioritas saat keadaan berubah",
++    "excerpt": "Ketika hujan membatalkan kegiatan luar kelas, Yuda menemukan ruang kosong dan memindahkan kelompok. Sesudah keadaan tenang, ia mengecek peserta yang belum menerima kabar.",
++    "category": "Profil STIFIn",
++    "tone": "charcoal",
++    "blocks": [
++      {
++        "heading": "Sekilas pandang",
++        "paragraphs": [],
++        "bullets": [
++          "Kode dalam STIFIn: In.",
++          "Kecenderungan menurut model: menyesuaikan tindakan ketika keadaan berubah.",
++          "Contoh untuk dicoba: memeriksa kembali hasil keputusan spontan."
++        ]
++      },
++      {
++        "heading": "Gambaran sehari-hari",
++        "paragraphs": [
++          "Dalam STIFIn, In berdiri sendiri tanpa pasangan introvert atau extrovert. Istilah ini sering dipakai untuk membahas respons spontan dan kemampuan menyesuaikan diri."
++        ]
++      },
++      {
++        "heading": "Kekuatan dan titik rawan",
++        "paragraphs": [
++          "Cepat mengalihkan perhatian berguna saat situasi berubah. Sesudah tindakan pertama, berhenti sebentar untuk memastikan orang, alat, dan informasi sudah lengkap."
++        ]
++      },
++      {
++        "heading": "Cara mencoba saat belajar",
++        "paragraphs": [
++          "Setelah belajar garis besar suatu bab, pilih satu contoh yang tidak sesuai dugaan awal. Jelaskan apa yang perlu diperbaiki dalam pemahaman Anda."
++        ]
++      },
++      {
++        "heading": "Menjajaki pekerjaan",
++        "paragraphs": [
++          "Coba bertugas dalam acara yang memiliki rencana cadangan. Catat keputusan yang bisa Anda ambil sendiri dan yang memerlukan konfirmasi."
++        ]
++      },
++      {
++        "heading": "Komunikasi di rumah dan di tim",
++        "paragraphs": [
++          "Ketika menjadi penengah, tanyakan kebutuhan masing-masing pihak secara terpisah. Kesepakatan yang cepat masih perlu diperiksa lagi sesudah suasana mereda."
++        ]
++      },
++      {
++        "heading": "Mengapa kode ini ditulis In?",
++        "paragraphs": [
++          "Dalam tata nama STIFIn, In menandai Instinct. Berbeda dengan delapan profil lainnya, nama ini tidak memiliki tambahan i atau e."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Penelitian pada 51 mahasiswa manajemen mencatat kecemasan berbicara di depan umum dan membandingkan rata-rata kelompok STIFIn. Rata-rata kelompok tidak cukup untuk menebak perasaan seorang mahasiswa saat ia akan presentasi. Pertanyaan tentang situasi dan pengalaman orang itu tetap diperlukan."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[AN EXPLORATION ON STUDENTS’ PUBLIC SPEAKING ANXIETY: STIFIn PERSPECTIVE (2022)](https://doi.org/10.24071/llt.v25i1.4502)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/instinct-in/)"
++        ]
++      }
++    ],
++    "takeaway": "Periksa kembali siapa yang belum menerima informasi setelah rencana berubah.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "sembilan-profil-stifin",
++    "title": "Membaca sembilan kode dalam laporan STIFIn",
++    "excerpt": "Nama yang hampir sama bisa mudah tertukar. Mulailah dari huruf besar, lalu perhatikan huruf kecil di belakangnya.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Cara mengeja kode",
++        "paragraphs": [
++          "Dalam istilah STIFIn, Sensing, Thinking, Intuiting, dan Feeling masing-masing memiliki dua profil. Huruf kecil i dan e menandai introvert dan extrovert menurut model ini. Instinct memakai kode In dan berdiri sendiri. Kode Ii berarti Intuiting introvert; perhatikan perbedaannya dengan In."
++        ]
++      },
++      {
++        "heading": "Pilih profil untuk dibaca",
++        "paragraphs": [
++          "[Thinking introvert (Ti) — Menelusuri alasan di balik keputusan](/edukasi/thinking-introvert-ti)",
++          "[Thinking extrovert (Te) — Membuat keputusan yang dapat diperiksa tim](/edukasi/thinking-extrovert-te)",
++          "[Sensing introvert (Si) — Belajar dari contoh yang dapat diulang](/edukasi/sensing-introvert-si)",
++          "[Sensing extrovert (Se) — Menguji gagasan lewat praktik langsung](/edukasi/sensing-extrovert-se)",
++          "[Intuiting introvert (Ii) — Memberi bentuk pada ide yang masih samar](/edukasi/intuiting-introvert-ii)",
++          "[Intuiting extrovert (Ie) — Mengolah banyak usulan menjadi satu percobaan](/edukasi/intuiting-extrovert-ie)",
++          "[Feeling introvert (Fi) — Menyampaikan nilai pribadi dengan jelas](/edukasi/feeling-introvert-fi)",
++          "[Feeling extrovert (Fe) — Membaca suasana tanpa menebak kebutuhan](/edukasi/feeling-extrovert-fe)",
++          "[Instinct (In) — Menentukan prioritas saat keadaan berubah](/edukasi/instinct-in)"
++        ]
++      },
++      {
++        "heading": "Membandingkan dua profil",
++        "paragraphs": [
++          "Si dan Se sama-sama diawali Sensing. Dalam deskripsi model, Si mengutamakan latihan yang bisa diulang, sementara Se menonjolkan respons pada situasi langsung. Untuk menilai apakah deskripsi itu berguna, pilih satu kegiatan yang sama dan ceritakan apa yang benar-benar Anda lakukan."
++        ]
++      },
++      {
++        "heading": "Dari kode ke pengamatan",
++        "paragraphs": [
++          "Ambil dua peristiwa dalam seminggu: satu yang cocok dengan deskripsi dan satu yang terasa berlawanan. Apa yang berubah antara keduanya? Waktu, pengalaman, bantuan teman, atau tuntutan tugas sering memberi petunjuk yang lebih spesifik."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Studi pecahan di Jambi melibatkan 16 siswa kelas IV. Peneliti memakai soal pecahan dan wawancara untuk melihat cara siswa bernalar. Saat membandingkan dua pecahan, misalnya, siswa bisa memakai setengah sebagai patokan atau menggambar luas bidang. Penelitian itu membahas kelompok Thinking dan Feeling; hasilnya tidak memisahkan Ti dari Te atau Fi dari Fe."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING (2024)](https://doi.org/10.24127/ajpm.v13i2.6249)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/9-personaliti-genetik-stifin/)"
++        ]
++      }
++    ],
++    "takeaway": "Coba tulis satu pengalaman yang cocok dengan profil dan satu yang berbeda.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "tes-stifin-di-indonesia",
++    "title": "Sebelum sesi STIFIn: apa yang perlu ditanyakan di Indonesia?",
++    "excerpt": "Panduan bagi peserta yang ingin mengetahui proses, biaya, dan isi laporan sebelum membuat janji.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Sebelum memesan",
++        "paragraphs": [
++          "Tentukan dulu pertanyaan yang ingin dibawa pulang. Misalnya, “Bagaimana saya memulai percakapan karier dengan anak?” Mintalah rincian biaya dalam rupiah, lokasi pelaksanaan, lama pembahasan, isi paket, dan ketentuan penjadwalan ulang dari penyelenggara di kota Anda."
++        ]
++      },
++      {
++        "heading": "Saat pemindaian",
++        "paragraphs": [
++          "Situs Konsep STIFIn menempatkan pemindaian pada pertemuan langsung. Sebelum jari dipindai, tanyakan data apa yang disimpan, siapa yang dapat membukanya, dan kepada siapa Anda bisa mengajukan pertanyaan sesudah sesi."
++        ]
++      },
++      {
++        "heading": "Saat menerima laporan",
++        "paragraphs": [
++          "Minta fasilitator menerangkan satu istilah dengan contoh yang relevan dengan tujuan Anda. Catat satu saran yang bisa diterapkan minggu ini, bagaimana Anda akan menilainya, dan kapan Anda akan meninjau kembali pengalaman tersebut."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Artikel tentang perencanaan karier siswa ini menggabungkan kajian literatur dan data praktik konseling. Penulis membahas bagaimana siswa mengenali pilihan. Untuk menilai daya prediksi tes, kita masih memerlukan data tentang pilihan aktual, pengalaman kerja, dan hasil beberapa tahun kemudian."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach (2021)](https://doi.org/10.31031/pprs.2021.04.000600)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/ujian-stifin-malaysia/)"
++        ]
++      }
++    ],
++    "takeaway": "Bawa satu pertanyaan pribadi dan pulang dengan satu langkah yang dapat dicoba.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "pasangan-dan-stifin",
++    "title": "Berbicara dengan pasangan ketika cara mengambil keputusan berbeda",
++    "excerpt": "Satu orang ingin membahas rencana sekarang, yang lain perlu melihat angkanya dulu. Perbedaan tempo bisa dibicarakan secara konkret.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Mulai dari satu kejadian",
++        "paragraphs": [
++          "Pilih keputusan kecil, misalnya jadwal berkunjung ke keluarga. Ceritakan kapan pembicaraan terhenti. Setiap pasangan menyebut apa yang masih ia butuhkan: informasi biaya, waktu berpikir, atau kesempatan menyampaikan keberatan."
++        ]
++      },
++      {
++        "heading": "Buat kesepakatan yang bisa diamati",
++        "paragraphs": [
++          "Contohnya, catat dua pilihan pada malam pertama, beri waktu sehari untuk menimbang, lalu sepakati keputusan bersama. Tentukan juga apa yang dilakukan bila salah satu masih ragu."
++        ]
++      },
++      {
++        "heading": "Apakah pasangan dengan kode tertentu lebih cocok?",
++        "paragraphs": [
++          "Membaca profil dapat memunculkan pertanyaan yang belum pernah dibahas. Untuk menilai hubungan, perhatikan apakah kedua orang bisa menyampaikan keberatan, memperbaiki kesalahan, dan menjalankan kesepakatan. Kajian di bawah tidak menyediakan angka kecocokan pasangan."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Kajian ketahanan keluarga ini menafsirkan STIFIn melalui literatur dan perspektif maqashid al-syariah. Ia menawarkan cara membicarakan tanggung jawab dalam keluarga. Kajian pustaka tersebut tidak mengukur keberhasilan pasangan tertentu atau peluang dua tipe untuk tetap bersama."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[Strategi Ketahanan Keluarga Dengan Konsep Stifin Personality Perspektif Maqashid Al-Syari’ah (2024)](https://doi.org/10.55102/alyasini.v9i2.6446)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/stifin-untuk-pasangan/)"
++        ]
++      }
++    ],
++    "takeaway": "Pilih satu keputusan rumah tangga untuk melatih kesepakatan tentang waktu bicara.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "mencoba-strategi-belajar-anak",
++    "title": "Dua cara belajar, satu tujuan yang bisa diamati",
++    "excerpt": "Contoh pendampingan di rumah untuk orang tua yang ingin menguji saran belajar dari laporan STIFIn anak.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Pilih tugas yang kecil",
++        "paragraphs": [
++          "Ambil soal membandingkan tiga perempat dan dua pertiga. Minta anak menggambar dua persegi panjang berukuran sama, lalu mengarsir masing-masing pecahan. Dengarkan bagian mana yang ia pakai untuk menjawab."
++        ]
++      },
++      {
++        "heading": "Coba cara kedua",
++        "paragraphs": [
++          "Di lain kesempatan, gunakan garis bilangan untuk soal setara. Beri waktu yang sama dan catat bantuan yang diperlukan. Anak yang cepat menjawab belum tentu bisa menjelaskan alasannya."
++        ]
++      },
++      {
++        "heading": "Beri anak suara",
++        "paragraphs": [
++          "Tanyakan, “Cara mana yang membuatmu bisa menjelaskan jawabanmu?” Setelah beberapa hari, berikan soal baru. Jika strategi membantu anak memahami dan mengingat, pertahankan. Jika ia kesulitan, ubah contoh atau mintalah masukan gurunya."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Di MI Syihabuddin Malang, Khusnah dan rekan mengamati pelajaran bahasa Arab, mewawancarai informan, dan menelaah dokumen. Guru memvariasikan media, tempo, serta penilaian. Siswa tetap bisa mencoba beberapa cara. Studi kasus satu sekolah ini memberi contoh rancangan kelas, dengan ruang untuk hasil yang berbeda di sekolah lain."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning (2026)](https://doi.org/10.33578/pjr.v10i6.1785)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/stifin-untuk-anak/)"
++        ]
++      }
++    ],
++    "takeaway": "Bandingkan kemampuan menjelaskan pada tugas setara setelah mencoba dua cara belajar.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "menjajaki-jurusan-dan-karier",
++    "title": "Memilih jurusan dengan sampel pekerjaan",
++    "excerpt": "Nama profesi terdengar menarik. Bagaimana rasanya mengerjakan salah satu tugasnya selama dua jam?",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Bandingkan isi tugas",
++        "paragraphs": [
++          "Ambil dua pilihan, misalnya desain produk dan analisis data. Untuk desain, wawancarai satu pengguna lalu sketsa perbaikan. Untuk analisis, bersihkan sebuah tabel dan jelaskan satu temuan. Pilih bahan yang boleh Anda gunakan."
++        ]
++      },
++      {
++        "heading": "Cari umpan balik",
++        "paragraphs": [
++          "Minta praktisi atau guru menjelaskan satu aspek pekerjaan yang jarang terlihat dari luar. Bandingkan penilaian mereka dengan perasaan Anda saat menjalani tugas. Bagian sulit mana yang masih ingin Anda pelajari?"
++        ]
++      },
++      {
++        "heading": "Susun keputusan sementara",
++        "paragraphs": [
++          "Catat minat, bukti keterampilan, biaya studi, akses pelatihan, serta pilihan alternatif. Laporan STIFIn dapat menjadi bahan percakapan dengan konselor. Kelayakan jurusan tetap perlu diperiksa melalui persyaratan programnya."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Artikel tentang perencanaan karier siswa ini menggabungkan kajian literatur dan data praktik konseling. Penulis membahas bagaimana siswa mengenali pilihan. Untuk menilai daya prediksi tes, kita masih memerlukan data tentang pilihan aktual, pengalaman kerja, dan hasil beberapa tahun kemudian."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach (2021)](https://doi.org/10.31031/pprs.2021.04.000600)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/ujian-personaliti-kerjaya/)"
++        ]
++      }
++    ],
++    "takeaway": "Simpan hasil uji tugas bersama masukan praktisi sebagai bagian dari pertimbangan jurusan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "membaca-laporan-kepribadian",
++    "title": "Tiga pertanyaan saat membaca hasil tes kepribadian",
++    "excerpt": "Pernyataan yang terasa akrab bisa menjadi awal refleksi. Nilainya bertambah ketika Anda dapat mengujinya terhadap pengalaman.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Kapan pernyataan ini tepat?",
++        "paragraphs": [
++          "Pilih satu kalimat, misalnya “senang bekerja sendiri”. Tulis tugas, waktu, dan kondisi terakhir ketika itu terjadi. Bisa jadi Anda memilih suasana tenang hanya saat tugas memerlukan konsentrasi panjang."
++        ]
++      },
++      {
++        "heading": "Kapan pengalaman saya berbeda?",
++        "paragraphs": [
++          "Cari kejadian sebaliknya. Anda mungkin lebih cepat memahami materi baru saat berdiskusi. Menyimpan kedua contoh membantu Anda menjelaskan kebutuhan kepada rekan secara lebih tepat."
++        ]
++      },
++      {
++        "heading": "Apa yang perlu diamati kemudian?",
++        "paragraphs": [
++          "Sepakati satu percobaan yang dapat dibalik, misalnya membaca agenda sebelum rapat. Setelah tiga rapat, periksa apakah Anda lebih mudah menyampaikan pertanyaan. Mintalah rekan memberi satu contoh pengamatan."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Dalam studi kualitatif Zulaiha dan rekan, guru dan siswa diwawancarai tentang pelajaran berbicara. Siswa menceritakan perubahan rasa percaya diri. Kesaksian itu menjelaskan pengalaman mereka; untuk menilai perubahan keterampilan, pembaca juga perlu melihat hasil tugas berbicara sebelum dan sesudah pembelajaran."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept (2025)](https://doi.org/10.51574/ijrer.v4i3.3192)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/ujian-personaliti-diri/)"
++        ]
++      }
++    ],
++    "takeaway": "Tinjau kembali satu kalimat di laporan setelah mengumpulkan tiga contoh pengalaman.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "membandingkan-alat-kepribadian",
++    "title": "Mengapa dua tes kepribadian bisa memberi gambaran berbeda?",
++    "excerpt": "Cara mengumpulkan informasi dan bentuk hasil menentukan pertanyaan apa yang dapat dijawab sebuah alat.",
++    "category": "Panduan",
++    "tone": "leaf",
++    "blocks": [
++      {
++        "heading": "Mulai dari bentuk hasil",
++        "paragraphs": [
++          "Sebagian laporan menyajikan kategori, sebagian menggunakan skor pada beberapa dimensi. Seseorang dekat batas dua kategori bisa tampak sangat berbeda pada label walaupun perbedaan skornya kecil. Periksa apakah laporan menjelaskan cara membaca hasil di dekat batas."
++        ]
++      },
++      {
++        "heading": "Lima nama yang sering muncul",
++        "paragraphs": [
++          "MBTI memakai preferensi berpasangan. Big Five menggambarkan lima dimensi sifat. DISC lazim dikenalkan lewat empat gaya perilaku, sedangkan Enneagram memakai sembilan tipe. STIFIn juga memiliki sembilan profil dalam sistemnya sendiri. Jumlah tipe yang sama tidak membuat dua label dapat dipertukarkan."
++        ]
++      },
++      {
++        "heading": "Pertanyaan untuk penyedia alat",
++        "paragraphs": [
++          "Apa yang diukur? Pada kelompok mana alat pernah diuji? Seberapa stabil hasil bila pengukuran diulang? Untuk keputusan seperti seleksi kerja, mintalah penelitian yang menghubungkan hasil alat dengan tuntutan pekerjaan yang spesifik."
++        ]
++      },
++      {
++        "heading": "Apa yang diteliti?",
++        "paragraphs": [
++          "Penelitian pada 51 mahasiswa manajemen mencatat kecemasan berbicara di depan umum dan membandingkan rata-rata kelompok STIFIn. Rata-rata kelompok tidak cukup untuk menebak perasaan seorang mahasiswa saat ia akan presentasi. Pertanyaan tentang situasi dan pengalaman orang itu tetap diperlukan."
++        ]
++      },
++      {
++        "heading": "Sumber bacaan",
++        "paragraphs": [
++          "[AN EXPLORATION ON STUDENTS’ PUBLIC SPEAKING ANXIETY: STIFIn PERSPECTIVE (2022)](https://doi.org/10.24071/llt.v25i1.4502)",
++          "[Bacaan pembanding dari STIFIn Malaysia](https://app.stifin.com.my/artikel/ujian-personaliti/)"
++        ]
++      }
++    ],
++    "takeaway": "Pilih alat berdasarkan tujuan penggunaan dan bukti yang tersedia untuk tujuan tersebut.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "1 menit baca"
++  },
++  {
++    "slug": "riset-stifin-pecahan",
++    "title": "Bagaimana anak membandingkan pecahan? Membaca studi pada 16 siswa di Jambi",
++    "excerpt": "Satu jawaban benar dapat berasal dari dua alur pikir berbeda. Di sinilah wawancara dengan siswa memberi informasi tambahan bagi guru.",
++    "category": "Ulasan penelitian",
++    "tone": "forest",
++    "blocks": [
++      {
++        "heading": "Apa yang dibandingkan?",
++        "paragraphs": [
++          "Peneliti memberi Fraction Sense Test kepada siswa kelas IV SD 47 Kota Jambi dan mewawancarai mereka. Kerangka STIFIn digunakan untuk membahas cara berpikir, dengan fokus pada Thinking dan Feeling. Dengan susunan ini, peneliti bisa membandingkan jawaban tertulis dengan alasan yang disampaikan anak."
++        ]
++      },
++      {
++        "heading": "Mengapa alasan siswa penting?",
++        "paragraphs": [
++          "Bayangkan soal membandingkan tiga perdelapan dengan empat persepuluh. Seorang anak menggambar dua bidang sama besar. Anak lain membandingkan selisih masing-masing pecahan terhadap setengah. Contoh ini merupakan ilustrasi untuk kelas. Dalam studi, peneliti memang melaporkan penggunaan pecahan patokan dan representasi bangun datar."
++        ]
++      },
++      {
++        "heading": "Seberapa jauh hasilnya berlaku?",
++        "paragraphs": [
++          "Penulis melaporkan nilai tertinggi pada kelompok Thinking di sampel mereka. Enam belas siswa dari satu sekolah memberi informasi kontekstual; komposisi kelompok, pengalaman belajar, dan jenis soal perlu diperiksa sebelum menyimpulkan pola itu juga berlaku di kelas lain. Studi ini tidak menguji ketepatan sidik jari dalam mengidentifikasi kemampuan matematika."
++        ]
++      },
++      {
++        "heading": "Pertanyaan untuk guru",
++        "paragraphs": [
++          "Sebelum melihat kategori anak, bandingkan dahulu penjelasan mereka. Strategi mana yang muncul berulang? Kesalahan apa yang bertahan ketika angka diganti? Gunakan catatan itu untuk menyusun soal berikutnya."
++        ]
++      },
++      {
++        "heading": "Artikel ilmiah yang dibahas",
++        "paragraphs": [
++          "[PROSES KOGNITIF SISWA SEKOLAH DASAR DALAM MEMAHAMI MATERI PECAHAN DITINJAU DARI STIFIN FRAMEWORK: THINKING DAN FEELING (2024)](https://doi.org/10.24127/ajpm.v13i2.6249)"
++        ]
++      }
++    ],
++    "takeaway": "Minta anak menunjukkan alasan pada dua soal setara sebelum memilih bentuk bantuan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "riset-stifin-kelas-bahasa",
++    "title": "Dari wawancara ke ruang kelas: dua studi STIFIn dalam pelajaran bahasa",
++    "excerpt": "Satu studi menanyakan pengalaman berbicara. Studi lain mengamati bagaimana guru bahasa Arab mengubah kegiatan belajar. Keduanya menjawab pertanyaan yang berbeda.",
++    "category": "Ulasan penelitian",
++    "tone": "forest",
++    "blocks": [
++      {
++        "heading": "Apa yang dikatakan peserta?",
++        "paragraphs": [
++          "Dalam studi kualitatif Zulaiha dan rekan, guru dan siswa diwawancarai tentang pelajaran berbicara. Siswa menceritakan perubahan rasa percaya diri. Kesaksian itu menjelaskan pengalaman mereka; untuk menilai perubahan keterampilan, pembaca juga perlu melihat hasil tugas berbicara sebelum dan sesudah pembelajaran."
++        ]
++      },
++      {
++        "heading": "Apa yang diamati di kelas?",
++        "paragraphs": [
++          "Di MI Syihabuddin Malang, Khusnah dan rekan mengamati pelajaran bahasa Arab, mewawancarai informan, dan menelaah dokumen. Guru memvariasikan media, tempo, serta penilaian. Siswa tetap bisa mencoba beberapa cara. Studi kasus satu sekolah ini memberi contoh rancangan kelas, dengan ruang untuk hasil yang berbeda di sekolah lain."
++        ]
++      },
++      {
++        "heading": "Apa persamaannya?",
++        "paragraphs": [
++          "Kedua penelitian memberi gambaran tentang keputusan guru. Pada studi pertama, perhatian utama ada pada persepsi guru dan siswa. Pada studi kedua, variasi media dan tempo turut diamati. Jika sebuah kelas terasa lebih nyaman, kontribusi waktu latihan, cara guru memberi tanggapan, dan familiaritas materi masih perlu dipisahkan."
++        ]
++      },
++      {
++        "heading": "Cara menguji ide di kelas sendiri",
++        "paragraphs": [
++          "Siapkan dua tugas lisan yang setara. Pada minggu pertama, catat apakah siswa dapat menyampaikan gagasan, memberi alasan, dan menanggapi satu pertanyaan. Setelah mencoba kegiatan baru, nilai tugas kedua dengan kriteria yang sama. Pisahkan catatan kinerja dari komentar siswa tentang rasa percaya diri."
++        ]
++      },
++      {
++        "heading": "Artikel ilmiah yang dibahas",
++        "paragraphs": [
++          "[Exploring Teachers and Students’ Perceptions of Enhancing Speaking Skills Using the STIFIn Concept (2025)](https://doi.org/10.51574/ijrer.v4i3.3192)",
++          "[From Intelligence Types To Learning Strategies: The Application of STIFIn Differentiated Arabic Language Learning (2026)](https://doi.org/10.33578/pjr.v10i6.1785)"
++        ]
++      }
++    ],
++    "takeaway": "Kumpulkan contoh ujaran dan refleksi siswa agar perubahan keterampilan dan perubahan pengalaman dapat dibaca berdampingan.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  },
++  {
++    "slug": "riset-stifin-karier-dan-komunikasi",
++    "title": "Bisakah profil menentukan siapa yang siap presentasi?",
++    "excerpt": "Pemilihan jurusan, keberanian berbicara, dan keterampilan presentasi merupakan tiga hal berbeda. Dua publikasi STIFIn membantu memperjelas pertanyaannya.",
++    "category": "Ulasan penelitian",
++    "tone": "forest",
++    "blocks": [
++      {
++        "heading": "Apa yang diukur pada mahasiswa?",
++        "paragraphs": [
++          "Penelitian pada 51 mahasiswa manajemen mencatat kecemasan berbicara di depan umum dan membandingkan rata-rata kelompok STIFIn. Rata-rata kelompok tidak cukup untuk menebak perasaan seorang mahasiswa saat ia akan presentasi. Pertanyaan tentang situasi dan pengalaman orang itu tetap diperlukan."
++        ]
++      },
++      {
++        "heading": "Apa yang dibahas dalam konseling?",
++        "paragraphs": [
++          "Artikel tentang perencanaan karier siswa ini menggabungkan kajian literatur dan data praktik konseling. Penulis membahas bagaimana siswa mengenali pilihan. Untuk menilai daya prediksi tes, kita masih memerlukan data tentang pilihan aktual, pengalaman kerja, dan hasil beberapa tahun kemudian."
++        ]
++      },
++      {
++        "heading": "Mengapa angka kelompok perlu konteks?",
++        "paragraphs": [
++          "Dalam sampel mahasiswa tersebut, rata-rata kecemasan yang dilaporkan untuk kelompok Thinking adalah 47,50 dan kelompok Instinct 51,60. Selisih rata-rata saja tidak memperlihatkan seberapa tumpang tindih skor individu. Ukuran kelompok dan variasi skor diperlukan untuk menafsirkan selisih tersebut."
++        ]
++      },
++      {
++        "heading": "Keputusan yang bisa diambil pembimbing",
++        "paragraphs": [
++          "Untuk latihan presentasi, berikan setiap mahasiswa kesempatan berbicara singkat dengan persiapan yang sama. Mintalah penilaian diri sebelum latihan, lalu catat apakah gagasan utama tersampaikan. Jika keduanya berbeda, bahas perbedaan itu dengan mahasiswa sebelum menentukan bantuan."
++        ]
++      },
++      {
++        "heading": "Artikel ilmiah yang dibahas",
++        "paragraphs": [
++          "[AN EXPLORATION ON STUDENTS’ PUBLIC SPEAKING ANXIETY: STIFIn PERSPECTIVE (2022)](https://doi.org/10.24071/llt.v25i1.4502)",
++          "[The Implementation of STIFIn Intelligence Test for Students’ Career Planning : An Introduction and Impact of STIFIn Approach (2021)](https://doi.org/10.31031/pprs.2021.04.000600)"
++        ]
++      }
++    ],
++    "takeaway": "Gunakan pengalaman presentasi dan kebutuhan latihan individu saat membagi giliran berbicara.",
++    "publishedAt": "2026-12-02",
++    "publishedLabel": "2 Desember 2026",
++    "readTime": "2 menit baca"
++  }
++];
+diff --git a/src/app/edukasi/page.tsx b/src/app/edukasi/page.tsx
+index 63828d584b59c3be4f15575ff8f8504624cc3cbd..e614518cf9c2cb45aaa33a4bb181e682cae24564 100644
+--- a/src/app/edukasi/page.tsx
++++ b/src/app/edukasi/page.tsx
+@@ -13,12 +13,14 @@ export const metadata: Metadata = {
+ export default async function EducationPage() {
+   const [featured, ...otherArticles] = await getPublishedArticles();
+ 
++  const hasProfileGuide = [featured, ...otherArticles].some((item) => item?.slug === 'sembilan-profil-stifin');
++
+   if (!featured) return <main id="main-content" className="education-main"><section className="education-empty"><span>PUSAT EDUKASI</span><h1>Artikel sedang disiapkan.</h1><p>Tim kami sedang menyiapkan materi edukasi terbaru. Silakan kembali lagi dalam beberapa waktu.</p><Link className="public-cta" href="/">Kembali ke beranda</Link></section></main>;
+ 
+   return <main id="main-content" className="education-main">
+     <section className="education-hero">
+-      <div><span>PUSAT EDUKASI</span><h1>Cari bacaan sesuai pertanyaan yang sedang Anda hadapi.</h1><p>Pilih materi tentang penggunaan hasil, komunikasi keluarga, proses belajar, atau kolaborasi. Setiap artikel diposisikan sebagai bahan refleksi, bukan diagnosis atau keputusan tunggal.</p></div>
+-      <aside><b>Prinsip kami</b><p>Informasi menjadi pembuka percakapan dan refleksi, bukan label yang membatasi seseorang.</p></aside>
++      <div><span>PUSAT EDUKASI</span><h1>Artikel dan riset STIFIn</h1><p>Pilih materi tentang penggunaan hasil, komunikasi keluarga, proses belajar, atau kolaborasi. Temukan pula sembilan profil STIFIn dan penelitian yang membahas penerapannya.</p>{hasProfileGuide && <Link className="public-cta" href="/edukasi/sembilan-profil-stifin">Jelajahi sembilan profil →</Link>}</div>
++      <aside><b>Pustaka penelitian</b><p>Telusuri publikasi STIFIn dari 2015 hingga 2026 beserta sumbernya.</p><Link href="/edukasi/riset/pustaka">Buka bibliografi →</Link></aside>
+     </section>
+ 
+     <section className="featured-article">
+diff --git a/src/app/edukasi/riset/pustaka/page.tsx b/src/app/edukasi/riset/pustaka/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b53873659e173ac9e751c70628913d85b9f8f4f
+--- /dev/null
++++ b/src/app/edukasi/riset/pustaka/page.tsx
+@@ -0,0 +1,38 @@
++import type { Metadata } from 'next';
++import Link from 'next/link';
++import papers from '../../bibliografi.json';
++import './pustaka.css';
++
++export const metadata: Metadata = {
++  title: 'Pustaka penelitian STIFIn 2015–2026 | Konsep STIFIn',
++  description: 'Telusuri publikasi STIFIn berdasarkan tahun, penulis, dan jurnal. Baca contoh studi dan batas kesimpulannya.',
++  alternates: { canonical: '/edukasi/riset/pustaka' },
++};
++
++export default function ResearchLibrary() {
++  const years = [...new Set(papers.map((paper) => paper.year))].sort((a, b) => b - a);
++  return <main className="research-library" id="main-content">
++    <Link href="/edukasi">← Pusat edukasi</Link>
++    <header><p>Pustaka penelitian · 2015–2026</p>
++      <h1>Apa yang sudah diteliti tentang STIFIn?</h1>
++      <p>{papers.length} publikasi hingga 2 Desember 2026. Sebagian menjadikan STIFIn sebagai pokok penelitian, sebagian menggunakannya sebagai alat atau menyebutnya di dalam pembahasan.</p>
++    </header>
++    <section aria-labelledby="membaca"><h2 id="membaca">Membaca temuan sesuai pertanyaannya</h2>
++      <p>Dalam studi kelas IV di Jambi, 16 siswa mengikuti tes pecahan. Wawancara membantu peneliti melihat bagaimana anak membandingkan pembilang, penyebut, dan gambar. Ukuran serta konteks kelompok membatasi generalisasi ke sekolah lain. <a href="https://doi.org/10.24127/ajpm.v13i2.6249">Baca studi pecahan (2024).</a></p>
++      <p>Studi Zulaiha dan rekan menggali persepsi guru dan siswa mengenai pelajaran berbicara. Laporan rasa percaya diri menjawab pertanyaan tentang pengalaman peserta. Untuk mengukur pengaruh metode terhadap keterampilan, diperlukan pengukuran kinerja yang dapat dibandingkan. <a href="https://doi.org/10.51574/ijrer.v4i3.3192">Baca studi pembelajaran berbicara (2025).</a></p>
++      <p>Pertanyaan tentang akurasi sidik jari memerlukan rancangan berbeda. Cari cara peneliti menetapkan pembanding independen, menguji konsistensi hasil, dan mengukur kesalahan pada peserta baru. Banyaknya artikel penerapan saja belum menjawab pertanyaan tersebut.</p>
++    </section>
++    <section aria-labelledby="daftar"><h2 id="daftar">Publikasi menurut tahun</h2>
++      <p>Pilih tahun untuk melihat judul, penulis, jurnal, dan tautan publikasi asli atau rekaman indeks.</p>
++      {years.map((year) => {
++        const entries = papers.filter((paper) => paper.year === year);
++        return <details key={year}><summary>{year} <span>{entries.length} publikasi</span></summary>
++          <ol>{entries.map((paper) => <li key={paper.url}><a href={paper.url}>{paper.title}</a>
++            <p>{[paper.authors, paper.journal].filter(Boolean).join(' · ')}</p>
++            <small>STIFIn tercantum di {paper.mention.toLowerCase()}</small></li>)}</ol>
++        </details>;
++      })}
++    </section>
++    <section><h2>Cakupan penelusuran</h2><p>Daftar dihimpun dari Crossref dan OpenAlex dengan pencarian judul serta abstrak, dilengkapi GARUDA, direktori STIFIn dan arsip penerbit. Artikel pengabdian ikut tercakup. Buku, karya akhir, dan prosiding dikeluarkan. Satu baris mewakili satu publikasi jurnal; satu penelitian dapat muncul dalam lebih dari satu publikasi. Pemeriksaan naskah lengkap dilakukan pada sebagian artikel.</p></section>
++  </main>;
++}
+diff --git a/src/app/edukasi/riset/pustaka/pustaka.css b/src/app/edukasi/riset/pustaka/pustaka.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1bf8af965141968c9ad3d0abbc3eb00481aa878
+--- /dev/null
++++ b/src/app/edukasi/riset/pustaka/pustaka.css
+@@ -0,0 +1,13 @@
++.research-library { max-width: 55rem; margin: auto; padding: 4rem clamp(1.25rem, 5vw, 3rem); color: #193c32; }
++.research-library header { margin: 2rem 0; }
++.research-library header > p:first-child { font-weight: 700; color: #18634b; }
++.research-library h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -.045em; margin: .65em 0 .4em; }
++.research-library h2 { font-size: 1.7rem; line-height: 1.25; margin: 2rem 0 1rem; }
++.research-library p { margin: .7em 0; line-height: 1.7; }
++.research-library a, .reading-body a { color: #075c46; text-decoration: underline; text-underline-offset: .18em; }
++.research-library summary { cursor: pointer; padding: 1rem .25rem; font-weight: 700; }
++.research-library details { border-bottom: 1px solid #cedad2; }
++.research-library summary span { margin-inline-start: .8rem; font-weight: 400; }
++.research-library ol { list-style: decimal; padding-left: 1.75rem; }
++.research-library li { margin: 1.4rem 0; overflow-wrap: anywhere; }
++.research-library li p { margin: .25rem 0; font-size: .92rem; }
+diff --git a/src/lib/article-seeds.test.ts b/src/lib/article-seeds.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..859ac41a64b08019d1ab60290b32e95d733447bb
+--- /dev/null
++++ b/src/lib/article-seeds.test.ts
+@@ -0,0 +1,38 @@
++import { PGlite } from '@electric-sql/pglite';
++import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
++import { expect, it, vi } from 'vitest';
++import { articles } from '@/app/edukasi/articles';
++import { blocksToBody, ensureArticleSchema, getDatabaseClient, getPublishedArticleBySlug } from './article-store';
++
++it('upgrades original copy, preserves CMS edits, and seeds research articles only once', async () => {
++  const db = new PGlite();
++  const server = new PGLiteSocketServer({ db, host: '127.0.0.1', port: 0 });
++  await server.start();
++  vi.stubEnv('DATABASE_URL', 'postgres://postgres:postgres@' + server.getServerConn() + '/postgres');
++  const cache = globalThis as typeof globalThis & {
++    konsepStifinSchema?: Promise<void>;
++    konsepStifinSql?: ReturnType<typeof getDatabaseClient>;
++  };
++  const sql = getDatabaseClient();
++  try {
++    await ensureArticleSchema();
++    const original = articles.find((item) => item.slug === 'alur-tes-stifin-offline')!;
++    await sql`UPDATE education_articles SET body = ${blocksToBody(original.blocks)} WHERE slug = ${original.slug}`;
++    const edited = 'mendengar-sebelum-menilai-dalam-keluarga';
++    await sql`UPDATE education_articles SET body = 'Catatan editor lokal' WHERE slug = ${edited}`;
++    delete cache.konsepStifinSchema;
++    await ensureArticleSchema();
++    expect((await getPublishedArticleBySlug(original.slug))?.body).toContain('## Catatan penelitian');
++    expect((await getPublishedArticleBySlug(edited))?.body).toContain('Catatan editor lokal');
++    expect((await getPublishedArticleBySlug('thinking-introvert-ti'))?.body).toContain('10.24127/ajpm.v13i2.6249');
++    const [{ count }] = await sql`SELECT count(*) AS count FROM education_articles`;
++    expect(Number(count)).toBe(articles.length);
++  } finally {
++    await sql.end({ timeout: 2 });
++    delete cache.konsepStifinSchema;
++    delete cache.konsepStifinSql;
++    vi.unstubAllEnvs();
++    await server.stop();
++    await db.close();
++  }
++}, 30000);
+diff --git a/src/lib/article-store.ts b/src/lib/article-store.ts
+index 830ffa6a885337d9635f79b4a10b9e7f94ae949f..642d5ffaacdb2edcda5e20b2bef0de8df43941df 100644
+--- a/src/lib/article-store.ts
++++ b/src/lib/article-store.ts
+@@ -1,4 +1,5 @@
+ import postgres from 'postgres';
++import { catatanPenelitian } from '@/app/edukasi/catatan-penelitian';
+ import { articles, type ArticleBlock, type ArticleTone } from '@/app/edukasi/articles';
+ import { isInternalServiceUrl } from '@/app/site-config';
+ import type { KnowledgeReference } from '@/lib/knowledge-store';
+@@ -200,7 +201,7 @@ function fallbackArticles(): StoredArticle[] {
+     readTime: article.readTime,
+     tone: article.tone,
+     featured: Boolean(article.featured),
+-    body: blocksToBody(article.blocks),
++    body: blocksToBody(article.blocks.concat(catatanPenelitian[article.slug] ?? [])),
+     takeaway: article.takeaway,
+     status: 'published',
+     contentType: 'education',
+@@ -271,6 +272,16 @@ export async function ensureArticleSchema() {
+             (${article.slug}, ${article.category}, ${article.title}, ${article.excerpt}, ${article.publishedAt}, ${article.readTime}, ${article.tone}, ${article.featured}, ${article.body}, ${article.takeaway}, 'published')
+           ON CONFLICT (slug) DO NOTHING
+         `;
++        // Upgrade only an untouched published seed. Preserve concurrent CMS edits.
++        const supplement = catatanPenelitian[article.slug];
++        if (supplement) {
++          const original = articles.find((item) => item.slug === article.slug)!;
++          await sql`
++            UPDATE education_articles SET body = ${article.body}, updated_at = NOW()
++            WHERE slug = ${article.slug} AND status = 'published'
++              AND body = ${blocksToBody(original.blocks)}
++          `;
++        }
+       }
+     })().catch((error) => {
+       globalForDatabase.konsepStifinSchema = undefined;
+diff --git a/src/lib/seo-sitemaps.ts b/src/lib/seo-sitemaps.ts
+index 797f8c33bc32dbeb153297c53d099c2a0c11c408..4bf3c7307762cbdea908d03e516039a51633b396 100644
+--- a/src/lib/seo-sitemaps.ts
++++ b/src/lib/seo-sitemaps.ts
+@@ -23,6 +23,7 @@ export function staticSitemap(): MetadataRoute.Sitemap {
+     { url: `${siteUrl}/jadi-promotor`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.85 },
+     { url: `${siteUrl}/promotor`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'daily', priority: 0.82 },
+     { url: `${siteUrl}/affiliate`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.82 },
++    { url: `${siteUrl}/edukasi/riset/pustaka`, changeFrequency: 'monthly', priority: 0.7 },
+     { url: `${siteUrl}/edukasi`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.8 },
+     { url: `${siteUrl}/wilayah`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'weekly', priority: 0.68 },
+     { url: `${siteUrl}/tentang`, lastModified: STATIC_UPDATED_AT, changeFrequency: 'monthly', priority: 0.55 },
