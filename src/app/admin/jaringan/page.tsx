@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { getNetworkOverview } from '@/lib/network-store';
-import { currentBranchReportMonth, getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
+import { branchReportMonthRange, currentBranchReportMonth, getTestReportRange, isBranchReportMonth, validReportRange } from '@/lib/stifin-branch-report';
 import { confirmationDraft } from './confirmation-draft';
 import { listConfirmationDevices } from './confirmation-devices';
 import ConfirmationSend from './confirmation-send';
@@ -11,13 +11,16 @@ import { readBranchAdminData } from './branch-admin-data';
 import './network.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
-export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
+export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[]; mulai?: string; akhir?: string }> }) {
   if (!await getAdminPrincipal()) redirect('/admin/login');
   const { promoterPhones } = readBranchAdminData(process.env.STIFIN_BRANCH_ADMIN_DATA);
-  const selectedMonth = (await searchParams).bulan;
-  const month = isBranchReportMonth(selectedMonth) ? selectedMonth : currentBranchReportMonth();
+  const { bulan, mulai, akhir } = await searchParams;
+  const defaults = branchReportMonthRange(isBranchReportMonth(bulan) ? bulan : currentBranchReportMonth());
+  const start = typeof mulai === 'string' ? mulai : defaults.start;
+  const end = typeof akhir === 'string' ? akhir : defaults.end;
+  const valid = validReportRange(start, end);
   const [networkResponse, report, senders] = await Promise.allSettled([
-    getNetworkOverview(), getBranchTestReport(month), listConfirmationDevices(),
+    getNetworkOverview(), valid ? getTestReportRange(start, end) : Promise.resolve([]), listConfirmationDevices(),
   ]);
   const devices = senders.status === 'fulfilled' ? senders.value : [];
   const network = networkResponse.status === 'fulfilled' ? networkResponse.value : null;
@@ -32,9 +35,11 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
     <section className="network-card" id="hasil-tes">
       <h2>Hasil tes STIFIn</h2>
       <form action="/admin/jaringan#hasil-tes">
-        <label>Bulan tes <input type="month" name="bulan" defaultValue={month} required /></label>{' '}
+        <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
+        <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
         <button type="submit">Tampilkan</button>
       </form>
+      {!valid && <p role="alert">Pilih tanggal mulai dan akhir yang valid. Tanggal mulai harus pada atau sebelum tanggal akhir.</p>}
       {senders.status === 'rejected' && <p role="alert">Konfigurasi nomor pengirim StarSender belum dapat dimuat.</p>}
       {report.status === 'rejected' && <p role="alert">Laporan STIFIn belum dapat dimuat. Coba lagi.</p>}
       {testResults.length ? <div className="network-table-wrap">
@@ -45,14 +50,14 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
             return <tr key={certificateId}>
               <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
               <td>{draft ? <>
-                {devices.length > 0 && <ConfirmationSend month={month} certificateId={certificateId} devices={devices} />}
+                {devices.length > 0 && <ConfirmationSend start={start} end={end} certificateId={certificateId} devices={devices} />}
                 <a href={`https://wa.me/${draft.number}?text=${encodeURIComponent(draft.message)}`} target="_blank" rel="noreferrer">Konfirmasi via WA</a>
               </> : '—'}</td>
               <td><a href={`/certificate/${certificateId}`} target="_blank" rel="noreferrer">Lihat sertifikat</a></td>
             </tr>;
           })}</tbody>
         </table>
-      </div> : report.status === 'fulfilled' && <p>Belum ada hasil tes pada bulan ini.</p>}
+      </div> : valid && report.status === 'fulfilled' && <p>Belum ada hasil tes pada rentang ini.</p>}
     </section>
   </main>;
 }

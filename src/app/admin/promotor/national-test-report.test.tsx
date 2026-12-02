@@ -1,0 +1,25 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { getTestReportRange } from '@/lib/stifin-branch-report';
+import NationalTestReport from './national-test-report';
+
+vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+  getTestReportRange: vi.fn(),
+}));
+
+it('calls only the selected branch, then filters its results by certificate promoter code', async () => {
+  const first = {
+    certificateId: 'BKS-HRA-40-2612-0001', name: 'Peserta Satu', phone: '', email: '',
+    birthDate: '', testedOn: '2026-12-01', result: 'Te',
+  };
+  vi.mocked(getTestReportRange).mockResolvedValue([
+    first, { ...first, name: 'Peserta Dua', certificateId: 'KHU-ABU-01-2612-0002' },
+  ]);
+  const html = renderToStaticMarkup(await NationalTestReport({
+    branch: 'BDG-CAB-01', promoter: 'BKS-HRA-40', start: '2026-11-25', end: '2026-12-02',
+  }));
+  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
+  expect(html).toContain('Peserta Satu');
+  expect(html).not.toContain('Peserta Dua');
+});

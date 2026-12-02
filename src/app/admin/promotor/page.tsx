@@ -10,6 +10,8 @@ import {
   type PromoterQuery,
 } from '@/lib/promoter-store';
 import { getWilayah, type Wilayah } from '@/lib/wilayah';
+import '../jaringan/network.css';
+import NationalTestReport from './national-test-report';
 import PromoterManager from './promoter-manager';
 
 type AdminSearchParams = Record<string, string | string[] | undefined>;
@@ -64,7 +66,8 @@ export default async function PromoterMappingPage({
   searchParams: Promise<AdminSearchParams>;
 }) {
   if (!await isAdminAuthenticated()) redirect('/admin/login');
-  const query = adminQuery(await searchParams);
+  const params = await searchParams;
+  const query = adminQuery(params);
   const [pageResult, statusResult, provinceResult] = await Promise.allSettled([
     queryPromoters(query),
     getPromoterCatalogStatus(),
@@ -98,6 +101,8 @@ export default async function PromoterMappingPage({
       {!databaseConfigured() ? <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar mapping dan override cakupan dapat disimpan.</p></section> : null}
       {!status.source.configured ? <section className="admin-setup-warning"><b>Sumber promotor belum dikonfigurasi</b><p>{status.source.message}</p></section> : null}
       {sourceError ? <section className="admin-setup-warning"><b>API promotor gagal dibaca</b><p>{sourceError}</p></section> : null}
+      <NationalTestReport branch={firstValue(params.laporanCabang, 40)}
+        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} />
       <PromoterManager
         initialPage={page}
         status={status}

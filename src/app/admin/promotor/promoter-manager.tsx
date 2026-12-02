@@ -220,6 +220,9 @@ export default function PromoterManager({
       <div className="promoter-mapping-list">
         {items.map((promoter) => <article key={promoter.code}>
           <div><b>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
+          {promoter.branchCode && <a href={`/admin/promotor?${new URLSearchParams({
+            laporanCabang: promoter.branchCode, laporanPromotor: promoter.code,
+          })}#hasil-tes-nasional`}>Lihat hasil tes</a>}
           <label>Kode wilayah untuk {promoter.code}<input aria-label={`Kode wilayah ${promoter.code}`} value={regionDrafts[promoter.code] || ''} onChange={(event) => setRegionDrafts((current) => ({ ...current, [promoter.code]: event.target.value }))} placeholder="32.04, 32.73" /></label>
           <button type="button" onClick={() => void saveMapping(promoter.code, promoter.name)} disabled={saving === promoter.code}>{saving === promoter.code ? 'Menyimpan…' : 'Simpan mapping'}</button>
         </article>)}

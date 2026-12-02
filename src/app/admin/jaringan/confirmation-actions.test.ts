@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { getAdminPrincipal } from '@/lib/admin-auth';
-import { getBranchTestReport } from '@/lib/stifin-branch-report';
+import { getTestReportRange } from '@/lib/stifin-branch-report';
 import { sendStarSenderDeviceText } from '@/lib/starsender-client';
 import { sendConfirmation } from './confirmation-actions';
 
@@ -13,7 +13,7 @@ vi.mock('@/lib/article-store', () => ({ getDatabaseClient: () => session }));
 vi.mock('./confirmation-devices', () => ({ resolveConfirmationDevice: async (id: string) => id === 'selected' ? device : null }));
 vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
-  getBranchTestReport: vi.fn(),
+  getTestReportRange: vi.fn(),
 }));
 vi.mock('@/lib/starsender-client', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/starsender-client')>(),
@@ -22,7 +22,8 @@ vi.mock('@/lib/starsender-client', async importOriginal => ({
 
 function submit() {
   const form = new FormData();
-  form.set('month', '2026-11');
+  form.set('start', '2026-11-25');
+  form.set('end', '2026-12-02');
   form.set('certificate', 'BKS-HRA-40-2611-9999');
   form.set('device', 'selected');
   form.set('phone', '081299999999');
@@ -31,7 +32,7 @@ function submit() {
 
 beforeEach(() => {
   vi.mocked(getAdminPrincipal).mockResolvedValue({ userId: 'admin', email: 'admin@example.test', roles: ['admin'] });
-  vi.mocked(getBranchTestReport).mockResolvedValue([{
+  vi.mocked(getTestReportRange).mockResolvedValue([{
     certificateId: 'BKS-HRA-40-2611-9999', name: 'Klien Uji', phone: '081234000001',
     email: '', birthDate: '2000-01-03', testedOn: '2026-11-06', result: 'Te',
   }]);
@@ -53,6 +54,6 @@ it('blocks a client who requested to stop receiving messages', async () => {
 it('blocks unauthenticated requests before loading client data', async () => {
   vi.mocked(getAdminPrincipal).mockResolvedValue(null);
   expect(await submit()).toMatchObject({ status: 'error' });
-  expect(getBranchTestReport).not.toHaveBeenCalled();
+  expect(getTestReportRange).not.toHaveBeenCalled();
   expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
 });

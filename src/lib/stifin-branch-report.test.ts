@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { currentBranchReportMonth, getBranchTestReport } from './stifin-branch-report';
+import { currentBranchReportMonth, getBranchTestReport, getTestReportRange } from './stifin-branch-report';
 
 it('requests the documented branch report and preserves leading zeroes in client phones', async () => {
   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
@@ -26,4 +26,13 @@ it('uses the Jakarta calendar and rejects a promoter list', async () => {
     Pesan: 'Success', data: [{ KodeID: 'BKS-HRA-40', Nama: 'Promotor Uji' }],
   }));
   await expect(getBranchTestReport('2026-11', fetcher)).rejects.toThrow('Data peserta');
+});
+
+it('requests one cross-month period for the selected branch and rejects invalid dates before fetching', async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ Pesan: 'Success', data: [] }));
+  await expect(getTestReportRange('2026-11-25', '2026-12-02', 'BDG-CAB-01', fetcher)).resolves.toEqual([]);
+  expect(String(fetcher.mock.calls[0][0])).toContain('/print/repHasCab/1/2026-11-25/2026-12-2/BDG-CAB-01');
+  await expect(getTestReportRange('2026-11-31', '2026-12-02', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
+  await expect(getTestReportRange('2026-12-02', '2026-11-25', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });

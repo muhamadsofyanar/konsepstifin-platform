@@ -7,14 +7,14 @@ vi.mock('./invite-button',()=>({default:({userId}:{userId:string})=><button data
 import {getAdminPrincipal} from '@/lib/admin-auth';
 import {getNetworkOverview} from '@/lib/network-store';
 import Page from './page';
-import { getBranchTestReport } from '@/lib/stifin-branch-report';
+import { getTestReportRange } from '@/lib/stifin-branch-report';
 vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
- getBranchTestReport: vi.fn(async () => []),
+ getTestReportRange: vi.fn(async () => []),
 }));
 const loadPage = () => Page({ searchParams: Promise.resolve({ bulan: '2026-11' }) });
 it('redirects unauthenticated visitors before loading private branch emails',async()=>{
- vi.mocked(getAdminPrincipal).mockResolvedValue(null);await expect(loadPage()).rejects.toThrow('redirect:/admin/login');expect(getNetworkOverview).not.toHaveBeenCalled();expect(getBranchTestReport).not.toHaveBeenCalled();
+ vi.mocked(getAdminPrincipal).mockResolvedValue(null);await expect(loadPage()).rejects.toThrow('redirect:/admin/login');expect(getNetworkOverview).not.toHaveBeenCalled();expect(getTestReportRange).not.toHaveBeenCalled();
 });
 it('shows a setup instruction when branch data is not seeded',async()=>{
  vi.mocked(getAdminPrincipal).mockResolvedValue({userId:'owner',email:'owner@example.test',roles:['admin']});vi.mocked(getNetworkOverview).mockRejectedValue(new Error('unseeded'));
@@ -38,12 +38,12 @@ it('shows report results and branch contacts only after admin authentication', a
    branch: { code: 'BRANCH', name: 'Cabang Uji', regencyCode: '33.26', regencyName: 'Kabupaten Uji', managerCode: 'HEAD' },
    members: [{ userId: 'member-1', promoterCode: 'CODE-1', name: 'Anggota Uji', email: 'member@example.test', area: '', active: true, isManager: false }],
   });
-  vi.mocked(getBranchTestReport).mockResolvedValueOnce([{
+  vi.mocked(getTestReportRange).mockResolvedValueOnce([{
    certificateId: 'BKS-HRA-40-2611-9999', name: 'Peserta Uji', result: 'Te',
    phone: '081234000001', email: 'peserta@example.test', birthDate: '2000-01-03', testedOn: '2026-11-06',
   }]);
   const html = renderToStaticMarkup(await loadPage());
-  expect(getBranchTestReport).toHaveBeenCalledWith('2026-11');
+  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-01', '2026-11-30');
   for (const value of ['081234000001', 'peserta@example.test', '2000-01-03', '2026-11-06']) expect(html).toContain(value);
   expect(html).toContain('member@example.test</span><span>6281234567890');
   expect(html).toContain('>Te</td>');

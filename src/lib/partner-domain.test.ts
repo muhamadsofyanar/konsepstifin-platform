@@ -14,6 +14,16 @@ describe('alamat pribadi mitra',()=>{
     const alias='a'.repeat(64);
     expect(partnerShareUrl(origin,alias)).toBe(origin+'/r/'+alias);
   });
+  it('tracks subdomain visits when only the account-domain setting is configured', async () => {
+    vi.stubEnv('PARTNER_SUBDOMAIN_BASE', '');
+    vi.stubEnv('PLATFORM_PARTNER_DOMAIN', base);
+    vi.stubEnv('PLATFORM_ORIGIN', origin);
+    expect(partnerShareUrl(origin, 'wahdini')).toBe('https://wahdini.' + base + '/');
+    const response = await proxy(new NextRequest('https://wahdini.' + base + '/', {
+      headers: { host: 'wahdini.' + base },
+    }));
+    expect(response.headers.get('location')).toBe(origin + '/r/wahdini');
+  });
   it('mempertahankan rute domain utama dan layanan',()=>{
     vi.stubEnv('PARTNER_SUBDOMAIN_BASE',base);
     for(const host of [base,'www.'+base,'api.'+base,'app.'+base]) {
@@ -30,6 +40,11 @@ describe('alamat pribadi mitra',()=>{
     const result=await proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
     expect(result.status).toBe(302);
     expect(result.headers.get('location')).toBe(origin+'/r/rina?to=/jadi-promotor&utm_medium=whatsapp');
-    expect((await proxy(request('akun'))).status).toBe(404);
+    expect((await proxy(request('akun/mitra?tab=activity'))).headers.get('x-middleware-next')).toBe('1');
+    const product = await proxy(request('produk/layanan/idDanAlat?utm_source=whatsapp'));
+    const location = new URL(product.headers.get('location')!);
+    expect(location.pathname).toBe('/r/rina');
+    expect(location.searchParams.get('to')).toBe('/produk/layanan/idDanAlat?utm_source=whatsapp');
+    expect(location.searchParams.get('utm_source')).toBe('whatsapp');
   });
 });

@@ -4,11 +4,11 @@ import { resolveAccountOrigin } from '@/lib/account-origin';
 
 export async function proxy(request: NextRequest) {
   const origin = process.env.PLATFORM_ORIGIN;
-  if (origin && process.env.PARTNER_SUBDOMAIN_BASE) {
+  if (origin && (request.method === 'GET' || request.method === 'HEAD')) {
     const host = (request.headers.get('host') || '').toLowerCase().split(':')[0];
     const target = partnerRedirect(host, request.nextUrl.pathname, request.nextUrl.search, origin);
     if (target !== undefined) {
-      if (!target || !['GET','HEAD'].includes(request.method)) return new NextResponse(null,{status:404});
+      if (!target) return new NextResponse(null,{status:404});
       return NextResponse.redirect(target,{status:302,headers:{'Cache-Control':'no-store'}});
     }
   }

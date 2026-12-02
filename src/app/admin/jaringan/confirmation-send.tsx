@@ -4,12 +4,13 @@ import { useActionState } from 'react';
 import type { ConfirmationDevice } from './confirmation-devices';
 import { sendConfirmation } from './confirmation-actions';
 
-export default function ConfirmationSend({ month, certificateId, devices }: {
-  month: string; certificateId: string; devices: ConfirmationDevice[];
+export default function ConfirmationSend({ start, end, certificateId, devices }: {
+  start: string; end: string; certificateId: string; devices: ConfirmationDevice[];
 }) {
   const [state, action, pending] = useActionState(sendConfirmation, { status: 'idle' as const, message: '' });
   return <form action={action}>
-    <input type="hidden" name="month" value={month} />
+    <input type="hidden" name="start" value={start} />
+    <input type="hidden" name="end" value={end} />
     <input type="hidden" name="certificate" value={certificateId} />
     <label>Nomor pengirim <select name="device" required defaultValue={devices.length === 1 ? devices[0].id : ''}>
       {devices.length > 1 && <option value="" disabled>Pilih nomor</option>}
