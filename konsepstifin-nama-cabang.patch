@@ -1,0 +1,30 @@
+diff --git a/src/app/admin/promotor/cabang/[branch]/page.tsx b/src/app/admin/promotor/cabang/[branch]/page.tsx
+index 92e3b13..1759050 100644
+--- a/src/app/admin/promotor/cabang/[branch]/page.tsx
++++ b/src/app/admin/promotor/cabang/[branch]/page.tsx
+@@ -1,6 +1,7 @@
+ import Link from 'next/link';
+ import { notFound, redirect } from 'next/navigation';
+ import { isAdminAuthenticated } from '@/lib/admin-auth';
++import { NETWORK_BRANCH } from '@/lib/network-domain';
+ import { normalizeBranchCode } from '@/lib/promoter-domain';
+ import { loadPromoterSnapshot } from '@/lib/promoter-source';
+ import ProfileTestReport, { type ProfileSearch } from '../../profile-test-report';
+@@ -22,6 +23,7 @@ export default async function BranchProfile({ params, searchParams }: {
+     .sort((a, b) => a.name.localeCompare(b.name, 'id') || a.code.localeCompare(b.code));
+   if (!catalogUnavailable && !members.length) notFound();
+ 
++  const branchName = branch === NETWORK_BRANCH.code ? 'Cabang Khusus Kab Pekalongan' : null;
+   const filters = await searchParams;
+   const path = `/admin/promotor/cabang/${encodeURIComponent(branch)}`;
+   const memberPageCount = Math.max(1, Math.ceil(members.length / 30));
+@@ -31,7 +33,8 @@ export default async function BranchProfile({ params, searchParams }: {
+ 
+   return <main className="branch-network">
+     <header className="network-header"><Link href="/admin/promotor">← Direktori Nasional</Link></header>
+-    <section className="network-card"><h1>Profil cabang {branch}</h1>
++    <section className="network-card"><h1>{branchName ?? `Profil cabang ${branch}`}</h1>
++      {branchName && <p>Kode cabang: {branch}</p>}
+       {!catalogUnavailable && <p>{members.length} promotor · {members.filter(row => row.active).length} aktif</p>}
+       {catalogUnavailable && <p role="alert">Katalog promotor sementara tidak tersedia.</p>}
+     </section>
