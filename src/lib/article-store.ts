@@ -1,3 +1,5 @@
+import bibliography from '@/app/edukasi/bibliografi.json';
+import { readBasis, type ArticleBasis } from './article-basis';
 import postgres from 'postgres';
 import { catatanPenelitian } from '@/app/edukasi/catatan-penelitian';
 import { articles, type ArticleBlock, type ArticleTone } from '@/app/edukasi/articles';
@@ -28,6 +30,7 @@ export type StoredArticle = {
   productUrl: string;
   ctaLabel: string;
   scheduledAt: string;
+  basis?: ArticleBasis;
   sourceReferences: KnowledgeReference[];
   primaryKeyword: string;
   secondaryKeywords: string[];
@@ -264,6 +267,7 @@ export async function ensureArticleSchema() {
       await sql`CREATE INDEX IF NOT EXISTS education_articles_schedule_idx ON education_articles(status, scheduled_at)`;
       await sql`CREATE INDEX IF NOT EXISTS education_articles_primary_keyword_idx ON education_articles(primary_keyword)`;
       await sql`CREATE INDEX IF NOT EXISTS education_articles_topic_cluster_idx ON education_articles(topic_cluster)`;
+      await sql`ALTER TABLE education_articles ADD COLUMN IF NOT EXISTS editorial_basis JSONB`;
       for (const article of fallbackArticles()) {
         await sql`
           INSERT INTO education_articles
@@ -315,6 +319,7 @@ function rowToArticle(row: Record<string, unknown>): StoredArticle {
     productUrl: String(row.product_url ?? ''),
     ctaLabel: String(row.cta_label ?? 'Pilih layanan'),
     scheduledAt: row.scheduled_at ? new Date(String(row.scheduled_at)).toISOString() : '',
+    basis: row.editorial_basis ? readBasis(row.editorial_basis) : undefined,
     sourceReferences: Array.isArray(row.source_references)
       ? row.source_references.filter((item): item is KnowledgeReference => Boolean(
         item && typeof item === 'object' && Number((item as KnowledgeReference).sourceId) > 0,
@@ -391,12 +396,12 @@ export async function createArticle(input: ArticleInput): Promise<StoredArticle>
       (slug, category, title, excerpt, published_at, read_time, tone, featured, body, takeaway, status,
        content_type, product_name, product_url, cta_label, scheduled_at, source_references,
        primary_keyword, secondary_keywords, search_intent, topic_cluster, content_role, experience_evidence,
-       reviewer_name, reviewer_role, reviewed_at, related_slugs)
+       reviewer_name, reviewer_role, reviewed_at, related_slugs, editorial_basis)
     VALUES
       (${input.slug}, ${input.category}, ${input.title}, ${input.excerpt}, ${input.publishedAt}, ${input.readTime}, ${input.tone}, ${input.featured}, ${input.body}, ${input.takeaway}, ${input.status},
        ${input.contentType}, ${input.productName}, ${input.productUrl}, ${input.ctaLabel}, ${input.scheduledAt || null}, ${sql.json(input.sourceReferences)},
        ${input.primaryKeyword}, ${sql.json(input.secondaryKeywords)}, ${input.searchIntent}, ${input.topicCluster}, ${input.contentRole}, ${input.experienceEvidence},
-       ${input.reviewerName}, ${input.reviewerRole}, ${input.reviewedAt || null}, ${sql.json(input.relatedSlugs)})
+       ${input.reviewerName}, ${input.reviewerRole}, ${input.reviewedAt || null}, ${sql.json(input.relatedSlugs)}, ${input.basis ? sql.json(input.basis) : null})
     RETURNING *
   `;
   return rowToArticle(rows[0]);
@@ -433,6 +438,7 @@ export async function updateArticle(id: number, input: ArticleInput): Promise<St
       reviewer_name = ${input.reviewerName},
       reviewer_role = ${input.reviewerRole},
       reviewed_at = ${input.reviewedAt || null},
+      editorial_basis = COALESCE(${input.basis ? sql.json(input.basis) : null}, editorial_basis),
       related_slugs = ${sql.json(input.relatedSlugs)},
       updated_at = NOW()
     WHERE id = ${id}
@@ -459,6 +465,10 @@ export function validateArticleInput(value: unknown): ArticleInput {
     if (result.length < min || result.length > max) throw new Error(`${key} harus berisi ${min}–${max} karakter.`);
     return result;
   };
+  const basis = data.basis === undefined ? undefined : readBasis(data.basis);
+  if (basis?.publicUrl && !bibliography.some(entry => entry.url === basis.publicUrl)) {
+    throw new Error('Pilih publikasi dari bibliografi yang tersedia.');
+  }
   const slug = text('slug', 3, 120).toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.');
   const publishedAt = text('publishedAt', 10, 10);
@@ -524,6 +534,7 @@ export function validateArticleInput(value: unknown): ArticleInput {
     reviewerName: sanitizeText(data.reviewerName).trim().slice(0, 160),
     reviewerRole: sanitizeText(data.reviewerRole).trim().slice(0, 160),
     reviewedAt: reviewedAtValue,
+    basis,
     relatedSlugs: textArray(data.relatedSlugs, 12, 120)
       .filter((relatedSlug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(relatedSlug) && relatedSlug !== slug),
     sourceReferences: Array.isArray(data.sourceReferences)

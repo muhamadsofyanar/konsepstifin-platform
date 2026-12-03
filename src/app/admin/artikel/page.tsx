@@ -17,7 +17,7 @@ export default async function AdminArticlePage({
   const query = await searchParams;
   const initialArticleId = Number(query.edit);
   const databaseReady = databaseConfigured();
-  const ai = getAiConfiguration();
+  const ai = await getAiConfiguration();
   let initialArticles: StoredArticle[] = [];
   let initialKnowledgeSources: KnowledgeSource[] = [];
   let initialError = '';

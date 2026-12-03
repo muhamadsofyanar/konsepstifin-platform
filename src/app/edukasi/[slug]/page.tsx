@@ -1,4 +1,6 @@
 import './reading.css';
+import bibliography from '../bibliografi.json';
+import { basisIssues } from '@/lib/article-basis';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -50,6 +52,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     .filter((item): item is StoredArticle => Boolean(item && item.slug !== article.slug));
   const related = [...selectedRelated, ...allPublished.filter((item) => item.slug !== article.slug
     && !selectedRelated.some((selected) => selected.slug === item.slug))].slice(0, 3);
+  const basis = article.basis;
+  const citation = basis && !basisIssues(article).length ? bibliography.find(entry => entry.url === basis.publicUrl) : undefined;
   const publicSources = article.sourceReferences.filter((source) => source.accessLevel === 'reference');
   const blocks = bodyToBlocks(article.body);
   const articleUrl = `https://konsepstifin.com/edukasi/${article.slug}`;
@@ -70,7 +74,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         image: `${articleUrl}/opengraph-image`,
         author: { '@id': 'https://konsepstifin.com/#organization' },
         publisher: { '@id': 'https://konsepstifin.com/#organization' },
-        ...(article.reviewerName ? { reviewedBy: {
+        ...(article.reviewerName && article.reviewedAt ? { reviewedBy: {
           '@type': 'Person',
           name: article.reviewerName,
           jobTitle: article.reviewerRole || undefined,
@@ -104,10 +108,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <h2>{block.heading}</h2>
           {block.paragraphs.map((paragraph, n) => <ArticleParagraph key={n} text={paragraph} />)}
           {block.bullets && <ul>{block.bullets.map((bullet, n) => <li key={n}>{bullet}</li>)}</ul>}
+          {basis && citation && [...block.paragraphs, ...(block.bullets ?? [])].some(text => text.includes(basis.claim)) && <p><small>Rujukan untuk “{basis.claim}” · <a href={citation.url}>{citation.title}</a> · {basis.location}</small></p>}
         </section>)}
         {article.experienceEvidence && <aside className="article-experience-evidence"><span>BUKTI & KONTEKS PENGALAMAN</span><p>{article.experienceEvidence}</p></aside>}
         <aside className="article-takeaway"><span>INTI ARTIKEL</span><p>{article.takeaway}</p></aside>
-        {(article.reviewerName || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Sumber dan informasi peninjauan</h2></header>{article.reviewerName && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
+        {((article.reviewerName && article.reviewedAt) || article.sourceReferences.length > 0) && <section className="article-trust-panel"><header><span>PEMERIKSAAN KONTEN</span><h2>Sumber dan informasi peninjauan</h2></header>{article.reviewerName && article.reviewedAt && <div className="article-reviewer"><b>{article.reviewerName}</b><span>{article.reviewerRole || 'Reviewer konten'}{article.reviewedAt ? ` · Ditinjau ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${article.reviewedAt}T00:00:00Z`))}` : ''}</span></div>}{publicSources.length > 0 ? <ul>{publicSources.map((source) => <li key={`${source.sourceId}-${source.pageNumber}`}><b>{source.title}</b><span>Halaman {source.pageNumber} · {source.category}</span></li>)}</ul> : article.sourceReferences.length > 0 && <p>Materi artikel diperiksa menggunakan Pustaka STIFIn internal. Dokumen terbatas tidak dipublikasikan melalui website.</p>}</section>}
         {article.contentType !== 'education' && article.productName && article.productUrl && <ArticleProductCta slug={article.slug} contentType={article.contentType} productName={article.productName} productUrl={article.productUrl} ctaLabel={article.ctaLabel} />}
         <div className="article-disclaimer"><b>Catatan edukasi</b><p>Artikel ini bersifat umum dan tidak dimaksudkan sebagai diagnosis atau pengganti layanan medis, psikologis, pendidikan, maupun profesional lainnya.</p></div>
         <Link href="/tes-stifin#layanan">Bandingkan layanan tes →</Link>

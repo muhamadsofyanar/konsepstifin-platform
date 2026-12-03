@@ -54,17 +54,20 @@ function encryptionKey() {
   if (!seed) throw new Error('DATABASE_URL wajib tersedia untuk menyimpan secret integrasi secara terenkripsi.');
   return scryptSync(seed, 'konsepstifin-platform-integrations-v1', 32);
 }
-function encrypt(value: IntegrationConfig) {
+function encrypt(value: object) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
   return { iv: iv.toString('base64'), ciphertext: ciphertext.toString('base64'), tag: cipher.getAuthTag().toString('base64') };
 }
-function decrypt(row: Record<string, unknown>): IntegrationConfig {
+function decryptJson(row: Record<string, unknown>): unknown {
   const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), Buffer.from(String(row.iv), 'base64'));
   decipher.setAuthTag(Buffer.from(String(row.auth_tag), 'base64'));
   const raw = Buffer.concat([decipher.update(Buffer.from(String(row.ciphertext), 'base64')), decipher.final()]).toString('utf8');
-  const value = JSON.parse(raw) as Partial<IntegrationConfig>;
+  return JSON.parse(raw);
+}
+function decrypt(row: Record<string, unknown>): IntegrationConfig {
+  const value = decryptJson(row) as Partial<IntegrationConfig>;
   const fallback = envConfig();
   const moota = { ...fallback.moota, ...(value.moota || {}) };
   // Current Moota API V2 create operation; preserve a saved custom path when provided.
@@ -200,4 +203,56 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
       VALUES (${actor}::uuid,'integration.settings.updated','external-integrations',${JSON.stringify({mootaApiTokenConfigured:Boolean(moota.apiToken),mootaWebhookConfigured:Boolean(moota.webhookSecret),starsenderConfigured:Boolean(starsender.apiKey),starsenderWebhookConfigured:Boolean(starsender.webhookSecret),starsenderBusinessNumberConfigured:Boolean(starsender.businessNumber),mailketingConfigured:Boolean(mailketing.apiToken),mailketingSenderConfigured:Boolean(mailketing.fromEmail),openaiConfigured:Boolean(openai.apiKey),openaiModel:openai.model,clearedSecrets:clear})}::jsonb)`;
   });
   return getPublicIntegrationSettings();
+}
+
+type ArticleProvider = 'gemini' | 'openai';
+type ArticleAiConfig = { provider: ArticleProvider; gemini: OpenAIConfig; openai: OpenAIConfig };
+
+function articleDefaults(): ArticleAiConfig {
+  const requested = process.env.AI_PROVIDER?.trim().toLowerCase();
+  const provider = requested === 'openai' || (requested !== 'gemini' && !process.env.GEMINI_API_KEY && process.env.OPENAI_API_KEY) ? 'openai' : 'gemini';
+  return {
+    provider,
+    gemini: { apiKey: process.env.GEMINI_API_KEY?.trim() || '', model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite' },
+    openai: { apiKey: process.env.OPENAI_API_KEY?.trim() || '', model: process.env.OPENAI_MODEL?.trim() || process.env.AI_MODEL?.trim() || 'gpt-5.6-luna' },
+  };
+}
+
+export async function getArticleAiConfig(): Promise<ArticleAiConfig> {
+  if (databaseConfigured()) {
+    try {
+      const [row] = await getDatabaseClient()`SELECT iv,ciphertext,auth_tag FROM platform_article_ai WHERE id=1`;
+      if (row) return decryptJson(row) as ArticleAiConfig;
+    } catch (error) {
+      if ((error as { code?: string }).code !== '42P01') throw error;
+    }
+  }
+  return articleDefaults();
+}
+
+export function articleAiStatus(config: ArticleAiConfig) {
+  const status = (item: OpenAIConfig) => ({ model: item.model, configured: Boolean(item.apiKey) });
+  return { provider: config.provider, gemini: status(config.gemini), openai: status(config.openai) };
+}
+
+export async function saveArticleAi(actor: string, input: Record<string, unknown>) {
+  const { provider, model, apiKey } = input;
+  if (provider !== 'gemini' && provider !== 'openai') throw new Error('Pilih penyedia AI.');
+  if (typeof model !== 'string' || !/^[a-zA-Z0-9._-]{1,100}$/.test(model.trim())) throw new Error('Nama model tidak valid.');
+  if (typeof apiKey !== 'string' || apiKey.length > 1024 || /[\r\n]/.test(apiKey)) throw new Error('API key tidak valid.');
+  return getDatabaseClient().begin(async tx => {
+    await tx`SELECT pg_advisory_xact_lock(904282211)`;
+    await tx`CREATE TABLE IF NOT EXISTS platform_article_ai (id INTEGER PRIMARY KEY CHECK(id=1), iv TEXT NOT NULL, ciphertext TEXT NOT NULL, auth_tag TEXT NOT NULL)`;
+    const [row] = await tx`SELECT iv,ciphertext,auth_tag FROM platform_article_ai WHERE id=1`;
+    const config = row ? decryptJson(row) as ArticleAiConfig : articleDefaults();
+    const key = apiKey.trim() || config[provider].apiKey;
+    if (!key) throw new Error('Masukkan API key untuk penyedia ini.');
+    config.provider = provider;
+    config[provider] = { model: model.trim(), apiKey: key };
+    const encrypted = encrypt(config);
+    await tx`INSERT INTO platform_article_ai VALUES (1,${encrypted.iv},${encrypted.ciphertext},${encrypted.tag})
+      ON CONFLICT(id) DO UPDATE SET iv=excluded.iv,ciphertext=excluded.ciphertext,auth_tag=excluded.auth_tag`;
+    await tx`INSERT INTO platform_admin_audit(actor_id,action,target,details) VALUES (${actor}::uuid,'article.ai.updated','article-ai',${JSON.stringify({provider,model})}::jsonb)`;
+    return articleAiStatus(config);
+  });
 }

@@ -88,3 +88,19 @@
   .admin-frame .readiness-scores { min-width: 0; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .admin-frame .readiness-scores > span { padding-inline: 6px; }
 }
+
+.admin-frame .overview-banner { padding: clamp(20px, 3vw, 42px); background: #143f33; color: #fff; border-radius: 18px; }
+.admin-frame .overview-banner :is(h1,p,.portal-eyebrow) { color: #f6f2df; }
+.admin-frame .overview-banner .portal-primary { background: #f0dbab; color: #213e33; }
+.admin-frame .ai-settings-fields { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr)); align-items: end; }
+@media (min-width: 1200px) {
+  .admin-frame:has(> .portal-bar) { padding-left: 228px; }
+  .admin-frame > .portal-bar { box-sizing: border-box; position: fixed; inset: 0 auto 0 0; width: 228px; height: 100dvh; overflow-y: auto; background: #143f33; color: white; padding: 20px 12px; }
+  .admin-frame .portal-bar .crm-portal-nav, .admin-frame .portal-bar .portal-links, .admin-frame .portal-bar .portal-subnav { display: flex; flex-direction: column; align-items: stretch; margin: 0; padding: 0; height: auto; }
+  .admin-frame .portal-bar .portal-brand, .admin-frame .portal-brand :is(span,small), .admin-frame .portal-bar nav a { color: #f3f6f0; }
+  .admin-frame .portal-bar nav a { padding: 8px 12px; border-radius: 6px; }
+  .admin-frame .portal-bar nav a:is([aria-current],:hover,:focus-visible) { background: #335c4e; color: white; }
+  .admin-frame .portal-bar .portal-account { flex-wrap: wrap; margin: 10px 0; color: #fff; }
+  .admin-frame .portal-bar .portal-subnav { border-top: 1px solid #658478; background: transparent; margin-top: 12px; }
+  .admin-frame .portal-bar .portal-account span { color: #fff; }
+}

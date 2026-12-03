@@ -1,3 +1,4 @@
+import { getArticleAiConfig } from './integration-settings';
 import { blocksToBody, normalizeArticleBody, type ArticleContentType, type ArticleInput, type ContentRole, type SearchIntent } from '@/lib/article-store';
 import type { ArticleBlock } from '@/app/edukasi/articles';
 import { findKnowledgeContext } from '@/lib/knowledge-store';
@@ -83,33 +84,10 @@ const articleSchema = {
   required: ['title', 'slug', 'category', 'excerpt', 'body', 'takeaway', 'readTime', 'editorialNotes'],
 } as const;
 
-export function getAiConfiguration() {
-  const requested = process.env.AI_PROVIDER?.trim().toLowerCase();
-  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
-  const hasOpenAi = Boolean(process.env.OPENAI_API_KEY);
-  let provider: AiProvider | null = null;
-
-  if (requested === 'gemini') provider = 'gemini';
-  else if (requested === 'openai') provider = 'openai';
-  else if (hasGemini) provider = 'gemini';
-  else if (hasOpenAi) provider = 'openai';
-
-  const ready = provider === 'gemini' ? hasGemini : provider === 'openai' ? hasOpenAi : false;
-  const model = provider === 'gemini'
-    ? process.env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite'
-    : provider === 'openai'
-      ? process.env.OPENAI_MODEL?.trim() || process.env.AI_MODEL?.trim() || 'gpt-5.6-luna'
-      : '';
-
-  return {
-    ready,
-    provider,
-    providerLabel: provider === 'gemini' ? 'Gemini' : provider === 'openai' ? 'OpenAI' : 'Belum aktif',
-    model,
-  };
+export async function getAiConfiguration() {
+  const config = await getArticleAiConfig();
+  return { provider: config.provider, providerLabel: config.provider === 'gemini' ? 'Gemini' : 'OpenAI', model: config[config.provider].model, ready: Boolean(config[config.provider].apiKey) };
 }
-
-export const aiConfigured = () => getAiConfiguration().ready;
 
 function cleanText(value: unknown, max: number) {
   return String(value ?? '').trim().slice(0, max);
@@ -283,9 +261,7 @@ function apiErrorMessage(result: Record<string, unknown>) {
     ? String((result.error as { message?: unknown }).message ?? '') : '';
 }
 
-async function generateWithGemini(input: ArticleGenerationRequest, model: string) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new AiProviderError('GEMINI_API_KEY belum dikonfigurasi di Coolify.', 503);
+async function generateWithGemini(input: ArticleGenerationRequest, model: string, apiKey: string) {
   const prompt = buildArticlePrompt(input);
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
@@ -314,19 +290,17 @@ async function generateWithGemini(input: ArticleGenerationRequest, model: string
       throw new AiProviderError('Batas gratis Gemini sedang tercapai. Tunggu sebentar lalu coba kembali, atau cek Rate Limits di Google AI Studio.', 429, retryAfter);
     }
     if (response.status === 401 || response.status === 403) {
-      throw new AiProviderError('API key Gemini tidak valid atau belum diizinkan. Periksa GEMINI_API_KEY di Coolify.', 503);
+      throw new AiProviderError('API key Gemini tidak valid atau belum diizinkan. Periksa API key di Pengaturan → AI artikel.', 503);
     }
     if (response.status === 400 || response.status === 404) {
-      throw new AiProviderError('Model Gemini tidak tersedia untuk API key ini. Periksa GEMINI_MODEL di Coolify.', 400);
+      throw new AiProviderError('Model Gemini tidak tersedia untuk API key ini. Periksa model di Pengaturan → AI artikel.', 400);
     }
     throw new AiProviderError('Gemini belum dapat membuat artikel. Coba lagi atau periksa status layanan Google AI.', 502);
   }
   return geminiOutputText(result);
 }
 
-async function generateWithOpenAi(input: ArticleGenerationRequest, model: string) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new AiProviderError('OPENAI_API_KEY belum dikonfigurasi di Coolify.', 503);
+async function generateWithOpenAi(input: ArticleGenerationRequest, model: string, apiKey: string) {
   const prompt = buildArticlePrompt(input);
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
@@ -399,11 +373,9 @@ function calculateReadTime(body: string) {
 }
 
 export async function generateArticleDraft(input: ArticleGenerationRequest) {
-  const configuration = getAiConfiguration();
-  if (!configuration.provider || !configuration.ready) {
-    const variable = configuration.provider === 'openai' ? 'OPENAI_API_KEY' : 'GEMINI_API_KEY';
-    throw new AiProviderError(`${variable} belum dikonfigurasi di Coolify.`, 503);
-  }
+  const configuration = await getArticleAiConfig();
+  const { model, apiKey } = configuration[configuration.provider];
+  if (!apiKey) throw new AiProviderError('Lengkapi API key di Pengaturan → AI artikel.', 503);
 
   let knowledge = { context: '', references: [] as Awaited<ReturnType<typeof findKnowledgeContext>>['references'] };
   if (input.useKnowledge) {
@@ -427,8 +399,8 @@ export async function generateArticleDraft(input: ArticleGenerationRequest) {
   }
   const groundedInput = { ...input, knowledgeContext: knowledge.context };
   const raw = configuration.provider === 'gemini'
-    ? await generateWithGemini(groundedInput, configuration.model)
-    : await generateWithOpenAi(groundedInput, configuration.model);
+    ? await generateWithGemini(groundedInput, model, apiKey)
+    : await generateWithOpenAi(groundedInput, model, apiKey);
   const generated = parseGeneratedArticle(raw);
   const slugSource = generated.slug || generated.title;
   const slug = cleanText(slugSource, 180).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -469,7 +441,7 @@ export async function generateArticleDraft(input: ArticleGenerationRequest) {
   return {
     article,
     editorialNotes: cleanText(generated.editorialNotes, 1000),
-    model: configuration.model,
+    model: model,
     provider: configuration.provider,
     sources: knowledge.references,
   };

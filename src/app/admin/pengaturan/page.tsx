@@ -4,6 +4,8 @@ import {getOperationsService} from '@/lib/operations-store';
 import {getDatabaseClient} from '@/lib/article-store';
 import MemberDirectory from './member-directory';
 import SettingsManager from './settings-manager';
+import ArticleAiPanel from './article-ai-panel';
+import { getArticleAiConfig, articleAiStatus } from '@/lib/integration-settings';
 import IntegrationPanel from './integration-panel';
 import { mootaStatus } from '@/lib/moota-client';
 import { starsenderStatus } from '@/lib/starsender-client';
@@ -20,15 +22,17 @@ export default async function SettingsPage(){
  const accounts=results[1].status==='fulfilled'?results[1].value:[];
  const audit=results[2].status==='fulfilled'?results[2].value:[];
  const [moota,starsender,integrationSettings,promotions,fullIntegrationConfig]=await Promise.all([mootaStatus(),starsenderStatus(),getPublicIntegrationSettings(),getPromotionSettings(),getIntegrationConfig()]);
- const states=[{label:'Database',ready:results[3].status==='fulfilled'},{label:'Migrasi pengaturan',ready:Boolean(settings)},{label:'Alamat aplikasi',ready:Boolean(process.env.PLATFORM_ORIGIN)},{label:'Integrasi Moota',ready:moota.apiConfigured},{label:'StarSender',ready:starsender.configured},{label:'AI Chatbot',ready:integrationSettings.openai.apiKeyConfigured},{label:'Mailketing',ready:integrationSettings.mailketing.apiTokenConfigured},{label:'Promo pusat',ready:Boolean(promotions.updatedAt)}];
- return <main className="portal-page"><header className="portal-heading"><div><span className="portal-eyebrow">PENGATURAN</span><h1>Atur operasional platform</h1><p>Kelola kredensial integrasi, promo pusat, pembayaran, dan akses admin tanpa mengubah environment untuk setiap pembaruan.</p></div><span className="portal-version">Versi 0.10.21</span></header>
+ const ai=articleAiStatus(await getArticleAiConfig());
+ const states=[{label:'Database',ready:results[3].status==='fulfilled'},{label:'Migrasi pengaturan',ready:Boolean(settings)},{label:'Alamat aplikasi',ready:Boolean(process.env.PLATFORM_ORIGIN)},{label:'Integrasi Moota',ready:moota.apiConfigured},{label:'StarSender',ready:starsender.configured},{label:'AI artikel',ready:ai[ai.provider].configured},{label:'AI Chatbot',ready:integrationSettings.openai.apiKeyConfigured},{label:'Mailketing',ready:integrationSettings.mailketing.apiTokenConfigured},{label:'Promo pusat',ready:Boolean(promotions.updatedAt)}];
+ return <main className="portal-page"><header className="portal-heading"><div><span className="portal-eyebrow">PENGATURAN</span><h1>Atur operasional platform</h1><p>Kelola kredensial integrasi, promo pusat, pembayaran, dan akses admin tanpa mengubah environment untuk setiap pembaruan.</p></div></header>
  <nav className="admin-section-links" aria-label="Bagian pengaturan">
-   <a href="#integrasi">Integrasi</a><a href="#promo-pusat">Promo</a>
+   <a href="#ai-artikel">AI artikel</a><a href="#integrasi">Integrasi</a><a href="#promo-pusat">Promo</a>
    <a href="#member-terdaftar">Member</a><a href="#pembayaran-admin">Pembayaran</a>
    <a href="#akun-admin">Akun admin</a><a href="#penyimpanan-admin">Penyimpanan</a>
  </nav>
  <section className="portal-status-grid" aria-label="Status sistem">{states.map(state=><div key={state.label}><span className={state.ready?'status-dot ready':'status-dot'} /><b>{state.label}</b><small>{state.ready?'Tersedia':'Belum tersedia'}</small></div>)}</section>
  {!settings&&<p className="portal-error" role="alert">Pengaturan belum dapat dimuat. Pastikan database terhubung dan migrasi operasi sudah dijalankan. Perubahan tidak disimpan sebelum database siap.</p>}
+ <ArticleAiPanel initial={ai} owner={actor.roles.includes('super_admin')} />
  <IntegrationPanel moota={moota} starsender={starsender} settings={integrationSettings} isOwner={actor.roles.includes('super_admin')} webhookUrl={`${(process.env.PLATFORM_ORIGIN || '').replace(/\/$/, '')}/api/webhooks/moota`} starsenderWebhookUrl={actor.roles.includes('super_admin') && Boolean(process.env.PLATFORM_ORIGIN) && fullIntegrationConfig.starsender.webhookSecret ? `${(process.env.PLATFORM_ORIGIN || '').replace(/\/$/, '')}/api/webhooks/starsender?token=${encodeURIComponent(fullIntegrationConfig.starsender.webhookSecret)}` : ''} />
  <PromotionManager initialSettings={promotions} isOwner={actor.roles.includes('super_admin')} />
  <MemberDirectory members={results[4].status === 'fulfilled' ? results[4].value : null} isOwner={actor.roles.includes('super_admin')} />
