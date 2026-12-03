@@ -33,6 +33,7 @@ const groups: MenuGroup[] = [
     { href: '/admin/produk', label: 'Layanan & Harga' },
   ] },
   { href: '/admin/kelas', label: 'Produk & Mitra' },
+  { href: '/admin/canvas', label: 'Canvas' },
   { href: '/admin/pengaturan', label: 'Pengaturan' },
 ];
 

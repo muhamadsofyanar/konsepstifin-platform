@@ -28,3 +28,13 @@ export function partnerRedirect(host: string, path: string, search: string, orig
   if (publicEntry) url.searchParams.set('to', path + search);
   return url;
 }
+
+export function storefrontAlias(host: string, origin: string) {
+  const base = partnerDomain(origin);
+  if (!base || !host.endsWith('.' + base)) return null;
+  const alias = host.slice(0, -(base.length + 1));
+  return validLabel(alias) && !reserved.has(alias) ? alias : null;
+}
+export function usePartnerStorefront(path: string, query: URLSearchParams) {
+  return path === '/' && !query.has('product') && !query.has('to');
+}

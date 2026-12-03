@@ -3,6 +3,7 @@ import {NextRequest} from 'next/server';
 import {proxy} from '../proxy';
 import {partnerRedirect,partnerShareUrl} from './partner-domain';
 
+vi.mock('./canvas-visit',()=>({recordPromotionVisit:async (_request:unknown,response:Response)=>response}));
 const origin='https://konsepstifin.com';
 const base='konsepstifin.com';
 afterEach(()=>vi.unstubAllEnvs());
@@ -22,7 +23,8 @@ describe('alamat pribadi mitra',()=>{
     const response = await proxy(new NextRequest('https://wahdini.' + base + '/', {
       headers: { host: 'wahdini.' + base },
     }));
-    expect(response.headers.get('location')).toBe(origin + '/r/wahdini');
+    expect(response.headers.get('location')).toBeNull();
+    expect(new URL(response.headers.get('x-middleware-rewrite')!).pathname).toBe('/etalase-mitra');
   });
   it('mempertahankan rute domain utama dan layanan',()=>{
     vi.stubEnv('PARTNER_SUBDOMAIN_BASE',base);
