@@ -85,7 +85,7 @@ export function buildArticleRevisionPreview(
     experienceEvidence: before.experienceEvidence,
     reviewerName: before.reviewerName,
     reviewerRole: before.reviewerRole,
-    reviewedAt: before.reviewedAt,
+    reviewedAt: '',
   };
   const projected = allArticles.map((article) => article.slug === original.slug ? asStored(original, draft) : article);
   if (!projected.some((article) => article.slug === original.slug)) projected.push(asStored(original, draft));
@@ -99,7 +99,7 @@ export function buildArticleRevisionPreview(
     experienceEvidence: before.experienceEvidence,
     reviewerName: before.reviewerName,
     reviewerRole: before.reviewerRole,
-    reviewedAt: before.reviewedAt,
+    reviewedAt: '',
   });
   const afterStored = asStored(original, after);
   const conflictArticles = allArticles.map((article) => article.slug === original.slug ? afterStored : article);
