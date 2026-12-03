@@ -8,6 +8,17 @@ export const emptyCanvas = {
 };
 export type CanvasForm = typeof emptyCanvas;
 
+// Older product and standalone editors predate the variants field.
+export function readCanvasPayload(input: unknown): CanvasForm | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const value = {...input} as Partial<CanvasForm>;
+  if (value.variants === undefined && (value.kind === 'product' || value.kind === 'standalone')) value.variants = [];
+  for (const key of Object.keys(emptyCanvas) as (keyof CanvasForm)[]) {
+    if (typeof value[key] !== typeof emptyCanvas[key]) return null;
+  }
+  return value as CanvasForm;
+}
+
 export function validateCanvas(f: CanvasForm) {
   if (!f || Object.keys(emptyCanvas).some(k => typeof f[k as keyof CanvasForm] !== typeof emptyCanvas[k as keyof CanvasForm])) return 'Format Canvas tidak valid.';
   if (!Object.hasOwn(canvasKinds, f.kind) || !['draft','published'].includes(f.state)) return 'Jenis atau status tidak valid.';

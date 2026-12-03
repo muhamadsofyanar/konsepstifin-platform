@@ -1,6 +1,6 @@
 import { getDatabaseClient } from '@/lib/article-store';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { validateCanvas, type CanvasForm } from '@/lib/canvas-model';
+import { validateCanvas, readCanvasPayload } from '@/lib/canvas-model';
 
 const reply = (message: string, status: number) => Response.json({message}, {status});
 export async function GET() {
@@ -19,7 +19,8 @@ export async function GET() {
 }
 export async function POST(req: Request) {
   if (!await isAdminAuthenticated()) return reply('Sesi admin diperlukan.',403);
-  const f: CanvasForm = await req.json().catch(() => null);
+  const f = readCanvasPayload(await req.json().catch(() => null));
+  if (!f) return reply('Data editor tidak lengkap. Muat ulang halaman Canvas dan coba kembali.',400);
   const error = validateCanvas(f);
   if (error) return reply(error,400);
   const db = getDatabaseClient();
