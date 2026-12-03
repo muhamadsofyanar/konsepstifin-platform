@@ -97,6 +97,7 @@
   .admin-frame:has(> .portal-bar) { padding-left: 228px; }
   .admin-frame > .portal-bar { box-sizing: border-box; position: fixed; inset: 0 auto 0 0; width: 228px; height: 100dvh; overflow-y: auto; background: #143f33; color: white; padding: 20px 12px; }
   .admin-frame .portal-bar .crm-portal-nav, .admin-frame .portal-bar .portal-links, .admin-frame .portal-bar .portal-subnav { display: flex; flex-direction: column; align-items: stretch; margin: 0; padding: 0; height: auto; }
+  .admin-frame .portal-bar .crm-portal-nav { background: transparent; }
   .admin-frame .portal-bar .portal-brand, .admin-frame .portal-brand :is(span,small), .admin-frame .portal-bar nav a { color: #f3f6f0; }
   .admin-frame .portal-bar nav a { padding: 8px 12px; border-radius: 6px; }
   .admin-frame .portal-bar nav a:is([aria-current],:hover,:focus-visible) { background: #335c4e; color: white; }
@@ -119,4 +120,14 @@
 @media(max-width:700px) {
   .admin-frame .portal-card-heading :is(button,a), .admin-frame .portal-shortcuts a { min-height:44px; display:inline-flex; align-items:center; }
   .admin-frame .portal-page > .portal-heading { flex-wrap:wrap; gap:12px; }
+}
+
+.admin-frame .portal-bar :is(a, button, input):focus-visible {
+  outline: 3px solid #096048;
+  outline-offset: -3px;
+}
+@media (min-width: 1200px) {
+  .admin-frame .portal-bar :is(a, button, input):focus-visible {
+    box-shadow: inset 0 0 0 5px #fff;
+  }
 }
