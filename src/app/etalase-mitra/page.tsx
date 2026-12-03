@@ -18,7 +18,7 @@ export default async function Storefront({searchParams}:{searchParams:Promise<Qu
   if (!member) notFound();
   const [products,pages] = await Promise.all([
     db`SELECT id::text,title,slug,source_product_key FROM learning_products WHERE state='published' AND attribution_enabled ORDER BY title,id`,
-    db`SELECT name,slug,product_id::text FROM promotion_affiliate_canvases WHERE kind IN ('product','standalone') ORDER BY name,id`,
+    db`SELECT name,slug,product_id::text FROM promotion_affiliate_canvases WHERE kind IN ('product','standalone','rotator','redirect') ORDER BY name,id`,
   ]);
   const campaign=new URLSearchParams();
   const values=await searchParams;

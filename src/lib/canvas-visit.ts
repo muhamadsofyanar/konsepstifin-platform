@@ -9,7 +9,7 @@ export async function recordPromotionVisit(request:NextRequest,response:NextResp
   if (request.method !== 'GET' || request.headers.has('next-router-prefetch') || request.headers.get('purpose')==='prefetch') return response;
   const db=getDatabaseClient();
   if (slug) {
-    const available=await db`SELECT 1 FROM promotion_affiliate_canvases WHERE slug=${slug} AND kind IN ('product','standalone')`;
+    const available=await db`SELECT 1 FROM promotion_affiliate_canvases WHERE slug=${slug} AND kind IN ('product','standalone','rotator','redirect')`;
     if (!available.length) return response;
   }
   const [member]=await db`SELECT 1 FROM platform_referral_aliases a JOIN platform_users u ON u.id=a.user_id

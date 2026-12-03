@@ -31,8 +31,15 @@ export default function Editor() {
   return <div className="portal-card"><p role="status">{notice}</p><form onSubmit={save}><fieldset disabled={busy} style={{display:'grid',gap:12}}>
     <label>Pilih Canvas <select value={form.id} onChange={e=>set(list.find(x=>x.id===e.target.value) ?? emptyCanvas)}><option value="">Buat Canvas baru</option>{list.map(x=><option key={x.id} value={x.id}>{x.name} · {x.state}</option>)}</select></label>
     {([['name','Nama'],['slug','Slug'],['headline','Judul halaman'],['cta','Teks tombol produk'],['seoTitle','Judul SEO'],['seoDescription','Deskripsi SEO']] as const).map(([k,label])=><label key={k}>{label} <input value={form[k]} readOnly={k==='slug' && !!form.id} required={k==='slug'||k==='name'} onChange={e=>field(k,e.target.value)}/></label>)}
-    <label>Jenis <select value={form.kind} onChange={e=>field('kind',e.target.value)}>{Object.entries(canvasKinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-    <label>Produk <select value={form.product} onChange={e=>field('product',e.target.value)}><option value="">Tanpa produk</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+    <label>Jenis <select value={form.kind} onChange={e=>set({...form,kind:e.target.value,variants:[]})}>{Object.entries(canvasKinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <label>Produk <select value={form.product} onChange={e=>set({...form,product:e.target.value,variants:[]})}><option value="">Tanpa produk</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+    {form.kind==='redirect' && <label>Canvas tujuan <select value={form.variants[0]?.id || ''} onChange={e=>set({...form,variants:e.target.value?[{id:e.target.value,weight:1}]:[]})}><option value="">Pilih halaman</option>
+      {list.filter(c=>c.id!==form.id && ['product','standalone'].includes(c.kind) && c.product===form.product).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+    {form.kind==='rotator' && <fieldset><legend>Bobot variasi</legend><p>Isi bobot pada halaman tujuan. Dua bobot 1 membagi peluang sama rata. Kosongkan untuk mengeluarkan halaman.</p>
+      {list.filter(c=>c.id!==form.id && ['product','standalone'].includes(c.kind) && c.product===form.product).map(c=><label key={c.id} style={{display:'block'}}>{c.name} <input type="number" min={1} max={10000} value={form.variants.find(v=>v.id===c.id)?.weight ?? ''} onChange={e=>{
+        const weight=Number(e.target.value);
+        set(old=>({...old,variants:[...old.variants.filter(v=>v.id!==c.id),...(weight?[{id:c.id,weight}]:[])]}));
+      }}/></label>)}</fieldset>}
     <label>Isi halaman <textarea rows={6} value={form.body} onChange={e=>field('body',e.target.value)}/></label>
     <label>Status <select value={form.state} onChange={e=>field('state',e.target.value)}><option value="draft">Draf</option><option value="published">Terbit</option></select></label>
     <label><input type="checkbox" checked={form.visible} onChange={e=>field('visible',e.target.checked)}/> Tersedia untuk affiliate</label>

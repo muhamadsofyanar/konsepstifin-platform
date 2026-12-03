@@ -9,6 +9,6 @@ export async function GET() {
   if (share.pathname !== '/') return Response.json({canvases:[]});
   const db=getDatabaseClient();
   const rows=await db`SELECT product_id::text AS product,name,slug FROM promotion_affiliate_canvases
-    WHERE product_id IS NOT NULL AND kind IN ('product','standalone') ORDER BY name,id`;
+    WHERE product_id IS NOT NULL AND kind IN ('product','standalone','rotator','redirect') ORDER BY name,id`;
   return Response.json({canvases:rows.map(c=>({...c,url:new URL('/c/'+c.slug,share).href}))},{headers:{'Cache-Control':'private, no-store'}});
 }

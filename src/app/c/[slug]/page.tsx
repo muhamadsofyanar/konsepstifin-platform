@@ -1,5 +1,7 @@
 import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { randomInt } from 'node:crypto';
+import { chooseVariant } from '@/lib/rotator';
 import { cache } from 'react';
 import { getDatabaseClient } from '@/lib/article-store';
 import { partnerDomain, partnerShareUrl } from '@/lib/partner-domain';
@@ -25,9 +27,19 @@ const getCanvas = cache(async (slug:string) => {
   }
   const [c] = await db`SELECT c.*,p.slug AS product_slug,p.source_product_key FROM promotion_canvases c
     LEFT JOIN learning_products p ON p.id=c.product_id WHERE c.slug=${slug} AND c.state='published'
-    AND c.kind IN ('standalone','product') AND (c.product_id IS NULL OR p.state='published')
+    AND c.kind IN ('standalone','product','rotator','redirect') AND (c.product_id IS NULL OR p.state='published')
     AND (${!alias} OR c.affiliate_visible)`;
   if (!c) notFound();
+  let variation='';
+  if (c.kind==='rotator' || c.kind==='redirect') {
+    const variants=await db<{slug:string;weight:number}[]>`SELECT dest.slug,v.weight FROM promotion_canvas_variants v
+      JOIN promotion_canvases dest ON dest.id=v.variant_id WHERE v.rotator_id=${c.id}
+      AND dest.state='published' AND dest.kind IN ('product','standalone')
+      AND dest.product_id IS NOT DISTINCT FROM ${c.product_id}::bigint AND (${!alias} OR dest.affiliate_visible)
+      ORDER BY v.variant_id`;
+    variation=chooseVariant(variants,randomInt);
+    if (!variation) notFound();
+  }
   let target = '';
   if (c.product_id) {
     const link = new URL(productPath({slug:c.product_slug,source_product_key:c.source_product_key}),primary);
@@ -39,15 +51,23 @@ const getCanvas = cache(async (slug:string) => {
     }
     target=link.href;
   }
-  return {c,target};
+  return {c,target,variation};
 });
-type Props = {params:Promise<{slug:string}>};
+type Props = {params:Promise<{slug:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export async function generateMetadata({params}:Props) {
   const {c}=await getCanvas((await params).slug);
   return {title:c.seo_title || c.name,description:c.seo_description || undefined};
 }
-export default async function Page({params}:Props) {
-  const {c,target}=await getCanvas((await params).slug);
+export default async function Page({params,searchParams}:Props) {
+  const {c,target,variation}=await getCanvas((await params).slug);
+  const query=new URLSearchParams();
+  const values=await searchParams;
+  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+    if (typeof values[key]==='string') query.set(key,values[key].slice(0,120));
+  }
+  if (variation) redirect('/c/'+variation+(query.size?'?'+query:''));
+  const action=target ? new URL(target) : null;
+  if (action) for (const [key,value] of query) action.searchParams.set(key,value);
   return <main className="portal-page"><article className="portal-card"><h1>{c.content.headline || c.name}</h1>
-    <p style={{whiteSpace:'pre-line'}}>{c.content.body}</p>{target && <a className="portal-primary" href={target}>{c.content.cta || 'Lihat produk'}</a>}</article></main>;
+    <p style={{whiteSpace:'pre-line'}}>{c.content.body}</p>{action && <a className="portal-primary" href={action.href}>{c.content.cta || 'Lihat produk'}</a>}</article></main>;
 }
