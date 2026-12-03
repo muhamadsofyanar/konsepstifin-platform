@@ -47,6 +47,7 @@ export default function PortalNavigation({ email, roles }: { email: string; role
   const path = usePathname();
   const router = useRouter();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const admin = roles.some(role => role === 'admin' || role === 'super_admin');
@@ -58,7 +59,10 @@ export default function PortalNavigation({ email, roles }: { email: string; role
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;
-  const closeMenu = () => setOpenedPath(null);
+  const closeMenu = () => { setOpenedPath(null); setQuery(''); };
+  const term = query.trim().toLocaleLowerCase('id');
+  const destinations = menu.flatMap(group => group.items ?? [group]);
+  const results = destinations.filter(item => item.label.toLocaleLowerCase('id').includes(term));
 
   async function logout() {
     setBusy(true);
@@ -84,7 +88,9 @@ export default function PortalNavigation({ email, roles }: { email: string; role
       <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
         onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
       <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu admin">
-        {menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
+        <input className="workspace-search" type="search" aria-label="Cari menu admin" placeholder="Cari menu…" value={query} onChange={e => setQuery(e.target.value)} />
+        {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
+        {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
           aria-current={current === item ? (currentItem && currentItem.href !== item.href ? 'true' : 'page') : undefined}>
           {item.label}{item.unread && <ChatUnreadBadge />}
         </Link>)}
@@ -93,7 +99,7 @@ export default function PortalNavigation({ email, roles }: { email: string; role
         <button type="button" onClick={logout} disabled={busy}>{busy ? 'Keluar…' : 'Keluar'}</button>
       </div>
     </div>
-    {current?.items && <nav className="portal-subnav" aria-label={`Menu ${current.label}`}>
+    {!term && current?.items && <nav className="portal-subnav" aria-label={`Menu ${current.label}`}>
       {current.items.map(item => <Link href={item.href} key={item.href} onClick={closeMenu}
         aria-current={currentItem === item ? 'page' : undefined}>{item.label}</Link>)}
     </nav>}

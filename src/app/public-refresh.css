@@ -329,3 +329,16 @@
 .public-site .hub-principles article{transition:transform .2s ease,border-color .2s ease}
 .public-site .hub-principles article:hover{transform:translateX(4px);border-color:#b9d8c4}
 @media(prefers-reduced-motion:reduce){.public-site main>.test-hero,.public-site main>.promoter-hero,.public-site main>.affiliate-hero,.public-site .test-hero .hero-copy>*,.public-site .promoter-hero>div>*,.public-site .affiliate-hero>div>*,.public-site .real-activity-grid figure,.public-site .real-activity-grid figure img,.public-site .hub-principles article{animation:none!important;transition:none!important}.public-site .real-activity-grid figure:hover,.public-site .real-activity-grid figure:hover img,.public-site .hub-principles article:hover{transform:none}}
+
+.public-site .public-nav nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .45em; text-decoration-thickness: 2px; }
+.public-site .journey-footer .footer-links a { display: inline-flex; align-items: center; min-height: 36px; }
+.public-site .article-finder { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; padding: 18px; margin: 1rem 0 1.5rem; border: 1px solid #cfded5; background: #f5f8f3; border-radius: 14px; }
+.article-finder label { display: grid; gap: 5px; flex: 1 1 170px; font-weight: 650; color: #214636; }
+.article-finder :is(input,select,button) { min-height: 44px; min-width: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #9bb4a7; background: white; color: #143d32; }
+.article-finder button { background: #15543e; color: white; padding-inline: 22px; cursor: pointer; }
+.article-finder a { align-self: center; color: #15543e; }
+@media(max-width:650px) {
+  .public-site .article-finder label { flex-basis: 100%; }
+  .public-site .mobile-navigation-panel { overflow-y: auto; max-height: min(75dvh, 550px); }
+  .public-site .mobile-navigation-panel a { min-height: 44px; }
+}

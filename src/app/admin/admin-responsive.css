@@ -104,3 +104,19 @@
   .admin-frame .portal-bar .portal-subnav { border-top: 1px solid #658478; background: transparent; margin-top: 12px; }
   .admin-frame .portal-bar .portal-account span { color: #fff; }
 }
+
+.admin-frame .workspace-search { min-width: 0; width: 100%; border: 1px solid #a6bdaf; border-radius: 8px; padding: 9px 10px; background: #fff; color: #16392d; }
+.admin-frame .portal-card-heading { flex-wrap: wrap; gap: 10px; }
+.admin-frame .portal-stat strong, .admin-frame table { font-variant-numeric: tabular-nums; }
+.admin-frame :is(.portal-card,.article-manager,.network-card) :is(input,select,textarea) { max-width:100%; }
+.admin-frame .portal-page > .portal-heading h1 { text-wrap: balance; }
+.admin-frame .portal-page > .portal-heading p { max-width: 72ch; }
+.admin-frame .portal-bar .portal-links p { color: inherit; }
+@media(min-width:701px) and (max-width:1199px) {
+  .admin-frame .portal-bar .workspace-search { max-width: 130px; }
+  .admin-frame .crm-portal-nav { flex-wrap:wrap; }
+}
+@media(max-width:700px) {
+  .admin-frame .portal-card-heading :is(button,a), .admin-frame .portal-shortcuts a { min-height:44px; display:inline-flex; align-items:center; }
+  .admin-frame .portal-page > .portal-heading { flex-wrap:wrap; gap:12px; }
+}

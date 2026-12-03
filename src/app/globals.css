@@ -849,3 +849,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .portal-auth .portal-form button:hover{background:#075e4a}
 @media(max-width:700px){.portal-auth{padding:28px 16px 48px}.portal-auth .portal-card{padding:24px 19px;border-radius:17px}}
 .interest-whatsapp-next>small{display:block;margin-top:10px;color:#527267;font-size:12px}
+
+/* Shared keyboard and touch feedback across public and signed-in screens. */
+body :is(a,button,summary,input,select,textarea):focus-visible {
+  outline: 3px solid #258a69;
+  outline-offset: 3px;
+}
+:where(main,section,article)[id] { scroll-margin-block-start: 6rem; }
+:where(button,input,select,textarea) { font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+}
