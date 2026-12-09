@@ -1,3 +1,4 @@
+import { requireAdminRequest } from '@/lib/admin-request';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createArticle, getAdminArticles, validateArticleInput } from '@/lib/article-store';
 
@@ -14,7 +15,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
+  if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi atau asal permintaan tidak valid.' }, { status: 403 });
   try {
     const article = await createArticle(validateArticleInput(await request.json()));
     return Response.json({ article }, { status: 201 });

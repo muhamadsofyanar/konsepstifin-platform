@@ -62,7 +62,7 @@ export default function PortalNavigation({ email, roles }: { email: string; role
   const expanded = openedPath === path;
   const closeMenu = () => { setOpenedPath(null); setQuery(''); };
   const term = query.trim().toLocaleLowerCase('id');
-  const destinations = menu.flatMap(group => group.items ?? [group]);
+  const destinations = menu.flatMap(group => [group, ...(group.items ?? []).filter(item => item.href !== group.href)]);
   const results = destinations.filter(item => item.label.toLocaleLowerCase('id').includes(term));
 
   async function logout() {

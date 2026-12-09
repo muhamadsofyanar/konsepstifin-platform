@@ -1,8 +1,8 @@
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminRequest } from '@/lib/admin-request';
 import { deleteArticle, updateArticle, validateArticleInput } from '@/lib/article-store';
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
+  if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi atau asal permintaan tidak valid.' }, { status: 403 });
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) return Response.json({ message: 'ID artikel tidak valid.' }, { status: 400 });
   try {
@@ -16,8 +16,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi atau asal permintaan tidak valid.' }, { status: 403 });
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) return Response.json({ message: 'ID artikel tidak valid.' }, { status: 400 });
   try {
