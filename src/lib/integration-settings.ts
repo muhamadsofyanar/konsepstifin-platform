@@ -205,14 +205,15 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
   return getPublicIntegrationSettings();
 }
 
-type ArticleProvider = 'gemini' | 'openai';
-type ArticleAiConfig = { provider: ArticleProvider; gemini: OpenAIConfig; openai: OpenAIConfig };
+type ArticleProvider = 'gemini' | 'openai' | 'premiumportal';
+type ArticleAiConfig = { provider: ArticleProvider; gemini: OpenAIConfig; openai: OpenAIConfig; premiumportal: OpenAIConfig };
 
 function articleDefaults(): ArticleAiConfig {
   const requested = process.env.AI_PROVIDER?.trim().toLowerCase();
   const provider = requested === 'openai' || (requested !== 'gemini' && !process.env.GEMINI_API_KEY && process.env.OPENAI_API_KEY) ? 'openai' : 'gemini';
   return {
     provider,
+    premiumportal: { apiKey: '', model: '' },
     gemini: { apiKey: process.env.GEMINI_API_KEY?.trim() || '', model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite' },
     openai: { apiKey: process.env.OPENAI_API_KEY?.trim() || '', model: process.env.OPENAI_MODEL?.trim() || process.env.AI_MODEL?.trim() || 'gpt-5.6-luna' },
   };
@@ -222,7 +223,7 @@ export async function getArticleAiConfig(): Promise<ArticleAiConfig> {
   if (databaseConfigured()) {
     try {
       const [row] = await getDatabaseClient()`SELECT iv,ciphertext,auth_tag FROM platform_article_ai WHERE id=1`;
-      if (row) return decryptJson(row) as ArticleAiConfig;
+      if (row) return { ...articleDefaults(), ...decryptJson(row) as ArticleAiConfig };
     } catch (error) {
       if ((error as { code?: string }).code !== '42P01') throw error;
     }
@@ -232,21 +233,22 @@ export async function getArticleAiConfig(): Promise<ArticleAiConfig> {
 
 export function articleAiStatus(config: ArticleAiConfig) {
   const status = (item: OpenAIConfig) => ({ model: item.model, configured: Boolean(item.apiKey) });
-  return { provider: config.provider, gemini: status(config.gemini), openai: status(config.openai) };
+  return { provider: config.provider, gemini: status(config.gemini), openai: status(config.openai), premiumportal: status(config.premiumportal) };
 }
 
 export async function saveArticleAi(actor: string, input: Record<string, unknown>) {
   const { provider, model, apiKey } = input;
-  if (provider !== 'gemini' && provider !== 'openai') throw new Error('Pilih penyedia AI.');
-  if (typeof model !== 'string' || !/^[a-zA-Z0-9._-]{1,100}$/.test(model.trim())) throw new Error('Nama model tidak valid.');
+  if (provider !== 'gemini' && provider !== 'openai' && provider !== 'premiumportal') throw new Error('Pilih penyedia AI.');
+  if (typeof model !== 'string' || !(provider === 'premiumportal' ? /^[a-zA-Z0-9 ._:/()+-]{1,100}$/ : /^[a-zA-Z0-9._-]{1,100}$/).test(model.trim())) throw new Error('Nama model tidak valid.');
   if (typeof apiKey !== 'string' || apiKey.length > 1024 || /[\r\n]/.test(apiKey)) throw new Error('API key tidak valid.');
   return getDatabaseClient().begin(async tx => {
     await tx`SELECT pg_advisory_xact_lock(904282211)`;
     await tx`CREATE TABLE IF NOT EXISTS platform_article_ai (id INTEGER PRIMARY KEY CHECK(id=1), iv TEXT NOT NULL, ciphertext TEXT NOT NULL, auth_tag TEXT NOT NULL)`;
     const [row] = await tx`SELECT iv,ciphertext,auth_tag FROM platform_article_ai WHERE id=1`;
-    const config = row ? decryptJson(row) as ArticleAiConfig : articleDefaults();
+    const config = row ? { ...articleDefaults(), ...decryptJson(row) as ArticleAiConfig } : articleDefaults();
     const key = apiKey.trim() || config[provider].apiKey;
     if (!key) throw new Error('Masukkan API key untuk penyedia ini.');
+    if (provider === 'premiumportal' && !/^ppe-sk-[^\s]+$/.test(key)) throw new Error('API key Premium Portal tidak valid.');
     config.provider = provider;
     config[provider] = { model: model.trim(), apiKey: key };
     const encrypted = encrypt(config);

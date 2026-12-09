@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { getDatabaseClient } from '@/lib/article-store';
 import { accessScope, type Principal } from '@/lib/identity/access-policy';
 import { normalizeWhatsAppNumber } from '@/lib/starsender-client';
-import { getIntegrationConfig } from '@/lib/integration-settings';
+import { getIntegrationConfig, getArticleAiConfig } from '@/lib/integration-settings';
 
 export type WhatsappActorScope = ReturnType<typeof accessScope>;
 
@@ -121,7 +121,8 @@ export async function saveWhatsappBotSettings(principal: Principal, input: { ena
   const instructions = String(input.systemInstructions ?? '').trim().slice(0, 6000);
   const integration = await getIntegrationConfig();
   const aiProcessingAcknowledged = input.aiProcessingAcknowledged === true;
-  if (input.enabled && integration.openai.apiKey && !aiProcessingAcknowledged) throw new Error('Konfirmasi pemrosesan percakapan oleh OpenAI API wajib diberikan sebelum chatbot AI diaktifkan.');
+  const ai = await getArticleAiConfig();
+  if (input.enabled && (ai.provider === 'premiumportal' ? ai.premiumportal.apiKey : integration.openai.apiKey) && !aiProcessingAcknowledged) throw new Error('Konfirmasi pemrosesan percakapan oleh penyedia AI wajib diberikan sebelum chatbot AI diaktifkan.');
   const sql = getDatabaseClient();
   const [row] = await sql`
     INSERT INTO whatsapp_bot_settings(id,enabled,ai_processing_acknowledged,system_instructions,updated_by,updated_at)

@@ -41,7 +41,7 @@ type GeneratedArticle = {
   editorialNotes: string;
 };
 
-export type AiProvider = 'gemini' | 'openai';
+export type AiProvider = 'gemini' | 'openai' | 'premiumportal';
 
 export class AiProviderError extends Error {
   constructor(message: string, public status = 502, public retryAfter?: number) {
@@ -86,7 +86,7 @@ const articleSchema = {
 
 export async function getAiConfiguration() {
   const config = await getArticleAiConfig();
-  return { provider: config.provider, providerLabel: config.provider === 'gemini' ? 'Gemini' : 'OpenAI', model: config[config.provider].model, ready: Boolean(config[config.provider].apiKey) };
+  return { provider: config.provider, providerLabel: config.provider === 'premiumportal' ? 'Premium Portal' : config.provider === 'gemini' ? 'Gemini' : 'OpenAI', model: config[config.provider].model, ready: Boolean(config[config.provider].apiKey) };
 }
 
 function cleanText(value: unknown, max: number) {
@@ -340,6 +340,21 @@ async function generateWithOpenAi(input: ArticleGenerationRequest, model: string
   return openAiOutputText(result);
 }
 
+async function generateWithPremiumPortal(input: ArticleGenerationRequest, model: string, apiKey: string) {
+  const prompt = buildArticlePrompt(input);
+  const response = await fetch('https://coding-portal.premiumportal.id/api/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages: [
+      { role: 'system', content: prompt.systemInstruction + '\nKembalikan hanya JSON valid sesuai skema berikut. Jangan gunakan markdown. Batasi artikel sekitar 1000–1500 kata agar JSON tidak terpotong. ' + JSON.stringify(articleSchema) },
+      { role: 'user', content: prompt.userInput + '\nBatas panjang Premium Portal: maksimal sekitar 1500 kata.' },
+    ] }), signal: AbortSignal.timeout(90000), cache: 'no-store', redirect: 'error',
+  });
+  if (!response.ok) throw new AiProviderError(`Premium Portal HTTP ${response.status}. Periksa API key, model, dan kuota di Pengaturan.`, response.status === 429 ? 429 : 502);
+  const result = await response.json() as { choices?: Array<{ message?: { content?: string }; finish_reason?: string }> };
+  if (result.choices?.[0]?.finish_reason === 'length') throw new AiProviderError('Artikel terpotong oleh batas token Premium Portal. Coba topik lebih ringkas.');
+  return result.choices?.[0]?.message?.content || '';
+}
+
 function parseGeneratedArticle(raw: string) {
   if (!raw) throw new AiProviderError('AI tidak mengembalikan isi artikel. Silakan coba lagi.', 502);
   const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
@@ -400,7 +415,7 @@ export async function generateArticleDraft(input: ArticleGenerationRequest) {
   const groundedInput = { ...input, knowledgeContext: knowledge.context };
   const raw = configuration.provider === 'gemini'
     ? await generateWithGemini(groundedInput, model, apiKey)
-    : await generateWithOpenAi(groundedInput, model, apiKey);
+    : configuration.provider === 'premiumportal' ? await generateWithPremiumPortal(groundedInput, model, apiKey) : await generateWithOpenAi(groundedInput, model, apiKey);
   const generated = parseGeneratedArticle(raw);
   const slugSource = generated.slug || generated.title;
   const slug = cleanText(slugSource, 180).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -448,12 +463,17 @@ export async function generateArticleDraft(input: ArticleGenerationRequest) {
 }
 
 export async function moderateComment(text: string) {
-  if (!process.env.OPENAI_API_KEY) return { flagged: false, checked: false };
   try {
+    const config = await getArticleAiConfig();
+    if (config.provider === 'premiumportal') {
+      // No dedicated moderation endpoint: retain manual review for every comment.
+      return { flagged: false, checked: false };
+    }
+    if (config.provider !== 'openai' || !config.openai.apiKey) return { flagged: false, checked: false };
     const response = await fetch('https://api.openai.com/v1/moderations', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        Authorization: `Bearer ${config.openai.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ model: 'omni-moderation-latest', input: text }),

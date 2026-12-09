@@ -1,6 +1,6 @@
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { isSameOriginMutation } from '@/lib/admin-request';
-import { getIntegrationConfig } from '@/lib/integration-settings';
+import { getIntegrationConfig, getArticleAiConfig } from '@/lib/integration-settings';
 import { getWhatsappBotSettings, saveWhatsappBotSettings } from '@/lib/whatsapp-store';
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } });
@@ -9,8 +9,9 @@ export async function GET() {
   try {
     const principal = await getAccountPrincipal();
     if (!admin(principal)) return json({ message: 'Akses admin diperlukan.' }, 403);
-    const [bot, config] = await Promise.all([getWhatsappBotSettings(), getIntegrationConfig()]);
-    return json({ bot, openai: { configured: Boolean(config.openai.apiKey), model: config.openai.model }, starsender: { configured: Boolean(config.starsender.apiKey), webhookConfigured: Boolean(config.starsender.webhookSecret) } });
+    const [bot, config, ai] = await Promise.all([getWhatsappBotSettings(), getIntegrationConfig(), getArticleAiConfig()]);
+    const selected = ai.provider === 'premiumportal' ? ai.premiumportal : config.openai;
+    return json({ bot, openai: { configured: Boolean(selected.apiKey), model: selected.model }, starsender: { configured: Boolean(config.starsender.apiKey), webhookConfigured: Boolean(config.starsender.webhookSecret) } });
   } catch { return json({ message: 'Pengaturan WhatsApp belum tersedia. Jalankan migrasi 015.' }, 503); }
 }
 export async function POST(request: Request) {
