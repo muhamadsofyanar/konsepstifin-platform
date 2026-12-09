@@ -1,4 +1,4 @@
-export const assistantModes = ['marketing','sales','knowledge'] as const;
+export const assistantModes = ['marketing','sales','knowledge','analyst'] as const;
 export type AssistantMode = typeof assistantModes[number];
 export function validateAssistant(input: Record<string, unknown>) {
  const mode = assistantModes.find(m => m === input.mode);

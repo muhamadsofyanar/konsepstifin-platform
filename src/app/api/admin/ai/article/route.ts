@@ -43,6 +43,8 @@ export async function GET(request: Request) {
   const principal = await getAdminPrincipal();
   const headers = { 'Cache-Control': 'no-store' };
   if (!principal) return Response.json({ message: 'Sesi berakhir.' }, { status: 401, headers });
+  try {
   const job = await getArticleJob(new URL(request.url).searchParams.get('id') || '', principal.userId);
   return job ? Response.json(job, { headers }) : Response.json({ message: 'Proses tidak ditemukan atau masa penyimpanan hasil telah habis.' }, { status: 404, headers });
+  } catch { return Response.json({ message: 'Status AI sementara tidak tersedia.' }, { status: 503, headers }); }
 }

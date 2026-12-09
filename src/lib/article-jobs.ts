@@ -4,7 +4,7 @@ import { generateArticleDraft, type ArticleGenerationRequest } from './openai-co
 const globalState = globalThis as unknown as { konsepArticleJobSql?: ReturnType<typeof postgres> };
 function database() {
   if (!process.env.DATABASE_URL) throw new Error('Database AI belum dikonfigurasi.');
-  return globalState.konsepArticleJobSql ??= postgres(process.env.DATABASE_URL, { max: 3, connect_timeout: 10 });
+  return globalState.konsepArticleJobSql ??= postgres(process.env.DATABASE_URL, { max: 3, connect_timeout: 10, idle_timeout: 30, connection: { statement_timeout: 10000 } });
 }
 const interrupted = 'Proses AI terputus atau melewati batas waktu. Silakan coba kembali secara manual.';
 export async function reserveArticleJob(owner: string) {

@@ -1,0 +1,88 @@
+TAP version 13
+# (node:3480) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: returns initial error without polling and opts into jobs
+ok 1 - returns initial error without polling and opts into jobs
+  ---
+  duration_ms: 26.068704
+  type: 'test'
+  ...
+# Subtest: polls and returns completed draft
+ok 2 - polls and returns completed draft
+  ---
+  duration_ms: 2511.670521
+  type: 'test'
+  ...
+# Subtest: retries temporary polling failures without submitting generation again
+ok 3 - retries temporary polling failures without submitting generation again
+  ---
+  duration_ms: 6.089044
+  type: 'test'
+  ...
+# Subtest: stops polling on authorization failure
+ok 4 - stops polling on authorization failure
+  ---
+  duration_ms: 0.959601
+  type: 'test'
+  ...
+# Subtest: aborted polling does not send requests
+ok 5 - aborted polling does not send requests
+  ---
+  duration_ms: 0.588946
+  type: 'test'
+  ...
+# (node:3481) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: assistant accepts allowed modes
+ok 6 - assistant accepts allowed modes
+  ---
+  duration_ms: 1.794246
+  type: 'test'
+  ...
+# Subtest: assistant rejects invalid inputs
+ok 7 - assistant rejects invalid inputs
+  ---
+  duration_ms: 0.361231
+  type: 'test'
+  ...
+# Subtest: target progress handles invalid and excess values
+ok 8 - target progress handles invalid and excess values
+  ---
+  duration_ms: 0.20415
+  type: 'test'
+  ...
+# (node:3487) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: aggregate strips personal data and preserves refunds
+ok 9 - aggregate strips personal data and preserves refunds
+  ---
+  duration_ms: 0.833394
+  type: 'test'
+  ...
+# Subtest: reject invalid and missing activity
+ok 10 - reject invalid and missing activity
+  ---
+  duration_ms: 0.226703
+  type: 'test'
+  ...
+# Subtest: analyst mode accepted
+ok 11 - analyst mode accepted
+  ---
+  duration_ms: 0.13619
+  type: 'test'
+  ...
+# Subtest: JSON media type exact
+ok 12 - JSON media type exact
+  ---
+  duration_ms: 24.795503
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2659.577785
