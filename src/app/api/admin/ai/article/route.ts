@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     const input = validateGenerationRequest(await readAdminJson(request, 65536));
     if (request.headers.get('x-article-job') === '1') {
-      const id = reserveArticleJob(principal.userId);
+      const id = await reserveArticleJob(principal.userId);
       if (!id) return Response.json({ message: 'Antrean AI penuh atau Anda masih memiliki proses aktif.' }, { status: 429 });
       after(() => runArticleJob(id, input));
       return Response.json({ id }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
@@ -43,6 +43,6 @@ export async function GET(request: Request) {
   const principal = await getAdminPrincipal();
   const headers = { 'Cache-Control': 'no-store' };
   if (!principal) return Response.json({ message: 'Sesi berakhir.' }, { status: 401, headers });
-  const job = getArticleJob(new URL(request.url).searchParams.get('id') || '', principal.userId);
-  return job ? Response.json(job, { headers }) : Response.json({ message: 'Proses tidak ditemukan atau server telah dimulai ulang.' }, { status: 404, headers });
+  const job = await getArticleJob(new URL(request.url).searchParams.get('id') || '', principal.userId);
+  return job ? Response.json(job, { headers }) : Response.json({ message: 'Proses tidak ditemukan atau masa penyimpanan hasil telah habis.' }, { status: 404, headers });
 }
