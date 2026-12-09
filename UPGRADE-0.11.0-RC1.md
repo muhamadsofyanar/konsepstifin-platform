@@ -1,0 +1,8 @@
+# 0.11.0-rc.1 — kandidat stabilisasi, bukan rilis produksi
+Basis: ZIP Premium Portal 0.10.27. Tidak ada migration baru, perubahan skema, atau perubahan penyimpanan API key.
+
+Perubahan: timeout generasi artikel 300 detik dan tes koneksi 30 detik; respons timeout HTTP 504 berbahasa Indonesia; pembersihan rate limiter setiap menit dan batas 50.000 entri (tetap lokal per proses, bukan distributed); endpoint /api/ready memeriksa koneksi PostgreSQL, terpisah dari /api/health yang tidak diubah. Readiness tidak memvalidasi seluruh skema atau worker.
+
+Validasi: 46 tes Node untuk access policy, session dan rate limiter lulus. npm ci offline gagal karena paket tidak tersedia di cache; Node lokal 22.16 tidak memenuhi engine sebagian dependensi. Build Docker, typecheck, Vitest, database dan API nyata belum diuji. Background job AI, konsolidasi dashboard, CRM, audit keamanan menyeluruh, dan optimasi mobile belum diimplementasikan.
+
+Sebelum produksi: gunakan staging terpisah dengan Node 24 sesuai engine lockfile, npm ci, npm run typecheck, npm test, npm run build, docker build. Uji /api/health dan /api/ready, login seluruh peran, pesanan, pembayaran sandbox, voucher, promotor, artikel, dan AI dengan API key dari pengaturan admin. Pastikan proxy mendukung timeout yang diperlukan; jangan mengulang otomatis request berbayar. Backup database dan storage serta simpan commit/image produksi. Jangan mengubah DATABASE_URL tanpa rencana pemulihan secret terenkripsi. Jika staging lulus, deploy satu kali. Jika gagal, kembali ke image/commit sebelumnya; jangan restore database tanpa mempertimbangkan transaksi baru. Kandidat ini belum memenuhi seluruh cakupan V0.11.

@@ -15,6 +15,9 @@ export async function POST(request: Request) {
     const generated = await generateArticleDraft(validateGenerationRequest(await request.json()));
     return Response.json(generated);
   } catch (error) {
+    if (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)) {
+      return Response.json({ message: 'Waktu tunggu AI habis. Coba model lebih cepat atau ringkas materi, lalu ulangi secara manual.' }, { status: 504 });
+    }
     const message = error instanceof Error ? error.message : 'Artikel AI gagal dibuat.';
     if (error instanceof AiProviderError) {
       const headers = error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : undefined;

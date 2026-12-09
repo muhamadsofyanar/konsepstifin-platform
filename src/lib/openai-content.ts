@@ -279,7 +279,7 @@ async function generateWithGemini(input: ArticleGenerationRequest, model: string
         maxOutputTokens: 12288,
       },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(300_000),
   });
   const result = await responseJson(response);
   if (!response.ok) {
@@ -322,7 +322,7 @@ async function generateWithOpenAi(input: ArticleGenerationRequest, model: string
         },
       },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(300_000),
   });
   const result = await responseJson(response);
   if (!response.ok) {
@@ -347,7 +347,7 @@ async function generateWithPremiumPortal(input: ArticleGenerationRequest, model:
     body: JSON.stringify({ model, messages: [
       { role: 'system', content: prompt.systemInstruction + '\nKembalikan hanya JSON valid sesuai skema berikut. Jangan gunakan markdown. Batasi artikel sekitar 1000–1500 kata agar JSON tidak terpotong. ' + JSON.stringify(articleSchema) },
       { role: 'user', content: prompt.userInput + '\nBatas panjang Premium Portal: maksimal sekitar 1500 kata.' },
-    ] }), signal: AbortSignal.timeout(90000), cache: 'no-store', redirect: 'error',
+    ] }), signal: AbortSignal.timeout(300_000), cache: 'no-store', redirect: 'error',
   });
   if (!response.ok) throw new AiProviderError(`Premium Portal HTTP ${response.status}. Periksa API key, model, dan kuota di Pengaturan.`, response.status === 429 ? 429 : 502);
   const result = await response.json() as { choices?: Array<{ message?: { content?: string }; finish_reason?: string }> };
@@ -477,7 +477,7 @@ export async function moderateComment(text: string) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ model: 'omni-moderation-latest', input: text }),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) return { flagged: false, checked: false };
     const result = await response.json() as { results?: Array<{ flagged?: boolean }> };
