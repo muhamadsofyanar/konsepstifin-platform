@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { databaseConfigured } from '@/lib/article-store';
@@ -19,5 +20,5 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
   if (databaseConfigured()) {
     try { leads = await getCrmLeads({ group, status, overdue }); } catch (error) { console.error(error); initialError = 'Database lead belum dapat dibuka.'; }
   }
-  return <LeadManager databaseReady={databaseConfigured()} initialPage={leads} initialError={initialError} initialGroup={group} initialStatus={status} initialOverdue={overdue} key={`${group}:${status}:${overdue}`} />;
+  return <><section className="portal-card"><h2>Bantuan tindak lanjut</h2><Link href="/admin/asisten?mode=sales">Siapkan draf follow-up dengan AI →</Link><p>Gunakan kebutuhan anonim, periksa draf sebelum mengirim.</p></section><LeadManager databaseReady={databaseConfigured()} initialPage={leads} initialError={initialError} initialGroup={group} initialStatus={status} initialOverdue={overdue} key={`${group}:${status}:${overdue}`} /></>;
 }

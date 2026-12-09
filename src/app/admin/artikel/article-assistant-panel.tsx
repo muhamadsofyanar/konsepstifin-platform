@@ -1,4 +1,5 @@
 'use client';
+import { requestArticleJob } from '@/lib/article-job-client';
 
 import { useState } from 'react';
 import type { StoredArticle } from '@/lib/article-store';
@@ -35,7 +36,7 @@ export default function ArticleAssistantPanel({
     setError('');
     setPreview(null);
     try {
-      const response = await fetch('/api/admin/ai/article', {
+      const response = await requestArticleJob('/api/admin/ai/article', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

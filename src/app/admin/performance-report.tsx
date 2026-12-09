@@ -1,3 +1,4 @@
+import TargetProgress from './target-progress';
 import Link from 'next/link';
 import { getDatabaseClient } from '@/lib/article-store';
 import { activityQuery, productsQuery, recentQuery, reportPeriods } from '@/lib/dashboard-reports';
@@ -19,7 +20,7 @@ export default async function PerformanceReport({days}:{days:number}) {
         const value=activity.reduce((sum,row)=>sum+Number(row[key]),0);
         return <div key={key}><small>{title}</small><strong>{key==='amount'?formatRupiah(value):value}</strong></div>;
       })}</div>
-      <p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
+      <TargetProgress actual={activity.reduce((sum,row)=>sum+Number(row.amount),0)}/><p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
       <div className="ko-legend"><span>Lead masuk</span><span>Pesanan dibuat</span></div>
       <div className="ko-chart" aria-hidden="true">{activity.map(row=><div key={String(row.label)} title={row.label+' · '+row.leads+' lead · '+row.orders+' pesanan'}>
         <i style={{height:Number(row.leads)/peak*100+'%'}}/><i style={{height:Number(row.orders)/peak*100+'%'}}/></div>)}</div>

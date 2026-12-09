@@ -1,4 +1,5 @@
 'use client';
+import { requestArticleJob } from '@/lib/article-job-client';
 
 import Link from 'next/link';
 import bibliography from '@/app/edukasi/bibliografi.json';
@@ -307,7 +308,7 @@ export default function ArticleEditor({ databaseReady, aiReady, aiProvider, aiMo
       for (let index = 0; index < aiForm.count; index += 1) {
         setGenerationProgress(`AI sedang menulis artikel ${index + 1} dari ${aiForm.count}…`);
         const category = aiForm.categories[index % aiForm.categories.length];
-        const generationResponse = await fetch('/api/admin/ai/article', {
+        const generationResponse = await requestArticleJob('/api/admin/ai/article', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
