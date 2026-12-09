@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   }
   try {
     const generated = await generateArticleDraft(validateGenerationRequest(await request.json()));
-    return Response.json(generated);
+    return Response.json(generated, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)) {
       return Response.json({ message: 'Waktu tunggu AI habis. Coba model lebih cepat atau ringkas materi, lalu ulangi secara manual.' }, { status: 504 });

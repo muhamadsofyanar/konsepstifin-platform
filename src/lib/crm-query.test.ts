@@ -25,3 +25,11 @@ it('bounds page size and validates dates',async()=>{
  expect((await listCrmLeads(query,{pageSize:1000})).items).toHaveLength(100);
  await expect(listCrmLeads(query,{dateFrom:'invalid'})).rejects.toThrow();
 });
+
+it('filters overdue records without changing group metrics', async()=>{
+ await db.exec("UPDATE public_interest_leads SET response_due_at=now()+interval '1 day' WHERE name='Old target'");
+ const result=await listCrmLeads(query,{overdue:'1'});
+ expect(result.total).toBe(525); expect(result.metrics.baru).toBe(526);
+ expect((await listCrmLeads(query,{group:'client',overdue:'1'})).total).toBe(0);
+ expect((await listCrmLeads(query,{group:'candidate',overdue:'1'})).total).toBe(1);
+});

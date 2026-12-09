@@ -29,10 +29,10 @@ const paymentLabels: Record<PaymentStatus, string> = {
 
 type Filters = {
   search: string; status: string; province: string; regency: string; service: string;
-  campaign: string; dateFrom: string; dateTo: string;
+  campaign: string; overdue: string; dateFrom: string; dateTo: string;
 };
 const emptyFilters: Filters = {
-  search: '', status: '', province: '', regency: '', service: '', campaign: '', dateFrom: '', dateTo: '',
+  search: '', status: '', province: '', regency: '', service: '', campaign: '', overdue: '', dateFrom: '', dateTo: '',
 };
 
 function statusesFor(type: LeadType) {
@@ -52,7 +52,8 @@ function isOverdue(lead: StoredLead) {
   return !['selesai', 'ditutup'].includes(lead.status) && new Date(lead.responseDueAt).getTime() < Date.now();
 }
 
-export default function LeadManager({ databaseReady, initialPage, initialError, initialHistories = {} }: {
+export default function LeadManager({ databaseReady, initialPage, initialError, initialHistories = {}, initialGroup = 'prospect', initialStatus = '', initialOverdue = '' }: {
+  initialGroup?: CrmGroup; initialStatus?: string; initialOverdue?: string;
   databaseReady: boolean;
   initialPage: Awaited<ReturnType<typeof getCrmLeads>>;
   initialError: string;
@@ -66,10 +67,10 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
   const detailSequence = useRef(0);
   const selectedRef = useRef<number | null>(null);
   const firstRequest = useRef(true);
-  const [activeGroup, setActiveGroup] = useState<CrmGroup>('prospect');
+  const [activeGroup, setActiveGroup] = useState<CrmGroup>(initialGroup);
   const activeType = crmType(activeGroup);
   const [creating, setCreating] = useState(false);
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [filters, setFilters] = useState<Filters>({...emptyFilters, status: initialStatus, overdue: initialOverdue});
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [draft, setDraft] = useState<StoredLead | null>(null);
   const [orders, setOrders] = useState<Record<number, (CommerceOrder | null)[]>>({});
@@ -104,7 +105,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
       const data=await response.json();
       if (!response.ok || !data.lead) throw new Error(data.error || 'Lead belum dapat dibuka.');
       if (sequence!==detailSequence.current) return;
-      selectedRef.current=id;setSelectedId(id);setDraft(data.lead);
+      selectedRef.current=id;setSelectedId(id);setDraft(data.lead);setActiveGroup(crmGroup(data.lead));
       setHistories(current=>({...current,[id]:data.history || []}));setOrders(current=>({...current,[id]:data.orders || []}));
     }).catch(error=>{if(!controller.signal.aborted && sequence===detailSequence.current) setError(error instanceof Error?error.message:'Lead belum dapat dibuka.');});
     return ()=>controller.abort();
@@ -192,6 +193,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
     </section>
 
     <section className="lead-filters" aria-label="Filter lead">
+      <label>Tenggat<select value={filters.overdue} onChange={event=>updateFilter('overdue',event.target.value)}><option value="">Semua tenggat</option><option value="1">Lewat SLA</option></select></label>
       <label>Cari lead<input value={filters.search} onChange={(event) => updateFilter('search', event.target.value)} placeholder="Nama, kontak, referensi" /></label>
       <details className="lead-status-filter"><summary>Status: {filters.status ? labels[filters.status as LeadStatus] : 'Semua'}</summary><div><button type="button" className={!filters.status ? 'active' : ''} onClick={() => updateFilter('status', '')}>Semua status</button>{statusOptions.map((status) => <button type="button" className={filters.status === status ? 'active' : ''} key={status} onClick={() => updateFilter('status', status)}>{labels[status]}</button>)}</div></details>
       <label>Provinsi<select value={filters.province} onChange={(event) => updateFilter('province', event.target.value)}><option value="">Semua provinsi</option>{result.options.province.map((value) => <option key={value}>{value}</option>)}</select></label>
