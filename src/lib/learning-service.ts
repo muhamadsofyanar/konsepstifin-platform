@@ -170,7 +170,9 @@ export class LearningService {
             const p = (await q.query("SELECT * FROM learning_products WHERE id=$1 AND state='published' FOR SHARE", [productId]))[0];
             if (!p)
                 throw new LearningError('Produk belum tersedia.');
-            if (p.kind === 'bundle') throw new LearningError('Paket akses belum tersedia untuk pembelian.');
+            const bundleItems = p.kind === 'bundle' ? await q.query("SELECT c.id,c.state,c.kind,c.source_product_key FROM learning_bundle_items i JOIN learning_products c ON c.id=i.course_id WHERE i.bundle_id=$1 ORDER BY c.id FOR SHARE OF c", [productId]) : [];
+            if (p.kind === 'bundle' && (!bundleItems.length || bundleItems.some(c => c.state !== 'published' || c.kind !== 'course' || c.source_product_key))) throw new LearningError('Isi paket belum siap.');
+            const bundleCourses = await Promise.all(bundleItems.map(async c => ({ productId: Number(c.id), required: (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' AND required=true ORDER BY position,id", [c.id])).map(r => Number(r.id)) })));
             if (p.source_product_key) throw new LearningError('Layanan tes dipesan melalui formulir layanan untuk koordinasi jadwal dan peserta.');
             let price = Number(p.price);
             if (coupon) {
@@ -195,7 +197,7 @@ export class LearningService {
                   ORDER BY c.priority LIMIT 1`, [referralToken ? createHash('sha256').update(referralToken).digest('hex') : null, user]))[0];
             }
             const required = (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' AND required=true ORDER BY position,id", [productId])).map(r => Number(r.id));
-            const snapshot = { title: p.title, kind: p.kind, price, listPrice: Number(p.price), accessDays: p.access_days, commissionBps: Number(p.commission_bps), attribution: 'first-touch-30-days-per-checkout; self-excluded', required };
+            const snapshot = { title: p.title, kind: p.kind, price, listPrice: Number(p.price), accessDays: p.access_days, commissionBps: Number(p.commission_bps), attribution: 'first-touch-30-days-per-checkout; self-excluded', required, bundleCourses };
             let order: Row | undefined;
             if (price > 0) {
                 const account = (await q.query('SELECT email FROM platform_users WHERE id=$1', [user]))[0];
@@ -227,15 +229,19 @@ export class LearningService {
     } return { id: null, purchaseId: Number(p.id), total: 0, free: true }; }
     private async grant(q: CommerceQuery, p: Row, source = 'payment') {
         const snap = p.snapshot as Row;
-        const existing = await q.query('SELECT id FROM learning_grants WHERE purchase_id=$1', [p.id]);
+        const targets = snap.kind === 'bundle' ? snap.bundleCourses as {productId:number; required:number[]}[] : [{productId:Number(p.product_id), required:snap.required as number[]}];
+        if (!Array.isArray(targets) || !targets.length) throw new LearningError('Snapshot akses paket tidak valid.');
+        for (const target of targets) {
+        const existing = await q.query('SELECT id FROM learning_grants WHERE purchase_id=$1 AND product_id=$2', [p.id, target.productId]);
         if (existing.length)
-            return;
-        const previous = (await q.query("SELECT * FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) ORDER BY expires_at DESC NULLS FIRST LIMIT 1", [p.user_id, p.product_id]))[0];
+            continue;
+        const previous = (await q.query("SELECT * FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) ORDER BY expires_at DESC NULLS FIRST LIMIT 1", [p.user_id, target.productId]))[0];
         const now = new Date();
         const start = previous?.started_at ?? now.toISOString();
         const base = previous?.expires_at ? Math.max(new Date(String(previous.expires_at)).getTime(), now.getTime()) : now.getTime();
         const expires = previous && previous.expires_at === null ? null : snap.accessDays ? new Date(base + Number(snap.accessDays) * 86400000).toISOString() : null;
-        await q.query('INSERT INTO learning_grants(user_id,product_id,purchase_id,source,started_at,expires_at,required_lessons,duration_days) VALUES($1,$2,$3,$4,$5,$6,$7::text::jsonb,$8)', [p.user_id, p.product_id, p.id, source, start, expires, JSON.stringify(snap.required ?? []), snap.accessDays ?? null]);
+        await q.query('INSERT INTO learning_grants(user_id,product_id,purchase_id,source,started_at,expires_at,required_lessons,duration_days) VALUES($1,$2,$3,$4,$5,$6,$7::text::jsonb,$8)', [p.user_id, target.productId, p.id, source, start, expires, JSON.stringify(target.required ?? []), snap.accessDays ?? null]);
+        }
         await q.query("INSERT INTO learning_notifications(event_key,user_id,message) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", ['grant:' + p.id, p.user_id, 'Akses tersedia: ' + String(snap.title)]);
     }
     private async rebalanceGrants(q: CommerceQuery, user: string, productId: number) {
@@ -269,13 +275,16 @@ export class LearningService {
             const ledger = await q.query('SELECT * FROM commerce_ledger WHERE order_id=$1 ORDER BY id', [orderId]);
             const balance = ledger.reduce((a, e) => a + Number(e.amount), 0);
             const paid = balance === Number(order.total) && order.state === 'issued';
-            const grant = (await q.query('SELECT * FROM learning_grants WHERE purchase_id=$1', [p.id]))[0];
+            const grants = await q.query('SELECT * FROM learning_grants WHERE purchase_id=$1', [p.id]);
+            const grant = grants[0];
             if (paid && !grant && (p.snapshot as Row).kind !== 'service')
                 await this.grant(q, p);
             if (!paid && grant) {
                 await q.query("UPDATE learning_grants SET status='suspended',reason='Pembayaran berkurang; perlu peninjauan admin' WHERE purchase_id=$1 AND status='active'", [p.id]);
-                await q.query("UPDATE learning_certificates SET revoked_at=COALESCE(revoked_at,now()),reason='Perubahan pembayaran; perlu peninjauan' WHERE user_id=$1 AND product_id=$2", [p.user_id, p.product_id]);
-                await this.rebalanceGrants(q, String(p.user_id), Number(p.product_id));
+                for (const affected of grants) {
+                await q.query("UPDATE learning_certificates SET revoked_at=COALESCE(revoked_at,now()),reason='Perubahan pembayaran; perlu peninjauan' WHERE user_id=$1 AND product_id=$2", [p.user_id, affected.product_id]);
+                await this.rebalanceGrants(q, String(p.user_id), Number(affected.product_id));
+                }
             }
             const snap = p.snapshot as Row, commission = Number(BigInt(String(snap.price)) * BigInt(String(snap.commissionBps)) / BigInt(10000));
             if (p.partner_user_id && commission > 0) {

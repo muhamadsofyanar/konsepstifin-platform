@@ -1,0 +1,2 @@
+# 038 — Membership fulfillment foundation
+Adds purchase/course unique index, immutable bundle course snapshots, per-course grants, and refund suspension/rebalancing for affected courses. Existing publication guard remains enabled; bundles remain draft pending admin editor, integration testing and content review. Bundle duration uses package access_days. Existing refund policy requires manual review after suspension; certificate revocation retains existing policy. No live database or payment testing performed. Existing Node tests: 165 passed, no new integration coverage.
