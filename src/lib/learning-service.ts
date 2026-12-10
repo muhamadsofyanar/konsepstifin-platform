@@ -32,9 +32,9 @@ export class LearningService {
     async publicCurriculum(productId: number) {
         return this.db.query("SELECT l.module,l.title,l.kind FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE p.id=$1 AND p.state='published' AND l.state='published' AND p.source_product_key IS NULL AND p.kind='course' ORDER BY l.position,l.id LIMIT 200", [positive(productId)]);
     }
-    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
+    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
     async publicProduct(identifier: string, service = false) {
-        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
+        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
     }
     async saveProduct(input: Row, actor: string): Promise<Row & {
         id: number;
@@ -78,6 +78,10 @@ export class LearningService {
             throw new LearningError('Produk tidak ditemukan.');
         await q.query("UPDATE learning_products SET cover_url=$1 WHERE id=$2", [cover, rows[0].id]);
         rows[0].cover_url = cover;
+        const checkoutMode = input.checkoutMode === undefined ? String(current?.checkout_mode ?? 'choice') : String(input.checkoutMode);
+        if (!['choice','direct','later'].includes(checkoutMode)) throw new LearningError('Metode checkout tidak valid.');
+        await q.query('UPDATE learning_products SET checkout_mode=$1 WHERE id=$2', [checkoutMode, rows[0].id]);
+        rows[0].checkout_mode = checkoutMode;
         if (ebookFile) {
             const download = downloads[0];
             if (download) await q.query("UPDATE learning_lessons SET title=$1,file_path=$2,state=$3,preview=false,unlock_days=0,required=false WHERE id=$4", [title, ebookFile, state === 'published' ? 'published' : 'draft', download.id]);
