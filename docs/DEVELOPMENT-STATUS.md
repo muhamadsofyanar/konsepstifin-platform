@@ -93,3 +93,5 @@ Implemented: salespage menampilkan judul dan modul materi published dari kelas p
 P06/P07 Implemented parsial: empat jalur kampanye pada growth-center, filter bundel promotion-list, label dashboard/hub. Empat TSX transpile lulus; tanpa migrasi. Build, runtime dan atribusi belum diuji; belum deployed.
 # RC044 — P06/P07 referral reporting and follow-up
 Adds partner-scoped aggregate test requests, promoter requests, bundle orders and course/ebook orders to existing referral activity. Counts are not unique customers or paid conversions. Legacy leads without lead_type are not classified. Adds manual consent-based follow-up templates; no automated messaging, schema, commission or publication changes. Native tests 165/165; three TS/TSX files transpile without diagnostics. Added integration assertions not executed (dependencies absent). Next build, production commit/schema and payment verification pending. No deployment.
+
+V85 candidate: P02/P03/P05 partial implementation; see V85-PARTIAL.md. Syntax transpile passed; full quality gates pending.
