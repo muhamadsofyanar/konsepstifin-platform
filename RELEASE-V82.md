@@ -1,0 +1,2 @@
+# V82 consolidated — referral and shared JSON validation
+Baseline V81. Shared JSON reader uses bounded strict UTF-8 decoding, validates declared length and requires an object. Referral alias and affiliate activation accept only their expected single field and cap payloads at 1024 bytes. Referral access messages include both partner roles. No schema, commission, payout or role policy changes. Native tests 139/139 and mocked STIFIn API 7/7 passed. Full build, Vitest, browser and database integration not verified. Existing storage unchanged.

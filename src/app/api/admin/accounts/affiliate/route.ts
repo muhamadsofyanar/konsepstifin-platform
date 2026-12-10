@@ -11,8 +11,9 @@ export async function POST(request: Request) {
   if (!actor?.roles.includes('super_admin')) return reply({ message: 'Hanya pemilik platform yang dapat mengaktifkan affiliate.' }, 403);
 
   try {
-    const { memberId } = await readAdminJson(request);
-    if (typeof memberId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(memberId)) {
+    const body = await readAdminJson(request, 1024);
+    const { memberId } = body;
+    if (Object.keys(body).length !== 1 || typeof memberId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(memberId)) {
       return reply({ message: 'ID member tidak valid.' }, 400);
     }
     await getOperationsService().grantAffiliate(actor.userId, memberId);

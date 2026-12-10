@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readAdminJson} from '../src/lib/admin-json.ts';
+const req=(body, type='application/json', extra={})=>new Request('https://example.com',{method:'POST',body,headers:{'content-type':type,...extra}});
+test('JSON accepts media type parameters',async()=>assert.deepEqual(await readAdminJson(req('{"alias":"abc"}','Application/JSON; charset=utf-8')),{alias:'abc'}));
+test('JSON rejects misleading media type',async()=>assert.rejects(readAdminJson(req('{}','application/jsonp'))));
+test('JSON rejects primitive and array bodies',async()=>{for(const v of ['null','[]','1','"a"'])await assert.rejects(readAdminJson(req(v)));});
+test('JSON rejects invalid UTF8',async()=>assert.rejects(readAdminJson(req(new Uint8Array([123,34,255,34,58,49,125])))));
+test('JSON rejects malformed length',async()=>assert.rejects(readAdminJson(req('{}','application/json',{'content-length':'-1'}))));
+test('JSON bounds actual body bytes',async()=>assert.rejects(readAdminJson(req('{"a":"é"}'),9)));
