@@ -38,7 +38,7 @@ export default async function Home() {
       <section className="hub-hero">
         <div className="hub-hero-copy">
           <span className="eyebrow">KONSEP STIFIN · DALAM JARINGAN STIFIN GENETIC</span>
-          <h1>Kenali diri. Kembangkan potensi.<br/><em>Mulai dari langkah Anda.</em></h1>
+          <h1>Kenali potensi diri.<br/><em>Belajar dan bertumbuh bersama.</em></h1>
           <p>Belum tes? Kenali layanan STIFIn. Sudah tes? Jelajahi kelas dan ebook untuk mengembangkan diri sesuai tujuan Anda.</p>
           <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Belum tes? Mulai di sini →</Link><Link className="public-cta big home-help-cta" href="/sudah-tes">Sudah tes? Jelajahi program →</Link><Link href="/belajar?tab=catalog">Lihat semua produk →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
         </div>
@@ -55,6 +55,7 @@ export default async function Home() {
         <Link href="/jadi-promotor"><strong>Jadi promotor</strong><span>Pelajari tahapan kemitraan →</span></Link>
       </section>
       <HomeCatalog />
+      <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
       <CustomerPaths />
       <ServiceGuide />
       <PublicPromotionBanner />

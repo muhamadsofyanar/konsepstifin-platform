@@ -50,5 +50,5 @@ const siteSchema = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body><JsonLd data={siteSchema} /><MetaPixel /><Suspense fallback={null}><NavigationProgress/></Suspense>{children}</body></html>;
+  return <html lang="id" data-scroll-behavior="smooth"><body><JsonLd data={siteSchema} /><MetaPixel /><Suspense fallback={null}><NavigationProgress/></Suspense>{children}</body></html>;
 }
