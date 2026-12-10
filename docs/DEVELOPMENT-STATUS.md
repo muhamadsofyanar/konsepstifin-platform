@@ -36,3 +36,6 @@ Reported V20 production commit c8b2b8f. Shared catalog eligibility now applies t
 
 ### Public Focus V22 (P02/P04/P06)
 Allowlisted exact public return paths and preserve valid partner tab on login. No permission changes. Standalone redirect assertions and TSX syntax check; browser and full build pending.
+
+### Public Focus V23 (P03/P12)
+Catalog sorting uses a shared non-mutating helper; unknown prices sort last in both directions. Search recognizes product type aliases. Six standalone assertions and TSX syntax passed; full build and Vitest pending. No schema changes.

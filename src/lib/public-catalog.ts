@@ -9,7 +9,8 @@ export function catalogPrice(p: CatalogRow): number | null {
 }
 export function catalogSearch(p: CatalogRow, search: string) {
  const normalize=(s:unknown)=>String(s??'').normalize('NFKC').toLocaleLowerCase('id');
- const hay=[p.title,p.description,p.kind,courseCover(p.title,p.kind,Boolean(p.source_product_key)).label].map(normalize).join(' ');
+ const aliases = p.source_product_key ? "layanan tes stifin" : p.kind === "course" ? "kelas e-course kursus" : p.kind === "ebook" ? "ebook e-book buku digital" : p.kind === "webinar" ? "webinar seminar online" : "";
+ const hay=[p.title,p.description,p.kind,aliases,courseCover(p.title,p.kind,Boolean(p.source_product_key)).label].map(normalize).join(' ');
  return normalize(search).trim().split(/\s+/).every(word=>hay.includes(word));
 }
 
@@ -30,4 +31,17 @@ export function homeDigitalProducts(rows: CatalogRow[], limit = 6) {
   if (p.state !== 'published' || p.source_product_key || p.id == null || typeof p.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || typeof p.title !== 'string' || !p.title.trim() || catalogPrice(p) === null || seen.has(p.slug) || ids.has(String(p.id))) return false;
   seen.add(p.slug); ids.add(String(p.id)); return true;
  }).slice(0, limit);
+}
+
+// Unknown prices always follow known prices, in either direction.
+export function sortCatalogProducts<T extends CatalogRow>(rows: readonly T[], sort: string): T[] {
+ const result = [...rows];
+ if (sort === 'title') return result.sort((a,b)=>String(a.title??'').localeCompare(String(b.title??''),'id'));
+ if (sort !== 'price' && sort !== 'price-desc') return result;
+ return result.sort((a,b)=>{
+  const x=catalogPrice(a), y=catalogPrice(b);
+  if (x===null) return y===null?0:1;
+  if (y===null) return -1;
+  return sort==='price' ? x-y : y-x;
+ });
 }
