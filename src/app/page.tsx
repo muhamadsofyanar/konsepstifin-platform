@@ -1,3 +1,4 @@
+import GrowthPaths from './components/growth-paths';
 import CustomerPaths from './components/customer-paths';
 import ServiceGuide from './components/service-guide';
 import type { Metadata } from 'next';
@@ -54,6 +55,7 @@ export default async function Home() {
         <Link href="/belajar?tab=catalog&amp;jenis=ebook"><strong>Baca ebook</strong><span>Temukan materi digital →</span></Link>
         <Link href="/jadi-promotor"><strong>Jadi promotor</strong><span>Pelajari tahapan kemitraan →</span></Link>
       </section>
+      <GrowthPaths />
       <HomeCatalog />
       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
       <CustomerPaths />
