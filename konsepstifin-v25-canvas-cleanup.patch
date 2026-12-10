@@ -1,0 +1,256 @@
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index ea5d744..7f65853 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -43,3 +43,8 @@ Catalog sorting uses a shared non-mutating helper; unknown prices sort last in b
+ ### Public Focus V24
+ - Salespage digital: durasi akses pada informasi produk, tautan ke panel pemesanan, deskripsi kosong tidak tampil sebagai null/undefined.
+ - Tidak mengubah pembayaran atau otorisasi. Build dan browser belum diuji.
++
++### Public Focus V25 — P00/P12/P13 (candidate)
++- User-reported Coolify commit c9455bef42c1a9f9a78e5f97ce3eab6888bcfa6e: build and rolling healthcheck passed on 2026-12-10. ZIP commit equivalence not verified.
++- ZIP audit found five retired Canvas files still present, contradicting alpha7 release and retirement test. Removed only those files; historical database data and migrations retained. Old /c links intentionally cease working per alpha7.
++- Node 22 local unit tests: 85/86 before, 86/86 after; STIFIn mock tests 7/7 before. Node 24 build, dependency-backed tests and production verification pending. GitHub unreachable from audit environment. Review patch against current main before applying; no deployment performed.
+diff --git a/src/app/admin/canvas/editor.tsx b/src/app/admin/canvas/editor.tsx
+deleted file mode 100644
+index 0c91898..0000000
+--- a/src/app/admin/canvas/editor.tsx
++++ /dev/null
+@@ -1,58 +0,0 @@
+-'use client';
+-import { useEffect, useState, type FormEvent } from 'react';
+-import { canvasKinds, emptyCanvas, validateCanvas, type CanvasForm } from '@/lib/canvas-model';
+-
+-export default function Editor() {
+-  const [form,set] = useState(emptyCanvas);
+-  const [list,setList] = useState<CanvasForm[]>([]);
+-  const [products,setProducts] = useState<{id:string;title:string}[]>([]);
+-  const [search,setSearch] = useState('');
+-  const [mobile,setMobile] = useState(false);
+-  const [busy,setBusy] = useState(false);
+-  const [notice,setNotice] = useState('');
+-  async function load(selected?:string) {
+-    const r = await fetch('/api/admin/canvas',{cache:'no-store'});
+-    if (!r.ok) throw Error('Daftar Canvas gagal dimuat. Periksa sesi dan migrasi 025.');
+-    const data = await r.json();
+-    setList(data.canvases); setProducts(data.products);
+-    if (selected) set(data.canvases.find((x:CanvasForm) => x.id === selected) ?? emptyCanvas);
+-  }
+-  useEffect(() => { load().catch(e => setNotice(e.message)); },[]);
+-  function field(k:keyof CanvasForm,v:string|boolean) { set(old => ({...old,[k]:v})); }
+-  async function save(e:FormEvent) {
+-    e.preventDefault();
+-    const issue=validateCanvas(form);
+-    if (issue) {setNotice(issue); return;}
+-    setBusy(true);
+-    try {
+-      const r = await fetch('/api/admin/canvas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+-      const data = await r.json();
+-      if (!r.ok) throw Error(data.message);
+-      await load(data.id); setNotice('Canvas tersimpan.');
+-    } catch (e) { setNotice(e instanceof Error ? e.message : 'Gagal menyimpan.'); }
+-    finally { setBusy(false); }
+-  }
+-  return <div className="portal-card canvas-workspace">
+-    <section aria-label="Daftar Canvas"><label>Cari Canvas<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nama, slug, atau jenis"/></label>
+-    <button type="button" disabled={busy} onClick={()=>{set({...emptyCanvas});setNotice('');}}>Buat Canvas baru</button>
+-    <div className="canvas-table"><table><thead><tr><th>Nama</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+-    {list.filter(c=>[c.name,c.slug,canvasKinds[c.kind as keyof typeof canvasKinds]].join(' ').toLowerCase().includes(search.toLowerCase())).map(c=><tr key={c.id}><td>{c.name}<small>/c/{c.slug}</small></td><td>{canvasKinds[c.kind as keyof typeof canvasKinds]}</td><td>{c.state==='published'?'Terbit':'Draf'}</td><td><button disabled={busy} type="button" onClick={()=>{set(c);setNotice('');}}>Edit</button></td></tr>)}
+-    </tbody></table></div></section><p role="status">{notice}</p><form onSubmit={save}><fieldset disabled={busy} style={{display:'grid',gap:12}}>
+-    {([['name','Nama'],['slug','Slug'],['headline','Judul halaman'],['cta','Teks tombol produk'],['seoTitle','Judul SEO'],['seoDescription','Deskripsi SEO']] as const).map(([k,label])=><label key={k}>{label} <input value={form[k]} readOnly={k==='slug' && !!form.id} required={k==='slug'||k==='name'} onChange={e=>field(k,e.target.value)}/></label>)}
+-    <label>Jenis <select value={form.kind} onChange={e=>set({...form,kind:e.target.value,variants:[]})}>{Object.entries(canvasKinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+-    <label>{form.kind==='product'?'Produk (wajib)':'Produk'} <select required={form.kind==='product'} value={form.product} onChange={e=>set({...form,product:e.target.value,variants:[]})}><option value="">{form.kind==='product'?'Pilih produk…':'Tanpa produk'}</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+-    {form.kind==='redirect' && <label>Canvas tujuan <select value={form.variants[0]?.id || ''} onChange={e=>set({...form,variants:e.target.value?[{id:e.target.value,weight:1}]:[]})}><option value="">Pilih halaman</option>
+-      {list.filter(c=>c.id!==form.id && ['product','standalone'].includes(c.kind) && c.product===form.product).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+-    {form.kind==='rotator' && <fieldset><legend>Bobot variasi</legend><p>Isi bobot pada halaman tujuan. Dua bobot 1 membagi peluang sama rata. Kosongkan untuk mengeluarkan halaman.</p>
+-      {list.filter(c=>c.id!==form.id && ['product','standalone'].includes(c.kind) && c.product===form.product).map(c=><label key={c.id} style={{display:'block'}}>{c.name} <input type="number" min={1} max={10000} value={form.variants.find(v=>v.id===c.id)?.weight ?? ''} onChange={e=>{
+-        const weight=Number(e.target.value);
+-        set(old=>({...old,variants:[...old.variants.filter(v=>v.id!==c.id),...(weight?[{id:c.id,weight}]:[])]}));
+-      }}/></label>)}</fieldset>}
+-    {form.kind==='product' && !form.product && <small>Pilih produk dari katalog. Untuk halaman tanpa produk, pilih jenis Halaman mandiri.</small>}
+-    <label>Isi halaman <textarea rows={6} value={form.body} onChange={e=>field('body',e.target.value)}/></label>
+-    <label>Status <select value={form.state} onChange={e=>field('state',e.target.value)}><option value="draft">Draf</option><option value="published">Terbit</option></select></label>
+-    <label><input type="checkbox" checked={form.visible} onChange={e=>field('visible',e.target.checked)}/> Tersedia untuk affiliate</label>
+-    <button>Simpan Canvas</button></fieldset></form>
+-    <h2>Preview</h2><button type="button" onClick={()=>setMobile(!mobile)}>{mobile?'Tampilan desktop':'Tampilan ponsel'}</button>
+-    <article style={{width:mobile?'375px':'100%',maxWidth:'100%',overflowWrap:'anywhere'}}><h2>{form.headline || form.name}</h2><p style={{whiteSpace:'pre-line'}}>{form.body}</p>{form.product && <span>{form.cta || 'Lihat produk'}</span>}</article></div>;
+-}
+diff --git a/src/app/admin/canvas/page.tsx b/src/app/admin/canvas/page.tsx
+deleted file mode 100644
+index 1f6a215..0000000
+--- a/src/app/admin/canvas/page.tsx
++++ /dev/null
+@@ -1,7 +0,0 @@
+-import { redirect } from 'next/navigation';
+-import { isAdminAuthenticated } from '@/lib/admin-auth';
+-import Editor from './editor';
+-export default async function Page() {
+-  if (!await isAdminAuthenticated()) redirect('/admin/login');
+-  return <main className="portal-page"><h1>Canvas promosi</h1><Editor/></main>;
+-}
+diff --git a/src/app/api/account/canvas/route.ts b/src/app/api/account/canvas/route.ts
+deleted file mode 100644
+index b9ffcc5..0000000
+--- a/src/app/api/account/canvas/route.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { getAccountPrincipal } from '@/lib/identity/server';
+-import { getReferralService } from '@/lib/referral-store';
+-import { getDatabaseClient } from '@/lib/article-store';
+-export async function GET() {
+-  const p=await getAccountPrincipal();
+-  if (!p?.active || !p.sessionValid || !p.roles.some(r=>r==='affiliate'||r==='promoter')) return new Response(null,{status:403});
+-  const {url}=await getReferralService().getPortal(p.userId);
+-  const share=new URL(url);
+-  if (share.pathname !== '/') return Response.json({canvases:[]});
+-  const db=getDatabaseClient();
+-  const rows=await db`SELECT product_id::text AS product,name,slug FROM promotion_affiliate_canvases
+-    WHERE product_id IS NOT NULL AND kind IN ('product','standalone','rotator','redirect') ORDER BY name,id`;
+-  return Response.json({canvases:rows.map(c=>({...c,url:new URL('/c/'+c.slug,share).href}))},{headers:{'Cache-Control':'private, no-store'}});
+-}
+diff --git a/src/app/api/admin/canvas/route.ts b/src/app/api/admin/canvas/route.ts
+deleted file mode 100644
+index ec1dd92..0000000
+--- a/src/app/api/admin/canvas/route.ts
++++ /dev/null
+@@ -1,61 +0,0 @@
+-import { getDatabaseClient } from '@/lib/article-store';
+-import { isAdminAuthenticated } from '@/lib/admin-auth';
+-import { validateCanvas, readCanvasPayload } from '@/lib/canvas-model';
+-
+-const reply = (message: string, status: number) => Response.json({message}, {status});
+-export async function GET() {
+-  if (!await isAdminAuthenticated()) return reply('Sesi admin diperlukan.',403);
+-  const db = getDatabaseClient();
+-  const [canvases, products] = await Promise.all([
+-    db`SELECT id::text, updated_at::text AS revision, slug,name,kind,coalesce(product_id::text,'') AS product,
+-      state,affiliate_visible AS visible,coalesce(content->>'headline','') AS headline,
+-      coalesce(content->>'body','') AS body,coalesce(content->>'cta','') AS cta,
+-      COALESCE((SELECT jsonb_agg(jsonb_build_object('id',v.variant_id::text,'weight',v.weight) ORDER BY v.variant_id)
+-        FROM promotion_canvas_variants v WHERE v.rotator_id=promotion_canvases.id),'[]'::jsonb) AS variants,
+-      seo_title AS "seoTitle",seo_description AS "seoDescription" FROM promotion_canvases ORDER BY name,id`,
+-    db`SELECT id::text,title FROM learning_products ORDER BY title,id`,
+-  ]);
+-  return Response.json({canvases,products},{headers:{'Cache-Control':'no-store'}});
+-}
+-export async function POST(req: Request) {
+-  if (!await isAdminAuthenticated()) return reply('Sesi admin diperlukan.',403);
+-  const f = readCanvasPayload(await req.json().catch(() => null));
+-  if (!f) return reply('Data editor tidak lengkap. Muat ulang halaman Canvas dan coba kembali.',400);
+-  const error = validateCanvas(f);
+-  if (error) return reply(error,400);
+-  const db = getDatabaseClient();
+-  const content = JSON.stringify({headline:f.headline,body:f.body,cta:f.cta});
+-  try {
+-    const result = await db.begin(async tx=>{
+-    const rows = f.id
+-      ? await tx`UPDATE promotion_canvases SET name=${f.name.trim()},kind=${f.kind},product_id=${f.product || null},
+-        state=${f.state},affiliate_visible=${f.visible},content=content || ${content}::jsonb,
+-        seo_title=${f.seoTitle},seo_description=${f.seoDescription},updated_at=clock_timestamp()
+-        WHERE id=${f.id} AND updated_at::text=${f.revision} AND slug=${f.slug} RETURNING id::text`
+-      : await tx`INSERT INTO promotion_canvases(name,slug,kind,product_id,state,affiliate_visible,content,seo_title,seo_description)
+-        VALUES(${f.name.trim()},${f.slug},${f.kind},${f.product || null},${f.state},${f.visible},${content}::jsonb,${f.seoTitle},${f.seoDescription}) RETURNING id::text`;
+-    if (!rows.length) throw Error('stale');
+-    const id=String(rows[0].id);
+-    await tx`DELETE FROM promotion_canvas_variants WHERE rotator_id=${id}`;
+-    if (f.kind==='rotator' || f.kind==='redirect') {
+-      for (const variant of f.variants) {
+-        const inserted=await tx`INSERT INTO promotion_canvas_variants(rotator_id,variant_id,weight)
+-          SELECT ${id},c.id,${variant.weight} FROM promotion_canvases c WHERE c.id=${variant.id}
+-          AND c.kind IN ('product','standalone') AND c.product_id IS NOT DISTINCT FROM ${f.product || null}::bigint
+-          AND (${f.state}='draft' OR (c.state='published' AND (${!f.visible} OR c.affiliate_visible)))
+-          RETURNING variant_id`;
+-        if (!inserted.length) throw Error('variant');
+-      }
+-    }
+-    return id;
+-    });
+-    return Response.json({id:result});
+-  } catch (e) {
+-    if (e instanceof Error && e.message==='stale') return reply('Canvas sudah berubah. Muat ulang sebelum mengedit.',409);
+-    if (e instanceof Error && e.message==='variant') return reply('Periksa produk, status publikasi, dan visibilitas variasi.',409);
+-    const code = (e as {code?:string}).code;
+-    if (code === '23505') return reply('Slug sudah dipakai.',409);
+-    if (code === '23503') return reply('Produk sudah tidak tersedia.',409);
+-    return reply('Penyimpanan belum berhasil.',503);
+-  }
+-}
+diff --git a/src/app/c/[slug]/page.tsx b/src/app/c/[slug]/page.tsx
+deleted file mode 100644
+index fd56037..0000000
+--- a/src/app/c/[slug]/page.tsx
++++ /dev/null
+@@ -1,73 +0,0 @@
+-import { headers } from 'next/headers';
+-import { notFound, redirect } from 'next/navigation';
+-import { randomInt } from 'node:crypto';
+-import { chooseVariant } from '@/lib/rotator';
+-import { cache } from 'react';
+-import { getDatabaseClient } from '@/lib/article-store';
+-import { partnerDomain, partnerShareUrl } from '@/lib/partner-domain';
+-import { productPath } from '@/lib/product-links';
+-import { NETWORK_BRANCH } from '@/lib/network-domain';
+-
+-const getCanvas = cache(async (slug:string) => {
+-  const origin = process.env.PLATFORM_ORIGIN;
+-  if (!origin) throw Error('PLATFORM_ORIGIN diperlukan.');
+-  const host = (await headers()).get('host')?.toLowerCase();
+-  const primary = new URL(origin);
+-  const base = partnerDomain(origin);
+-  let alias = '';
+-  const db = getDatabaseClient();
+-  if (host !== primary.host) {
+-    if (!base || !host?.endsWith('.'+base)) notFound();
+-    alias = host.slice(0,-base.length-1);
+-    if (partnerShareUrl(origin,alias) !== 'https://'+host+'/') notFound();
+-    const members = await db`SELECT 1 FROM platform_referral_aliases a JOIN platform_users u ON u.id=a.user_id
+-      JOIN platform_user_roles r ON r.user_id=u.id LEFT JOIN platform_promoter_profiles p ON p.user_id=u.id
+-      WHERE a.alias=${alias} AND u.active AND (r.role='affiliate' OR (r.role='promoter' AND p.branch_code=${NETWORK_BRANCH.code})) LIMIT 1`;
+-    if (!members.length) notFound();
+-  }
+-  const [c] = await db`SELECT c.*,p.slug AS product_slug,p.source_product_key FROM promotion_canvases c
+-    LEFT JOIN learning_products p ON p.id=c.product_id WHERE c.slug=${slug} AND c.state='published'
+-    AND c.kind IN ('standalone','product','rotator','redirect') AND (c.product_id IS NULL OR p.state='published')
+-    AND (${!alias} OR c.affiliate_visible)`;
+-  if (!c) notFound();
+-  let variation='';
+-  if (c.kind==='rotator' || c.kind==='redirect') {
+-    const variants=await db<{slug:string;weight:number}[]>`SELECT dest.slug,v.weight FROM promotion_canvas_variants v
+-      JOIN promotion_canvases dest ON dest.id=v.variant_id WHERE v.rotator_id=${c.id}
+-      AND dest.state='published' AND dest.kind IN ('product','standalone')
+-      AND dest.product_id IS NOT DISTINCT FROM ${c.product_id}::bigint AND (${!alias} OR dest.affiliate_visible)
+-      ORDER BY v.variant_id`;
+-    variation=chooseVariant(variants,randomInt);
+-    if (!variation) notFound();
+-  }
+-  let target = '';
+-  if (c.product_id) {
+-    const link = new URL(productPath({slug:c.product_slug,source_product_key:c.source_product_key}),primary);
+-    if (alias) {
+-      link.pathname='/r/'+alias;
+-      link.searchParams.set('product',c.source_product_key || c.product_slug);
+-      link.searchParams.set('kind',c.source_product_key ? 'service' : 'digital');
+-      link.searchParams.set('utm_content',slug);
+-    }
+-    target=link.href;
+-  }
+-  return {c,target,variation};
+-});
+-type Props = {params:Promise<{slug:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
+-export async function generateMetadata({params}:Props) {
+-  const {c}=await getCanvas((await params).slug);
+-  return {title:c.seo_title || c.name,description:c.seo_description || undefined};
+-}
+-export default async function Page({params,searchParams}:Props) {
+-  const {c,target,variation}=await getCanvas((await params).slug);
+-  const query=new URLSearchParams();
+-  const values=await searchParams;
+-  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+-    if (typeof values[key]==='string') query.set(key,values[key].slice(0,120));
+-  }
+-  if (variation) redirect('/c/'+variation+(query.size?'?'+query:''));
+-  const action=target ? new URL(target) : null;
+-  if (action) for (const [key,value] of query) action.searchParams.set(key,value);
+-  return <main className="portal-page"><article className="portal-card"><h1>{c.content.headline || c.name}</h1>
+-    <p style={{whiteSpace:'pre-line'}}>{c.content.body}</p>{action && <a className="portal-primary" href={action.href}>{c.content.cta || 'Lihat produk'}</a>}</article></main>;
+-}
