@@ -15,8 +15,8 @@ import VisitorPathFinder from './visitor-path-finder';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Tes STIFIn untuk Diri, Keluarga & Sekolah | KonsepSTIFIn',
-  description: 'Temukan layanan Tes STIFIn untuk diri sendiri, pasangan, keluarga, sekolah, atau organisasi. Pilih kebutuhan, pahami prosesnya, dan ajukan layanan tanpa harus membuat akun terlebih dahulu.',
+  title: 'Tes STIFIn, E-course & Pengembangan Diri | KonsepSTIFIn',
+  description: 'Kenali layanan tes STIFIn, jelajahi kelas dan ebook, atau pelajari jalur affiliate dan promotor sesuai kebutuhan Anda.',
   alternates: { canonical: '/' },
   openGraph: { title: 'Temukan Layanan Tes STIFIn | KonsepSTIFIn', description: 'Pilih layanan untuk diri sendiri, keluarga, sekolah, atau organisasi. Pelajari proses dan langkah berikutnya dengan jelas.', url: '/', type: 'website' },
 };
@@ -39,8 +39,8 @@ export default async function Home() {
         <div className="hub-hero-copy">
           <span className="eyebrow">KONSEP STIFIN · DALAM JARINGAN STIFIN GENETIC</span>
           <h1>Kenali diri. Kembangkan potensi.<br/><em>Mulai dari langkah Anda.</em></h1>
-          <p>Pilih layanan sesuai kebutuhan. Anda dapat mengajukan permintaan tanpa akun; tim akan mengonfirmasi promotor, lokasi, jadwal, promo, dan biaya sebelum pembayaran.</p>
-          <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Pilih layanan Tes STIFIn →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
+          <p>Belum tes? Kenali layanan STIFIn. Sudah tes? Jelajahi kelas dan ebook untuk mengembangkan diri sesuai tujuan Anda.</p>
+          <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Belum tes? Mulai di sini →</Link><Link className="public-cta big home-help-cta" href="/sudah-tes">Sudah tes? Jelajahi program →</Link><Link href="/belajar?tab=catalog">Lihat semua produk →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
         </div>
         <figure className="journey-hero-media home-hero-media">
           <Image src="/images/hero-home-v3.webp" alt="Keluarga Muslim Indonesia berbincang dan saling mendengarkan" width={1586} height={992} sizes="(max-width: 1050px) 90vw, 45vw" preload />
@@ -49,6 +49,7 @@ export default async function Home() {
       </section>
 
       <CustomerPaths />
+      <section className="hub-purpose"><div><span>RUANG BELAJAR</span><h2>Temukan kelas dan ebook sesuai kebutuhan.</h2></div><div><p>Jelajahi produk yang tersedia, bandingkan harga dan ketentuan akses sebelum membeli.</p><Link className="public-cta" href="/belajar?tab=catalog">Buka katalog pembelajaran →</Link></div></section>
       <ConversionPaths />
       <ServiceGuide />
       <PublicPromotionBanner />
