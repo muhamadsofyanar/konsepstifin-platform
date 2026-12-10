@@ -1,0 +1,4 @@
+# Master data logis
+Bukan DDL; petakan ke tabel existing sebelum menambah schema.
+MD-01 Users; 02 Profiles; 03 Roles; 04 Permissions; 05 Branches; 06 Promoters; 07 Trainers; 08 Affiliates; 09 STIFIn Tests; 10 Products; 11 Categories; 12 Prices; 13 Orders; 14 Payments; 15 Entitlements; 16 Courses; 17 Modules; 18 Lessons; 19 Learning Progress; 20 Referrals; 21 Commissions; 22 Payouts; 23 Vouchers; 24 Leads; 25 Targets; 26 Sync Logs; 27 Audit Logs; 28 Account Merge.
+User ID menjadi relasi utama. Cabang dan role assignment memiliki scope. Order memiliki item dan snapshot harga; payment memiliki referensi unik; entitlement merujuk user dan produk; progress merujuk user dan lesson; komisi merujuk transaksi dan aturan yang berlaku. Identitas resmi eksternal unik per penyedia. Definisi kolom, constraint, retention dan mapping fisik menunggu audit P00.

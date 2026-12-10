@@ -1,0 +1,2 @@
+# Quality gate
+Uji registrasi/login, upgrade role tanpa akun baru, merge konflik dan rollback, akses lintas cabang ditolak, checkout gratis/berbayar, webhook duplikat, akses belum bayar/expired ditolak, progres dan resume, referral dan komisi tanpa duplikasi, refund/payout sesuai aturan, sync timeout/invalid/duplicate/partial response, scheduler concurrency, ekspor scoped, migrasi pada salinan DB, build, healthcheck dan smoke test. Catat expected/actual, bukti, commit, status. Jangan deploy bila gate kritis gagal.

@@ -1,0 +1,6 @@
+# Status baseline
+Bukti dari screenshot/log pengguna, bukan pemeriksaan langsung server: commit af7b628999412db2c771dcaa9e06c936a4fa7dda; versi 0.12.0-beta.1; healthcheck OK; migrasi 031 applied; 80 tabel, missing required none; 40 deskripsi dan 120 isi materi cocok dengan audit, seluruhnya draft. Dashboard monitoring menampilkan 12 bulan cabang JML-CAB-62. Januari–Desember: 1,0,1,3,3,2,1,1,1,4,25,1 = 43; Desember sementara. Data agregat saja, bukan validasi detail promotor atau kelengkapan sumber resmi.
+
+Verified: deployment, healthcheck, audit sesuai cakupan script, sinkronisasi agregat dan dashboard. Fitur lain perlu audit source/produksi. Tidak ada kode aplikasi diubah oleh paket dokumentasi ini.
+
+Template update: ID roadmap | status | commit | file | migrasi | test dan hasil | bukti produksi | blocker | langkah berikutnya.
