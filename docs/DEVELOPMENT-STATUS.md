@@ -27,3 +27,6 @@ Homepage previews up to six published digital products using the existing learni
 
 ### Public Focus V12–V16
 After-test page reuses published homepage catalog; catalog descending price sort and page reset; digital product access information; checkout trims fields and rejects blank participant/contact; member dashboard prioritizes learning shortcuts. No payment server, schema or authorization changes. Syntax validation only; full build and runtime pending.
+
+### Public Focus V17–V20
+P05: product-specific access labels, shared classroom progress summary, completion message; no change to entitlement or publication. P06/P07: direct promotion catalog navigation in partner hub, existing role verification retained. P12/P13: local helper assertions and syntax checks; full dependency-backed tests, production commit comparison, payment sandbox and browser acceptance remain pending. V10 deployment reported at 90d4921. No new migration. V18 does not publish or author the 40 draft products or 120 draft lessons.

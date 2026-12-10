@@ -52,7 +52,7 @@ export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: re
 
     <header className="lr-heading"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1></div></header>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/jadi-promotor">Pelajari persyaratan promotor →</Link></section>}
-    <nav className="partner-nav" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<details key={tab}><summary>Alat mitra</summary><div><Link href="/akun/mitra?tab=products">Katalog promosi</Link><Link href="/akun/mitra?tab=links">Atur alamat pribadi</Link></div></details></nav>
+    <nav className="partner-nav" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<details key={tab}><summary>Alat mitra</summary><div><Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Atur alamat pribadi</Link></div></details></nav>
     {tab === 'growth' ? <GrowthCenter roles={roles} /> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }

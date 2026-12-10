@@ -1,0 +1,11 @@
+/** Display only; entitlement and lesson authorization remain server-side. */
+export function lessonSummary(required: unknown, progress: readonly Record<string, unknown>[]) {
+ const ids = Array.isArray(required) ? [...new Set(required.map(Number).filter(n => Number.isSafeInteger(n) && n > 0))] : [];
+ const done = new Set(progress.map(p => Number(p.lesson_id)).filter(id => ids.includes(id))).size;
+ return { total: ids.length, done, percent: ids.length ? Math.round(done * 100 / ids.length) : 0, finished: ids.length > 0 && done === ids.length };
+}
+export function accessPresentation(kind: unknown) {
+ if (kind === 'ebook') return { heading: 'PUSTAKA EBOOK', action: 'Buka ebook', noun: 'unduhan' };
+ if (kind === 'course') return { heading: 'RUANG BELAJAR', action: 'Mulai belajar', noun: 'materi' };
+ return { heading: 'AKSES PRODUK', action: 'Buka akses', noun: 'materi' };
+}
