@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { query, action, Form, Input, Table, Notice, type DataRow, RowSelect, AccountSelect, EmptyState, StatusBadge, rupiah } from '../../belajar/ui';
 import { productPath } from '@/lib/product-links';
 import ProductEditor from './product-editor';
+import { courseDraftBody } from '@/lib/course-draft';
 import { statusLabel } from '@/lib/portal-ui';
 const num = (d: DataRow, fields: string[]) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, fields.includes(k) ? Number(v) : v]));
 export default function LearningAdmin({ initialSection = 'overview' }: {
@@ -125,9 +126,9 @@ export default function LearningAdmin({ initialSection = 'overview' }: {
             const missing=Math.max(0,7-draftCount(course.id));
             const topics=curriculum[courseTitle.trim().toLowerCase()] ?? [`Tujuan ${courseTitle}`,`Istilah dasar ${courseTitle}`,`Pertanyaan tentang ${courseTitle}`,`Studi kasus ${courseTitle}`,`Latihan ${courseTitle}`,`Rencana penerapan ${courseTitle}`,`Evaluasi ${courseTitle}`];
             const existing=new Set(existingRows.map(l=>String(l.title).trim().toLowerCase()));
-            const candidates=topics.filter(t=>!existing.has(t.toLowerCase())&&!existing.has(`latihan sementara: ${t}`.toLowerCase())).slice(0,missing);
+            const candidates=[...topics,...topics.map(t=>`Studi penerapan: ${t}`)].filter(t=>!existing.has(t.toLowerCase())&&!existing.has(`latihan sementara: ${t}`.toLowerCase())).slice(0,missing);
             const base=Math.max(0,...existingRows.map(l=>Number(l.position)||0));let completed=0;
-            try{for(const title of candidates){await action({action:'lesson.save',productId:course.id,module:'Kurikulum draf',title,kind:'text',body:`Topik: ${title}. Tujuan: menyusun pemahaman dan pertanyaan yang relevan dengan ${courseTitle}. Latihan: catat satu contoh nyata, bedakan observasi dari asumsi, dan diskusikan pertanyaan dengan pengajar. Evaluasi: tulis satu kesimpulan sementara dan satu langkah berikutnya. Draf editorial; lengkapi penjelasan dan sumber resmi sebelum publikasi.`,position:base+completed+1,unlockDays:0,required:false,preview:false,state:'draft'});completed++;}total+=completed;if(completed<missing)failures.push(`${courseTitle}: perlu tinjauan manual`);}catch(e){total+=completed;failures.push(`${courseTitle}: ${e instanceof Error?e.message:'Gagal'}`);}
+            try{for(const title of candidates){await action({action:'lesson.save',productId:course.id,module:'Kurikulum draf',title,kind:'text',body:courseDraftBody(courseTitle,title),position:base+completed+1,unlockDays:0,required:false,preview:false,state:'draft'});completed++;}total+=completed;if(completed<missing)failures.push(`${courseTitle}: perlu tinjauan manual`);}catch(e){total+=completed;failures.push(`${courseTitle}: ${e instanceof Error?e.message:'Gagal'}`);}
         }}finally{await load();setNotice(`${total} draf ditambahkan. ${failures.join(' | ')}`);setBusy(false);}
     }
     async function fillCourseDrafts(){if(selectedCourse&&missingDrafts)await fillCourses([selectedCourse]);}
