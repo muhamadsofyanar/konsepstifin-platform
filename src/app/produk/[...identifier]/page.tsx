@@ -1,3 +1,4 @@
+import LandingCopy from "../../components/landing-copy";
 import { relatedDigitalProducts, catalogPrice } from '@/lib/public-catalog';
 import CourseCover from '@/app/belajar/course-cover';
 import { familyTestPrice } from '@/lib/family-test-price';
@@ -202,7 +203,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>
           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
           <h1>{String(product.title)}</h1>
-          <p className="lr-product-description" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{currentPublicCopy(String(product.description ?? ''))}</p>
+          <LandingCopy copy={currentPublicCopy(String(product.description ?? ''))}/>
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
           {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
