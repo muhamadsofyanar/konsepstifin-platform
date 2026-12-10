@@ -14,3 +14,6 @@ Salespage digital menampilkan maksimal tiga produk published terkait, mengutamak
 
 ## Iterasi 5 — P03/P04
 Checkout digital: konfirmasi pesanan/free access, petunjuk pembayaran resmi, tautan pembelian, pengunci submit sinkron, retry dengan key dan payload yang sama, harga invalid tidak dianggap gratis, input telepon, penjelasan akun tunggal. Tidak mengubah API, gateway, migrasi, atau role. Retry dengan data berbeda diblokir konservatif; pengguna perlu memeriksa pesanan dahulu. Proteksi lintas reload/tab tetap bergantung pada server dan belum diselesaikan. Build/browser/transaksi belum diuji.
+
+## Iterasi 6 — P04/P05
+Filter akses aktif/nonaktif, empty state filter, deduplikasi progres, sembunyikan data lama saat loading/error (akses, pesanan, sertifikat, tiket, notifikasi), fallback judul pesanan, akses belajar tetap tersedia saat data cabang gagal atau belum dipetakan. Tidak mengubah otorisasi server. Sintaks TSX lulus; build dan browser belum diuji.

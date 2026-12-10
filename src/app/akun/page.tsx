@@ -34,10 +34,10 @@ export default async function PromoterPortalPage() {
         portal = await getPromoterPortal(principal.userId);
     }
     catch {
-        return <main className="portal-shell">{header}<section className="portal-card"><h1>Data cabang belum tersedia</h1><p>Hubungi kepala cabang untuk memeriksa konfigurasi dan impor jaringan.</p></section></main>;
+        return <main className="portal-shell">{header}<LearningShortcuts/><section className="portal-card"><h1>Data cabang belum tersedia</h1><p>Hubungi kepala cabang untuk memeriksa konfigurasi dan impor jaringan.</p></section></main>;
     }
     if (!portal)
-        return <main className="portal-shell">{header}<section className="portal-card"><h1>Keanggotaan cabang belum tersedia</h1><p>Akun Anda belum dipetakan ke jaringan cabang. Hubungi kepala cabang untuk memeriksa keanggotaan.</p></section></main>;
+        return <main className="portal-shell">{header}<LearningShortcuts/><section className="portal-card"><h1>Keanggotaan cabang belum tersedia</h1><p>Akun Anda belum dipetakan ke jaringan cabang. Hubungi kepala cabang untuk memeriksa keanggotaan.</p></section></main>;
     const { profile, leads } = portal;
     return <main className="portal-shell">{header}<LearningShortcuts/>
     <section className="portal-welcome"><span className="portal-eyebrow">RUANG MITRA</span><h1>Halo, {profile.name}.</h1><p>Promotor dan mitra referral KonsepSTIFIn. Kelola tautan, voucher, dan calon klien Anda.</p></section>

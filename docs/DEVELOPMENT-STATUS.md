@@ -16,3 +16,6 @@ P02/P03: Implemented parsial — rekomendasi produk digital pada salespage; 3 as
 
 ## Public Focus V5
 Baseline deployment dilaporkan pengguna: a2a2bd526e72fa5ff0df78f7996e3c3cd3397993, build dan healthcheck lulus. Commit tidak diperiksa langsung. P03/P04: Implemented parsial, checkout confirmation dan retry guard; belum diuji runtime. P08/P09 pending.
+
+## Public Focus V6
+P04/P05: implementasi parsial perbaikan portal member dan tampilan progres; sintaks TSX lulus. Belum deployment, build atau uji transaksi.
