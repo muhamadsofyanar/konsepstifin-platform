@@ -342,3 +342,9 @@
   .public-site .mobile-navigation-panel { overflow-y: auto; max-height: min(75dvh, 550px); }
   .public-site .mobile-navigation-panel a { min-height: 44px; }
 }
+/* Solid surfaces keep navigation and photo captions readable. */
+.public-site .public-nav{background:#fff;backdrop-filter:none}
+.public-site .media-story-card{background:#073e2d;color:#fff;backdrop-filter:none}
+.public-site .media-story-card :is(b,strong,span,small,p){color:#fff;opacity:1}
+.public-site .public-cta{min-height:44px;line-height:1.4}
+.public-site .section-heading p{line-height:1.75}

@@ -142,3 +142,8 @@
 .canvas-table table {width:100%;text-align:left;border-collapse:collapse}
 .canvas-table :is(td,th) {padding:8px;border-bottom:1px solid #dae6df}
 .canvas-table small {display:block;color:#51675c}
+/* Admin forms and navigation */
+.admin-frame .portal-links a{line-height:1.4}
+.admin-frame .portal-links a[aria-current]{color:#064a35;background:#e4f2ea}
+.admin-frame :is(input,select,textarea)::placeholder{color:#52665d;opacity:1}
+@media(max-width:600px){.admin-frame :is(input,select,textarea){font-size:16px}}
