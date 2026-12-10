@@ -1,3 +1,4 @@
+import CustomerPaths from './components/customer-paths';
 import ServiceGuide from './components/service-guide';
 import ConversionPaths from './conversion-paths';
 import type { Metadata } from 'next';
@@ -37,7 +38,7 @@ export default async function Home() {
       <section className="hub-hero">
         <div className="hub-hero-copy">
           <span className="eyebrow">KONSEP STIFIN · DALAM JARINGAN STIFIN GENETIC</span>
-          <h1>Tes STIFIn untuk memahami diri dan keluarga.<br/><em>Mulai dari kebutuhan Anda.</em></h1>
+          <h1>Kenali diri. Kembangkan potensi.<br/><em>Mulai dari langkah Anda.</em></h1>
           <p>Pilih layanan sesuai kebutuhan. Anda dapat mengajukan permintaan tanpa akun; tim akan mengonfirmasi promotor, lokasi, jadwal, promo, dan biaya sebelum pembayaran.</p>
           <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Pilih layanan Tes STIFIn →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
         </div>
@@ -47,6 +48,7 @@ export default async function Home() {
         </figure>
       </section>
 
+      <CustomerPaths />
       <ConversionPaths />
       <ServiceGuide />
       <PublicPromotionBanner />

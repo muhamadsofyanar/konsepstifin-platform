@@ -7,3 +7,6 @@ Template update: ID roadmap | status | commit | file | migrasi | test dan hasil 
 
 ## Beta.2 — tahap 1
 P00: Analyzed (source lokal); verifikasi commit/schema produksi masih Blocked. P01/P09: Planned; audit gap tercatat di BETA2-BASELINE-AUDIT.md. Tidak ada perubahan runtime.
+
+## Beta.2 langkah 03–10
+See BETA2-STEPS-03-10.md. Partial implementation; no production verification.
