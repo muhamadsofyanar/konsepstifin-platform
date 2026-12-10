@@ -2,7 +2,7 @@
 import postgres from 'postgres';
 import { readFile } from 'node:fs/promises';
 
-const required = ['promotion_canvases','promotion_canvas_variants','promotion_homepage_selection','platform_development_plans','platform_report_targets','platform_article_jobs','learning_products','learning_lessons'];
+const required = ['promotion_canvases','promotion_canvas_variants','promotion_homepage_selection','platform_development_plans','platform_report_targets','platform_article_jobs','learning_products','learning_lessons','platform_stifin_sync_runs','platform_stifin_monthly_counts'];
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
   const sql = postgres(process.env.DATABASE_URL, {max:1, connect_timeout:10});

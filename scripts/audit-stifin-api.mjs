@@ -4,7 +4,7 @@ export async function probe(env=process.env, fetcher=fetch){
   const month=env.STIFIN_AUDIT_MONTH;
   if(!branch || !/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(branch) || branch.length>80 || !month || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Set STIFIN_AUDIT_BRANCH and STIFIN_AUDIT_MONTH (YYYY-MM).');
   const base=new URL(env.STIFIN_API_BASE || 'https://apro.stifin.id/api');
-  if(base.protocol!=='https:' || base.username || base.password || base.search || base.hash) throw new Error('Invalid API base');
+  if(base.hostname!=='apro.stifin.id' || base.port || base.protocol!=='https:' || base.username || base.password || base.search || base.hash) throw new Error('Invalid API base');
   const headers=new Headers({Accept:'application/json'});
   const h=env.STIFIN_API_AUTH_HEADER,v=env.STIFIN_API_AUTH_VALUE;
   if(Boolean(h)!==Boolean(v)) throw new Error('Incomplete API authentication configuration');
