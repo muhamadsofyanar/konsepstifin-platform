@@ -24,6 +24,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <nav className="admin-section-links" aria-label="Tugas admin"><Link href="/admin/pesanan">Periksa pesanan</Link><Link href="/admin/artikel">Kelola artikel</Link><Link href="/admin/pengaturan#ai-artikel">Pengaturan AI artikel</Link></nav>
  <h2>Operasional</h2>
+ {actor.roles.includes('super_admin') && <nav className="admin-section-links"><Link href="/admin/stifin-sync">Monitoring sinkronisasi STIFIn →</Link></nav>}
  <section className="portal-stats" aria-label="Angka ringkasan">{[
   ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Klien',crm?.groups.client,'/admin/leads?group=client'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],['Jaringan cabang, termasuk kepala',network?.members.length,'/admin/jaringan'],['Pesanan belum lunas',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih tercatat',commerce?money(commerce.received):undefined,'/admin/pesanan'],
  ].map(([label,value,href])=><Link className="portal-stat" key={label} href={String(href)}><small>{label}</small><strong>{value??'Belum tersedia'}</strong><span>Lihat detail ↗</span></Link>)}</section>

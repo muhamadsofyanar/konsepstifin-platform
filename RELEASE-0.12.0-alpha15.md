@@ -1,0 +1,3 @@
+# Alpha.15 — cumulative candidate (do not deploy separately)
+Adds a read-only super_admin monitoring page at /admin/stifin-sync and a link on the admin overview. No API calls from the page; no participant identities shown. Requires migration 031 from this bundle. Existing aggregate counts and run history only. Missing database/migration shows an error rather than zero counts.
+Before production: run npm ci, npm run typecheck, npm test, npm run build; verify authorization, migration 031 on a backed-up staging database, and live API scope. No automatic scheduling or detailed participant sync is included. Keep alpha.12 running until validated.
