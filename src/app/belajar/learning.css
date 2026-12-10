@@ -114,3 +114,5 @@
   .learning-app :is(.lr-actions,.lr-course-actions) { gap: 10px; flex-wrap:wrap; }
   .learning-app :is(.lr-pagination button,.lr-button,.lr-outline-toggle) { min-height: 44px; }
 }
+
+.learning-app .register-password-toggle{background:transparent;color:#07523d;border:1px solid #cbdcd3;min-height:44px;padding:8px 12px;width:100%;font-weight:700}

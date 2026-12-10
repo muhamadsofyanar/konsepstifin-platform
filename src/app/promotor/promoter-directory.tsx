@@ -87,12 +87,13 @@ export function PromoterDirectoryView({
     <nav className="region-breadcrumb"><Link href="/">Beranda</Link><span> / Jaringan Promotor</span></nav>
     <header className="region-hero promoter-directory-hero">
       <span>JARINGAN PROMOTOR STIFIN</span>
-      <h1>Cari data promotor aktif tanpa membuka kontak pribadi.</h1>
-      <p>Gunakan nama, KodeID, cabang, provinsi, atau kabupaten/kota. Hasil menunjukkan identitas layanan yang aman; penugasan dan jadwal baru dikonfirmasi setelah permintaan dikirim.</p>
+      <h1>Temukan promotor STIFIn untuk kebutuhan Anda.</h1>
+      <p>Cari berdasarkan wilayah atau nama, lalu ajukan kebutuhan tes. Jadwal dan penugasan akan dikonfirmasi setelah pengajuan.</p>
     </header>
 
     <section className="region-section promoter-directory-workspace">
-      <form className="promoter-search" action="/promotor" method="get">
+      <div className="directory-help"><div><strong>Belum tahu harus memilih siapa?</strong><p>Ajukan kebutuhan tes tanpa memilih promotor terlebih dahulu.</p></div><Link href="/tes-stifin">Lihat layanan tes →</Link></div>
+      <form aria-label="Cari promotor" className="promoter-search" action="/promotor" method="get">
         <label className="promoter-search-wide">Nama atau KodeID
           <input type="search" name="q" defaultValue={query.q} placeholder="Contoh: Siti atau P-001" />
         </label>
@@ -113,11 +114,11 @@ export function PromoterDirectoryView({
       </form>
 
       <div className="promoter-directory-summary" aria-live="polite">
-        <div><span>HASIL DIREKTORI</span><h2>{page.total.toLocaleString('id-ID')} promotor aktif</h2></div>
-        <p>{page.total ? `Menampilkan ${start}–${end}` : 'Tidak ada hasil untuk filter ini.'}{updatedAt ? ` · Diperbarui ${new Date(updatedAt).toLocaleDateString('id-ID')}` : ''}</p>
+        <div><span>HASIL DIREKTORI</span><h2>{error ? 'Hasil belum tersedia' : `${page.total.toLocaleString('id-ID')} promotor aktif`}</h2></div>
+        <p>{error ? 'Silakan coba kembali.' : page.total ? `Menampilkan ${start}–${end}` : 'Tidak ada hasil untuk filter ini.'}{updatedAt ? ` · Diperbarui ${new Date(updatedAt).toLocaleDateString('id-ID')}` : ''}</p>
       </div>
 
-      {error ? <p className="promoter-directory-error" role="alert">{error}</p> : null}
+      {error ? <div className="promoter-directory-error" role="alert">{error} <Link href={queryHref(query, query.page)}>Coba kembali</Link></div> : null}
       {page.items.length ? <div className="region-promoters promoter-card-grid">
         {page.items.map((promoter) => <article key={promoter.code}>
           <div className="promoter-card-heading">
@@ -132,7 +133,7 @@ export function PromoterDirectoryView({
           <small>Jadwal berdasarkan konfirmasi</small>
           <Link className="promoter-card-action" href={`/tes-stifin?province=${encodeURIComponent(promoter.province)}&regency=${encodeURIComponent(promoter.area)}&promoter=${encodeURIComponent(promoter.code)}`}>Ajukan kebutuhan tes →</Link>
         </article>)}
-      </div> : !error ? <div className="promoter-directory-empty"><h3>Promotor belum ditemukan</h3><p>Ubah kata kunci atau hapus salah satu filter untuk memperluas hasil.</p></div> : null}
+      </div> : !error ? <div className="promoter-directory-empty"><h3>Promotor belum ditemukan</h3><p>Ubah kata kunci atau hapus salah satu filter untuk memperluas hasil.</p><div className="directory-empty-actions"><Link href="/promotor">Hapus filter</Link><Link href="/tes-stifin">Ajukan kebutuhan tes</Link></div></div> : null}
 
       {page.totalPages > 1 ? <nav className="promoter-pagination" aria-label="Paginasi promotor">
         {page.page > 1 ? <Link href={queryHref(query, page.page - 1)} rel="prev">← Sebelumnya</Link> : <span aria-disabled="true">← Sebelumnya</span>}
