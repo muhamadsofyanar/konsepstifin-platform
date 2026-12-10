@@ -71,7 +71,7 @@ export function Table({ rows, columns }: {
         string,
         string
     ][];
-}) { return <div className="lr-scroll"><table><thead><tr>{columns.map(([k, t]) => <th key={k}>{t}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{columns.map(([k]) => <td key={k}>{['state', 'status', 'kind'].includes(k) ? <StatusBadge value={r[k]}/> : ['amount', 'price', 'total', 'discount', 'balance'].includes(k) ? rupiah(r[k]) : k.endsWith('_at') ? date(r[k]) : typeof r[k] === 'boolean' ? (r[k] ? 'Ya' : 'Tidak') : String(r[k] ?? '—')}</td>)}</tr>)}</tbody></table>{!rows.length && <p className="lr-muted">Belum ada data.</p>}</div>; }
+}) { return <div className="lr-scroll" tabIndex={0} role="region" aria-label="Tabel data, dapat digulir"><table><thead><tr>{columns.map(([k, t]) => <th key={k} scope="col">{t}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{columns.map(([k]) => <td key={k}>{['state', 'status', 'kind'].includes(k) ? <StatusBadge value={r[k]}/> : ['amount', 'price', 'total', 'discount', 'balance'].includes(k) ? rupiah(r[k]) : k.endsWith('_at') ? date(r[k]) : typeof r[k] === 'boolean' ? (r[k] ? 'Ya' : 'Tidak') : String(r[k] ?? '—')}</td>)}</tr>)}</tbody></table>{!rows.length && <p className="lr-muted">Belum ada data.</p>}</div>; }
 export function RowSelect({ name, label, rows, display, valueKey = 'id' }: {
     name: string;
     label: string;

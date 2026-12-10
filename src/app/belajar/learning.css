@@ -129,3 +129,19 @@
 .learning-app .lr-card .lr-muted{color:#4e6258;opacity:1}
 .learning-app .lr-card .lr-actions>*{min-height:44px}
 .learning-app .lr-card .lr-share-link input{color:#102019;background:#fff;min-width:0;width:100%}
+/* Alpha 8: readable learning surfaces, without changing purchase logic. */
+.learning-app{--lr-muted:#455b50;--lr-line:#b9cec1}
+.learning-app .lr-eyebrow,.learning-app th,.learning-app .lr-member-menu a:not([aria-current=page]){color:#435b4e}
+.learning-app .lr-course-cover{background:#dcefe2;color:#174b36}
+.learning-app .lr-course-cover b{opacity:1;color:inherit}
+.learning-app.lr-product-detail .lr-course-cover{background:#104d38;color:#fff}
+.learning-app .lr-card{border-radius:16px;box-shadow:0 3px 12px #173c320a}
+.learning-app .lr-material-body{font-size:16px;line-height:1.85;overflow-wrap:anywhere}
+.learning-app .lr-material-body a{text-decoration:underline;text-underline-offset:3px}
+.learning-app .lr-scroll:focus-visible{outline:3px solid #087653;outline-offset:2px}
+.learning-app .lr-scroll table th{background:#eaf2ed}
+.learning-app .lr-secondary{border-color:#829e8e}
+.learning-app .lr-step-grid b{color:#286348}
+.learning-app .lr-growth-link-label input{font-size:14px}
+.learning-app .lr-tag{white-space:normal}
+@media(max-width:600px){.learning-app .lr-search,.learning-app .lr-section-title{flex-wrap:wrap}.learning-app .lr-actions>*{max-width:100%}.learning-app .lr-fields{grid-template-columns:minmax(0,1fr)}.learning-app .lr-material-body{font-size:16px}.learning-app .lr-card :is(input,select,textarea){font-size:16px}}
