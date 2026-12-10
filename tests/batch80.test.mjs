@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {positive,safePrivatePath} from '../src/lib/learning-service.ts';
+import {learningAccess} from '../src/lib/portal-ui.ts';
+test('IDs reject coercion and ambiguous strings',()=>{for(const x of [true,[1],{},' 1','1e2','0x1','01',0,-1,1.5,Infinity])assert.throws(()=>positive(x));assert.equal(positive('123'),123);assert.equal(positive(123),123);});
+test('private paths reject dot segments',()=>{for(const x of ['a/./b','./a','a/../b','/a','a//b'])assert.throws(()=>safePrivatePath(x));assert.equal(safePrivatePath('a/b.pdf'),'a/b.pdf');});
+test('malformed expiration fails closed',()=>{for(const x of ['',false,0,'invalid'])assert.equal(learningAccess({status:'active',expires_at:x,started_at:'2020-01-01'},0,Date.now()).active,false);assert.equal(learningAccess({status:'active',expires_at:null,started_at:'2020-01-01'}).active,true);});
+test('standalone runner and smoke include cover validator runtime dependency',()=>{for(const f of ['Dockerfile','scripts/smoke-release.mjs'])assert.match(readFileSync(new URL('../'+f,import.meta.url),'utf8'),/product-cover-url\.ts/);});
+test('docker excludes local credentials and storage',()=>{const lines=readFileSync(new URL('../.dockerignore',import.meta.url),'utf8').split(/\r?\n/);for(const x of ['.env','.env.*','storage'])assert.ok(lines.includes(x));});

@@ -12,3 +12,10 @@ vitest.setup.*
 
 # Folder cadangan lokal tidak termasuk sumber aplikasi.
 src - Salin/
+
+# Never bake local credentials or persistent user files into the image.
+.env
+.env.*
+!.env.example
+storage
+*.tsbuildinfo

@@ -7,7 +7,7 @@ import { groupLearningGrants, learningAccess } from './portal-ui.ts';
 type Row = Record<string, unknown>;
 export class LearningError extends Error {
 }
-export function positive(value: unknown) { const n = Number(value); if (!Number.isSafeInteger(n) || n < 1)
+export function positive(value: unknown) { const n = typeof value === "number" || (typeof value === "string" && /^[1-9][0-9]*$/.test(value)) ? Number(value) : NaN; if (!Number.isSafeInteger(n) || n < 1)
     throw new LearningError('ID tidak valid.'); return n; }
 function integer(v: unknown, min = 0, max = 999999999999) { if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
     throw new LearningError('Nilai angka tidak valid.'); return v; }
@@ -21,7 +21,7 @@ catch {
     throw new LearningError('Tautan tidak valid.');
 } if (u.protocol !== 'https:' || u.username || u.password)
     throw new LearningError('Gunakan tautan HTTPS tanpa kredensial.'); return u.href; }
-export function safePrivatePath(v: unknown) { const s = text(v ?? '', 300, true); if (s && (!/^[a-zA-Z0-9_./-]+$/.test(s) || s.startsWith('/') || s.split('/').some(x => x === '..' || !x)))
+export function safePrivatePath(v: unknown) { const s = text(v ?? '', 300, true); if (s && (!/^[a-zA-Z0-9_./-]+$/.test(s) || s.startsWith('/') || s.split('/').some(x => x === '..' || x === '.' || !x)))
     throw new LearningError('Path file privat tidak valid.'); return s; }
 export class LearningService {
     private db: CommerceDatabase;

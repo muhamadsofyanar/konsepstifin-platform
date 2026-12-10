@@ -75,3 +75,6 @@ Based on V77 integrated ZIP. Catalog and owned-product filters now include consu
 
 ## V79
 P01/P03/P04/P05/P12: partial implementation and standalone tests passed; see RELEASE-V79.md. Production and dependency-backed gates pending.
+
+### V80
+P05/P12/P13: partial implementation and local tests (127 Node + 7 synthetic API passed). Docker and smoke packaging fixed for learning cover dependency; strict IDs, private paths and expiry. Full build, DB integration and production verification pending. No new migration.
