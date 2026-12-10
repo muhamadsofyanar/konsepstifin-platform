@@ -170,6 +170,7 @@ export class LearningService {
             const p = (await q.query("SELECT * FROM learning_products WHERE id=$1 AND state='published' FOR SHARE", [productId]))[0];
             if (!p)
                 throw new LearningError('Produk belum tersedia.');
+            if (p.kind === 'bundle') throw new LearningError('Paket akses belum tersedia untuk pembelian.');
             if (p.source_product_key) throw new LearningError('Layanan tes dipesan melalui formulir layanan untuk koordinasi jadwal dan peserta.');
             let price = Number(p.price);
             if (coupon) {
