@@ -72,7 +72,7 @@ it('retains registration attribution across browsers, prioritizes it over a late
 it('reports only the current partner activity without exposing participant email, phone, or raw identity',async()=>{
  const activity=await refs.activity(partner),otherActivity=await refs.activity(other);
  expect(activity.counts.registrations).toBe(2);expect(otherActivity.counts.registrations).toBe(0);
- expect(activity.counts.purchases).toBe(2);expect(otherActivity.counts.purchases).toBe(0);
+ expect(activity.counts.purchases).toBe(2);expect(activity.counts.digital_orders).toBe(2);expect(otherActivity.counts.digital_orders).toBe(0);expect(activity.counts.bundle_orders).toBe(0);expect(otherActivity.counts.purchases).toBe(0);
  const admin=await learning.adminData();expect(admin.registrations.some(r=>r.participant_email==='new@example.test'&&r.partner_email==='partner@example.test')).toBe(true);
  expect(activity.registrations[0].participant).toMatch(/^Peserta [0-9a-f]{8}$/);
  expect(JSON.stringify(activity)).not.toContain('@');expect(JSON.stringify(activity)).not.toContain('user_id');

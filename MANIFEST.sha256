@@ -106,6 +106,7 @@ a78ea97c4f4da8a42bb9d94ca0af5f661de1cf9735135e9baa464d2706a4cd6d  ./RELEASE-037.
 0481969880bc9499e8bc4302aed7a0af3bfb15c4ab731926a96bcfaeff98918c  ./RELEASE-041.md
 9261769c1b8dd97c633d5a2f9a508d2a26fd8c7713028b2426a68dee610dd22c  ./RELEASE-042.md
 5863e069ded1578914731cafafd552cf5170ea6e74353c097eceb42f0d65da40  ./RELEASE-043.md
+c39e69e11e1b287e018a4856c24a57595baf95400fa36dd05e754f448314e7d6  ./RELEASE-044.md
 85072005005c0916f64e5a6677df2bd916999c8f548e6b56e8fef1f36cf77a00  ./RELEASE-COMBINED.md
 d22bb6933fc6d3d488530b89dd018b0f85190ef84f9948052e28774603d39752  ./RELEASE-RC10.md
 e1076a5fb79fe693d44e505b6f52823efa4b7c61ef4d9ba314d4f37945730d41  ./RELEASE-RC12.md
@@ -188,7 +189,7 @@ ca8c634ce2f32f1fd93a289d643705a1bed3b490459081b0765073866b3359c9  ./docs/BUILD-F
 57f917fa269b24ffab9d4084c3187c681acb2f43c6f35b469633b4f231de14d2  ./docs/DAFTAR-PERUBAHAN-0.9.md
 60eae6edd3545cbbd9a41e07d2153efac71048d87834ce4189086e84d2fff3a4  ./docs/DATA-DICTIONARY.md
 384fd1583542272a75bd5c1ffad5873e9ae25499ac7913927915ee7edc605e23  ./docs/DECISIONS.md
-7ed8e00cf52c086a691c7e90c1723951b1af62b3dbf10e8e6f59c761281d153a  ./docs/DEVELOPMENT-STATUS.md
+3b39d005dad291d450b60475d124b02b9df3c4730bb244a5f20986320fd29a95  ./docs/DEVELOPMENT-STATUS.md
 0f9f814ee484245e1658b225f3765ef239bf4918628ed4ac36f47dda0245fea6  ./docs/HASIL-PENGUJIAN-0.9.1.md
 059d7f011ab929ae8f3aee6e23b260536630795a3c0cbb56a3d9d121d3324d12  ./docs/HASIL-PENGUJIAN-0.9.md
 751b24cff7c1a7537c64c0c0d85a0609f2583310abccf5680816c1dbd2064f05  ./docs/MASTER-BLUEPRINT.md
@@ -463,7 +464,7 @@ a810faa71850366880eac1abd6b5b8b3aeb61fbd5eb4b57b4f17ecda5d390570  ./src/app/akun
 123ad8b8c3da840a3732431ad10af63de63687a29c4be86c639ff57fd3961180  ./src/app/akun/logout-button.tsx
 02a5b6dbef0376123acd5dd202ecac0be5b959ad66ee8aeac9584ecefe223633  ./src/app/akun/mitra/activity.tsx
 935faadc413b4bc8fb63e43ff1e05b2866a93ea02d6dc0783026f9be99760b7e  ./src/app/akun/mitra/growth-center.test.ts
-8cfd4471b0cdbca31ab2c5a0b02c8da2ab250cae4d1ae7a9fe093199fee377af  ./src/app/akun/mitra/growth-center.tsx
+3e7ec85fff443c73d2c40da6aea8ad381a109354776389e3b1a6702af94788dc  ./src/app/akun/mitra/growth-center.tsx
 155bbd29edcc8ee4cd23936da7dfd691e0d951d5c891c91f295bd5371bbfb1ab  ./src/app/akun/mitra/hub.tsx
 8d5beacb8222d0bb882cbd1c537d082c9311900116a864c82abd820a4007ce79  ./src/app/akun/mitra/page.tsx
 f407730e09103aec71cf6b4fb263b8abf0a2850a2f2104695e7126f7983b8372  ./src/app/akun/page.test.tsx
@@ -777,7 +778,7 @@ b8b0a45b22113ede557967a329c195f5dfbf076d5636927fb4e1bc206c82f8cd  ./src/lib/prom
 744e78c5bbf23c58272f13ceeb9e760778b97006fdfe2e708289f0c5c5487be9  ./src/lib/public-catalog.ts
 af039f0a9919244bc583710c44a248ea364f5cd06c646b8831e69eefe253697f  ./src/lib/rate-limit.ts
 4df50e19592d24ca9413dfbd26b49364a53841c98d92ddfb698ed3130e8514b8  ./src/lib/referral-service.test.ts
-2eff4456404a50af97f1e2448895f5a2b17e4ebe102a4d1ea6b531a1328d6e53  ./src/lib/referral-service.ts
+6b85c939781962037ddf50c620f56726cc91c7b469171cd2484263651c290c58  ./src/lib/referral-service.ts
 deebed8a62eda3dd3b22e61423fe9f11639a50bd05dfb8b1b85dfdd68dcf02f1  ./src/lib/referral-store.ts
 520c7d3ce035c4d2ecff0439c9340176f66852bf36ae2e8b416a36f8b472457a  ./src/lib/referral-wire.test.ts
 0f4eb3fbdcecf60e2d11c6229e9950cd265bcbbecee3582c1ed60e10692a5cfb  ./src/lib/rotator.ts
@@ -859,7 +860,7 @@ b8383dafd75a1c8d628166af3dd58502e1aaffda975efff5b67473f197574183  ./tests/learni
 3bc6970a2c17bcf40b9777eb99feedcec222d76acf3bf8ea60a8368c9c0ffce1  ./tests/learning/presentation.test.tsx
 8ff8a35bd2725453e75e87cbd379e7f6a66c2ce4263c23ee999d3b175d508b57  ./tests/learning/product-metadata.test.ts
 41bb4dd9f9be53fef3410beda2151c6f557073cd472539b007465b4388d02b4f  ./tests/learning/public-catalog-regression.test.ts
-a3e1c271a4c18357ef60c2e05217ee69b20969b5ac13cea3259c84856762b8ec  ./tests/learning/referral-registration.test.ts
+e0b476dc1c6291c85da75025b02511ba2a81900aadaee812f1a2af71e3873fd7  ./tests/learning/referral-registration.test.ts
 27a92202b0fa44d755e23ce98122d4161426ba8e407337b0a2d0406732788771  ./tests/learning/registration-api.test.ts
 c050855d61863edc7bb4621638be88a0dc80876139c8c4a44859f87d4cdcc76d  ./tests/learning/service.test.ts
 e87528aa11d196187d128114512ed3e4b27efd0ae80060af607eccb4f9e0f16b  ./tests/learning/upload.test.ts

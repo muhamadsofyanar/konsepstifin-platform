@@ -83,6 +83,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [followUp,setFollowUp] = useState('first');
   const source = roles.includes('promoter') ? 'promotor' : 'affiliate';
 
   useEffect(() => {
@@ -119,6 +120,10 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
       <div className="lr-grid" aria-label="Empat peluang bisnis">
         {[['tes-personal','Get Klien','Promosikan layanan tes'],['calon-promotor','Get Promotor','Bagikan peluang kemitraan'],['member','Get Member','Undang peserta baru'],['customer','Get Customer','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
       </div>
+      <div className="lr-stats" aria-label="Hasil referral tercatat">
+        {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
+      </div>
+      <p className="lr-muted">Pesanan termasuk yang belum dibayar dan kelas gratis. Akun baru bukan membership berbayar. Angka adalah aktivitas referral sendiri, bukan jumlah pelanggan unik.</p>
       <div className="lr-card lr-growth-controls">
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
@@ -127,6 +132,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         {campaigns.filter(item=>item.id===selected).map(campaign => {
           const link = links[campaign.id];
           const message = campaignMessage(campaign, link);
+          const followUpText = followUp === 'first' ? `Halo, apakah sudah sempat melihat informasi ${campaign.title}? Jika ada pertanyaan, saya siap membantu. ${link}` : followUp === 'decision' ? `Halo, apakah ada informasi tentang ${campaign.title} yang masih diperlukan sebelum mengambil keputusan? Tidak perlu terburu-buru. ${link}` : `Terima kasih sudah tertarik dengan ${campaign.title}. Jika saat ini belum sesuai kebutuhan, tidak apa-apa. Silakan hubungi saya bila membutuhkan bantuan.`;
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>
             <span className="lr-tag">{campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : campaign.id === 'member' ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
@@ -136,6 +142,13 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
               <button type="button" onClick={() => void copy(link, `Tautan ${campaign.title} disalin.`)}>Salin tautan</button>
               <button type="button" className="lr-secondary" onClick={() => void copy(message, `Pesan ${campaign.title} disalin.`)}>Salin pesan</button>
               {channel === 'whatsapp' && <a className="lr-button" href={whatsappUrl} target="_blank" rel="noreferrer">Bagikan via WhatsApp ↗</a>}
+            </div>
+            <div className="lr-card">
+              <h4>Template follow-up</h4>
+              <p>Gunakan hanya untuk kontak yang bersedia dihubungi.</p>
+              <label>Tahap percakapan<select value={followUp} onChange={e=>setFollowUp(e.target.value)}><option value="first">Setelah berbagi informasi</option><option value="decision">Menjawab keraguan</option><option value="close">Akhiri dengan sopan</option></select></label>
+              <p>{followUpText}</p>
+              <div className="lr-actions"><button type="button" onClick={()=>void copy(followUpText,'Pesan follow-up disalin.')}>Salin follow-up</button><a className="lr-button" href={`https://wa.me/?text=${encodeURIComponent(followUpText)}`} target="_blank" rel="noreferrer">Buka WhatsApp ↗</a></div>
             </div>
           </article>;
         })}

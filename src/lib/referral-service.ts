@@ -101,7 +101,11 @@ export class ReferralService {
     (SELECT count(*) FROM platform_referral_visits v JOIN platform_referral_aliases a ON a.alias=v.alias WHERE a.user_id=$1) AS visits,
     (SELECT count(*) FROM platform_referral_registrations WHERE partner_user_id=$1) AS registrations,
     (SELECT count(*) FROM public_interest_leads WHERE source_partner_user_id=$1) AS requests,
-    (SELECT count(*) FROM learning_purchases WHERE partner_user_id=$1) AS purchases`,[userId]);
+    (SELECT count(*) FROM learning_purchases WHERE partner_user_id=$1) AS purchases,
+    (SELECT count(*) FROM public_interest_leads WHERE source_partner_user_id=$1 AND to_jsonb(public_interest_leads)->>'lead_type'='test_service') AS test_requests,
+    (SELECT count(*) FROM public_interest_leads WHERE source_partner_user_id=$1 AND to_jsonb(public_interest_leads)->>'lead_type'='promoter_candidate') AS promoter_requests,
+    (SELECT count(*) FROM learning_purchases WHERE partner_user_id=$1 AND snapshot->>'kind'='bundle') AS bundle_orders,
+    (SELECT count(*) FROM learning_purchases WHERE partner_user_id=$1 AND snapshot->>'kind' IN ('course','ebook')) AS digital_orders`,[userId]);
    const registrations=await q(`SELECT 'Peserta '||left(replace(user_id::text,'-',''),8) AS participant,alias,created_at
     FROM platform_referral_registrations WHERE partner_user_id=$1 ORDER BY created_at DESC,user_id LIMIT 100`,[userId]);
    const purchases=await q(`SELECT p.id,p.snapshot->>'title' AS product_title,p.created_at,o.number,o.total,o.state AS order_state,
