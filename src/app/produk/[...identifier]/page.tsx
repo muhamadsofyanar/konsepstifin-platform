@@ -147,7 +147,7 @@ export async function generateMetadata({ params }: { params: Promise<{ identifie
   const product = await loadProduct(key, service);
   if (!product) return { title: 'Produk tidak tersedia', robots: { index: false, follow: false } };
   const title = String(product.title) + ' | KonsepSTIFIn';
-  const description = currentPublicCopy(String(product.description)).slice(0, 160);
+  const description = currentPublicCopy(String(product.description ?? '')).slice(0, 160);
   const url = productPath(product);
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } };
 }
@@ -199,8 +199,8 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
           <CourseCover title={product.title} kind={product.kind} service={Boolean(service)}/>
           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
           <h1>{String(product.title)}</h1>
-          <p className="lr-product-description">{currentPublicCopy(String(product.description))}</p>
-          {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : 'Produk digital'}</dd><dt>Cara mengakses</dt><dd>Melalui akun setelah akses diaktifkan.</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
+          <p className="lr-product-description">{currentPublicCopy(String(product.description ?? ''))}</p>
+          {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : 'Produk digital'}</dd><dt>Cara mengakses</dt><dd>Melalui akun setelah akses diaktifkan.</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl><Link href="#akses-produk" className="lr-button">{owned ? 'Buka pilihan akses' : 'Lihat harga dan pemesanan'}</Link></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
           {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}

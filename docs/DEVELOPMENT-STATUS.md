@@ -39,3 +39,7 @@ Allowlisted exact public return paths and preserve valid partner tab on login. N
 
 ### Public Focus V23 (P03/P12)
 Catalog sorting uses a shared non-mutating helper; unknown prices sort last in both directions. Search recognizes product type aliases. Six standalone assertions and TSX syntax passed; full build and Vitest pending. No schema changes.
+
+### Public Focus V24
+- Salespage digital: durasi akses pada informasi produk, tautan ke panel pemesanan, deskripsi kosong tidak tampil sebagai null/undefined.
+- Tidak mengubah pembayaran atau otorisasi. Build dan browser belum diuji.
