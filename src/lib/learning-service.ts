@@ -63,7 +63,7 @@ export class LearningService {
         if (!requestedSlug && !current) { const base = slug; let suffix = 2; while (existing.some(p => p.slug === slug)) slug = base + '-' + suffix++; }
         const ebookFile = kind === 'ebook' ? safePrivatePath(input.ebookFilePath) : '';
         const downloads = current ? await q.query("SELECT * FROM learning_lessons WHERE product_id=$1 AND kind='file' ORDER BY id", [current.id]) : [];
-        if (kind === 'ebook' && state === 'published' && !ebookFile && !downloads.some(l => l.state === 'published'))
+        if (kind === 'ebook' && state === 'published' && !ebookFile && !downloads.some(l => l.state === 'published' && safePrivatePath(l.file_path)))
             throw new LearningError('Unggah file ebook sebelum menerbitkan produk.');
         const cover = input.coverUrl === undefined ? String(current?.cover_url ?? "") : (isUploadedCoverUrl(input.coverUrl) ? input.coverUrl : safeLearningUrl(input.coverUrl));
         const args = [slug, title, text(input.description ?? '', 20000, true), kind, state, price, days, bps, input.attributionEnabled === true || input.attribution_enabled === true];
@@ -80,6 +80,8 @@ export class LearningService {
             const heading = text(input.accessHeading ?? current?.access_heading ?? '', 200, true);
             const instructions = text(input.accessInstructions ?? current?.access_instructions ?? '', 5000, true);
             await q.query('UPDATE learning_products SET access_heading=$1,access_instructions=$2 WHERE id=$3', [heading,instructions,rows[0].id]);
+            rows[0].access_heading = heading;
+            rows[0].access_instructions = instructions;
         }
         const checkoutMode = input.checkoutMode === undefined ? String(current?.checkout_mode ?? 'choice') : String(input.checkoutMode);
         if (!['choice','direct','later'].includes(checkoutMode)) throw new LearningError('Metode checkout tidak valid.');
@@ -102,8 +104,8 @@ export class LearningService {
             for (const c of items) if (!(await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' LIMIT 1", [c.id])).length) throw new LearningError('Setiap kelas paket harus memiliki materi terbit.');
         }
         if (ebookFile) {
-            const download = downloads[0];
-            if (download) await q.query("UPDATE learning_lessons SET title=$1,file_path=$2,state=$3,preview=false,unlock_days=0,required=false WHERE id=$4", [title, ebookFile, state === 'published' ? 'published' : 'draft', download.id]);
+            const download = downloads.find(l => l.state === 'published') ?? downloads.find(l => l.state === 'draft');
+            if (download) await q.query("UPDATE learning_lessons SET title=$1,file_path=$2,state=$3,preview=false,unlock_days=0,required=false WHERE id=$4", [title, ebookFile, state === 'archived' ? download.state : state, download.id]);
             else await q.query("INSERT INTO learning_lessons(product_id,module,title,kind,file_path,required,preview,state) VALUES($1,'Ebook',$2,'file',$3,false,false,$4)", [rows[0].id, title, ebookFile, state === 'published' ? 'published' : 'draft']);
         }
         if (current?.source_product_key) await q.query('UPDATE public_products SET title=$1,description=$2,price=$3,active=$4,features=COALESCE($6::text::jsonb,features),bonuses=COALESCE($7::text::jsonb,bonuses),price_note=COALESCE($8,price_note),eyebrow=COALESCE($9,eyebrow),updated_at=now() WHERE product_key=$5', [title, args[2], 'Rp' + price.toLocaleString('id-ID'), state === 'published', current.source_product_key, typeof input.featuresText==='string'?JSON.stringify(text(input.featuresText,20000,true).split('\n').map(s=>s.trim()).filter(Boolean)):null,typeof input.bonusesText==='string'?JSON.stringify(text(input.bonusesText,20000,true).split('\n').map(s=>s.trim()).filter(Boolean)):null,typeof input.priceNote==='string'?text(input.priceNote,500,true):null,typeof input.eyebrow==='string'?text(input.eyebrow,200,true):null]);

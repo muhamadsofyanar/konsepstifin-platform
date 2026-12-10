@@ -12,3 +12,7 @@ Tidak ada route, migration, dependency, environment variable baru atau file sour
 - learning-presentation.ts: label webinar, konsultasi, bundel; portal.tsx memakai helper progres yang sama dengan classroom.
 - tests/v93-access-presentation.test.mjs: tiga unit test baru; tests/learning/service.test.ts dan learning-presentation.test.ts: regresi integrasi dan label.
 - Tidak ada migrasi, dependency, route, environment variable baru atau penghapusan file. Tidak ada perubahan kebijakan pembayaran/referral.
+
+
+## V93 Partial 3
+Editor: readiness count aligned, bundle access copy enabled, archived ebook files excluded from default selection. Service: preserve existing file state on product archive, validate published file path, return saved access copy. Classroom: ebook next-step links.

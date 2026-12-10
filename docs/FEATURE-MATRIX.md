@@ -4,15 +4,15 @@
 | 1 | Product Inventory | PARTIAL | Audit readiness: product-readiness.ts | PARTIAL | Unit readiness lulus; integrasi belum diuji |
 | 2 | Product Classification | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 3 | Product Center | PARTIAL | Arsip: learning-admin.tsx, learning-service.ts | PARTIAL | Unit readiness lulus; integrasi belum diuji |
-| 4 | Product Builder | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 4 | Product Builder | UNVERIFIED | Editor readiness and ebook selection | PARTIAL | Static changes; runtime unverified |
 | 5 | Pricing System | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 6 | Product Media | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 7 | Landing Page Builder | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 8 | Checkout dan Payment | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 9 | Product Affiliate | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 10 | Product Catalog | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 11 | Access Page Builder | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 12 | Access Page Ebook | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 11 | Access Page Builder | UNVERIFIED | Bundle access copy editor and save response | PARTIAL | Static changes; runtime unverified |
+| 12 | Access Page Ebook | UNVERIFIED | Ebook file selection and next-step CTA | PARTIAL | Static changes; runtime unverified |
 | 13 | Access Page Ecourse | PARTIAL | Label akses dan progres konsisten: learning-presentation.ts, portal.tsx | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 14 | Access Page Tes STIFIn | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 15 | Access Page Webinar dan Konsultasi | PARTIAL | Label webinar/konsultasi sesuai jenis; jadwal belum diubah | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
@@ -34,7 +34,7 @@
 | 31 | Customer CRM | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 32 | Customer Segmentation | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 33 | Follow-up System | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 34 | Customer to STIFIn Test | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 34 | Customer to STIFIn Test | UNVERIFIED | Ebook CTA to existing test route | PARTIAL | Static changes; runtime unverified |
 | 35 | Lead Distribution | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 36 | Get Klien Dashboard | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 37 | Promotor Landing Page | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |

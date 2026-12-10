@@ -15,3 +15,7 @@ Averion: pages/admin/products.php, canvas.php, lead-magnets.php, funnel-analytic
 
 ## Siklus 2
 PARTIAL (P0): GET /api/learning?view=syllabus sebelumnya mengembalikan judul materi terbit tanpa grant; query learning_lessons/learning_products/learning_grants diperketat. Preview produk arsip sebelumnya dapat dibuka melalui material tanpa grant; diperbaiki. Regresi database ditulis, belum dijalankan. PARTIAL: portal dan classroom sebelumnya menghitung progres dengan helper berbeda; disatukan. Label akses webinar/konsultasi/bundel diperjelas, tanpa mengarang jadwal atau konten. Unit helper lulus.
+
+
+## V93 Partial 3
+Static review found archived file selection and editor readiness mismatch; corrected. No production DB access.
