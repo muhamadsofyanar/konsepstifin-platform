@@ -28,6 +28,37 @@ export class IdentityStore implements SessionReader {
       GROUP BY b.code,b.name,b.regency_name ORDER BY b.name,b.code`, [userId]);
   }
 
+  /** Current branch mapping; not historical attribution. No customer identifiers returned. */
+  async branchPartnerActivity(userId: string, start: string, end: string) {
+    return this.query(`WITH scoped AS (
+      SELECT p.user_id,p.name,p.branch_code,pa.promoter_code,u.active
+      FROM platform_branch_manager_assignments a
+      JOIN platform_users manager ON manager.id=a.user_id AND manager.active=true
+      JOIN platform_user_roles r ON r.user_id=manager.id AND r.role='branch_manager'
+      JOIN platform_promoter_profiles p ON p.branch_code=a.branch_code
+      JOIN platform_promoter_accounts pa ON pa.user_id=p.user_id
+      JOIN platform_users u ON u.id=p.user_id
+      WHERE a.user_id=$1 AND a.active=true
+    ), registrations AS (
+      SELECT s.user_id,count(*)::int AS registrations FROM scoped s
+      JOIN platform_referral_registrations rr ON rr.partner_user_id=s.user_id
+      WHERE rr.created_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Jakarta')
+        AND rr.created_at < (($3::date+1)::timestamp AT TIME ZONE 'Asia/Jakarta') GROUP BY s.user_id
+    ), receipts AS (
+      SELECT s.user_id,count(DISTINCT o.id) FILTER (WHERE l.kind='receipt')::int AS receipt_orders,
+        sum(l.amount)::text AS net_receipts FROM scoped s
+      JOIN learning_purchases lp ON lp.partner_user_id=s.user_id
+      JOIN commerce_orders o ON o.id=lp.order_id AND NOT o.is_simulation
+      JOIN commerce_ledger l ON l.order_id=o.id
+      WHERE l.created_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Jakarta')
+        AND l.created_at < (($3::date+1)::timestamp AT TIME ZONE 'Asia/Jakarta') GROUP BY s.user_id
+    ) SELECT s.name,s.branch_code,s.promoter_code,s.active,
+      coalesce(r.registrations,0) AS registrations,coalesce(c.receipt_orders,0) AS receipt_orders,
+      coalesce(c.net_receipts,'0') AS net_receipts FROM scoped s
+      LEFT JOIN registrations r ON r.user_id=s.user_id LEFT JOIN receipts c ON c.user_id=s.user_id
+      ORDER BY registrations DESC,s.promoter_code`, [userId,start,end]);
+  }
+
   /** Trusted provisioning only; never expose this directly to public registration. */
   async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null) {
     email = normalizeEmail(email);

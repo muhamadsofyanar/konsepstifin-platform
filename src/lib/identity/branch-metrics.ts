@@ -5,3 +5,12 @@ export function summarizeBranchTests(rows: readonly {certificateId:string}[], sk
 export function validBranchMonth(value: unknown): value is string {
   return typeof value === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
 }
+
+/** User-entered planning target, not an official assigned quota. */
+export function parsePlanningTarget(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^[1-9]\d{0,5}$/.test(value)) return null;
+  return Number(value);
+}
+export function targetProgress(actual: number, target: number | null) {
+  return target && Number.isFinite(actual) && actual >= 0 ? Math.round(actual / target * 100) : null;
+}
