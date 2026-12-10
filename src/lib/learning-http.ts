@@ -13,5 +13,6 @@ export function learningFailure(e: unknown) {
     if (e instanceof LearningError) {
         return learningJson({ message: e.message }, 400);
     }
+    console.error('learning.failure', { type: e instanceof Error ? e.name : typeof e, code: typeof e === 'object' && e !== null && 'code' in e ? String(e.code).slice(0, 20) : undefined });
     return learningJson({ message: 'Layanan belum dapat diakses. Silakan coba kembali atau hubungi pengelola.' }, 503);
 }

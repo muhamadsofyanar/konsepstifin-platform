@@ -104,6 +104,7 @@ a78ea97c4f4da8a42bb9d94ca0af5f661de1cf9735135e9baa464d2706a4cd6d  ./RELEASE-037.
 7b56e1665632d0508f295bda23bd3ea290330cbf4501c4d1b8710cad23f8ee1a  ./RELEASE-039.md
 8a1790459d9b2a7980da8d6d92080f9f22d0c5bb8853a2d4f6a7ed5d1e6522f0  ./RELEASE-040.md
 0481969880bc9499e8bc4302aed7a0af3bfb15c4ab731926a96bcfaeff98918c  ./RELEASE-041.md
+9261769c1b8dd97c633d5a2f9a508d2a26fd8c7713028b2426a68dee610dd22c  ./RELEASE-042.md
 85072005005c0916f64e5a6677df2bd916999c8f548e6b56e8fef1f36cf77a00  ./RELEASE-COMBINED.md
 d22bb6933fc6d3d488530b89dd018b0f85190ef84f9948052e28774603d39752  ./RELEASE-RC10.md
 e1076a5fb79fe693d44e505b6f52823efa4b7c61ef4d9ba314d4f37945730d41  ./RELEASE-RC12.md
@@ -349,6 +350,7 @@ b2c6b17b580a0bd9b5b6f750af333389b5d170ac686b2365d092a051ca1c80f0  ./scripts/migr
 4335e271b3d1ed197e9f3f9a943140a25f425c18c840d7db5956b0607d90ed4d  ./scripts/migrations/036-education-practice-material.sql
 a35b628fb9f4fdc56159379a86b182b30ed07352a07958a985fd3e0a69b59bc4  ./scripts/migrations/037-membership-draft-scope.sql
 a23a5f7a315a63e55dafd06d9679167e551ffe4f5d887f0500b33cda50ec7fe1  ./scripts/migrations/038-membership-grant-scope.sql
+697ff571d6662e251f4e13ced594b25952570e905eef1e641e1fdd53dc296e74  ./scripts/migrations/039-publish-reviewed-education.sql
 e0b4d24821699f094356c9bbb455b21dfe64445a3cf5ed77c8f0cdf62c06e812  ./scripts/notification-worker.mjs
 686e105a4a3606d079b42e0e8f19ff92496e89fc0dba1a45988799ae8cd0d44d  ./scripts/promoter-admin.mjs
 354300e1d3b149e099774844cfbfc4bda85804de661f7ed7790be713f25e5ec9  ./scripts/smoke-release.mjs
@@ -464,13 +466,13 @@ a810faa71850366880eac1abd6b5b8b3aeb61fbd5eb4b57b4f17ecda5d390570  ./src/app/akun
 ad4dd3d727b294c4e26280064be37dd01d15668ce0d052f05a900a795b40a866  ./src/app/akun/mitra/hub.tsx
 8d5beacb8222d0bb882cbd1c537d082c9311900116a864c82abd820a4007ce79  ./src/app/akun/mitra/page.tsx
 f407730e09103aec71cf6b4fb263b8abf0a2850a2f2104695e7126f7983b8372  ./src/app/akun/page.test.tsx
-12b51dce117e3c02855247ed64a9af82ba2de6325b82ca1d9c3c28030a28da08  ./src/app/akun/page.tsx
+02adb80733d288e5c1c1d9b5a9de6f9d230b5158b780d71cc8cbe8c4764b272a  ./src/app/akun/page.tsx
 6a254e45114a070f6e73df1bba82facb94ad4438e8dd231a24e0862798e9af4f  ./src/app/akun/pesan/page.tsx
 9682276ceaa2191ad3d61ff56b3b315df48bd59ad7235ba3cc840300cc88e1e2  ./src/app/akun/portal.css
 e6df9b84a1067f5b2fd42053d052e58bd5d59bb7b9783482304e7209eaaeed7f  ./src/app/akun/produk/page.tsx
 cacbd6ecdb939519182eb14049d3bd6f9af85d8ab0b70f5f231a0ac23aba02ed  ./src/app/akun/produk/promotion-list.tsx
 b00ee926c003288c506ace3b12ffae2b75a42fd136eacfbc7e7518644a69da35  ./src/app/akun/tautan/page.tsx
-96eb12e0ca6c573a39442099a4eedaa7e4d51b6ca992f6bf724675fa97ea6f98  ./src/app/akun/tautan/referral-form.tsx
+680c79ddaee54ffb5feff389c363191da93bc3b93d276dad4121df16e2fb543d  ./src/app/akun/tautan/referral-form.tsx
 f97c8dd84baf2388951270c6b4bb4428462282087e968dea87b69e6ae624c4f1  ./src/app/akun/voucher/page.tsx
 0de95844d9de2ce0314a2093b316ef8eefc66bad4e8cbe7d4f6cede304dbdf41  ./src/app/akun/voucher/voucher-client.test.tsx
 6ff8caa94e83c97c26a944fd746f0c02d8ee21db3fe947fc52945b70fe38aad5  ./src/app/akun/voucher/voucher-client.tsx
@@ -566,7 +568,7 @@ e84aeced2d995b485b25037dfec085345144daf74de6df8e9105dea695421c29  ./src/app/api/
 2e092af2abbc144bddd1a4b26eb9ede5c85ec3a2fd57e5f5be61f339b34f7a91  ./src/app/api/webhooks/starsender/route.ts
 2fade61fabf063dd49abf88a68b697a85afad816d20494f215762a831bd456a6  ./src/app/api/whatsapp/attachments/[id]/route.ts
 735dc715eb4d651ba07f32571952f25a061e0734022da30ee906a9e3e3d757ce  ./src/app/api/wilayah/[level]/route.ts
-06b2e752a3b2b4bec61f422725a86e3d41a8eb6b93e6fbfce2f5ea94dc077e1b  ./src/app/belajar/course-cover.tsx
+69aa9e44db0946f0a0dee69a93e5b7736df5cdc4d49979a2f99711d4c6dde17c  ./src/app/belajar/course-cover.tsx
 3589bfe764e3b1bb021151838087f8d2924c5827ec25cdc9641d4bb5c042e200  ./src/app/belajar/kelas/[id]/classroom.tsx
 947ce112bcc6823992acc15d8b855606c3e3c7055802657860e528137db98e3e  ./src/app/belajar/kelas/[id]/page.tsx
 9e0bec764db5ba9b9fd8f510309766486c65ba06e2006fa9b3b985160ea14664  ./src/app/belajar/learning.css
@@ -624,9 +626,9 @@ b7bdc22cd66894595bcee0075d83946462a1eb98fcc45fd67fb324fe2c49c5de  ./src/app/load
 a8a34002b4a3d8b0ecdeac40a20f1b2bf264d2aa9998032893a1650a789b6486  ./src/app/page.tsx
 27a8bb6e2f03cfc0a019eccb5ce9a9980db4e351ed616421876c0cbf455473c6  ./src/app/polish.css
 496eb09d7c66d10e0d02cdcccd70ef7dd6e8f27c3fc6742006a67e7c7b8a4bce  ./src/app/privasi/page.tsx
-a72081c96f3e2ba21e816bc73e532faaf93fc74ea31bf31618f093bb1a63a6cc  ./src/app/produk/[...identifier]/page.tsx
+050e182800ec5ddc716cb31b00edbc31575b45a67862b52e6c93c0a5823c712e  ./src/app/produk/[...identifier]/page.tsx
 760ff0ac790296118cbbd2486063cdc7714dcd430bfd00f3f954bb18ba53a65a  ./src/app/produk/loading.tsx
-eea0fa723cf05fec162f7679b8da36ce980b3eecbac44d421f80f215ea594c01  ./src/app/produk/product-checkout.tsx
+5d2c1baa715d6efa17aadcd12527511ab90a109d55856926e42dd8ec2a897e51  ./src/app/produk/product-checkout.tsx
 c90aacc6c6b25ff401475af516acc8d93d4715ba7f070df33c8df92481469591  ./src/app/promoter-checkout.css
 5afd0fc08398baae1264b1c87228c7e01e8a20599f51963f5458bc3b059604f5  ./src/app/promotor/[slug-promotor]/page.tsx
 8165d79672ffdd01d7dbac17b8cf8a068796eb0b9e7d41a20ce9b872d073ac91  ./src/app/promotor/layout.tsx
@@ -728,7 +730,7 @@ fc5af9ed31406ebdcb1e72486a28f71bd44da2980ce1ebe97a7c15d782c7dafd  ./src/lib/know
 0a586eaa0b54ca7157d6feb3d2802549dfea59f8897437d3ed17c2fc33ede132  ./src/lib/lead-domain.ts
 5a3cbd7bdf2fc18f761e72c2255c3aabc8bbd3d2fdcb5f3ca16b0df6dd184636  ./src/lib/learning-client-response.ts
 8b5b149edfdec26540b6966c7ef4e887cebf27030fbc375be4492aa6456488be  ./src/lib/learning-http.test.ts
-326d4302042b8c6badfc9c343cfc47d42b34d5072c136bf1d43339b7ff7274a5  ./src/lib/learning-http.ts
+387fcbc57134463eed363b1b5e9736265b4130ddb2e994029c0ed2f9424cafdb  ./src/lib/learning-http.ts
 dff5815a1c9add1ab98fc576d07937955d4cd80b91f6f787022f41e9783cd3a7  ./src/lib/learning-presentation.ts
 bad25615e62c0eed48cd91c47e6662b8d046f8e8e48d705662e02fe1d472ad38  ./src/lib/learning-service.ts
 fb172193931336fdc46672764b1e88fd347f00f39e842cae6cd96eee7642137c  ./src/lib/learning-store.ts
