@@ -4,3 +4,6 @@ Bukti dari screenshot/log pengguna, bukan pemeriksaan langsung server: commit af
 Verified: deployment, healthcheck, audit sesuai cakupan script, sinkronisasi agregat dan dashboard. Fitur lain perlu audit source/produksi. Tidak ada kode aplikasi diubah oleh paket dokumentasi ini.
 
 Template update: ID roadmap | status | commit | file | migrasi | test dan hasil | bukti produksi | blocker | langkah berikutnya.
+
+## Beta.2 — tahap 1
+P00: Analyzed (source lokal); verifikasi commit/schema produksi masih Blocked. P01/P09: Planned; audit gap tercatat di BETA2-BASELINE-AUDIT.md. Tidak ada perubahan runtime.
