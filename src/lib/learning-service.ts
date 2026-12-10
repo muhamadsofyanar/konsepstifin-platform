@@ -108,13 +108,13 @@ export class LearningService {
         return this.db.transaction(async q => {
             await q.query('LOCK TABLE learning_products IN SHARE ROW EXCLUSIVE MODE');
             const p = (await q.query('SELECT * FROM learning_products WHERE id=$1 FOR UPDATE', [positive(id)]))[0];
-            if (!p || p.state !== 'draft' || p.source_product_key || !['course','bundle'].includes(p.kind)) throw new LearningError('Hanya draf kelas atau bundel lokal dapat diterbitkan massal.');
+            if (!p || p.state !== 'draft' || p.source_product_key || (p.kind !== 'course' && p.kind !== 'bundle')) throw new LearningError('Hanya draf kelas atau bundel lokal dapat diterbitkan massal.');
             const ready = async (productId: number) => Number((await q.query("SELECT count(*) AS n FROM learning_lessons WHERE product_id=$1 AND state='published'", [productId]))[0]?.n ?? 0) >= 7;
-            if (!(await ready(p.id))) throw new LearningError('Minimal tujuh materi terbit diperlukan.');
+            if (!(await ready(positive(p.id)))) throw new LearningError('Minimal tujuh materi terbit diperlukan.');
             if (p.kind === 'bundle') {
                 const items = await q.query('SELECT c.* FROM learning_bundle_items i JOIN learning_products c ON c.id=i.course_id WHERE i.bundle_id=$1', [p.id]);
                 if (!items.length) throw new LearningError('Paket belum memiliki kelas.');
-                for (const c of items) if (c.state !== 'published' || c.kind !== 'course' || c.source_product_key || !(await ready(c.id))) throw new LearningError('Kelas penyusun belum siap.');
+                for (const c of items) if (c.state !== 'published' || c.kind !== 'course' || c.source_product_key || !(await ready(positive(c.id)))) throw new LearningError('Kelas penyusun belum siap.');
             }
             await q.query("UPDATE learning_products SET state='published',updated_at=now() WHERE id=$1", [p.id]);
             await this.audit(q, actor, 'product.publish', p.id, {});
