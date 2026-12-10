@@ -23,8 +23,9 @@ export async function GET(request: Request, { params }: {
     const bytes = await readFile(/* turbopackIgnore: true */ file);
     await s.logDownload(g.principal!.userId, id);
     const extension = path.extname(relative).toLowerCase();
+    const inline = extension === '.pdf' && new URL(request.url).searchParams.get('view') === 'inline';
     const filename = productSlug(String(l.title)) + extension;
-    return new Response(bytes, { headers: { 'Content-Type': extension === '.pdf' ? 'application/pdf' : extension === '.epub' ? 'application/epub+zip' : 'application/octet-stream', 'Content-Disposition': `attachment; filename="${filename}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
+    return new Response(bytes, { headers: { 'Content-Type': extension === '.pdf' ? 'application/pdf' : extension === '.epub' ? 'application/epub+zip' : 'application/octet-stream', 'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${filename}"`, 'Cache-Control': 'private, no-store', 'X-Frame-Options': 'SAMEORIGIN', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } });
 }
 catch (e) {
     return learningFailure(e);

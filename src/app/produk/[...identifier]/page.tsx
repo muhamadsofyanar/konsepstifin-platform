@@ -152,7 +152,7 @@ export async function generateMetadata({ params }: { params: Promise<{ identifie
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } };
 }
 
-export default async function Page({ params }: { params: Promise<{ identifier: string[] }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ identifier: string[] }>; searchParams: Promise<{ checkout?: string }> }) {
   const { identifier } = await params;
   const service = identifier.length === 2 && identifier[0] === 'layanan';
   const key = service ? identifier[1] : identifier[0];
@@ -189,6 +189,8 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
   const headerAnnouncement = service
     ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
+
+  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke salespage</Link><h1>Checkout</h1><article className="lr-card"><CourseCover title={product.title} kind={product.kind}/><ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
 
   return <div className="public-site journey-site product-landing-site">
     <PublicHeader active={activePage} announcement={headerAnnouncement} ctaHref={service ? (isPromoterProduct ? '/jadi-promotor#tahapan' : '/tes-stifin#layanan') : '/belajar?tab=catalog'} ctaLabel={service ? (isPromoterProduct ? 'Lihat tahapan' : 'Bandingkan layanan') : 'Lihat katalog'} />

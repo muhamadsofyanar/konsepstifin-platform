@@ -10,6 +10,7 @@ import ActivityGallery from './activity-gallery';
 import PublicInterestAction from './public-interest-action';
 import { getActivePromotion } from '@/lib/promotion-store';
 import HomeCatalog from './components/home-catalog';
+import './components/commerce-focus.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,8 +48,14 @@ export default async function Home() {
         </figure>
       </section>
 
-      <CustomerPaths />
+      <section className="commerce-start" aria-label="Pilih langkah Anda">
+        <Link href="/tes-stifin"><strong>Ikuti tes STIFIn</strong><span>Kenali layanan dan ajukan jadwal →</span></Link>
+        <Link href="/belajar?tab=catalog&amp;jenis=course"><strong>Belajar melalui kelas</strong><span>Jelajahi e-course →</span></Link>
+        <Link href="/belajar?tab=catalog&amp;jenis=ebook"><strong>Baca ebook</strong><span>Temukan materi digital →</span></Link>
+        <Link href="/jadi-promotor"><strong>Jadi promotor</strong><span>Pelajari tahapan kemitraan →</span></Link>
+      </section>
       <HomeCatalog />
+      <CustomerPaths />
       <ServiceGuide />
       <PublicPromotionBanner />
 

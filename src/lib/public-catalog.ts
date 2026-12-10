@@ -1,5 +1,8 @@
 import { courseCover } from './course-cover';
 export type CatalogRow = Record<string, unknown>;
+export function catalogKind(value: unknown): string {
+ return typeof value === 'string' && ['service','course','ebook','webinar'].includes(value) ? value : 'all';
+}
 export function catalogTopic(p: CatalogRow) { return courseCover(p.title,p.kind,Boolean(p.source_product_key)).theme; }
 export function catalogPrice(p: CatalogRow): number | null {
  const raw=p.price;

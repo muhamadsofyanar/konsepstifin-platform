@@ -54,3 +54,12 @@ Baseline archive c9455bef42c1a9f9a78e5f97ce3eab6888bcfa6e. V25 retired Canvas ro
 
 ## Batch V35–V44 (partial hardening)
 P07/P09: Implemented partial — private lead API caching, safe lead ID, voucher limit validation, branch code and identity validation. P10/P11 integration hardening: official API host restriction and paired authentication, attachment size and email header validation. Trainer/workshop feature development remains pending (P08); no new role grants or schema changes. Node 22 native tests plus mocked STIFIn audit/sync: 100 passed, 0 failed. Full Next build, Vitest, live API and production deployment not verified. Official API host restriction follows existing audit probe; custom proxy hosts require explicit review. No deployment performed.
+
+## Commerce & Learning focus — batch V45–V54, increment 1
+Prioritize landing, catalog, checkout, member access, course, ebook and LMS. Existing payment and referral rules retained. Added entry links, initial catalog kind, checkout anchor and summary, member labels, module counts and optional post-course test/promoter links. No new payment, commission, ebook reader or LMS admin functionality in this increment. Browser and full build verification pending.
+
+Increment 2: catalog purchase action prioritized, consistent responsive catalog/member cards and clearer classroom module grouping. Existing checkout, access and pricing rules unchanged. No inline PDF reader or new payment functionality yet.
+
+### Commerce & Learning consolidated update
+- Dedicated digital checkout view and authenticated PDF inline reader. Existing payment, access grants, curriculum admin and referral ledger retained.
+- Production payment, browser PDF compatibility, and end-to-end checks remain release gates.
