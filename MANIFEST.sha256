@@ -391,7 +391,7 @@ ebd9c0c9695d4194d93cc92b18f24a5b87ccd5f5f69b501e1c92384011ad82af  src/app/admin/
 3f16dc5a187daad58fc05b19e187938097992a222bb8f824cfdd1ac2b3e2603c  src/app/admin/jaringan/network.css
 c7d6dc5d9db7cd48739bdbfc67eef3d84c4f64d3a6db7ae8599ddd0ba852a20e  src/app/admin/jaringan/page.test.tsx
 2779e9469b185041bf0a63b1482fcf267c9a2fc9ff008b68c3c8e536909f11b0  src/app/admin/jaringan/page.tsx
-16fffff33cf58997450d34ed579b12408073a1b7dc29d5ddd57e25f03c1e420f  src/app/admin/kelas/learning-admin.tsx
+789f24de32e110fc92573f0cc0564dfb765ba453edc37c5197dc859a350a7370  src/app/admin/kelas/learning-admin.tsx
 314e911c5f96e2f619c97ba0130c65ca1bf5920943cda139b30f778e3087ec81  src/app/admin/kelas/page.tsx
 428fbb80f29d39431541748eeac838c5100b5e6072e69eabd31193378f4796f8  src/app/admin/kelas/product-editor.tsx
 5ee48a576d1a3da5c1c38d50150ab3601864f23a580baed33fdbfec74d4321ab  src/app/admin/konten/page.tsx
@@ -565,7 +565,7 @@ fb8e1428e854799ab7b2e107792a3c6a35ac9f6191e2b381e061d6b97ca2eed5  src/app/api/ar
 e3b0e06886af8dac60a9b598c43aaa56519ee497b3d50f0ba4faa12935bc25fb  src/app/api/learning/covers/route.ts
 03084f67e1235471f37e664be3fcb7db8f88c50e33f9c606cd020e04c9f53c18  src/app/api/learning/files/[id]/route.ts
 b9691e26420a9958213338e633635f15fa985ace5b090abede25027ffc64138f  src/app/api/learning/payment/route.ts
-f2b5c25c2dbbf3ec551852f78ee4ed4af8897a56931f4569eb1b043576f41917  src/app/api/learning/route.ts
+d3078b3cb25b4a4ce7b63ca34b3323dceb946eb565904d5c84879e98a8c786c1  src/app/api/learning/route.ts
 0d6e441c1730897287a9cce319826071106485251f06e35f117e40080ed62d1d  src/app/api/learning/upload/route.ts
 ec4aabb7c670787507fec67d73609ca6ada6fb5ef27a3ae8ea6f9b578a473744  src/app/api/promotor/route.test.ts
 40dbff2a9483649b8762efce5cdc496ed65817c0884bcb1ae77b7da3a504df7e  src/app/api/promotor/route.ts
@@ -739,7 +739,7 @@ fc5af9ed31406ebdcb1e72486a28f71bd44da2980ce1ebe97a7c15d782c7dafd  src/lib/knowle
 8b5b149edfdec26540b6966c7ef4e887cebf27030fbc375be4492aa6456488be  src/lib/learning-http.test.ts
 387fcbc57134463eed363b1b5e9736265b4130ddb2e994029c0ed2f9424cafdb  src/lib/learning-http.ts
 dff5815a1c9add1ab98fc576d07937955d4cd80b91f6f787022f41e9783cd3a7  src/lib/learning-presentation.ts
-31309b090c7ec12246357ed9575a8420dbfb0895460fa5c006fa014057d3f7a9  src/lib/learning-service.ts
+a861e2a045be2a4dae43397578858bcb40bfe685dcbeb260333269bcf61b5fe8  src/lib/learning-service.ts
 fb172193931336fdc46672764b1e88fd347f00f39e842cae6cd96eee7642137c  src/lib/learning-store.ts
 cca15e57c3f2dd23de2817d8ec9f0d59cb69d487365eac3b88e8de52ae250138  src/lib/learning-video.ts
 3dc21e0b55d4ff981176a0f6cad56bb0319a86106ddcdb30ed5fc6a046956a4e  src/lib/local-seo.test.ts

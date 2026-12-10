@@ -64,7 +64,7 @@ export async function GET(request: Request) {
         return learningFailure(e);
     }
 }
-const adminActions = new Set(['product.save', 'product.delete', 'lesson.delete', 'lesson.save', 'coupon.save', 'grant', 'commission', 'payout', 'certificate.issue', 'certificate.revoke', 'ticket.reply', 'reconcile']);
+const adminActions = new Set(['product.publish', 'product.save', 'product.delete', 'lesson.delete', 'lesson.save', 'coupon.save', 'grant', 'commission', 'payout', 'certificate.issue', 'certificate.revoke', 'ticket.reply', 'reconcile']);
 export async function POST(request: Request) {
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 120000)
@@ -108,6 +108,7 @@ export async function POST(request: Request) {
             case 'product.save':
                 result = await s.saveProduct(input, user);
                 break;
+            case 'product.publish': result = await s.publishReadyProduct(positive(input.id), user); break;
             case 'product.delete': result = await s.removeProduct(positive(input.id), user); break;
             case 'lesson.delete': result = await s.removeLesson(positive(input.id), user); break;
             case 'lesson.save':
