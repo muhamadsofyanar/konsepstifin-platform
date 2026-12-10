@@ -351,3 +351,19 @@
 .public-site .journey-card header>b{opacity:1}
 .public-site .journey-card.forest :is(h2,p,a,header){color:#fff}
 .public-site .media-story-card :is(h2,h3,p,small){color:#fff;opacity:1}
+
+/* Checkout dialog: independent of sticky navigation and ancestor stacking contexts. */
+.public-site.interest-overlay.modal-backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,30,25,.65);overscroll-behavior:contain;min-height:0;width:100%;height:100%;overflow:hidden}
+.public-site.interest-overlay .interest-modal{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:26px;position:relative;isolation:isolate;scrollbar-gutter:stable;color:#183f30;background:#fff;text-align:left}
+.public-site.interest-overlay .modal-head{padding-right:42px;position:static}
+.public-site.interest-overlay .modal-close{position:absolute;top:12px;right:12px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dce8df;border-radius:50%;background:#fff;color:#183f30;z-index:1}
+.public-site.interest-overlay .interest-core-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.public-site.interest-overlay .interest-core-fields label{min-width:0;display:grid;gap:6px}
+.public-site.interest-overlay .interest-modal input:not([type=radio]):not([type=checkbox]):not([type=hidden]),.public-site.interest-overlay .interest-modal select,.public-site.interest-overlay .interest-modal textarea{width:100%;font-size:16px;min-width:0}
+.public-site.interest-overlay .interest-request-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.public-site.interest-overlay .interest-request-mode label{display:flex;flex-direction:row;align-items:center;padding:10px;border:1px solid #dce8df;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4}
+.public-site.interest-overlay .interest-modal input:is([type=radio],[type=checkbox]){appearance:auto;width:18px;height:18px;min-height:0;min-width:18px;padding:0;margin:0;flex:none;accent-color:#087b60;box-shadow:none}
+.public-site.interest-overlay .interest-consent{grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;font-size:13px;cursor:pointer}
+.public-site.interest-overlay .interest-modal form>.public-cta{width:100%;min-height:48px}
+.public-site.interest-overlay .interest-modal :focus-visible{outline:2px solid #087b60;outline-offset:3px}
+@media(max-width:600px){.public-site.interest-overlay.modal-backdrop{padding:8px;align-items:center}.public-site.interest-overlay .interest-modal{max-height:calc(100dvh - 16px);padding:20px 16px;border-radius:14px}.public-site.interest-overlay .interest-core-fields,.public-site.interest-overlay .interest-request-mode{grid-template-columns:minmax(0,1fr)}.public-site.interest-overlay .interest-core-fields label:last-child{grid-column:auto}}
