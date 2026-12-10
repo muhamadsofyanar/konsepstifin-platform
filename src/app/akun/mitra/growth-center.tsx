@@ -17,6 +17,8 @@ type Campaign = {
 };
 
 const campaigns: Campaign[] = [
+  {id:'member', title:'Daftar member KonsepSTIFIn', audience:'Calon peserta pembelajaran', destination:'/akun/daftar', message:'Mari bergabung dengan KonsepSTIFIn untuk menjelajahi kelas dan materi pengembangan diri.', tip:'Bagikan kepada orang yang berminat belajar; pendaftaran tidak otomatis menghasilkan komisi.'},
+  {id:'customer', title:'Katalog ebook dan e-course', audience:'Calon pembeli produk digital', destination:'/belajar?tab=catalog', message:'Temukan kelas dan produk digital sesuai kebutuhan Anda di katalog KonsepSTIFIn.', tip:'Untuk penawaran produk tertentu, gunakan tautan per produk pada tab Produk promosi.'},
   {
     id: 'tes-personal',
     title: 'Tes STIFIn Personal',
@@ -70,13 +72,13 @@ export function buildPromoterCampaignLink(portalUrl: string, campaign: Campaign,
 }
 
 function campaignMessage(campaign: Campaign, link: string) {
-  return `${campaign.message}\n\nInformasi lengkap: ${link}\n\nSilakan pelajari sesuai kebutuhan. Tes STIFIn bukan diagnosis medis atau psikologis.`;
+  return `${campaign.message}\n\nInformasi lengkap: ${link}\n\nSilakan pelajari sesuai kebutuhan.${campaign.id.startsWith('tes-') ? ' Tes STIFIn bukan diagnosis medis atau psikologis.' : ''}`;
 }
 
 export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
-  const [selected,setSelected] = useState(campaigns[0].id);
+  const [selected,setSelected] = useState('tes-personal');
   const [channel, setChannel] = useState<Channel>('whatsapp');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -114,6 +116,9 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     {notice && <div className="lr-notice" role="status">{notice}</div>}
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
+      <div className="lr-grid" aria-label="Empat peluang bisnis">
+        {[['tes-personal','Get Klien','Promosikan layanan tes'],['calon-promotor','Get Promotor','Bagikan peluang kemitraan'],['member','Get Member','Undang peserta baru'],['customer','Get Customer','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
+      </div>
       <div className="lr-card lr-growth-controls">
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
@@ -124,7 +129,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
           const message = campaignMessage(campaign, link);
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>
-            <span className="lr-tag">{campaign.id === 'calon-promotor' ? 'JARINGAN' : 'LAYANAN KLIEN'}</span>
+            <span className="lr-tag">{campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : campaign.id === 'member' ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
             <details><summary>Lihat pesan dan tautan</summary><p>{campaign.message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">

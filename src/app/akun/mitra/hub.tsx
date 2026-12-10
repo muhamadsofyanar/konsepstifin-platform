@@ -32,7 +32,7 @@ function ReferralPanel() {
 
 export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: readonly string[]; initialTab?: string }) {
   const tabs = [
-    ['growth', 'Bagikan layanan'],
+    ['growth', 'Pusat bisnis'],
     ['products', 'Produk promosi'],
     ['activity', 'Hasil referral'],
     ['commissions', 'Komisi'],

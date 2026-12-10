@@ -88,3 +88,6 @@ P01/P03/P04: local implementation: previous checkout patch and migration 034 mer
 
 ### Update gabungan WIP — kurikulum publik (P02/P03/P05)
 Implemented: salespage menampilkan judul dan modul materi published dari kelas published; tidak mengambil isi, URL atau file privat. Sintaks dua file lulus transpile. Build, database dan browser belum diuji; belum siap deploy. Tidak ada migrasi tambahan.
+
+## RC043
+P06/P07 Implemented parsial: empat jalur kampanye pada growth-center, filter bundel promotion-list, label dashboard/hub. Empat TSX transpile lulus; tanpa migrasi. Build, runtime dan atribusi belum diuji; belum deployed.
