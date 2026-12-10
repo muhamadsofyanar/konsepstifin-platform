@@ -102,3 +102,12 @@ it('bulk publication rejects duplicate titles and accepts seven distinct populat
  for(let i=0;i<7;i++) await lesson(p.id,{title:`Unique ${i}`,position:i+8});
  await expect(s.publishReadyProduct(p.id,'admin')).resolves.toBeTruthy();
 });
+it('private syllabus hides non-preview metadata and archived previews from non-buyers',async()=>{
+ const p=await product(), privateLesson=await lesson(p.id), preview=await lesson(p.id,{title:'Preview',preview:true});
+ expect((await s.syllabus(other,p.id)).map(l=>Number(l.id))).toEqual([preview.id]);
+ await expect(s.material(other,privateLesson.id)).rejects.toThrow();
+ expect((await s.material(other,preview.id)).title).toBe('Preview');
+ await s.removeProduct(p.id,'admin');
+ expect(await s.syllabus(other,p.id)).toHaveLength(0);
+ await expect(s.material(other,preview.id)).rejects.toThrow();
+});

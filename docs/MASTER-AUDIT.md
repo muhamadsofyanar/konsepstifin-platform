@@ -12,3 +12,6 @@ Baseline ZIP GitHub: eaa2ffb4111e28cbadc154617089d70b821e9905 (komentar arsip); 
 | Cabang | src/app/akun/cabang | UNVERIFIED | scope / P1 |
 
 Averion: pages/admin/products.php, canvas.php, lead-magnets.php, funnel-analytics.php, checkout-templates.php sebagai referensi; tidak ada kode PHP disalin. Audit lengkap semua route, constraint, UI dan integrasi belum selesai. DB produksi tidak tersedia.
+
+## Siklus 2
+PARTIAL (P0): GET /api/learning?view=syllabus sebelumnya mengembalikan judul materi terbit tanpa grant; query learning_lessons/learning_products/learning_grants diperketat. Preview produk arsip sebelumnya dapat dibuka melalui material tanpa grant; diperbaiki. Regresi database ditulis, belum dijalankan. PARTIAL: portal dan classroom sebelumnya menghitung progres dengan helper berbeda; disatukan. Label akses webinar/konsultasi/bundel diperjelas, tanpa mengarang jadwal atau konten. Unit helper lulus.

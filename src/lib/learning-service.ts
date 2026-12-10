@@ -340,17 +340,18 @@ export class LearningService {
     async manualGrant(user: string, productId: number, reason: string, actor: string) { text(reason, 1000); return this.db.transaction(async (q) => { await this.lockUser(q, user); const p = (await q.query('SELECT * FROM learning_products WHERE id=$1', [positive(productId)]))[0]; if (!p)
         throw new LearningError('Produk tidak ditemukan.'); if (p.source_product_key) throw new LearningError('Layanan tes dikelola melalui CRM dan pesanan, bukan hak akses kelas.'); const required = (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND required=true AND state='published'", [productId])).map(r => Number(r.id)); const row = (await q.query('INSERT INTO learning_grants(user_id,product_id,source,reason,expires_at,required_lessons,duration_days) VALUES($1,$2,$3,$4,CASE WHEN $5::int IS NULL THEN NULL ELSE now()+$5::int*interval \'1 day\' END,$6::text::jsonb,$5) RETURNING id', [user, productId, 'admin', reason, p.access_days, JSON.stringify(required)]))[0]; await this.audit(q, actor, 'grant.manual', row.id, { reason, user }); return row; }); }
     async syllabus(user: string, productId: number) { return this.syllabusQuery(this.db,user,productId); }
-    private async syllabusQuery(q: CommerceQuery,user: string, productId: number) { return q.query(`SELECT l.id,l.product_id,l.module,l.title,l.kind,l.position,l.unlock_days,l.required,l.preview FROM learning_lessons l WHERE l.product_id=$1 AND (l.state='published' OR (l.state='archived' AND EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=l.product_id AND g.user_id=$2 AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now()) AND g.required_lessons @> to_jsonb(l.id)))) ORDER BY l.position,l.id`, [positive(productId), user]); }
+    private async syllabusQuery(q: CommerceQuery,user: string, productId: number) { return q.query(`SELECT l.id,l.product_id,l.module,l.title,l.kind,l.position,l.unlock_days,l.required,l.preview FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.product_id=$1 AND p.state<>'draft' AND (EXISTS(SELECT 1 FROM learning_grants a WHERE a.product_id=l.product_id AND a.user_id=$2 AND a.status='active' AND (a.expires_at IS NULL OR a.expires_at>now())) OR (p.state='published' AND l.preview=true)) AND (l.state='published' OR (l.state='archived' AND EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=l.product_id AND g.user_id=$2 AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now()) AND g.required_lessons @> to_jsonb(l.id)))) ORDER BY l.position,l.id`, [positive(productId), user]); }
     private async accessible(q: CommerceQuery, user: string, lessonId: number) {
-        const l = (await q.query("SELECT l.* FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.id=$1 AND l.state IN ('published','archived') AND p.state<>'draft'", [positive(lessonId)]))[0];
+        const l = (await q.query("SELECT l.*,p.state AS product_state FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.id=$1 AND l.state IN ('published','archived') AND p.state<>'draft'", [positive(lessonId)]))[0];
         if (!l)
             throw new LearningError('Materi tidak ditemukan.');
         const g = (await q.query("SELECT * FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) ORDER BY started_at LIMIT 1", [user, l.product_id]))[0];
         if (l.state === 'archived' && (!g || !(g.required_lessons as number[]).includes(Number(l.id)))) throw new LearningError('Materi telah diarsipkan.');
-        if (!g && !l.preview)
+        if (!g && (!l.preview || l.product_state !== 'published'))
             throw new LearningError('Akses kelas belum aktif atau sudah berakhir.');
         if (!l.preview && g && learningAccess(g, Number(l.unlock_days)).locked)
             throw new LearningError('Materi masih terkunci.');
+        delete l.product_state;
         return { l, g };
     }
     private async readMaterial(q: CommerceQuery,user: string, lessonId: number) { const { l, g } = await this.accessible(q, user, lessonId); if (g)

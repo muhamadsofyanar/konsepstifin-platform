@@ -13,16 +13,16 @@
 | 10 | Product Catalog | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 11 | Access Page Builder | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 12 | Access Page Ebook | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 13 | Access Page Ecourse | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 13 | Access Page Ecourse | PARTIAL | Label akses dan progres konsisten: learning-presentation.ts, portal.tsx | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 14 | Access Page Tes STIFIn | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 15 | Access Page Webinar dan Konsultasi | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 16 | Access Page Membership | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 17 | Access Management | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 15 | Access Page Webinar dan Konsultasi | PARTIAL | Label webinar/konsultasi sesuai jenis; jadwal belum diubah | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
+| 16 | Access Page Membership | PARTIAL | Label bundel; membership aktif belum diaudit | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
+| 17 | Access Management | PARTIAL | Pembatasan syllabus dan preview arsip: learning-service.ts | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 18 | Content Builder | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 19 | Module dan Lesson Management | PARTIAL | Arsip materi: learning-service.ts | PARTIAL | Unit readiness lulus; integrasi belum diuji |
 | 20 | Content Types | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 21 | Learning Sequence | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 22 | Learning Progress | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 22 | Learning Progress | PARTIAL | Helper progres bersama: portal.tsx, learning-presentation.ts | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 23 | Quiz System | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 24 | Assignment System | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 25 | Certificate System | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |

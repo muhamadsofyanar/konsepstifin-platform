@@ -7,5 +7,8 @@ export function lessonSummary(required: unknown, progress: readonly Record<strin
 export function accessPresentation(kind: unknown) {
  if (kind === 'ebook') return { heading: 'PUSTAKA EBOOK', action: 'Buka ebook', noun: 'unduhan' };
  if (kind === 'course') return { heading: 'RUANG BELAJAR', action: 'Mulai belajar', noun: 'materi' };
+ if (kind === 'webinar') return { heading: 'RUANG WEBINAR', action: 'Buka webinar', noun: 'materi webinar' };
+ if (kind === 'consultation') return { heading: 'RUANG KONSULTASI', action: 'Buka konsultasi', noun: 'materi konsultasi' };
+ if (kind === 'bundle') return { heading: 'AKSES PAKET', action: 'Buka paket', noun: 'materi paket' };
  return { heading: 'AKSES PRODUK', action: 'Buka akses', noun: 'materi' };
 }
