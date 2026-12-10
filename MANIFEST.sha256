@@ -46,6 +46,7 @@ c784a2bd53f73edaf3c645fe1ac5efd0c2ef60709f240075933620a7f256d0b8  ./HASIL-PENGUJ
 19adbd80d947ca036f68a256c1e99c871bae65268d1e307d4974dc03f6f8010e  ./HASIL-PENGUJIAN-RC10.txt
 9d108d7cfa0edd380b109b3743e778084dcdaea5560239464f8819f4913050fa  ./HASIL-PENGUJIAN-RC6.txt
 1d57a8a0a6ded8375e17f0a3163348028ba07d8a4125e91bc9a4037e18cc1f8e  ./HASIL-PENGUJIAN-RC8.txt
+287db6d9512afe56911802c99e0e8f3fe460b15b638dc070c95abb0b1afc624a  ./HASIL-PENGUJIAN-V77.txt
 c12c85558ba16bc1215c474bb72ccfb4af9172d9cabe92acd513e0f36af9e11c  ./HASIL-PENGUJIAN.md
 1d21472b4a6b11cabdd52feda9e7be71649240ea987144e5a29552c083a5f98c  ./KONSEPSTIFIN_MASTER_ROADMAP_AI_HANDOFF.md
 02677172fc57cda9e48efde7c2f49ee4a0ce47cac9921f51968374584cb36875  ./LANJUTAN_02_AKUN_CRM.md
@@ -94,6 +95,7 @@ cf086acfae86054ec62c8ee9b45c947708b5dc90ee721179331e26fbf188a78e  ./RELEASE-RC10
 c7e9c73c79f4d4e702b4b083e87b9127e99b9514100de30b12c0eb94359c95e2  ./RELEASE-RC14.md
 ca2626b98c15db2b9177eea51b1439b644b03eba8c5885c1546a0236d1f64955  ./RELEASE-RC15.md
 07c3aed4c71c6235ba5a9b4b36c7626ddba78b36da5fbef70f794b0e856c670c  ./RELEASE-RC8.md
+ab16c77971ee57bae15f730a853aba7322222c70efef2b6e6fb2dcd68bfb6f7b  ./RELEASE-V77.md
 b17b5efc2a71b1532b331e4a9c5c6c95483aef942069e67fc878e0c8079d7830  ./SERAH_TERIMA_AKSES_OPTIMASI_AI_V15_4.md
 071d4ac1f8f17f33c3769bd686e1b156de17ecfe4f1d459e26e61983ae87dd7a  ./SERAH_TERIMA_CONTENT_INTELLIGENCE_V15.md
 c1dfc2153a430e69e4b6b7baf12589ac2b700515f920951a76f0a27e53b25eeb  ./SERAH_TERIMA_COPYWRITING_DEPLOY_V0_3_0.md
@@ -353,7 +355,7 @@ d666736f3eb4012e4b0b47e2359f88f48ea2562dc140b672013b121e166d152d  ./src/app/admi
 5917c4081343d08ffe0c311763d7dcd578c0f232aeb66c59d1a00a851bb7a85b  ./src/app/admin/jaringan/page.tsx
 c4368628b0dac108219a506037d64119ec0434ca22d22280d8753f90c1afa25d  ./src/app/admin/kelas/learning-admin.tsx
 a9d23cd1d9b2226718e32cf8a474e9b5511ad1df2f4a92c64a33ecdfc7e3ea62  ./src/app/admin/kelas/page.tsx
-570af2f6bd123080eb9ae43b0384e560ef286e89a859105ffe53c6769e81045c  ./src/app/admin/kelas/product-editor.tsx
+02713ea0cecab25f9795174f0b431ebb6fb95170035ff9cc981a5a3917e1647b  ./src/app/admin/kelas/product-editor.tsx
 978b3ee6cddd1b9107b35ff510c02a1f76d20f95a751c74134044b9f8a607dd6  ./src/app/admin/konten/page.tsx
 f4f22b4ce48564f124181c75d0188bd3b469755ba60bab8c3cb5289648cd4333  ./src/app/admin/layout.tsx
 19d64a991dd7ec23469935615e8ef7c14538bd3aeacf3ae703f43befc37d762b  ./src/app/admin/leads/contact-create.tsx
@@ -521,6 +523,8 @@ f2159015c466d65f8621f338d86ae8cb461ba98122d5703d9d9b105c9d7316fb  ./src/app/api/
 568f178372762d666abdb3e98740992b3bd14926cdd0cb1592f80c1091cc79ef  ./src/app/api/interests/error-response.ts
 474cb38b4811850f26c47c168d7e19a2c8d4de4725473d8300461cdaa2050076  ./src/app/api/interests/route.test.ts
 7f93691fb5b5479b0f383907e79aa96a59b8063530a544b4804ea74efc50a3de  ./src/app/api/interests/route.ts
+05f83f9d1ec7ac6b92023006d59bd7980904c169be40f4d4cba6b522d5e58fd3  ./src/app/api/learning/covers/[name]/route.ts
+e3b0e06886af8dac60a9b598c43aaa56519ee497b3d50f0ba4faa12935bc25fb  ./src/app/api/learning/covers/route.ts
 c22a39a894c4395bda10d44fc9430be478b01573e56d383eef9af1334a5c00e6  ./src/app/api/learning/files/[id]/route.ts
 11805e014b53abf0a24b467b6275e0d0f6bff510730e4217315b230c22ac60b3  ./src/app/api/learning/payment/route.ts
 2ba718eed0c5eaa43b510a4e8f84096c03b40d4547cbd4461b80b2f0ca665d91  ./src/app/api/learning/route.ts
@@ -533,7 +537,7 @@ c3d0351d63d44f5fa1bf6ce569f992a5596742afa9562516d2487e4fcbd3399d  ./src/app/api/
 ba7b6bc196ea28e256373f2c884f1d586fcc3728db7a4c9a6630e7c5afe77cfe  ./src/app/api/webhooks/starsender/route.ts
 fcb388a8d365e8bcb208fc6b6b456f487e5f3ab6934b59058d7a0ebfffc94591  ./src/app/api/whatsapp/attachments/[id]/route.ts
 195dea281f7a7e05f97918b717dabcd29f003136ea013ed93d83c425e1a8bfa4  ./src/app/api/wilayah/[level]/route.ts
-c600d17420da3fae9eba5720fd276c0c28261c6a911b9e9b7c928cb20ba15782  ./src/app/belajar/course-cover.tsx
+06b2e752a3b2b4bec61f422725a86e3d41a8eb6b93e6fbfce2f5ea94dc077e1b  ./src/app/belajar/course-cover.tsx
 18018d46df00ea2802bc85e30d3774807efa95c3fa106f6d68ff9f62d19723ee  ./src/app/belajar/kelas/[id]/classroom.tsx
 b6f209e351cce2dfddb9d2b2a144981a9479254b6fe83b62c6f0942c9b78f897  ./src/app/belajar/kelas/[id]/page.tsx
 407c8ac08b0b038a318b3e6181321178f3c32b5b4f6a431ccb851d005c2fb799  ./src/app/belajar/learning.css
@@ -694,7 +698,7 @@ ce4df9eb5880e390d3922ad73e4051034bde6b02f93dbe2639c90ef22f7bde5f  ./src/lib/know
 b30922888e586d6f19fbf653afa4d3a184edc66a85ccfec0583cb8438309ec5c  ./src/lib/learning-http.test.ts
 c89cfb8512f1c02c9f3241fff1e915f1127b80ad1108ef7aed367ef6391512b4  ./src/lib/learning-http.ts
 e852497b6dbec75a788cfd9fc3bf62c0dcd09add2729b7f09c10eab5bd1b341c  ./src/lib/learning-presentation.ts
-34d09c1b0c6a8320a4f2e786bb6d9f908e663f5853d9cfe166351d8649305d88  ./src/lib/learning-service.ts
+4b36a36c36c40e6ab062f5b36a3d92587b41e1b272f566d139dc197113fe2181  ./src/lib/learning-service.ts
 87dbb4047beb90cc51259e32d43b8f8bf150ec013f9021efd0ff29090b4ce75f  ./src/lib/learning-store.ts
 2a408de228ddce1a41190de588b0dd772f4980c73cf5dbecbafef66d4c6c1b53  ./src/lib/learning-video.ts
 aafeaac77e5ef2bff1045fe71dd6bbbe55be535a331d2a64ccaf12eaa102ecc8  ./src/lib/local-seo.test.ts
@@ -718,6 +722,7 @@ e2ea3e619e3e8ae8991dc968a0129f3708c98f7a971941313fe8443d7ea24b8b  ./src/lib/oper
 539d4872dea283f49981659c74d63ef1de7a3be97376a6e8e9c2a7201c69c353  ./src/lib/partner-domain.ts
 1cd56b5fd369817a63667c8b8df06c89896d9fc0c29931173216ccd71635e153  ./src/lib/persistent-plans.ts
 f1ed5d096504f28b85ee4206bc0d3ce99719ce1ffdd26da21e2b6401d0e97535  ./src/lib/portal-ui.ts
+99e0627c8f127a3426916b5687fe51657241d4431a0a02852dc64062aeffd632  ./src/lib/product-cover-url.ts
 6e918e7353eaca240d1e845eee8a0e4a8f5eb27c2a72875e5c33b15d931ca10d  ./src/lib/product-links.test.ts
 3ca9a0ed428fb8d7e3d68f5a6b2121c7e564ab9b06116d0796fd6feee0d7aab9  ./src/lib/product-links.ts
 140b84e419372b4b035d0e4c61c1e0c5c53c78fe614cb221fccfe835db0c3f4c  ./src/lib/product-store.test.ts
@@ -783,6 +788,7 @@ a3ad49d08038bf1463cf55417c9bec1b97e79ff15d613a8b2098be5e1627c7bd  ./tests/batch3
 30bae53c16cd5ec8205b4aeb707ce8ac93a6eccc7c65c8918ccd156b6cf3435b  ./tests/batch55-commerce.test.mjs
 5fc902e68323cf82e52e0f92d54363ef033f8545ea2c41698f436dc43325b361  ./tests/batch65-commerce.test.mjs
 56f4b518a2ce813c0a1ba87f15f9901f6db1ccd9a6888d7dd417e2f16f97417c  ./tests/batch76.test.mjs
+64c3f92020e86431f9945a0b218a4ce89eadd3756c4cf9281525c8dde6fed5ef  ./tests/batch77.test.mjs
 eb64844e3aaa002dc7e6b7dfbf71d261bf62d97241243dd603591294c450cccf  ./tests/business-assistant.test.mjs
 cfa4a19ec0dd17b9c47c33ce4fb7cf4c3c71ccf73e2af983a62747dbfbbb4c54  ./tests/business-summary.test.mjs
 ab40bd8a90013312116c4912a0302252ea32ba592c2ab43e1731921f8ae80680  ./tests/canvas-retirement.test.mjs

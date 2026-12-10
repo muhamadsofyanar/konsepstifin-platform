@@ -1,3 +1,4 @@
+import { isUploadedCoverUrl } from './product-cover-url.ts';
 /** One ledger, additive learning module. No external payment or messaging side effects. */
 import { createHash, randomUUID } from 'node:crypto';
 import type { CommerceDatabase, CommerceQuery } from './commerce-service.ts';
@@ -63,7 +64,7 @@ export class LearningService {
         const downloads = current ? await q.query("SELECT * FROM learning_lessons WHERE product_id=$1 AND kind='file' ORDER BY id", [current.id]) : [];
         if (kind === 'ebook' && state === 'published' && !ebookFile && !downloads.some(l => l.state === 'published'))
             throw new LearningError('Unggah file ebook sebelum menerbitkan produk.');
-        const cover = input.coverUrl === undefined ? String(current?.cover_url ?? "") : safeLearningUrl(input.coverUrl);
+        const cover = input.coverUrl === undefined ? String(current?.cover_url ?? "") : (isUploadedCoverUrl(input.coverUrl) ? input.coverUrl : safeLearningUrl(input.coverUrl));
         const args = [slug, title, text(input.description ?? '', 20000, true), kind, state, price, days, bps, input.attributionEnabled === true || input.attribution_enabled === true];
         let rows; if (input.id) {
             rows = await q.query('UPDATE learning_products SET slug=$1,title=$2,description=$3,kind=$4,state=$5,price=$6,access_days=$7,commission_bps=$8,attribution_enabled=$9,updated_at=now() WHERE id=$10 RETURNING *', [...args, positive(input.id)]);
