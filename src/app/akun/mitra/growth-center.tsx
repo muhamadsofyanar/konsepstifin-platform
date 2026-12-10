@@ -124,7 +124,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
       </div>
       <p className="lr-muted">Pesanan termasuk yang belum dibayar dan kelas gratis. Akun baru bukan membership berbayar. Angka adalah aktivitas referral sendiri, bukan jumlah pelanggan unik.</p>
-      <div className="lr-card lr-growth-controls">
+      <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
       </div>

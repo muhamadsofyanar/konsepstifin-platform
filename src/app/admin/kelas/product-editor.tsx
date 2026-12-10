@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { productSlug } from '@/lib/slug';
 import { Form, Input, Notice, type DataRow } from '../../belajar/ui';
 
-export default function ProductEditor({ product: p, lessons, products, bundleItems, onDone, onCancel }: { product: DataRow | null; lessons: DataRow[]; products: DataRow[]; bundleItems: DataRow[]; onDone: () => void; onCancel: () => void }) {
+export default function ProductEditor({ product: p, lessons, products, bundleItems, onDone, onCancel, onLessons }: { product: DataRow | null; lessons: DataRow[]; products: DataRow[]; bundleItems: DataRow[]; onDone: () => void; onCancel: () => void; onLessons?: () => void }) {
   const [bundleIds,setBundleIds] = useState<number[]>(bundleItems.filter(i => String(i.bundle_id) === String(p?.id)).map(i => Number(i.course_id)));
   const [coverUrl,setCoverUrl]=useState(String(p?.cover_url ?? ""));
   const [description,setDescription]=useState(String(p?.description ?? ''));
@@ -44,7 +44,7 @@ export default function ProductEditor({ product: p, lessons, products, bundleIte
     finally { setCoverUploading(false); }
   }
   return <Form title={p ? 'Edit produk #' + p.id : 'Tambah produk'} actionName="product.save" disabled={uploading || coverUploading} onDone={onDone} transform={d => ({ ...d, ...(p ? { id: p.id } : {}), coverUrl, ...(kind === 'bundle' ? { bundleCourseIds: bundleIds } : {}), slug: manual ? slug : '', price: Number(d.price), accessDays: d.accessDays ? Number(d.accessDays) : null, commissionBps: Math.round(Number(d.commissionPercent) * 100), attributionEnabled: d.attributionEnabled === 'true', ...(kind === 'ebook' && file ? { ebookFilePath: file } : {}) })}>
-    <div className="lr-section-title"><p className="lr-muted">{service ? 'Layanan ini terhubung dengan halaman publik, CRM, pesanan, dan komisi.' : 'Sesuaikan jenis produk. Setiap jenis mempunyai cara akses tersendiri.'}</p>{p && <button type="button" className="lr-secondary" onClick={onCancel}>Batal edit</button>}</div>
+    <div className="lr-section-title"><p className="lr-muted">{service ? 'Layanan ini terhubung dengan halaman publik, CRM, pesanan, dan komisi.' : 'Sesuaikan jenis produk. Setiap jenis mempunyai cara akses tersendiri.'}</p>{p && kind === 'course' && onLessons && <button type="button" className="lr-secondary" onClick={onLessons}>Buka materi tersimpan ({lessons.length})</button>}{p && <button type="button" className="lr-secondary" onClick={onCancel}>Batal edit</button>}</div>
     <div className="lr-fields">
       <label>Nama produk<input name="title" required maxLength={200} value={title} onChange={e => { setTitle(e.target.value); if (!manual) setSlug(productSlug(e.target.value)); }}/></label>
       <label>Slug otomatis<input name="slug" maxLength={100} placeholder="Dibuat dari nama produk" value={slug} onChange={e => { setManual(Boolean(e.target.value)); setSlug(e.target.value); }}/><small className="lr-muted">{manual ? 'Slug khusus. Kosongkan untuk kembali otomatis.' : 'Server membuat slug unik saat disimpan, termasuk jika nama sama.'}</small></label>
