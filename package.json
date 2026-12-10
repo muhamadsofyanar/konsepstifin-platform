@@ -1,6 +1,6 @@
 {
   "name": "konsepstifin-platform",
-  "version": "0.12.0-alpha.13",
+  "version": "0.12.0-alpha.14",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -25,7 +25,8 @@
     "migration:apply": "node scripts/apply-migration.mjs",
     "whatsapp:worker": "node --env-file-if-exists=.env.local scripts/whatsapp-worker.mjs",
     "database:audit": "node scripts/audit-database.mjs",
-    "stifin:audit": "node scripts/audit-stifin-api.mjs"
+    "stifin:audit": "node scripts/audit-stifin-api.mjs",
+    "stifin:sync": "node scripts/stifin-sync.mjs"
   },
   "dependencies": {
     "next": "16.2.10",

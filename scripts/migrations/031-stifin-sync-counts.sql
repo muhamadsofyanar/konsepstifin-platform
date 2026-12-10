@@ -1,0 +1,11 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS platform_stifin_sync_runs (
+ id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ branch TEXT NOT NULL, month TEXT NOT NULL, ok BOOLEAN NOT NULL,
+ summary JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS platform_stifin_monthly_counts (
+ branch TEXT NOT NULL, month TEXT NOT NULL, total INTEGER NOT NULL CHECK(total>=0),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(branch,month)
+);
+COMMIT;
