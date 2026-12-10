@@ -33,6 +33,7 @@ export default async function PromoterLandingPage() {
   return <div className="public-site journey-site promoter-landing">
     <PublicHeader active="promoter" announcement="Tahapan dan biaya menjadi promotor STIFIn" ctaHref="#tahapan" ctaLabel="Bandingkan tahapan" />
     <main id="main-content">
+      <nav className="conversion-subnav" aria-label="Akses cepat layanan"><a href="#tahapan">Tahapan pelatihan</a><Link href="/akun">Portal promotor</Link></nav>
       <section className="promoter-hero">
         <div><span className="eyebrow">JALUR CALON PROMOTOR STIFIn</span><h1>Cara menjadi promotor STIFIn</h1><p>Promotor menjalankan tes, membahas hasil bersama peserta, dan menjaga kerahasiaan data mereka. Pelajari tahapan pelatihan, persyaratan aktivasi, dan biaya sebelum mendaftar.</p><div className="hub-actions promoter-entry-actions"><PublicInterestAction linkKey="previewPromotor" leadType="promoter_candidate" service="Preview Calon Promotor" label="Konsultasi calon promotor" className="public-cta big"/><Link href="#tahapan">Bandingkan tahap calon promotor →</Link><Link href="/akun/login?next=%2Fakun">Sudah menjadi promotor? Masuk ke portal →</Link><Link href="/affiliate">Ingin mulai dari rekomendasi layanan? Lihat affiliate</Link></div></div>
         <figure className="journey-hero-media promoter-hero-media">
