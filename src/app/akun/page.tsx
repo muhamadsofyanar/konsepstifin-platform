@@ -1,3 +1,4 @@
+import FirstClientPlan from './components/first-client-plan';
 import NextActions from './components/next-actions';
 import LeadList from './components/lead-list';
 import PromoterWorkbench from './components/promoter-workbench';
@@ -47,6 +48,6 @@ export default async function PromoterPortalPage() {
     {portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead terbaru dari {portal.total} lead.</p>}
     {!leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList leads={leads.map(({id,name,phone,email,city,status})=>({id,name,phone,email,city,status}))}/>}
     </section>
-  <PromoterWorkbench total={portal.total}/>
+  <FirstClientPlan/><PromoterWorkbench total={portal.total}/>
 </main>;
 }
