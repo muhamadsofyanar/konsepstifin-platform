@@ -11,3 +11,6 @@ Navigasi Sudah Tes pada header/footer bersama; CTA bawah salespage menuju formul
 
 ## Iterasi 4 — P02/P03
 Salespage digital menampilkan maksimal tiga produk published terkait, mengutamakan tema dan jenis, mengecualikan produk aktif dan layanan. Tidak mengubah harga server, checkout, role atau migrasi. Jika katalog gagal, bagian rekomendasi tidak tampil. Helper TypeScript dikompilasi dan 3 assertions lulus; sintaks TSX lulus. Build Next.js, browser dan pembayaran belum diuji.
+
+## Iterasi 5 — P03/P04
+Checkout digital: konfirmasi pesanan/free access, petunjuk pembayaran resmi, tautan pembelian, pengunci submit sinkron, retry dengan key dan payload yang sama, harga invalid tidak dianggap gratis, input telepon, penjelasan akun tunggal. Tidak mengubah API, gateway, migrasi, atau role. Retry dengan data berbeda diblokir konservatif; pengguna perlu memeriksa pesanan dahulu. Proteksi lintas reload/tab tetap bergantung pada server dan belum diselesaikan. Build/browser/transaksi belum diuji.
