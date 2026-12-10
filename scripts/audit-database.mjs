@@ -34,6 +34,20 @@ async function main() {
       }
       console.log('030 product descriptions (not lesson verification):', JSON.stringify({expected:expected.length,...counts}));
       if(expected.length!==40 || counts.missing || counts.oldOutline) process.exitCode=1;
+      const lessonExpected = [...migration.matchAll(/UPDATE learning_lessons l SET body='((?:[^']|'')*)' FROM learning_products p WHERE l\.product_id=p\.id AND p\.slug='([^']+)' AND p\.state='draft' AND l\.state='draft' AND l\.position=(\d+) AND l\.body='((?:[^']|'')*)';/g)];
+      const lessonRows = await tx`SELECT p.slug,l.position,l.body,l.state,p.state AS product_state FROM public.learning_lessons l JOIN public.learning_products p ON p.id=l.product_id WHERE p.slug LIKE 'edukasi-v012-%'`;
+      const lessonCounts = {matched:0,oldOutline:0,otherOrEdited:0,missing:0,duplicate:0};
+      for(const [,next,slug,pos,old] of lessonExpected){
+        const rows=lessonRows.filter(r=>r.slug===slug && Number(r.position)===Number(pos));
+        if(!rows.length) lessonCounts.missing++;
+        else if(rows.length!==1) lessonCounts.duplicate++;
+        else if(rows[0].body===next.replaceAll("''","'")) lessonCounts.matched++;
+        else if(rows[0].state==='draft' && rows[0].product_state==='draft' && rows[0].body===old.replaceAll("''","'")) lessonCounts.oldOutline++;
+        else lessonCounts.otherOrEdited++;
+      }
+      console.log('030 lesson bodies:',JSON.stringify({expected:lessonExpected.length,...lessonCounts}));
+      if(lessonExpected.length!==120 || lessonCounts.missing || lessonCounts.duplicate || lessonCounts.oldOutline) process.exitCode=1;
+
     });
   } finally { await sql.end(); }
 }
