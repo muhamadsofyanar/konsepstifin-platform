@@ -15,12 +15,12 @@ export async function GET() {
     const isAdmin = roles.some(role => role === 'admin' || role === 'super_admin');
     const isPromoter = roles.includes('promoter');
     const isAffiliate = roles.includes('affiliate');
-    let isBranchManager = false;
+    let isBranchManager = roles.includes('branch_manager');
     let displayName: string | null = null;
     if (isPromoter) {
       try {
         const portal = await getPromoterPortal(principal.userId);
-        isBranchManager = Boolean(portal?.profile.isManager);
+        isBranchManager = isBranchManager || Boolean(portal?.profile.isManager);
         displayName = portal?.profile.name || null;
       } catch {
         // Role detection must not break a valid session when network mapping is unavailable.

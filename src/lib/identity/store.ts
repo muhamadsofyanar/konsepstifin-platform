@@ -13,6 +13,21 @@ export class IdentityStore implements SessionReader {
   private query: Query;
   constructor(query: Query) { this.query = query; }
 
+  /** Read only branches explicitly assigned to the active manager. */
+  async branchDashboard(userId: string) {
+    return this.query(`SELECT b.code,b.name,b.regency_name,
+      count(p.user_id)::int AS promoter_count,
+      count(p.user_id) FILTER (WHERE u.active=true)::int AS active_count
+      FROM platform_branch_manager_assignments a
+      JOIN platform_branches b ON b.code=a.branch_code
+      JOIN platform_users manager ON manager.id=a.user_id AND manager.active=true
+      JOIN platform_user_roles r ON r.user_id=manager.id AND r.role='branch_manager'
+      LEFT JOIN platform_promoter_profiles p ON p.branch_code=b.code
+      LEFT JOIN platform_users u ON u.id=p.user_id
+      WHERE a.user_id=$1 AND a.active=true
+      GROUP BY b.code,b.name,b.regency_name ORDER BY b.name,b.code`, [userId]);
+  }
+
   /** Trusted provisioning only; never expose this directly to public registration. */
   async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null) {
     email = normalizeEmail(email);
