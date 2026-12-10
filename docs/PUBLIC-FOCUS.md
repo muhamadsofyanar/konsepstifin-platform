@@ -20,3 +20,6 @@ Filter akses aktif/nonaktif, empty state filter, deduplikasi progres, sembunyika
 
 ## Iterasi 7 — P05
 Classroom: pencarian judul/modul, pengelompokan modul, hasil kosong, reset pencarian, persentase progres, normalisasi ID wajib, fokus judul setelah render, invalidasi request dan reset data saat retry. Sintaks TSX lulus; build/browser belum diuji. Tidak mengubah otorisasi server.
+
+## V8–V10
+Cover titles, responsive actions, class referral copy and promotion search feedback. V10 acceptance checklist added; full build and runtime acceptance pending.

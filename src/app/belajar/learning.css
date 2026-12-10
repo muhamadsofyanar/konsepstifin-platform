@@ -164,3 +164,10 @@
 .learning-app .lr-catalog-grid .lr-button{align-self:stretch;margin-top:auto}
 .learning-app .lr-catalog-grid .lr-price{font-size:23px;overflow-wrap:anywhere}
 @media(max-width:700px){.learning-app .lr-search label{margin-bottom:12px}.learning-app .lr-catalog-topics{gap:6px}.learning-app .lr-catalog-topics button{padding:8px 12px}}
+
+/* Public Focus V8: consistent, readable product covers */
+.learning-app .lr-course-cover[data-theme]{height:auto;min-height:136px;gap:12px;align-items:center;background:linear-gradient(135deg,var(--cover-bg,#174b36),#142b35);padding:20px 24px}
+.learning-app .lr-cover-copy{min-width:0;flex:1;display:grid;gap:8px;z-index:1}
+.learning-app .lr-cover-copy strong{font-size:clamp(15px,2vw,19px);line-height:1.35;letter-spacing:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.learning-app .lr-course-cover[data-theme] b{flex-shrink:0;z-index:1}
+@media(max-width:700px){.learning-app .lr-course-cover[data-theme]{min-height:120px;padding:16px 20px}.learning-app .lr-grid>.lr-card .lr-actions>*{flex:1 1 140px}}
