@@ -20,8 +20,8 @@ export default function LoginForm({next}:{next?:string}) {
     finally { setBusy(false); }
   }
   return <form className="portal-form" onSubmit={submit} aria-busy={busy}>
-    <label>Email<input type="email" name="email" autoComplete="username" required maxLength={254}/></label>
-    <label>Kata sandi<input type={showPassword?"text":"password"} name="password" autoComplete="current-password" required maxLength={1024}/></label>
+    <label>Email<input type="email" name="email" placeholder="nama@email.com" autoComplete="username" required maxLength={254}/></label>
+    <label>Kata sandi<input type={showPassword?"text":"password"} name="password" placeholder="Kata sandi Anda" autoComplete="current-password" required maxLength={1024}/></label>
     <button type="button" className="portal-secondary" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Sembunyikan kata sandi":"Tampilkan kata sandi"}</button>
     {message && <p role="alert" className="portal-error">{message}</p>}
     <button disabled={busy} type="submit">{busy ? 'Memeriksa…' : 'Masuk'}</button>

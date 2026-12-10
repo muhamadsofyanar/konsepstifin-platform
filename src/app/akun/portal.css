@@ -53,3 +53,11 @@
 .promoter-portal .portal-card{border-color:#cddbd3;box-shadow:0 3px 12px #123d2510;min-width:0}
 .promoter-portal .portal-eyebrow{color:#365e4b}
 @media(max-width:600px){.promoter-portal .portal-shell{padding-inline:16px}.promoter-portal .portal-card{padding:18px}.promoter-portal :is(input,select,textarea){font-size:16px}}
+
+/* P01: focused sign-in, preserving existing authentication. */
+.portal-auth-refresh{max-width:490px;padding-top:clamp(32px,8vh,88px)}
+.portal-auth-refresh>.portal-brand{text-align:center;margin-bottom:24px}
+.portal-auth-refresh .portal-card{box-shadow:0 12px 40px #173c3110;border-radius:20px}
+.portal-auth-refresh .portal-form{gap:14px}
+.portal-auth-refresh .portal-form button[type=submit]{min-height:48px;background:#087e70;border-color:#087e70}
+.portal-auth-refresh .portal-form .portal-secondary{justify-self:end;padding:7px 12px;font-size:12px}

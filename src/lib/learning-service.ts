@@ -336,7 +336,7 @@ export class LearningService {
     async complete(user: string, lessonId: number) { return this.db.transaction(async (q) => { const { g } = await this.accessible(q, user, lessonId); if (!g)
         throw new LearningError('Daftar kelas sebelum menyimpan progres.'); await q.query('INSERT INTO learning_progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [user, lessonId]); return { saved: true }; }); }
     async dashboard(user: string, section='all'): Promise<Record<string,Row[]>> {
-        const fields:Record<string,string[]>={classes:['grants','progress'],orders:['purchases'],certificates:['certificates'],support:['notifications','tickets'],all:['grants','progress','purchases','notifications','tickets','certificates']};
+        const fields:Record<string,string[]>={overview:['grants','progress','purchases'],classes:['grants','progress'],orders:['purchases'],certificates:['certificates'],support:['notifications','tickets'],all:['grants','progress','purchases','notifications','tickets','certificates']};
         if(!Object.hasOwn(fields,section))throw new LearningError('Bagian akun tidak valid.');
         return this.db.transaction(async q=>{const result:Record<string,Row[]>={};
             if(fields[section].includes('grants'))result.grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 ORDER BY g.id DESC LIMIT 200', [user]);
