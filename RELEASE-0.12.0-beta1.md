@@ -22,3 +22,6 @@ Jika aplikasi gagal, rollback deployment ke commit alpha.12. Migrasi 031 bersifa
 
 ## Validasi lokal
 7/7 unit test API simulasi lulus; tiga script lolos node --check. npm ci offline gagal ENOTCACHED; build, typecheck, PostgreSQL, API nyata, dashboard dan kontrol akses runtime belum diuji. Sinkronisasi peserta/promotor/trainer dan otomatisasi belum diimplementasikan. Kandidat ini bukan rilis produksi tervalidasi.
+
+## Quality gate
+Upload all patch files to a separate branch. GitHub Actions must pass npm ci, existing unit tests, STIFIn tests, typecheck and build before merging to main. Confirm Coolify only deploys main. Do not merge if checks fail. Production API and PostgreSQL checks remain separate.
