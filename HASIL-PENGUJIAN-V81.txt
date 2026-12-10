@@ -1,0 +1,902 @@
+
+> konsepstifin-platform@0.12.0-beta.1 test:unit:node
+> node --experimental-strip-types --test tests/*.test.mjs
+
+TAP version 13
+# (node:3558) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: anonymous has no scope
+ok 1 - anonymous has no scope
+  ---
+  duration_ms: 2.767433
+  type: 'test'
+  ...
+# Subtest: active admin receives all scope
+ok 2 - active admin receives all scope
+  ---
+  duration_ms: 0.215736
+  type: 'test'
+  ...
+# Subtest: inactive admin denied
+ok 3 - inactive admin denied
+  ---
+  duration_ms: 0.227604
+  type: 'test'
+  ...
+# Subtest: revoked session denied
+ok 4 - revoked session denied
+  ---
+  duration_ms: 0.326954
+  type: 'test'
+  ...
+# Subtest: unknown role denied
+ok 5 - unknown role denied
+  ---
+  duration_ms: 0.236498
+  type: 'test'
+  ...
+# Subtest: unmapped promoter denied
+ok 6 - unmapped promoter denied
+  ---
+  duration_ms: 0.220804
+  type: 'test'
+  ...
+# Subtest: promoter scope requires sharing consent
+ok 7 - promoter scope requires sharing consent
+  ---
+  duration_ms: 0.197779
+  type: 'test'
+  ...
+# Subtest: assigned consenting lead readable
+ok 8 - assigned consenting lead readable
+  ---
+  duration_ms: 2.021605
+  type: 'test'
+  ...
+# Subtest: other promoter lead denied even if source matches
+ok 9 - other promoter lead denied even if source matches
+  ---
+  duration_ms: 0.490892
+  type: 'test'
+  ...
+# Subtest: withdrawn consent denied
+ok 10 - withdrawn consent denied
+  ---
+  duration_ms: 0.639736
+  type: 'test'
+  ...
+# Subtest: admin retains authorized internal read
+ok 11 - admin retains authorized internal read
+  ---
+  duration_ms: 0.273734
+  type: 'test'
+  ...
+# Subtest: reassignment removes previous access
+ok 12 - reassignment removes previous access
+  ---
+  duration_ms: 0.128063
+  type: 'test'
+  ...
+# Subtest: public DTO excludes internal and financial fields
+ok 13 - public DTO excludes internal and financial fields
+  ---
+  duration_ms: 0.272401
+  type: 'test'
+  ...
+# Subtest: DTO refuses unauthorized lead
+ok 14 - DTO refuses unauthorized lead
+  ---
+  duration_ms: 0.487928
+  type: 'test'
+  ...
+# Subtest: forged truthy active flag denied
+ok 15 - forged truthy active flag denied
+  ---
+  duration_ms: 0.115715
+  type: 'test'
+  ...
+# Subtest: empty account denied
+ok 16 - empty account denied
+  ---
+  duration_ms: 0.243278
+  type: 'test'
+  ...
+# Subtest: accept operational status from server allowlist
+ok 17 - accept operational status from server allowlist
+  ---
+  duration_ms: 0.220553
+  type: 'test'
+  ...
+# Subtest: reject injected role
+ok 18 - reject injected role
+  ---
+  duration_ms: 0.154404
+  type: 'test'
+  ...
+# Subtest: reject injected saleAmount
+ok 19 - reject injected saleAmount
+  ---
+  duration_ms: 0.131118
+  type: 'test'
+  ...
+# Subtest: reject injected paymentStatus
+ok 20 - reject injected paymentStatus
+  ---
+  duration_ms: 0.126691
+  type: 'test'
+  ...
+# Subtest: reject injected assignedPromoterCode
+ok 21 - reject injected assignedPromoterCode
+  ---
+  duration_ms: 0.096816
+  type: 'test'
+  ...
+# Subtest: reject injected consentToShare
+ok 22 - reject injected consentToShare
+  ---
+  duration_ms: 0.095294
+  type: 'test'
+  ...
+# Subtest: reject injected internalNotes
+ok 23 - reject injected internalNotes
+  ---
+  duration_ms: 0.095404
+  type: 'test'
+  ...
+# Subtest: reject injected sourcePromoter
+ok 24 - reject injected sourcePromoter
+  ---
+  duration_ms: 0.115895
+  type: 'test'
+  ...
+# Subtest: reject invalid status
+ok 25 - reject invalid status
+  ---
+  duration_ms: 0.181735
+  type: 'test'
+  ...
+# Subtest: reject empty update
+ok 26 - reject empty update
+  ---
+  duration_ms: 0.147923
+  type: 'test'
+  ...
+# Subtest: reject array payload
+ok 27 - reject array payload
+  ---
+  duration_ms: 0.131108
+  type: 'test'
+  ...
+# Subtest: trim bounded activity note
+ok 28 - trim bounded activity note
+  ---
+  duration_ms: 0.122906
+  type: 'test'
+  ...
+# Subtest: reject oversized activity note
+ok 29 - reject oversized activity note
+  ---
+  duration_ms: 0.144088
+  type: 'test'
+  ...
+# Subtest: Alpha 8 contrast 455b50/ffffff
+ok 30 - Alpha 8 contrast 455b50/ffffff
+  ---
+  duration_ms: 0.790966
+  type: 'test'
+  ...
+# Subtest: Alpha 8 contrast 435b4e/eaf2ed
+ok 31 - Alpha 8 contrast 435b4e/eaf2ed
+  ---
+  duration_ms: 0.099661
+  type: 'test'
+  ...
+# Subtest: Alpha 8 contrast 174b36/dcefe2
+ok 32 - Alpha 8 contrast 174b36/dcefe2
+  ---
+  duration_ms: 0.10588
+  type: 'test'
+  ...
+# Subtest: Alpha 8 contrast ffffff/104d38
+ok 33 - Alpha 8 contrast ffffff/104d38
+  ---
+  duration_ms: 0.074362
+  type: 'test'
+  ...
+# Subtest: Alpha 8 contrast 286348/ffffff
+ok 34 - Alpha 8 contrast 286348/ffffff
+  ---
+  duration_ms: 0.142856
+  type: 'test'
+  ...
+# (node:3561) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: returns initial error without polling and opts into jobs
+ok 35 - returns initial error without polling and opts into jobs
+  ---
+  duration_ms: 33.75337
+  type: 'test'
+  ...
+# Subtest: polls and returns completed draft
+ok 36 - polls and returns completed draft
+  ---
+  duration_ms: 2516.350195
+  type: 'test'
+  ...
+# Subtest: retries temporary polling failures without submitting generation again
+ok 37 - retries temporary polling failures without submitting generation again
+  ---
+  duration_ms: 9.04935
+  type: 'test'
+  ...
+# Subtest: stops polling on authorization failure
+ok 38 - stops polling on authorization failure
+  ---
+  duration_ms: 3.293287
+  type: 'test'
+  ...
+# Subtest: aborted polling does not send requests
+ok 39 - aborted polling does not send requests
+  ---
+  duration_ms: 0.467686
+  type: 'test'
+  ...
+# (node:3591) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all five presets pass assistant validation
+ok 40 - all five presets pass assistant validation
+  ---
+  duration_ms: 0.774881
+  type: 'test'
+  ...
+# Subtest: unique preset identifiers
+ok 41 - unique preset identifiers
+  ---
+  duration_ms: 0.114243
+  type: 'test'
+  ...
+# Subtest: unknown preset ignored
+ok 42 - unknown preset ignored
+  ---
+  duration_ms: 0.097157
+  type: 'test'
+  ...
+# Subtest: follow-up preset resolves
+ok 43 - follow-up preset resolves
+  ---
+  duration_ms: 0.10589
+  type: 'test'
+  ...
+# (node:3602) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: catalog login return remains internal
+ok 44 - catalog login return remains internal
+  ---
+  duration_ms: 1.33658
+  type: 'test'
+  ...
+# Subtest: invalid start date locks learning presentation
+ok 45 - invalid start date locks learning presentation
+  ---
+  duration_ms: 0.220453
+  type: 'test'
+  ...
+# Subtest: invalid lesson identifiers do not count
+ok 46 - invalid lesson identifiers do not count
+  ---
+  duration_ms: 0.711225
+  type: 'test'
+  ...
+# Subtest: partner digital path redirects internally
+ok 47 - partner digital path redirects internally
+  ---
+  duration_ms: 0.62161
+  type: 'test'
+  ...
+# (node:3613) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: voucher limits fail closed
+ok 48 - voucher limits fail closed
+  ---
+  duration_ms: 0.961283
+  type: 'test'
+  ...
+# Subtest: branch scope rejects malformed code and blank identity
+ok 49 - branch scope rejects malformed code and blank identity
+  ---
+  duration_ms: 0.313213
+  type: 'test'
+  ...
+# Subtest: attachment size checked before signature
+ok 50 - attachment size checked before signature
+  ---
+  duration_ms: 0.347976
+  type: 'test'
+  ...
+# Subtest: landing routes to learning and recruitment
+ok 51 - landing routes to learning and recruitment
+  ---
+  duration_ms: 0.854551
+  type: 'test'
+  ...
+# Subtest: catalog checkout anchor and access flow
+ok 52 - catalog checkout anchor and access flow
+  ---
+  duration_ms: 1.338903
+  type: 'test'
+  ...
+# Subtest: class completion links to optional next steps
+ok 53 - class completion links to optional next steps
+  ---
+  duration_ms: 0.187613
+  type: 'test'
+  ...
+# Subtest: catalog separates purchase and salespage actions
+ok 54 - catalog separates purchase and salespage actions
+  ---
+  duration_ms: 0.226693
+  type: 'test'
+  ...
+# Subtest: ebook preview retains authenticated file route
+ok 55 - ebook preview retains authenticated file route
+  ---
+  duration_ms: 0.208175
+  type: 'test'
+  ...
+# Subtest: dedicated checkout preserves server ownership check
+ok 56 - dedicated checkout preserves server ownership check
+  ---
+  duration_ms: 0.194574
+  type: 'test'
+  ...
+# Subtest: homepage scoped visual refresh
+ok 57 - homepage scoped visual refresh
+  ---
+  duration_ms: 1.140193
+  type: 'test'
+  ...
+# Subtest: member summary uses actual account counts
+ok 58 - member summary uses actual account counts
+  ---
+  duration_ms: 1.1774
+  type: 'test'
+  ...
+# Subtest: salespage links to checkout and owned access
+ok 59 - salespage links to checkout and owned access
+  ---
+  duration_ms: 0.216377
+  type: 'test'
+  ...
+# Subtest: responsive classroom and ebook styles
+ok 60 - responsive classroom and ebook styles
+  ---
+  duration_ms: 0.412223
+  type: 'test'
+  ...
+# Subtest: product editor retains save action and adds preview
+ok 61 - product editor retains save action and adds preview
+  ---
+  duration_ms: 0.888553
+  type: 'test'
+  ...
+# Subtest: admin filters products and materials independently
+ok 62 - admin filters products and materials independently
+  ---
+  duration_ms: 0.950115
+  type: 'test'
+  ...
+# Subtest: member growth links are signed-in only
+ok 63 - member growth links are signed-in only
+  ---
+  duration_ms: 0.201344
+  type: 'test'
+  ...
+# Subtest: cover fallback is scoped to failed URL
+ok 64 - cover fallback is scoped to failed URL
+  ---
+  duration_ms: 0.804446
+  type: 'test'
+  ...
+# Subtest: promotion includes consultation and empty description fallback
+ok 65 - promotion includes consultation and empty description fallback
+  ---
+  duration_ms: 0.211549
+  type: 'test'
+  ...
+# Subtest: unexpected web exit is a container failure
+ok 66 - unexpected web exit is a container failure
+  ---
+  duration_ms: 0.219762
+  type: 'test'
+  ...
+# (node:3668) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: uploaded cover accepts supported exact local paths
+ok 67 - uploaded cover accepts supported exact local paths
+  ---
+  duration_ms: 0.975194
+  type: 'test'
+  ...
+# Subtest: uploaded cover rejects traversal and malformed paths
+ok 68 - uploaded cover rejects traversal and malformed paths
+  ---
+  duration_ms: 0.175595
+  type: 'test'
+  ...
+# (node:3672) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: missing start and invalid unlock days fail closed
+ok 69 - missing start and invalid unlock days fail closed
+  ---
+  duration_ms: 0.729793
+  type: 'test'
+  ...
+# Subtest: valid unlocked grant remains accessible
+ok 70 - valid unlocked grant remains accessible
+  ---
+  duration_ms: 0.111228
+  type: 'test'
+  ...
+# Subtest: status labels do not inherit object properties
+ok 71 - status labels do not inherit object properties
+  ---
+  duration_ms: 0.096105
+  type: 'test'
+  ...
+# Subtest: boolean progress cannot complete lesson 1
+ok 72 - boolean progress cannot complete lesson 1
+  ---
+  duration_ms: 0.170968
+  type: 'test'
+  ...
+# Subtest: catalog kind survives login safely
+ok 73 - catalog kind survives login safely
+  ---
+  duration_ms: 0.826038
+  type: 'test'
+  ...
+# Subtest: server uses same fail-closed unlock policy
+ok 74 - server uses same fail-closed unlock policy
+  ---
+  duration_ms: 1.155355
+  type: 'test'
+  ...
+# (node:3690) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mutation rejects ambiguous success
+ok 75 - mutation rejects ambiguous success
+  ---
+  duration_ms: 1.141094
+  type: 'test'
+  ...
+# Subtest: mutation accepts confirmed response
+ok 76 - mutation accepts confirmed response
+  ---
+  duration_ms: 0.835963
+  type: 'test'
+  ...
+# Subtest: read rejects non-object payload
+ok 77 - read rejects non-object payload
+  ---
+  duration_ms: 0.281515
+  type: 'test'
+  ...
+# Subtest: server error message must be nonempty string
+ok 78 - server error message must be nonempty string
+  ---
+  duration_ms: 0.382849
+  type: 'test'
+  ...
+# Subtest: return paths reject control characters
+ok 79 - return paths reject control characters
+  ---
+  duration_ms: 0.509921
+  type: 'test'
+  ...
+# (node:3701) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: IDs reject coercion and ambiguous strings
+ok 80 - IDs reject coercion and ambiguous strings
+  ---
+  duration_ms: 1.101514
+  type: 'test'
+  ...
+# Subtest: private paths reject dot segments
+ok 81 - private paths reject dot segments
+  ---
+  duration_ms: 0.292682
+  type: 'test'
+  ...
+# Subtest: malformed expiration fails closed
+ok 82 - malformed expiration fails closed
+  ---
+  duration_ms: 0.426855
+  type: 'test'
+  ...
+# Subtest: standalone runner and smoke include cover validator runtime dependency
+ok 83 - standalone runner and smoke include cover validator runtime dependency
+  ---
+  duration_ms: 0.520556
+  type: 'test'
+  ...
+# Subtest: docker excludes local credentials and storage
+ok 84 - docker excludes local credentials and storage
+  ---
+  duration_ms: 0.314395
+  type: 'test'
+  ...
+# (node:3712) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bounded body accepts exact byte limit
+ok 85 - bounded body accepts exact byte limit
+  ---
+  duration_ms: 33.742135
+  type: 'test'
+  ...
+# Subtest: bounded body rejects actual oversized bytes
+ok 86 - bounded body rejects actual oversized bytes
+  ---
+  duration_ms: 0.709472
+  type: 'test'
+  ...
+# Subtest: bounded body rejects oversized declared length
+ok 87 - bounded body rejects oversized declared length
+  ---
+  duration_ms: 0.397921
+  type: 'test'
+  ...
+# Subtest: bounded body rejects malformed declared length
+ok 88 - bounded body rejects malformed declared length
+  ---
+  duration_ms: 0.248165
+  type: 'test'
+  ...
+# Subtest: bounded body rejects malformed UTF8
+ok 89 - bounded body rejects malformed UTF8
+  ---
+  duration_ms: 0.692927
+  type: 'test'
+  ...
+# Subtest: CSV source records preserve rejected and blank rows
+ok 90 - CSV source records preserve rejected and blank rows
+  ---
+  duration_ms: 1.111149
+  type: 'test'
+  ...
+# (node:3718) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: assistant accepts allowed modes
+ok 91 - assistant accepts allowed modes
+  ---
+  duration_ms: 1.277931
+  type: 'test'
+  ...
+# Subtest: assistant rejects invalid inputs
+ok 92 - assistant rejects invalid inputs
+  ---
+  duration_ms: 0.269787
+  type: 'test'
+  ...
+# Subtest: target progress handles invalid and excess values
+ok 93 - target progress handles invalid and excess values
+  ---
+  duration_ms: 0.141794
+  type: 'test'
+  ...
+# (node:3734) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: aggregate strips personal data and preserves refunds
+ok 94 - aggregate strips personal data and preserves refunds
+  ---
+  duration_ms: 0.808021
+  type: 'test'
+  ...
+# Subtest: reject invalid and missing activity
+ok 95 - reject invalid and missing activity
+  ---
+  duration_ms: 0.226823
+  type: 'test'
+  ...
+# Subtest: analyst mode accepted
+ok 96 - analyst mode accepted
+  ---
+  duration_ms: 0.129145
+  type: 'test'
+  ...
+# Subtest: JSON media type exact
+ok 97 - JSON media type exact
+  ---
+  duration_ms: 21.563944
+  type: 'test'
+  ...
+# Subtest: retired canvas routes and navigation are absent
+ok 98 - retired canvas routes and navigation are absent
+  ---
+  duration_ms: 0.745627
+  type: 'test'
+  ...
+# Subtest: partner storefront retains referral links without canvas lookup
+ok 99 - partner storefront retains referral links without canvas lookup
+  ---
+  duration_ms: 0.19871
+  type: 'test'
+  ...
+# (node:3756) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: category covers use stable categories
+ok 100 - category covers use stable categories
+  ---
+  duration_ms: 1.154975
+  type: 'test'
+  ...
+# Subtest: service cover takes precedence and missing titles are safe
+ok 101 - service cover takes precedence and missing titles are safe
+  ---
+  duration_ms: 0.206773
+  type: 'test'
+  ...
+# Subtest: 40 product and 120 lesson draft updates
+ok 102 - 40 product and 120 lesson draft updates
+  ---
+  duration_ms: 0.641539
+  type: 'test'
+  ...
+# Subtest: lesson updates guard both draft states and original body
+ok 103 - lesson updates guard both draft states and original body
+  ---
+  duration_ms: 1.132411
+  type: 'test'
+  ...
+# (node:3778) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: plan normalizes progress
+ok 104 - plan normalizes progress
+  ---
+  duration_ms: 1.060963
+  type: 'test'
+  ...
+# Subtest: plan rejects invalid progress and oversized text
+ok 105 - plan rejects invalid progress and oversized text
+  ---
+  duration_ms: 0.257229
+  type: 'test'
+  ...
+# Subtest: target validates periods and bounds
+ok 106 - target validates periods and bounds
+  ---
+  duration_ms: 0.232061
+  type: 'test'
+  ...
+# (node:3785) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: limits requests independently by namespace and expires windows
+ok 107 - limits requests independently by namespace and expires windows
+  ---
+  duration_ms: 17.019046
+  type: 'test'
+  ...
+# (node:3800) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rejects missing job ID
+ok 108 - rejects missing job ID
+  ---
+  duration_ms: 18.891637
+  type: 'test'
+  ...
+# Subtest: preserves existing query
+ok 109 - preserves existing query
+  ---
+  duration_ms: 3.146414
+  type: 'test'
+  ...
+# Subtest: does not poll after deadline
+ok 110 - does not poll after deadline
+  ---
+  duration_ms: 5.898463
+  type: 'test'
+  ...
+# Subtest: aborts during delay
+ok 111 - aborts during delay
+  ---
+  duration_ms: 5.931072
+  type: 'test'
+  ...
+# Subtest: rejects declared oversized body
+ok 112 - rejects declared oversized body
+  ---
+  duration_ms: 1.624865
+  type: 'test'
+  ...
+# (node:3811) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: service guide covers four distinct needs with internal destinations
+ok 113 - service guide covers four distinct needs with internal destinations
+  ---
+  duration_ms: 1.141425
+  type: 'test'
+  ...
+# (node:3822) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: valid stored session resolves current account, not cookie roles
+ok 114 - valid stored session resolves current account, not cookie roles
+  ---
+  duration_ms: 1.443962
+  type: 'test'
+  ...
+# Subtest: denies expiry boundary
+ok 115 - denies expiry boundary
+  ---
+  duration_ms: 0.219702
+  type: 'test'
+  ...
+# Subtest: denies expired
+ok 116 - denies expired
+  ---
+  duration_ms: 0.094063
+  type: 'test'
+  ...
+# Subtest: denies revoked at zero
+ok 117 - denies revoked at zero
+  ---
+  duration_ms: 0.080021
+  type: 'test'
+  ...
+# Subtest: denies revoked
+ok 118 - denies revoked
+  ---
+  duration_ms: 1.119802
+  type: 'test'
+  ...
+# Subtest: denies wrong token digest
+ok 119 - denies wrong token digest
+  ---
+  duration_ms: 0.096807
+  type: 'test'
+  ...
+# Subtest: denies account mismatch
+ok 120 - denies account mismatch
+  ---
+  duration_ms: 0.07304
+  type: 'test'
+  ...
+# Subtest: denies invalid expiry
+ok 121 - denies invalid expiry
+  ---
+  duration_ms: 0.080872
+  type: 'test'
+  ...
+# Subtest: denies inactive account
+ok 122 - denies inactive account
+  ---
+  duration_ms: 0.269307
+  type: 'test'
+  ...
+# Subtest: denies unactivated account
+ok 123 - denies unactivated account
+  ---
+  duration_ms: 0.274725
+  type: 'test'
+  ...
+# Subtest: denies malformed active flag
+ok 124 - denies malformed active flag
+  ---
+  duration_ms: 0.125369
+  type: 'test'
+  ...
+# Subtest: denies blank account ID
+ok 125 - denies blank account ID
+  ---
+  duration_ms: 0.097728
+  type: 'test'
+  ...
+# Subtest: unknown token cannot resolve a session
+ok 126 - unknown token cannot resolve a session
+  ---
+  duration_ms: 0.309207
+  type: 'test'
+  ...
+# Subtest: malformed cookie is rejected before accessing storage
+ok 127 - malformed cookie is rejected before accessing storage
+  ---
+  duration_ms: 0.129015
+  type: 'test'
+  ...
+# Subtest: storage outage never falls back to administrator
+ok 128 - storage outage never falls back to administrator
+  ---
+  duration_ms: 0.31761
+  type: 'test'
+  ...
+# Subtest: role and deactivation changes apply on the next lookup
+ok 129 - role and deactivation changes apply on the next lookup
+  ---
+  duration_ms: 0.207904
+  type: 'test'
+  ...
+# (node:3829) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: monthly estimate
+ok 130 - monthly estimate
+  ---
+  duration_ms: 1.077828
+  type: 'test'
+  ...
+# Subtest: loss is visible
+ok 131 - loss is visible
+  ---
+  duration_ms: 0.123667
+  type: 'test'
+  ...
+# Subtest: invalid values
+ok 132 - invalid values
+  ---
+  duration_ms: 0.175345
+  type: 'test'
+  ...
+# Subtest: voucher service uses explicit TypeScript extension for runtime StarSender import
+ok 133 - voucher service uses explicit TypeScript extension for runtime StarSender import
+  ---
+  duration_ms: 3.54794
+  type: 'test'
+  ...
+1..133
+# tests 133
+# suites 0
+# pass 133
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2710.164006
+TAP version 13
+# Subtest: aggregate only, documented endpoint
+ok 1 - aggregate only, documented endpoint
+  ---
+  duration_ms: 20.997278
+  type: 'test'
+  ...
+# Subtest: rejects incomplete auth
+ok 2 - rejects incomplete auth
+  ---
+  duration_ms: 0.581499
+  type: 'test'
+  ...
+# Subtest: reports HTTP error without body
+ok 3 - reports HTTP error without body
+  ---
+  duration_ms: 0.70157
+  type: 'test'
+  ...
+# Subtest: rejects untrusted API host before sending credentials
+ok 4 - rejects untrusted API host before sending credentials
+  ---
+  duration_ms: 0.187042
+  type: 'test'
+  ...
+# Subtest: requires confirmation before fetch
+ok 5 - requires confirmation before fetch
+  ---
+  duration_ms: 1.217129
+  type: 'test'
+  ...
+# Subtest: stores only aggregate and deduplicates
+ok 6 - stores only aggregate and deduplicates
+  ---
+  duration_ms: 22.373568
+  type: 'test'
+  ...
+# Subtest: records failure without raw error
+ok 7 - records failure without raw error
+  ---
+  duration_ms: 0.783734
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.680744

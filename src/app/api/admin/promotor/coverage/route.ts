@@ -1,19 +1,20 @@
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminRequest } from '@/lib/admin-request';
+import { readAdminJson } from '@/lib/admin-json';
 import { setServiceCoverageOverride } from '@/lib/service-coverage-store';
 
 export async function POST(request: Request) {
-  if (!await isAdminAuthenticated()) {
+  if (!await requireAdminRequest(request)) {
     return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
   }
 
   try {
-    const body = await request.json() as {
+    const body = await readAdminJson(request) as {
       regionCode?: unknown;
       serviceable?: unknown;
       evidenceNote?: unknown;
     };
-    if (typeof body.serviceable !== 'boolean') {
-      return Response.json({ message: 'Status serviceable harus boolean.' }, { status: 400 });
+    if (typeof body.serviceable !== 'boolean' || typeof body.regionCode !== 'string' || typeof body.evidenceNote !== 'string') {
+      return Response.json({ message: 'Data cakupan tidak valid.' }, { status: 400 });
     }
     const coverage = await setServiceCoverageOverride({
       regionCode: String(body.regionCode ?? ''),

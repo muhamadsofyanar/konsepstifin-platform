@@ -1,4 +1,4 @@
-import { normalizeRegionCodes } from './promoter-domain';
+import { normalizeRegionCodes } from './promoter-domain.ts';
 
 export type MappingImportResult = {
   accepted: Array<{ promoterCode: string; regionCodes: string[] }>;
@@ -145,4 +145,17 @@ export function renderPromoterMappingCsv(
       quoteCsvCell(normalizeRegionCodes(row.regionCodes).join(';')),
     ].join(','));
   return ['promoter_code,region_codes', ...rendered].join('\n');
+}
+
+/** Original CSV record numbers, including rejected and blank records. */
+export function mappingSourceRows(input: string): Map<string, number> {
+  const result = new Map<string, number>();
+  try {
+    parseRows(input.replace(/^\uFEFF/, '')).slice(1).forEach((cells, index) => {
+      if (cells.length !== 2) return;
+      const code = cells[0].trim().toUpperCase();
+      if (!result.has(code)) result.set(code, index + 2);
+    });
+  } catch { /* Parser already reports malformed CSV. */ }
+  return result;
 }

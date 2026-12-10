@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readBoundedText} from '../src/lib/bounded-body.ts';
+import {parsePromoterMappingCsv,mappingSourceRows} from '../src/lib/promoter-mapping-csv.ts';
+const request = (body, headers={}) => new Request('https://example.com',{method:'POST',body,headers});
+test('bounded body accepts exact byte limit',async()=>assert.equal(await readBoundedText(request('é'),2),'é'));
+test('bounded body rejects actual oversized bytes',async()=>assert.rejects(readBoundedText(request('éé'),3)));
+test('bounded body rejects oversized declared length',async()=>assert.rejects(readBoundedText(request('a',{'content-length':'100'}),3)));
+test('bounded body rejects malformed declared length',async()=>assert.rejects(readBoundedText(request('a',{'content-length':'-1'}),3)));
+test('bounded body rejects malformed UTF8',async()=>assert.rejects(readBoundedText(request(new Uint8Array([255])),3)));
+test('CSV source records preserve rejected and blank rows',()=>{const csv='promoter_code,region_codes\nBAD,xx\n\nP-1,32.04';assert.equal(parsePromoterMappingCsv(csv).accepted.length,1);assert.equal(mappingSourceRows(csv).get('P-1'),4);});

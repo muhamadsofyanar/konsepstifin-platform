@@ -1,20 +1,22 @@
-import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { parsePromoterMappingCsv } from '@/lib/promoter-mapping-csv';
+import { requireAdminRequest } from '@/lib/admin-request';
+import { readBoundedText } from '@/lib/bounded-body';
+import { parsePromoterMappingCsv, mappingSourceRows } from '@/lib/promoter-mapping-csv';
 import { getPublicPromoters, setPromoterRegionMappings } from '@/lib/promoter-store';
 import { wilayahCodeExists } from '@/lib/wilayah';
 
 export async function POST(request: Request) {
-  if (!await isAdminAuthenticated()) {
+  if (!await requireAdminRequest(request)) {
     return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
   }
-  if (!request.headers.get('content-type')?.toLowerCase().includes('text/csv')) {
+  if (!(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'text/csv')) {
     return Response.json({ message: 'Gunakan berkas text/csv.' }, { status: 415 });
   }
 
   try {
+    const input = await readBoundedText(request, 2 * 1024 * 1024);
     const promoters = await getPublicPromoters();
     const knownPromoterCodes = new Set(promoters.map((promoter) => promoter.code));
-    const parsed = parsePromoterMappingCsv(await request.text(), knownPromoterCodes);
+    const parsed = parsePromoterMappingCsv(input, knownPromoterCodes);
     const validity = new Map<string, boolean>();
     const uniqueRegionCodes = [...new Set(parsed.accepted.flatMap((row) => row.regionCodes))];
     for (const regionCode of uniqueRegionCodes) {
@@ -23,10 +25,11 @@ export async function POST(request: Request) {
 
     const accepted = [] as typeof parsed.accepted;
     const rejected = [...parsed.rejected];
-    parsed.accepted.forEach((row, index) => {
+    const sourceRows = mappingSourceRows(input);
+    parsed.accepted.forEach((row) => {
       const invalidCode = row.regionCodes.find((regionCode) => !validity.get(regionCode));
       if (invalidCode) {
-        rejected.push({ row: index + 2, reason: `Kode wilayah ${invalidCode} tidak ditemukan.` });
+        rejected.push({ row: sourceRows.get(row.promoterCode) ?? 0, reason: `Kode wilayah ${invalidCode} tidak ditemukan.` });
       } else {
         accepted.push(row);
       }

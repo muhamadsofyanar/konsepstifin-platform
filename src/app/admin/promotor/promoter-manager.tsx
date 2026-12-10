@@ -88,7 +88,8 @@ export default function PromoterManager({
       });
       const result = await response.json() as { mapping?: { regionCodes?: string[] }; message?: string };
       if (!response.ok) throw new Error(result.message || 'Pemetaan gagal disimpan.');
-      const savedCodes = Array.isArray(result.mapping?.regionCodes) ? result.mapping.regionCodes : [];
+      if (!Array.isArray(result.mapping?.regionCodes)) throw new Error('Respons pemetaan tidak valid.');
+      const savedCodes = result.mapping.regionCodes;
       setItems((current) => current.map((promoter) => promoter.code === code
         ? { ...promoter, regionCodes: savedCodes, mappingSource: 'manual' }
         : promoter));
@@ -104,6 +105,7 @@ export default function PromoterManager({
   async function importCsv(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { setError('Berkas CSV melebihi 2 MB.'); event.target.value = ''; return; }
     setImporting(true);
     setImportResult(null);
     setError('');
