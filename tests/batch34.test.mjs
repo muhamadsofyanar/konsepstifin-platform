@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {safeReturnPath} from '../src/lib/product-links.ts';
+import {learningAccess} from '../src/lib/portal-ui.ts';
+import {lessonSummary} from '../src/lib/learning-presentation.ts';
+import {partnerRedirect} from '../src/lib/partner-domain.ts';
+test('catalog login return remains internal',()=>{assert.equal(safeReturnPath('/belajar'),'/belajar');assert.equal(safeReturnPath('//evil.test'),'/akun');});
+test('invalid start date locks learning presentation',()=>assert.equal(learningAccess({status:'active',started_at:'invalid'}).locked,true));
+test('invalid lesson identifiers do not count',()=>assert.deepEqual(lessonSummary([true,'2',2,null],[]),{total:1,done:0,percent:0,finished:false}));
+test('partner digital path redirects internally',()=>{const old=process.env.PLATFORM_PARTNER_DOMAIN;try{process.env.PLATFORM_PARTNER_DOMAIN='konsepstifin.com';assert.equal(partnerRedirect('mitra-uji.konsepstifin.com','/produk/ebook-uji','','https://konsepstifin.com')?.searchParams.get('to'),'/produk/ebook-uji');}finally{if(old===undefined)delete process.env.PLATFORM_PARTNER_DOMAIN;else process.env.PLATFORM_PARTNER_DOMAIN=old;}});

@@ -8,17 +8,17 @@ export async function readLearningJson(url: string) {
     let r = await fetch(url, { cache: 'no-store' });
     // Retry one transient server failure for read-only loading. Mutations are never retried here.
     if (r.status >= 500) r = await fetch(url, { cache: 'no-store' });
-    const d = await r.json();
-    if (!r.ok)
-        throw new Error(d.message);
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d)
+        throw new Error(d?.message || 'Layanan belum dapat diakses. Silakan coba kembali.');
     return d;
 }
 export function query(view: string) { return readLearningJson('/api/learning?' + view); }
 export async function action(input: DataRow) {
     const r = await fetch('/api/learning', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
-    const d = await r.json();
-    if (!r.ok)
-        throw new Error(d.message);
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d)
+        throw new Error(d?.message || 'Hasil permintaan belum dapat dikonfirmasi. Periksa status sebelum mengulang.');
     return d.result;
 }
 export function Notice({ message, error = false }: {

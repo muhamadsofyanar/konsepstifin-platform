@@ -43,3 +43,14 @@ Catalog sorting uses a shared non-mutating helper; unknown prices sort last in b
 ### Public Focus V24
 - Salespage digital: durasi akses pada informasi produk, tautan ke panel pemesanan, deskripsi kosong tidak tampil sebagai null/undefined.
 - Tidak mengubah pembayaran atau otorisasi. Build dan browser belum diuji.
+
+### Public Focus V25 — P00/P12/P13 (candidate)
+- User-reported Coolify commit c9455bef42c1a9f9a78e5f97ce3eab6888bcfa6e: build and rolling healthcheck passed on 2026-12-10. ZIP commit equivalence not verified.
+- ZIP audit found five retired Canvas files still present, contradicting alpha7 release and retirement test. Removed only those files; historical database data and migrations retained. Old /c links intentionally cease working per alpha7.
+- Node 22 local unit tests: 85/86 before, 86/86 after; STIFIn mock tests 7/7 before. Node 24 build, dependency-backed tests and production verification pending. GitHub unreachable from audit environment. Review patch against current main before applying; no deployment performed.
+
+## Batch V25–V34 — incremental hardening (P02–P06, P12–P13)
+Baseline archive c9455bef42c1a9f9a78e5f97ce3eab6888bcfa6e. V25 retired Canvas routes; V26 catalog return path; V27 strict decimal catalog prices; V28 checkout input length validation; V29 commerce response nosniff; V30 fail-closed invalid learning start date (presentation only); V31 readable portal API errors; V32 strict required lesson identifiers; V33 internal digital-product referral destinations including partner subdomains; V34 regression tests. These are incremental fixes, not completion of all roadmap acceptance criteria. Node 22: 90 unit tests and 7 synthetic STIFIn script tests passed. No schema changes. Next build, typecheck, Vitest, browser, payment and production smoke pending; dependencies unavailable locally. Do not deploy until quality gates pass. No production writes or GitHub push performed.
+
+## Batch V35–V44 (partial hardening)
+P07/P09: Implemented partial — private lead API caching, safe lead ID, voucher limit validation, branch code and identity validation. P10/P11 integration hardening: official API host restriction and paired authentication, attachment size and email header validation. Trainer/workshop feature development remains pending (P08); no new role grants or schema changes. Node 22 native tests plus mocked STIFIn audit/sync: 100 passed, 0 failed. Full Next build, Vitest, live API and production deployment not verified. Official API host restriction follows existing audit probe; custom proxy hosts require explicit review. No deployment performed.

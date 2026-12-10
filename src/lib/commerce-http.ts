@@ -1,7 +1,7 @@
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { isSameOriginMutation } from '@/lib/admin-request';
 import { CommerceError } from './commerce-domain';
-export const commerceJson=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Cookie'}});
+export const commerceJson=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'}});
 export async function commerceGuard(request:Request,write=false){
  const principal=await getAdminPrincipal();
  if(!principal||!principal.roles.some(role=>role==='admin'||role==='super_admin'))return {response:commerceJson({message:'Sesi admin tidak valid.'},401)};

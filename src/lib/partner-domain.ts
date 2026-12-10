@@ -21,7 +21,8 @@ export function partnerRedirect(host: string, path: string, search: string, orig
   if (reserved.has(alias) || alias.includes('.')) return undefined;
   if (!validLabel(alias)) return null;
   const publicEntry = /^\/(?:tes-stifin|jadi-promotor|belajar|affiliate|promotor|kontak|edukasi)\/?$/.test(path)
-    || /^\/produk\/layanan\/[a-zA-Z0-9-]+$/.test(path);
+    || /^\/produk\/layanan\/[a-zA-Z0-9-]+$/.test(path)
+    || /^\/produk\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
   if (path !== '/' && !publicEntry) return undefined;
   const url = new URL('/r/' + alias, origin);
   url.search = search;

@@ -1,7 +1,7 @@
 import { getAccountPrincipal, getScopedLeadStore } from '@/lib/identity/server';
 export const runtime = 'nodejs';
 export async function GET(request: Request) {
-  const headers = { 'Cache-Control': 'no-store' };
+  const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' };
   try {
     const principal = await getAccountPrincipal();
     if (!principal) return Response.json({ message: 'Silakan masuk.' }, { status: 401, headers });

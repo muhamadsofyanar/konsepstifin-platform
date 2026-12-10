@@ -16,4 +16,4 @@ export function parseVoucherBalance(body:unknown):Omit<VoucherBalance,'checkedAt
  const v=Object.entries(payload).filter(([k])=>vouchers.has(k.toLowerCase().replace(/[^a-z0-9]/g,''))),f=Object.entries(payload).filter(([k])=>frees.has(k.toLowerCase().replace(/[^a-z0-9]/g,'')));
  if(v.length!==1||f.length!==1)throw new VoucherError('Format saldo voucher tidak dikenali.');return{voucher:integer(v[0][1]),free:integer(f[0][1])};
 }
-export function voucherQuantity(value:unknown,max:number){if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1||value>max)throw new VoucherError(`Jumlah harus bilangan bulat 1–${max}.`);return value;}
+export function voucherQuantity(value:unknown,max:number){if(!Number.isSafeInteger(max)||max<1||typeof value!=='number'||!Number.isSafeInteger(value)||value<1||value>max)throw new VoucherError(`Jumlah harus bilangan bulat 1–${max}.`);return value;}

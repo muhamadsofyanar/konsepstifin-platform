@@ -1,5 +1,6 @@
 export const MAX_WHATSAPP_ATTACHMENT = 10 * 1024 * 1024;
 export function attachmentMime(name: string, data: Uint8Array): string {
+  if (data.byteLength === 0 || data.byteLength > MAX_WHATSAPP_ATTACHMENT) throw new Error('Ukuran file tidak valid.');
   const ext = name.split('.').pop()?.toLowerCase();
   const b = Buffer.from(data);
   if (ext === 'pdf' && b.subarray(0,5).toString() === '%PDF-') return 'application/pdf';

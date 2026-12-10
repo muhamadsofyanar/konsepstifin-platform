@@ -60,11 +60,12 @@ export async function loadTestReportRange(start: string, end: string, branch: st
   const apiDate = (date: string) => date.split('-').map(Number).join('-');
   const base = (process.env.STIFIN_API_BASE || 'https://apro.stifin.id/api').replace(/\/+$/, '');
   const url = new URL(`${base}/print/repHasCab/1/${apiDate(start)}/${apiDate(end)}/${branch}`);
-  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Konfigurasi API STIFIn tidak valid.');
+  if (url.protocol !== 'https:' || url.hostname !== 'apro.stifin.id' || url.port || url.username || url.password || url.search || url.hash) throw new Error('Konfigurasi API STIFIn tidak valid.');
 
   const headers = new Headers({ Accept: 'application/json' });
   const authHeader = process.env.STIFIN_API_AUTH_HEADER;
   const authValue = process.env.STIFIN_API_AUTH_VALUE;
+  if (Boolean(authHeader) !== Boolean(authValue)) throw new Error('Konfigurasi autentikasi STIFIn tidak lengkap.');
   if (authHeader && authValue) headers.set(authHeader, authValue);
   const timeout = Math.max(5000, Math.min(60000, Number(process.env.STIFIN_API_TIMEOUT_MS) || 15000));
   const response = await fetcher(url, { headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(timeout) });

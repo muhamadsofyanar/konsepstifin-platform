@@ -16,7 +16,7 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
     e.preventDefault();if(locked.current)return;
     const input=Object.fromEntries(new FormData(e.currentTarget));
     for(const field of ['name','phone','coupon']) if(typeof input[field]==='string') input[field]=input[field].trim();
-    if(!input.name || !input.phone){setError('Nama peserta dan nomor WhatsApp wajib diisi.');return;}
+    if(!input.name || !input.phone || String(input.name).length > 200 || String(input.phone).length > 40){setError('Nama peserta dan nomor WhatsApp wajib diisi.');return;}
     const payload=JSON.stringify(input);
     if(request.current&&request.current.payload!==payload){setError('Data berbeda dari percobaan sebelumnya. Untuk mencegah pesanan ganda, periksa Pembelian saya sebelum memulai pesanan baru.');return;}
     locked.current=true;setBusy(true);setError('');

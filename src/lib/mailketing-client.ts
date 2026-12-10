@@ -26,8 +26,8 @@ export async function sendMailketingEmail(input: { recipient: string; subject: s
   const c = (await getIntegrationConfig()).mailketing;
   if (!c.apiToken || !c.fromName || !c.fromEmail) throw new Error('Mailketing belum dikonfigurasi lengkap di Pengaturan Admin.');
   const recipient = input.recipient.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error('Alamat email penerima tidak valid.');
-  if (!input.subject.trim() || input.subject.length > 998) throw new Error('Subjek email tidak valid.');
+  if (recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error('Alamat email penerima tidak valid.');
+  if (!input.subject.trim() || /[\r\n]/.test(input.subject) || input.subject.length > 998) throw new Error('Subjek email tidak valid.');
   if (!input.content.trim() || Buffer.byteLength(input.content, 'utf8') > 300 * 1024) throw new Error('Konten email kosong atau melebihi batas.');
   const response = await fetch(c.apiUrl, {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Api-Token': c.apiToken },

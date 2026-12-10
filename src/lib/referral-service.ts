@@ -27,7 +27,8 @@ export function referralDestination(value: string | null) {
  const path = url.pathname;
  const allowed = new Set(['/tes-stifin', '/jadi-promotor', '/belajar', '/akun/daftar', '/affiliate', '/promotor', '/kontak', '/edukasi']);
  const isServiceProduct = path.startsWith('/produk/layanan/') && referralServiceKeys.has(path.slice('/produk/layanan/'.length));
- if (!allowed.has(path) && !isServiceProduct) return fallback;
+ const isDigitalProduct = /^\/produk\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
+ if (!allowed.has(path) && !isServiceProduct && !isDigitalProduct) return fallback;
  const query = path === '/belajar' && url.searchParams.get('tab') === 'catalog' ? '?tab=catalog' : '';
  const allowedHashes: Record<string, Set<string>> = {
   '/tes-stifin': new Set(['#layanan', '#proses']),
