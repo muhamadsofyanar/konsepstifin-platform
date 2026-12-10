@@ -1,2 +1,2 @@
 import { redirect } from 'next/navigation';
-export default function Page(){redirect('/akun/mitra?tab=products');}
+export default function Page(){redirect('/belajar?tab=classes');}

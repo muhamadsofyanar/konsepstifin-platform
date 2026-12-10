@@ -35,7 +35,7 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
  useEffect(()=>{const restore=()=>{const id=Number(new URL(window.location.href).searchParams.get('materi'));const lesson=lessons.find(l=>Number(l.id)===id);if(lesson)void read(lesson,false);};window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);},[lessons,read]);
 
  const required=Array.isArray(grant?.required_lessons)?grant.required_lessons:[];
- const done=progress.filter(p=>required.includes(Number(p.lesson_id))).length;
+ const done=new Set(progress.filter(p=>required.includes(Number(p.lesson_id))).map(p=>Number(p.lesson_id))).size;
  const completed=(id:unknown)=>progress.some(p=>Number(p.lesson_id)===Number(id));
  const index=lessons.findIndex(l=>Number(l.id)===Number(material?.id));
  const isEbook=grant?.kind==='ebook', access=grant?learningAccess(grant):null;
