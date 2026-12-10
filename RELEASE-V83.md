@@ -1,0 +1,2 @@
+# V83 — Transaction and WhatsApp API boundaries
+Baseline V82. Nine routes now use bounded JSON: learning payment (1 KiB), Moota reconciliation (2 KiB), admin order creation and commands, and five WhatsApp admin routes (64 KiB). Payment rejects unexpected keys; reconciliation requires typed IDs. Existing authentication, ledger, ownership checks and business rules retained. No migrations. Twelve added tests cover shared parser and source-level route wiring; these are not live HTTP integration tests. Full build, browser and database integration remain unverified.

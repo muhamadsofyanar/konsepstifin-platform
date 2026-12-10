@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getOperationsService } from '@/lib/operations-store';
 import { getDatabaseClient } from '@/lib/article-store';
 import { createMootaPaymentForOrder } from '@/lib/moota-store';
@@ -8,7 +9,9 @@ export async function GET(request:Request){try{const g=await learningGuard(reque
 export async function POST(request:Request){
   try {
     const g=await learningGuard(request,true); if(g.response)return g.response;
-    const body=await request.json() as Record<string,unknown>; const orderId=positive(body.orderId);
+    let body; try { body=await readAdminJson(request, 1024); } catch { return learningJson({message:'Data permintaan tidak valid.'},400); }
+    if(Object.keys(body).some(key=>key!=='orderId'))return learningJson({message:'Data permintaan tidak valid.'},400);
+    const orderId=positive(body.orderId);
     const sql=getDatabaseClient();
     const [owned]=await sql`SELECT o.id FROM commerce_orders o JOIN learning_purchases p ON p.order_id=o.id WHERE o.id=${orderId} AND p.user_id=${g.principal!.userId} LIMIT 1`;
     if(!owned)return learningJson({message:'Pesanan tidak ditemukan pada akun Anda.'},404);

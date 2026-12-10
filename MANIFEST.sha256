@@ -51,6 +51,8 @@ c784a2bd53f73edaf3c645fe1ac5efd0c2ef60709f240075933620a7f256d0b8  ./HASIL-PENGUJ
 31d374b6f455b03820d0f09f3d2cc1f6e73132b81656628b7796e0631496fc0d  ./HASIL-PENGUJIAN-V79.txt
 80bf242379a2c49dafbe38ed7ab18a1c2a2d7607a1590c231b56bfb670b12a5a  ./HASIL-PENGUJIAN-V80.txt
 c4701afa74b0b05085e55c1eb65a52b8816d8191abe39f3dfe927678594bc375  ./HASIL-PENGUJIAN-V81.txt
+e3ff30e9c930035cf37eacef02fdd6d45efb9cfebab7ac14cda9a93b70f2da20  ./HASIL-PENGUJIAN-V82.txt
+1e14fc72cf0b6e7fc53c027b9c0348ee0d0946cc409992c7c658e1c7d1407770  ./HASIL-PENGUJIAN-V83.txt
 c12c85558ba16bc1215c474bb72ccfb4af9172d9cabe92acd513e0f36af9e11c  ./HASIL-PENGUJIAN.md
 1d21472b4a6b11cabdd52feda9e7be71649240ea987144e5a29552c083a5f98c  ./KONSEPSTIFIN_MASTER_ROADMAP_AI_HANDOFF.md
 02677172fc57cda9e48efde7c2f49ee4a0ce47cac9921f51968374584cb36875  ./LANJUTAN_02_AKUN_CRM.md
@@ -104,6 +106,8 @@ ab16c77971ee57bae15f730a853aba7322222c70efef2b6e6fb2dcd68bfb6f7b  ./RELEASE-V77.
 e2a1312b45d2851177a28db2c237cb9a4cea06f375e303f7a61dc80d08f84116  ./RELEASE-V79.md
 72c9fbd229b9a52ae643af0c81b57ef168ae6d72d0d703f6adbf568ff1ec3201  ./RELEASE-V80.md
 085da4995e3a1b7d6dc00d5dcec5ed0d81074ab613d6c29955d70e2b275ba76d  ./RELEASE-V81.md
+9fd6ee363bad4dc700a470e6db5fd26aa4c4949efa59bf008f7b60294020d8f1  ./RELEASE-V82.md
+7ad891cecdbf949bec918d61e2ee3ee5ac7741b986c7c3d93ce4d601133ff95a  ./RELEASE-V83.md
 b17b5efc2a71b1532b331e4a9c5c6c95483aef942069e67fc878e0c8079d7830  ./SERAH_TERIMA_AKSES_OPTIMASI_AI_V15_4.md
 071d4ac1f8f17f33c3769bd686e1b156de17ecfe4f1d459e26e61983ae87dd7a  ./SERAH_TERIMA_CONTENT_INTELLIGENCE_V15.md
 c1dfc2153a430e69e4b6b7baf12589ac2b700515f920951a76f0a27e53b25eeb  ./SERAH_TERIMA_COPYWRITING_DEPLOY_V0_3_0.md
@@ -468,14 +472,14 @@ b770ca82c855cc8df5d9fc1b3e195b02e798847fe897eb85fc5afd8e62b01d82  ./src/app/api/
 588e6aefca3e2023f6815c8281b259676428eb2a1a5073fdd76a855e0302ea74  ./src/app/api/account/me/route.ts
 98ec627d4da45554cd6d813875d4021f3e6af579ed37043d208365e5dc6355d8  ./src/app/api/account/referral/activity/route.ts
 c96d09b0a8abe133092bdd77d705e517e2c6a017c91a43f3f487eed800cd9017  ./src/app/api/account/referral/route.test.ts
-970be17e77d7b395304df3e8e7d3081f73fe6617b540b7890344f3d176ca2867  ./src/app/api/account/referral/route.ts
+391406045cc757c725ea51a40ba17b6b73432004226b68d187bfd352b312c65e  ./src/app/api/account/referral/route.ts
 7c384bc224a24b4dc1fccead0bec4907891a8e61e8167b9e55038d25849a06ca  ./src/app/api/account/register/route.ts
 38ac9ba8cf5f1e1cd23d5ddda9ca726bd07be90bc95d778e3098a4c2fa3dfb64  ./src/app/api/account/vouchers/[id]/route.ts
 baa318b77bb6e91da8db6dec077620cfc25f95d39af9c02782f37400c8f03a15  ./src/app/api/account/vouchers/balance/route.ts
 08cd286d798b96d52ca206541fb7b797e2ba88c46fdd7970a38631828e1eed7d  ./src/app/api/account/vouchers/http.ts
 541560f9e1d425fefa3029b0c4fe0cdabebc1e8f569b5ed1d9b7cd2e58a9f824  ./src/app/api/account/vouchers/route.test.ts
 ad9742b34eccd91be0432b3d199edde0ea3e1a133854255bb563c6ddc16859da  ./src/app/api/account/vouchers/route.ts
-400f329deb998c7e01f6e134c8fc3485128d581241c1026688fddd1b858e06c0  ./src/app/api/admin/accounts/affiliate/route.ts
+147142384a46172313696b9db0f1c55dd830e92efb82a2689cc3184a37bb710d  ./src/app/api/admin/accounts/affiliate/route.ts
 eb755caae1612c72d7c0d1d3a3ea8588c5a1bd1286eb359cc398676eb805d4dc  ./src/app/api/admin/accounts/route.test.ts
 e849d8719d3ec2f6d303dc6aa31ede9a1c79de5bee0e84ce734e8891765023f9  ./src/app/api/admin/accounts/route.ts
 12e7c743ba45201477ed545b2678581d7fcbff01e9dae5eb759750a2d2f80260  ./src/app/api/admin/ai/article/route.ts
@@ -486,7 +490,7 @@ e3e569700d7a619a52f159084b8b8db88651d443253c051b3e49d55d74872c9b  ./src/app/api/
 baa0f19aef50a3ce14ca686cbfcae0f99aa9164b78182166d7cc123ecee1ebc9  ./src/app/api/admin/engagement/route.ts
 32d89ab50a347614d083a3727c549127792d7f5418f5a9bc6645d00d243b54a2  ./src/app/api/admin/integrations/article-ai/route.ts
 c1288b3d01497152a458775acfe3eacc6d403f61d51dddc1a934127a0a80322d  ./src/app/api/admin/integrations/mailketing/test/route.ts
-85a383c9f1e86e57b639fcb2a0a69bed6d3703e39dc94fe077c3b4cf333eb4a9  ./src/app/api/admin/integrations/moota/events/reconcile/route.ts
+6667fcf025beb9e08cbb23502cc470806333727f4408c9255d14bb489c534ab1  ./src/app/api/admin/integrations/moota/events/reconcile/route.ts
 0f7645638b6ed8bd6ab04533b61afce9673f871deec5e862298bcbdba68518a9  ./src/app/api/admin/integrations/moota/events/route.ts
 78f7dc84d8b9ab41969a5cf86ba5d86de5f0376209681fe714403306ecb8dd40  ./src/app/api/admin/integrations/moota/test/route.ts
 6bbab160a3bac4a395c6794de38baf5a498c56c99da5d270d1b2427cf868e829  ./src/app/api/admin/integrations/settings/route.ts
@@ -503,9 +507,9 @@ ac2bc27eb91fe56b4d4ced8e32e9be94000c251632d1cf092dc9504526ddc1c0  ./src/app/api/
 e4547011d90f1d349f911b9006f0701c50a1f760374d8b04977308c9ed2de7a2  ./src/app/api/admin/network/route.test.ts
 fdbfa3239b400ed46c961dc087a78a8d09907b0eb970c6b3130faac5b9e148c7  ./src/app/api/admin/network/route.ts
 8d50c63194ca96b84fcadddf6707668c49b9531eab2703e079549f37b8f8570a  ./src/app/api/admin/orders/[id]/moota-payment/route.ts
-990adc58276e4f27cda3a994fb4312ab31f86b1f034c4858d7bcdae30456193a  ./src/app/api/admin/orders/[id]/route.ts
+cb7842233cbd2862f253f2a85eaa5f8689ba6bc84e3257da877c4086b52866dd  ./src/app/api/admin/orders/[id]/route.ts
 af522c33d8f89060c17b71ee85bb47a62741bfdfd5f6a90c44a6bb39b86d3d3b  ./src/app/api/admin/orders/lead/route.ts
-8e39390b82e43b148b49342f4416efbc2b8a050d5515fdf726baa725895c7a9c  ./src/app/api/admin/orders/route.ts
+f05f2c80c13b48c0abaf443c2713c7ad0430de1bbbafc5fe8e2f82aca7d23ebd  ./src/app/api/admin/orders/route.ts
 8ee87e0fba927ec6d91fd0fc2cf5428ed11bc2c4713542e135576204a1c7d741  ./src/app/api/admin/products/[id]/route.ts
 faa540677495dc2fd4c5dbf70c372ed321f0e853214ec9e383aee7da82248def  ./src/app/api/admin/products/route.ts
 5e37dc9e66050cd601c07d81ec7fdce7984a7eb068c985f72f5938994bfa86aa  ./src/app/api/admin/promotions/route.ts
@@ -519,11 +523,11 @@ b2763761c23e199d87b4335ae2e4a5d5b7db111302c4abf966662c18d0d34587  ./src/app/api/
 692383fcce69eb65ae834be3ae390caaf4046653eff547415c8544b0637395a0  ./src/app/api/admin/vouchers/[id]/route.ts
 02597fa329a76a179eb568b79346bfdfeb92fdea75df9b51f5d6041b211a8622  ./src/app/api/admin/vouchers/route.ts
 dc43549218b4ae84cd01ffd93d6053148040a53cfd1f44bb62481f307d6d56e7  ./src/app/api/admin/whatsapp/attachments/route.ts
-f0793bb19d938f53cdac2e1da71d056f0159f590f369b50cfc3ba32448f4310e  ./src/app/api/admin/whatsapp/drip/route.ts
-5bf7bc7c1c4156f80a6d00dab32ab8661c619d5a2aa66b190160133b5c087bc4  ./src/app/api/admin/whatsapp/groups/route.ts
-cebf9b27fff01a44627b28b6585a912d9ff5f0943fe4ec32416daa7d1597ec81  ./src/app/api/admin/whatsapp/inbox/route.ts
-ae6979578ff30a76bc8e963b665f68d9886c248ace382360c4b6b14cc20e6d40  ./src/app/api/admin/whatsapp/settings/route.ts
-d111c047a65215cd9d5db49551d0deaa007cc4dbcabb00da495646b3e819ea31  ./src/app/api/admin/whatsapp/templates/route.ts
+2a7cb123bb027ae421f2df5a4c23f8420b2dad072fbd0f1bb0900cdc2a0d2e5a  ./src/app/api/admin/whatsapp/drip/route.ts
+b7a613861a8917083a3d09c164f1e2a4a51567d6ee54d44fce3a91e1d97ae00f  ./src/app/api/admin/whatsapp/groups/route.ts
+86d63a2063cc466251b8eed7465dbaf00799d0ff042e29adea0d3e943f7e8b61  ./src/app/api/admin/whatsapp/inbox/route.ts
+f852258193841427bb546eca4e104d80765560b8e812906e7b4cd9cc279e4c6e  ./src/app/api/admin/whatsapp/settings/route.ts
+4d5a5155290a8fad8c60b83f305ecab8b39b09b2ab5d8e74f62ab0471215db8d  ./src/app/api/admin/whatsapp/templates/route.ts
 39c5cb6598819de43d20e07df501d7bb3b8f79d148658c027d6a855325285466  ./src/app/api/articles/[slug]/engagement/route.test.ts
 fffa6dca4acb42ee5e10e6e65661f7565aaaede1cb18d635968af147a6ac991d  ./src/app/api/articles/[slug]/engagement/route.ts
 f2159015c466d65f8621f338d86ae8cb461ba98122d5703d9d9b105c9d7316fb  ./src/app/api/articles/route.ts
@@ -534,7 +538,7 @@ f2159015c466d65f8621f338d86ae8cb461ba98122d5703d9d9b105c9d7316fb  ./src/app/api/
 05f83f9d1ec7ac6b92023006d59bd7980904c169be40f4d4cba6b522d5e58fd3  ./src/app/api/learning/covers/[name]/route.ts
 e3b0e06886af8dac60a9b598c43aaa56519ee497b3d50f0ba4faa12935bc25fb  ./src/app/api/learning/covers/route.ts
 c22a39a894c4395bda10d44fc9430be478b01573e56d383eef9af1334a5c00e6  ./src/app/api/learning/files/[id]/route.ts
-11805e014b53abf0a24b467b6275e0d0f6bff510730e4217315b230c22ac60b3  ./src/app/api/learning/payment/route.ts
+b9691e26420a9958213338e633635f15fa985ace5b090abede25027ffc64138f  ./src/app/api/learning/payment/route.ts
 2ba718eed0c5eaa43b510a4e8f84096c03b40d4547cbd4461b80b2f0ca665d91  ./src/app/api/learning/route.ts
 cc316a758d04f18b04eb147beabdb9f1f00eb971f4d52824c15a65023dc8ed61  ./src/app/api/learning/upload/route.ts
 99bcfc7755ce528b174c44910fbc5251aa2cd4f9addc2fc89af982e1709c09d7  ./src/app/api/promotor/route.test.ts
@@ -646,7 +650,7 @@ e990d7ba41e22d80b5e7b271eb3b8786c9f11dc972534a949ebefe15abeab697  ./src/app/wila
 0eddef20d1244c3c4217627e7afd66b342ab896c78f6e41977dc80ba0cf1c259  ./src/components/whatsapp/content-tools.tsx
 1c8caf62a69b2af1e3b35ec1840353aafbd6ed0a08fa2ed18bfc6d8ebfce09ab  ./src/lib/account-origin.ts
 c1090269a7484db73d8e266ed15c7dedb070c120e04f55e2d08ba636124dbe71  ./src/lib/admin-auth.ts
-bdde9d1cf623c553cf45163fdf77af8c64f2ce06da1b9861c1339f4c64abd8f7  ./src/lib/admin-json.ts
+699a90cceaa5c24fc37984197c7e79a00d5d47f8d0ee5a4b90590d27cb5bf934  ./src/lib/admin-json.ts
 995c486c9d5aa313e421f492bcbca02be2edcc977e5ea7458ab87c38ce2f4234  ./src/lib/admin-request.test.ts
 85d48ee0105777b810e5ffeb74238a1896d43553fa067abb38d872422c32825c  ./src/lib/admin-request.ts
 b300f50ecbfd309b9480847425698e2954ef1b8dccc00e7dcad7b2fb404710c5  ./src/lib/article-admin.test.ts
@@ -803,6 +807,7 @@ e4be18960f01cba1efb7cb121f59ac659272ba72b1ca2ba8bcf708ed2b12a519  ./tests/batch7
 127bb135b11ac1fc38cd26f0224cef115e96055eb0849f9548129c01655cff44  ./tests/batch79.test.mjs
 e8cccb87269a876d4af4a89cd41577e1beff20f52d2e71ffb7d5e7d359ade18f  ./tests/batch80.test.mjs
 36c1a30ecfe43564d30129f514583cb30c8740c1ea5f08f5f3a469eaf388c8d2  ./tests/batch81.test.mjs
+f156d2b1ab8e58eea96c6843bbac2ad14141ce90c6f2b919682e29937660f574  ./tests/batch82.test.mjs
 eb64844e3aaa002dc7e6b7dfbf71d261bf62d97241243dd603591294c450cccf  ./tests/business-assistant.test.mjs
 cfa4a19ec0dd17b9c47c33ce4fb7cf4c3c71ccf73e2af983a62747dbfbbb4c54  ./tests/business-summary.test.mjs
 ab40bd8a90013312116c4912a0302252ea32ba592c2ab43e1731921f8ae80680  ./tests/canvas-retirement.test.mjs
@@ -850,6 +855,7 @@ c052b1c8d53ecbab7e0317e19c04a306fa0183899c6434849031ed55df46177a  ./tests/networ
 842d6fdcddd96c02affc726b29add0407e8ebb898a7cbfee88ae82fa6dc74a29  ./tests/service-guide.test.mjs
 b98730813c5455b94327276dbf921163a62180576604b8548292ea66021eb0fb  ./tests/session.test.mjs
 00be16c5a422dab86af86e08b78de54636f59503be42b00533a9426b665cdb4f  ./tests/test-business.test.mjs
+253e7d35606efe7bb98bb812cc18c0095bc1558ec0abd14a4c79a616136dd5dc  ./tests/v83-api-boundaries.test.mjs
 e9e9795f1c6818d741d486d4963965229f86baf41165847836812f35496892b7  ./tests/voucher-worker-runtime-import.test.mjs
 af4020199adfc1a3f27b1334499c73ad72931d59f3a112d24b67b26259474a56  ./tsconfig.json
 cd209b0c4e739a660de3869dd00061a4dd013270f5b0259732e4ee0637074cae  ./tsconfig.tsbuildinfo

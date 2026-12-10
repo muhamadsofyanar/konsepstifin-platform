@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { accessScope } from '@/lib/identity/access-policy';
 import { isSameOriginMutation } from '@/lib/admin-request';
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   try {
     const principal = await actor();
     if (!principal) return json({ message: 'Akses inbox tidak tersedia.' }, 401);
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 65536);
     const conversationId = String(input.conversationId || '');
     if (!/^[0-9a-f-]{36}$/i.test(conversationId)) throw new Error('ID percakapan tidak valid.');
     if (input.action === 'send') {

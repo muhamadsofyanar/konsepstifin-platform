@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { isSameOriginMutation } from '@/lib/admin-request';
 import { getIntegrationConfig, getArticleAiConfig } from '@/lib/integration-settings';
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   try {
     const principal = await getAccountPrincipal();
     if (!admin(principal)) return json({ message: 'Hanya admin yang dapat mengubah pengaturan chatbot.' }, 403);
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 65536);
     if (input.action !== 'bot') throw new Error('Tindakan pengaturan tidak dikenal.');
     if (input.enabled === true) {
       const config = await getIntegrationConfig();

@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { accessScope } from '@/lib/identity/access-policy';
 import { isSameOriginMutation } from '@/lib/admin-request';
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   try {
     const principal = await getAccountPrincipal();
     if (!admin(principal)) return json({ message: 'Hanya admin yang dapat mengelola template.' }, 403);
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 65536);
     if (input.action === 'toggle') return json({ template: await toggleWhatsappTemplate(principal!, Number(input.id), input.active === true) });
     const template = await saveWhatsappTemplate(principal!, { id: input.id ? Number(input.id) : undefined, title: String(input.title ?? ''), category: String(input.category ?? 'umum'), body: String(input.body ?? ''), active: input.active !== false, mediaUrl: typeof input.mediaUrl === 'string' ? input.mediaUrl : undefined });
     return json({ template, message: 'Template berhasil disimpan.' });

@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { isSameOriginMutation } from '@/lib/admin-request';
 import { createWhatsappDripCampaign, listWhatsappDripCampaigns, setWhatsappDripCampaignActive } from '@/lib/whatsapp-store';
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   try {
     const principal = await getAccountPrincipal();
     if (!admin(principal)) return json({ message: 'Hanya admin yang dapat membuat campaign.' }, 403);
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 65536);
     if (input.action === 'toggle') {
       const campaign = await setWhatsappDripCampaignActive(principal!, String(input.campaignId || ''), input.active === true);
       return json({ campaign, message: campaign.active ? 'Campaign diaktifkan kembali.' : 'Campaign dihentikan sementara.' });

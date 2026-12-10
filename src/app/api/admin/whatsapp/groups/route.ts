@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { isSameOriginMutation } from '@/lib/admin-request';
 import {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   try {
     const principal = await getAccountPrincipal();
     if (!admin(principal)) return json({ message: 'Hanya admin yang dapat mengelola grup dan broadcast.' }, 403);
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 65536);
     if (input.action === 'bulkAllow') {
       if (!Array.isArray(input.groupJids) || typeof input.allowed !== 'boolean') throw new Error('Pilihan grup tidak valid.');
       return json({ ...await bulkWhatsappGroupPermission(principal!, input.groupJids.map(String), input.allowed), message: 'Izin grup yang ditampilkan diperbarui.' });
