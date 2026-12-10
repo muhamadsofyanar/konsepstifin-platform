@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { productSlug } from '@/lib/slug';
 import { Form, Input, Notice, type DataRow } from '../../belajar/ui';
 
-export default function ProductEditor({ product: p, lessons, onDone, onCancel }: { product: DataRow | null; lessons: DataRow[]; onDone: () => void; onCancel: () => void }) {
+export default function ProductEditor({ product: p, lessons, products, bundleItems, onDone, onCancel }: { product: DataRow | null; lessons: DataRow[]; products: DataRow[]; bundleItems: DataRow[]; onDone: () => void; onCancel: () => void }) {
+  const [bundleIds,setBundleIds] = useState<number[]>(bundleItems.filter(i => String(i.bundle_id) === String(p?.id)).map(i => Number(i.course_id)));
   const [coverUrl,setCoverUrl]=useState(String(p?.cover_url ?? ""));
   const [description,setDescription]=useState(String(p?.description ?? ''));
   const [title, setTitle] = useState(String(p?.title ?? ''));
@@ -42,7 +43,7 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
     } catch (e) { setCoverError(e instanceof Error ? e.message : 'Unggah cover gagal.'); }
     finally { setCoverUploading(false); }
   }
-  return <Form title={p ? 'Edit produk #' + p.id : 'Tambah produk'} actionName="product.save" disabled={uploading || coverUploading} onDone={onDone} transform={d => ({ ...d, ...(p ? { id: p.id } : {}), coverUrl, slug: manual ? slug : '', price: Number(d.price), accessDays: d.accessDays ? Number(d.accessDays) : null, commissionBps: Math.round(Number(d.commissionPercent) * 100), attributionEnabled: d.attributionEnabled === 'true', ...(kind === 'ebook' && file ? { ebookFilePath: file } : {}) })}>
+  return <Form title={p ? 'Edit produk #' + p.id : 'Tambah produk'} actionName="product.save" disabled={uploading || coverUploading} onDone={onDone} transform={d => ({ ...d, ...(p ? { id: p.id } : {}), coverUrl, ...(kind === 'bundle' ? { bundleCourseIds: bundleIds } : {}), slug: manual ? slug : '', price: Number(d.price), accessDays: d.accessDays ? Number(d.accessDays) : null, commissionBps: Math.round(Number(d.commissionPercent) * 100), attributionEnabled: d.attributionEnabled === 'true', ...(kind === 'ebook' && file ? { ebookFilePath: file } : {}) })}>
     <div className="lr-section-title"><p className="lr-muted">{service ? 'Layanan ini terhubung dengan halaman publik, CRM, pesanan, dan komisi.' : 'Sesuaikan jenis produk. Setiap jenis mempunyai cara akses tersendiri.'}</p>{p && <button type="button" className="lr-secondary" onClick={onCancel}>Batal edit</button>}</div>
     <div className="lr-fields">
       <label>Nama produk<input name="title" required maxLength={200} value={title} onChange={e => { setTitle(e.target.value); if (!manual) setSlug(productSlug(e.target.value)); }}/></label>
@@ -53,6 +54,7 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
       {!service && <label>Alur checkout berbayar<select name="checkoutMode" defaultValue={String(p?.checkout_mode ?? 'choice')}><option value="choice">Pilihan bayar sekarang / nanti</option><option value="direct">Langsung ke pembayaran</option><option value="later">Buat pesanan dahulu</option></select><small className="lr-muted">Produk gratis tetap langsung aktif. Layanan lama tetap melalui formulir.</small></label>}
       <Input name="accessDays" label="Masa akses hari (kosong = tanpa batas)" type="number" required={false} defaultValue={String(p?.access_days ?? '')}/>
     </div>
+    {kind === 'bundle' && <fieldset className="lr-card"><legend>Isi paket membership ({bundleIds.length} kelas)</legend><p className="lr-muted">Pilih kelas untuk paket. Draf tetap tidak dijual.</p>{products.filter(c => c.kind === 'course' && !c.source_product_key && c.state !== 'archived').map(c => <label key={String(c.id)}><input type="checkbox" checked={bundleIds.includes(Number(c.id))} onChange={e => setBundleIds(old => e.target.checked ? [...old, Number(c.id)] : old.filter(id => id !== Number(c.id)))}/>{String(c.title)} · {String(c.state)}</label>)}</fieldset>}
     <label>URL cover produk (HTTPS atau hasil unggah)<input type="text" value={coverUrl} onChange={e=>setCoverUrl(e.target.value)} placeholder="https://…" maxLength={2000}/><small className="lr-muted">Gunakan gambar publik yang Anda miliki. Kosongkan untuk cover otomatis.</small></label>
     <label>Unggah cover (JPG, PNG, WebP; maksimal 5 MB)<input type="file" accept=".jpg,.jpeg,.png,.webp" disabled={coverUploading} onChange={e => void uploadCover(e.target.files?.[0])}/></label>{coverUploading && <p role="status">Mengunggah cover...</p>}<Notice message={coverError} error/>
     <div className="lr-actions"><button type="button" className="lr-secondary" onClick={()=>setCoverUrl("")}>Hapus cover</button><button type="button" className="lr-secondary" onClick={()=>setDescription(old=>old?old+"\n\nManfaat:\n- ":"Manfaat:\n- ")}>Tambah bagian manfaat</button><button type="button" className="lr-secondary" onClick={()=>setDescription(old=>old+"\n\nUntuk siapa:\n- ")}>Tambah sasaran peserta</button></div>

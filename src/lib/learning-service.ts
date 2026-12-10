@@ -82,6 +82,17 @@ export class LearningService {
         if (!['choice','direct','later'].includes(checkoutMode)) throw new LearningError('Metode checkout tidak valid.');
         await q.query('UPDATE learning_products SET checkout_mode=$1 WHERE id=$2', [checkoutMode, rows[0].id]);
         rows[0].checkout_mode = checkoutMode;
+        if (kind === 'bundle' && input.bundleCourseIds !== undefined) {
+            if (!Array.isArray(input.bundleCourseIds) || input.bundleCourseIds.length > 200) throw new LearningError('Daftar kelas tidak valid.');
+            const ids = [...new Set(input.bundleCourseIds.map(id => positive(id)))];
+            for (const id of ids) {
+                const course = (await q.query("SELECT id FROM learning_products WHERE id=$1 AND kind='course' AND source_product_key IS NULL AND state<>'archived'", [id]))[0];
+                if (!course) throw new LearningError('Kelas paket tidak valid.');
+            }
+            await q.query('DELETE FROM learning_bundle_items WHERE bundle_id=$1', [rows[0].id]);
+            for (const id of ids) await q.query('INSERT INTO learning_bundle_items(bundle_id,course_id) VALUES($1,$2)', [rows[0].id,id]);
+            await this.audit(q, actor, 'bundle.items.save', rows[0].id, { ids });
+        }
         if (ebookFile) {
             const download = downloads[0];
             if (download) await q.query("UPDATE learning_lessons SET title=$1,file_path=$2,state=$3,preview=false,unlock_days=0,required=false WHERE id=$4", [title, ebookFile, state === 'published' ? 'published' : 'draft', download.id]);
@@ -103,7 +114,7 @@ export class LearningService {
                 return { archived: true, message: 'Layanan disembunyikan dari katalog dan halaman publik. Riwayat tetap tersimpan.' };
             }
             const used = await q.query('SELECT id FROM learning_purchases WHERE product_id=$1 UNION ALL SELECT id FROM learning_grants WHERE product_id=$1 UNION ALL SELECT 1 FROM learning_certificates WHERE product_id=$1 LIMIT 1', [id]);
-            if (used.length) {
+            if (used.length || (await q.query('SELECT bundle_id FROM learning_bundle_items WHERE course_id=$1 LIMIT 1', [id])).length) {
                 await q.query("UPDATE learning_products SET state='archived',updated_at=now() WHERE id=$1", [id]);
                 await this.audit(q, actor, 'product.archive', id);
                 return { archived: true, message: 'Produk diarsipkan karena memiliki riwayat. Akses pembeli dan transaksi tetap tersimpan.' };
@@ -430,7 +441,7 @@ await q.query('SELECT * FROM learning_jobs ORDER BY updated_at LIMIT 100'),
 await q.query('SELECT * FROM learning_tickets ORDER BY id DESC LIMIT 100'),
 await q.query('SELECT * FROM learning_coupons ORDER BY code'),
 await q.query('SELECT id,email,active FROM platform_users ORDER BY created_at DESC LIMIT 300'),
-await q.query('SELECT u.email AS participant_email,p.email AS partner_email,r.alias,r.created_at,r.attribution_expires_at FROM platform_referral_registrations r JOIN platform_users u ON u.id=r.user_id JOIN platform_users p ON p.id=r.partner_user_id ORDER BY r.created_at DESC LIMIT 200')]; return { products, lessons, grants, commissions, payouts, jobs, tickets, coupons, users, registrations }; }); }
+await q.query('SELECT u.email AS participant_email,p.email AS partner_email,r.alias,r.created_at,r.attribution_expires_at FROM platform_referral_registrations r JOIN platform_users u ON u.id=r.user_id JOIN platform_users p ON p.id=r.partner_user_id ORDER BY r.created_at DESC LIMIT 200')]; const bundleItems = await q.query('SELECT bundle_id,course_id FROM learning_bundle_items ORDER BY bundle_id,course_id'); return { products, lessons, grants, commissions, payouts, jobs, tickets, coupons, users, registrations, bundleItems }; }); }
     async replyTicket(id: number, reply: string, actor: string) { text(reply, 5000); await this.db.transaction(async (q) => { await q.query("UPDATE learning_tickets SET reply=$1,state='closed' WHERE id=$2", [reply, positive(id)]); await this.audit(q, actor, 'ticket.reply', id); }); }
     async logDownload(user: string, id: number) { await this.audit(this.db, user, 'file.download', id); }
 }
