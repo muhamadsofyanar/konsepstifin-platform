@@ -29,6 +29,9 @@ export class LearningService {
     private async audit(q: CommerceQuery, actor: string, action: string, entity: unknown, payload: unknown = {}) { await q.query('INSERT INTO learning_audit(actor,action,entity,payload) VALUES($1,$2,$3,$4::text::jsonb)', [actor, action, String(entity), JSON.stringify(payload)]); }
     private async lockUser(q: CommerceQuery, user: string) { if (!(await q.query('SELECT id FROM platform_users WHERE id=$1 AND active=true FOR UPDATE', [user])).length)
         throw new LearningError('Akun aktif diperlukan.'); }
+    async publicCurriculum(productId: number) {
+        return this.db.query("SELECT l.module,l.title,l.kind FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE p.id=$1 AND p.state='published' AND l.state='published' AND p.source_product_key IS NULL AND p.kind='course' ORDER BY l.position,l.id LIMIT 200", [positive(productId)]);
+    }
     async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
     async publicProduct(identifier: string, service = false) {
         return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;

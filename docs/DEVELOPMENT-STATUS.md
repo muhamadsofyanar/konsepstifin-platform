@@ -85,3 +85,6 @@ Baseline V83. Nine admin JSON routes use bounded object parsing; limits 2 KiB co
 
 ## Combined checkout and member refresh
 P01/P03/P04: local implementation: previous checkout patch and migration 034 merged; focused login and member overview now fetches scoped purchases with grants. Counts are limited to returned rows. Paid drafts remain unpublished. No production verification; dependency installation, build and DB tests pending.
+
+### Update gabungan WIP — kurikulum publik (P02/P03/P05)
+Implemented: salespage menampilkan judul dan modul materi published dari kelas published; tidak mengambil isi, URL atau file privat. Sintaks dua file lulus transpile. Build, database dan browser belum diuji; belum siap deploy. Tidak ada migrasi tambahan.
