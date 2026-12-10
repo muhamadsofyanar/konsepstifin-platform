@@ -216,8 +216,8 @@ c6eefc1ccf17fac0b8ecab46c2d43434ca11e29b04fa7465e07e527887883d6c  ./konsepstifin
 9e149f12127c23412b6e61ed4f98e2994ff8f7ba1304ebc5770782a958b7ab0c  ./konsepstifin-wilayah-profil-cabang.patch
 7b550dda9686c16f36a17bf9051d5dbf31e98555b30d114ac49fc49a1e712651  ./next-env.d.ts
 496898063c834c666510bdb5bb472bcf08e01ca8eef297da101ad12680c8fc93  ./next.config.ts
-b739af8181283faecbb56931e54e42a5ea44b7553c9c732b08c3331aa128b718  ./package-lock.json
-96031166eaa83b7688aa3e47736bd1bb22efc331b805a4ba56bfcf088c327e36  ./package.json
+04fa7569ff982bb9db37c1803630d3031a727e3d506b77f22c1f5e422b81e3b5  ./package-lock.json
+19091e96f9b834a5e78af6a7a9a1492cf79c927c92423b705de28a63bdea7a03  ./package.json
 dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde  ./postcss.config.mjs
 2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4  ./public/file.svg
 6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7  ./public/fonts/LICENSE-DM-Sans.txt
@@ -307,9 +307,9 @@ ebd9c0c9695d4194d93cc92b18f24a5b87ccd5f5f69b501e1c92384011ad82af  ./src/app/admi
 3f16dc5a187daad58fc05b19e187938097992a222bb8f824cfdd1ac2b3e2603c  ./src/app/admin/jaringan/network.css
 c7d6dc5d9db7cd48739bdbfc67eef3d84c4f64d3a6db7ae8599ddd0ba852a20e  ./src/app/admin/jaringan/page.test.tsx
 2779e9469b185041bf0a63b1482fcf267c9a2fc9ff008b68c3c8e536909f11b0  ./src/app/admin/jaringan/page.tsx
-013fe8a773e7ec9ac604c6d3e3ea4c30ce762ad725aa433b0431acecb93c852e  ./src/app/admin/kelas/learning-admin.tsx
+574704f99e64e2705b26c7c47896a0bc184e9fc7e216f224e85c9eca5bcb4d64  ./src/app/admin/kelas/learning-admin.tsx
 314e911c5f96e2f619c97ba0130c65ca1bf5920943cda139b30f778e3087ec81  ./src/app/admin/kelas/page.tsx
-829df4bb2b11457674cac8fd6351905e59cca898fd500d1c154d752dfa5afb1d  ./src/app/admin/kelas/product-editor.tsx
+cdc6b658c9228053adefcbf6c7ec2443d48c145e225c912af9ea9bce982477a2  ./src/app/admin/kelas/product-editor.tsx
 cd77548f7297b8f8a08e80f58ac1099c4d22c84a61e8d040c4067ec8883a844b  ./src/app/admin/konten/page.tsx
 42079c0d0c83265bb9b1a72ccf48dd5b48cd58c06bc51ea257c2ece2484c8e4e  ./src/app/admin/layout.tsx
 27ac6492a39b785248be502d3dbcfba32a59f642cc09c8095b7e90d5a57373f5  ./src/app/admin/leads/contact-create.tsx
