@@ -5,3 +5,6 @@ Status: implementasi lokal, belum build atau uji browser. Uji wajib: pengunjung 
 
 ## Iterasi katalog 2
 P02/P03: kategori kebutuhan memakai tema cover yang sudah ada (heuristik judul, bukan kategori database); pencarian multi-kata; harga kosong/invalid tidak dianggap gratis; kartu ringkas, CTA jelas, hasil lama disembunyikan saat loading/error. Harga nol layanan tetap konfirmasi. Tidak mengubah checkout/API atau publikasi draft. Uji helper: 8 assertions lulus; TSX transpile lulus. Build/browser belum diuji.
+
+## Iterasi 3 — P02/P03
+Navigasi Sudah Tes pada header/footer bersama; CTA bawah salespage menuju formulir akses produk, bukan riwayat pesanan sebelum membeli; tautan kembali ke katalog; copy login netral untuk produk gratis dan berbayar. Tidak mengubah transaksi server. Thumbnail, rekomendasi produk individual dan pengujian browser masih pending.

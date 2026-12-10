@@ -206,7 +206,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
           {!!legacy?.bonuses.length && <section className="lr-inline-notice"><h3>Bonus atau materi pendukung</h3><ul className="lr-benefits">{legacy.bonuses.map(item => <li key={item}>{item}</li>)}</ul></section>}
           <p className="lr-muted">{service ? narrative.purpose : product.access_days ? `${product.access_days} hari akses` : 'Akses mengikuti ketentuan produk dan status pesanan Anda.'}</p>
         </article>
-        <aside className="lr-card lr-product-purchase">
+        <aside id="akses-produk" className="lr-card lr-product-purchase">
           <span className="lr-eyebrow">{service ? 'LANGKAH BERIKUTNYA' : 'AKSES PRODUK'}</span>
           {regularTotal != null && packageSaving > 0 && <p>Total jika dibeli satuan <s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</p>}
           <div className="lr-price">{familyPromo ? 'Harga sesuai skema promo' : service && !Number(product.price) && workshopPromoPrice === null ? 'Minta penawaran' : (workshopPromoPrice !== null || Number(product.price)) ? price : 'Gratis'}</div>
@@ -232,7 +232,8 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
         <div className="lr-product-section-heading"><span className="lr-eyebrow">PERTANYAAN UMUM</span><h2>Yang sering ditanyakan.</h2></div>
         {narrative.faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
-      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={signedIn ? '/belajar?tab=orders' : '/akun/login?next=' + encodeURIComponent(productPath(product))}>{signedIn ? 'Lihat pembelian' : 'Masuk untuk melanjutkan'} →</Link>}</div>
+      <section className="lr-card"><h2>Jelajahi pilihan lainnya</h2><p>Bandingkan program sesuai kebutuhan Anda sebelum memilih.</p><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Katalog kelas dan produk</Link><Link href="/sudah-tes">Pengembangan setelah tes</Link></div></section>
+      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={owned ? '/belajar?tab=classes' : '#akses-produk'}>{owned ? 'Buka akses saya' : 'Lanjutkan ke pendaftaran'} →</Link>}</div>
     </main>
     <PublicFooter />
   </div>;

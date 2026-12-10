@@ -5,13 +5,14 @@ import type { LinkProps } from 'next/link';
 import MobileNavigation, { type MobileNavigationLink } from './mobile-navigation';
 import PublicAccountLink from './public-account-link';
 
-type PublicPage = 'home' | 'test' | 'location' | 'education' | 'promoter' | 'affiliate' | 'catalog';
+type PublicPage = 'home' | 'tested' | 'test' | 'location' | 'education' | 'promoter' | 'affiliate' | 'catalog';
 
 type PublicHref = LinkProps['href'];
 
 const navigation: Array<{ page: PublicPage; href: PublicHref; label: string }> = [
   { page: 'catalog', href: '/belajar?tab=catalog', label: 'Kelas & Ebook' },
   { page: 'test', href: '/tes-stifin', label: 'Tes STIFIn' },
+  { page: 'tested', href: '/sudah-tes', label: 'Sudah Tes' },
   { page: 'location', href: '/wilayah', label: 'Cari Lokasi' },
   { page: 'education', href: '/edukasi', label: 'Edukasi' },
   { page: 'promoter', href: '/jadi-promotor', label: 'Promotor' },
@@ -65,6 +66,7 @@ export function PublicFooter() {
       <section aria-labelledby="footer-start-title">
         <h2 id="footer-start-title">Jelajahi</h2>
         <Link href="/tes-stifin">Layanan Tes STIFIn</Link>
+        <Link href="/sudah-tes">Sudah tes STIFIn</Link>
         <Link href="/edukasi">Artikel edukasi</Link>
         <Link href="/wilayah">Cari lokasi</Link>
         <Link href="/belajar?tab=catalog">Kelas &amp; ebook</Link>
