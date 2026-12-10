@@ -14,7 +14,7 @@
 | 11 | Access Page Builder | UNVERIFIED | Bundle access copy editor and save response | PARTIAL | Static changes; runtime unverified |
 | 12 | Access Page Ebook | UNVERIFIED | Ebook file selection and next-step CTA | PARTIAL | Static changes; runtime unverified |
 | 13 | Access Page Ecourse | PARTIAL | Label akses dan progres konsisten: learning-presentation.ts, portal.tsx | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
-| 14 | Access Page Tes STIFIn | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 14 | Access Page Tes STIFIn | UNVERIFIED | Panduan pesanan layanan: portal.tsx, learning-presentation.ts | PARTIAL | Unit helper lulus; jadwal dan verifikasi belum terintegrasi |
 | 15 | Access Page Webinar dan Konsultasi | PARTIAL | Label webinar/konsultasi sesuai jenis; jadwal belum diubah | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 16 | Access Page Membership | PARTIAL | Label bundel; membership aktif belum diaudit | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
 | 17 | Access Management | PARTIAL | Pembatasan syllabus dan preview arsip: learning-service.ts | PARTIAL | Unit presentasi lulus; integrasi belum diuji |
@@ -46,7 +46,7 @@
 | 43 | Landing Page Peluang Promotor | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 44 | Referral Perekrutan | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 45 | Ecourse Calon Promotor | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
-| 46 | Promotor Registration Journey | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
+| 46 | Promotor Registration Journey | UNVERIFIED | Panduan pesanan layanan: portal.tsx, learning-presentation.ts | PARTIAL | Unit helper lulus; jadwal dan verifikasi belum terintegrasi |
 | 47 | Recruitment Monitoring | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 48 | Branch Manager Center | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
 | 49 | Unified Platform | UNVERIFIED | Tidak ada perubahan terverifikasi | NOT STARTED | Audit detail belum selesai |
