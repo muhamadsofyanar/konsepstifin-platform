@@ -1,0 +1,2 @@
+# V89 partial
+Base: V88. Modified src/app/admin/kelas/learning-admin.tsx: price filter, sorting, editorial filter, reset, consistent kind matching. No database changes beyond inherited V88 migration. No files deleted. No publication changes. Build and browser tests not run; dependencies unavailable. Remaining: complete product/access/content flows, checkout and LMS integration, business and production validation. Back up database before deployment; apply inherited migrations via existing migration procedure; rollback to previous deployed commit if needed.
