@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 export default function LoginForm({next}:{next?:string}) {
   const router = useRouter();
+  const [showPassword,setShowPassword]=useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -18,9 +19,10 @@ export default function LoginForm({next}:{next?:string}) {
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Layanan akun belum tersedia.'); }
     finally { setBusy(false); }
   }
-  return <form className="portal-form" onSubmit={submit}>
+  return <form className="portal-form" onSubmit={submit} aria-busy={busy}>
     <label>Email<input type="email" name="email" autoComplete="username" required maxLength={254}/></label>
-    <label>Kata sandi<input type="password" name="password" autoComplete="current-password" required maxLength={1024}/></label>
+    <label>Kata sandi<input type={showPassword?"text":"password"} name="password" autoComplete="current-password" required maxLength={1024}/></label>
+    <button type="button" className="portal-secondary" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Sembunyikan kata sandi":"Tampilkan kata sandi"}</button>
     {message && <p role="alert" className="portal-error">{message}</p>}
     <button disabled={busy} type="submit">{busy ? 'Memeriksa…' : 'Masuk'}</button>
   </form>;
