@@ -11,5 +11,6 @@ export function safeReturnPath(value: unknown) {
   if(/^\/produk\/(?:layanan\/)?[a-zA-Z0-9-]+(?:\?checkout=1)?$/.test(value)) return value;
   if(/^\/akun\/mitra(?:\?tab=(?:growth|products|commissions|links|activity))?$/.test(value)) return value;
   if(/^\/belajar\/kelas\/[1-9][0-9]*(?:\?materi=[1-9][0-9]*)?$/.test(value)) return value;
+  if (/^\/belajar\?jenis=(?:service|course|ebook|webinar|consultation|bundle)$/.test(value)) return value;
   return /^\/belajar(?:\?tab=(?:classes|orders|catalog|support|certificates))?$/.test(value) ? value : '/akun';
 }

@@ -305,7 +305,7 @@ export class LearningService {
         if (l.state === 'archived' && (!g || !(g.required_lessons as number[]).includes(Number(l.id)))) throw new LearningError('Materi telah diarsipkan.');
         if (!g && !l.preview)
             throw new LearningError('Akses kelas belum aktif atau sudah berakhir.');
-        if (!l.preview && g && new Date(String(g.started_at)).getTime() + Number(l.unlock_days) * 86400000 > Date.now())
+        if (!l.preview && g && learningAccess(g, Number(l.unlock_days)).locked)
             throw new LearningError('Materi masih terkunci.');
         return { l, g };
     }

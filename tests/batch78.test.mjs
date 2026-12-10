@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {learningAccess,statusLabel} from '../src/lib/portal-ui.ts';
+import {lessonSummary} from '../src/lib/learning-presentation.ts';
+import {safeReturnPath} from '../src/lib/product-links.ts';
+import {readFileSync} from 'node:fs';
+test('missing start and invalid unlock days fail closed',()=>{for(const g of [{status:'active'},{status:'active',started_at:''}])assert.equal(learningAccess(g).locked,true);for(const days of [-1,NaN,1.5])assert.equal(learningAccess({status:'active',started_at:'2020-01-01'},days).locked,true);});
+test('valid unlocked grant remains accessible',()=>assert.equal(learningAccess({status:'active',started_at:'2020-01-01'},0).locked,false));
+test('status labels do not inherit object properties',()=>assert.equal(statusLabel('constructor'),'constructor'));
+test('boolean progress cannot complete lesson 1',()=>assert.equal(lessonSummary([1],[{lesson_id:true}]).done,0));
+test('catalog kind survives login safely',()=>{assert.equal(safeReturnPath('/belajar?jenis=bundle'),'/belajar?jenis=bundle');assert.equal(safeReturnPath('/belajar?jenis=course&next=//evil.test'),'/akun');});
+test('server uses same fail-closed unlock policy',()=>assert.match(readFileSync(new URL('../src/lib/learning-service.ts',import.meta.url),'utf8'),/!l.preview && g && learningAccess\(g, Number\(l.unlock_days\)\).locked/));

@@ -1,7 +1,7 @@
 import { courseCover } from './course-cover';
 export type CatalogRow = Record<string, unknown>;
 export function catalogKind(value: unknown): string {
- return typeof value === 'string' && ['service','course','ebook','webinar'].includes(value) ? value : 'all';
+ return typeof value === 'string' && ['service','course','ebook','webinar','consultation','bundle'].includes(value) ? value : 'all';
 }
 export function catalogTopic(p: CatalogRow) { return courseCover(p.title,p.kind,Boolean(p.source_product_key)).theme; }
 export function catalogPrice(p: CatalogRow): number | null {
@@ -13,7 +13,7 @@ export function catalogPrice(p: CatalogRow): number | null {
 }
 export function catalogSearch(p: CatalogRow, search: string) {
  const normalize=(s:unknown)=>String(s??'').normalize('NFKC').toLocaleLowerCase('id');
- const aliases = p.source_product_key ? "layanan tes stifin" : p.kind === "course" ? "kelas e-course kursus" : p.kind === "ebook" ? "ebook e-book buku digital" : p.kind === "webinar" ? "webinar seminar online" : "";
+ const aliases = p.source_product_key ? "layanan tes stifin" : p.kind === "course" ? "kelas e-course kursus" : p.kind === "ebook" ? "ebook e-book buku digital" : p.kind === "webinar" ? "webinar seminar online" : p.kind === "consultation" ? "konsultasi konseling" : p.kind === "bundle" ? "bundel paket" : "";
  const hay=[p.title,p.description,p.kind,aliases,courseCover(p.title,p.kind,Boolean(p.source_product_key)).label].map(normalize).join(' ');
  return normalize(search).trim().split(/\s+/).every(word=>hay.includes(word));
 }
