@@ -28,9 +28,9 @@ export class LearningService {
     private async audit(q: CommerceQuery, actor: string, action: string, entity: unknown, payload: unknown = {}) { await q.query('INSERT INTO learning_audit(actor,action,entity,payload) VALUES($1,$2,$3,$4::text::jsonb)', [actor, action, String(entity), JSON.stringify(payload)]); }
     private async lockUser(q: CommerceQuery, user: string) { if (!(await q.query('SELECT id FROM platform_users WHERE id=$1 AND active=true FOR UPDATE', [user])).length)
         throw new LearningError('Akun aktif diperlukan.'); }
-    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
+    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
     async publicProduct(identifier: string, service = false) {
-        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
+        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
     }
     async saveProduct(input: Row, actor: string): Promise<Row & {
         id: number;
@@ -63,6 +63,7 @@ export class LearningService {
         const downloads = current ? await q.query("SELECT * FROM learning_lessons WHERE product_id=$1 AND kind='file' ORDER BY id", [current.id]) : [];
         if (kind === 'ebook' && state === 'published' && !ebookFile && !downloads.some(l => l.state === 'published'))
             throw new LearningError('Unggah file ebook sebelum menerbitkan produk.');
+        const cover = input.coverUrl === undefined ? String(current?.cover_url ?? "") : safeLearningUrl(input.coverUrl);
         const args = [slug, title, text(input.description ?? '', 20000, true), kind, state, price, days, bps, input.attributionEnabled === true || input.attribution_enabled === true];
         let rows; if (input.id) {
             rows = await q.query('UPDATE learning_products SET slug=$1,title=$2,description=$3,kind=$4,state=$5,price=$6,access_days=$7,commission_bps=$8,attribution_enabled=$9,updated_at=now() WHERE id=$10 RETURNING *', [...args, positive(input.id)]);
@@ -71,6 +72,8 @@ export class LearningService {
             rows = await q.query('INSERT INTO learning_products(slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *', args);
         } if (!rows[0])
             throw new LearningError('Produk tidak ditemukan.');
+        await q.query("UPDATE learning_products SET cover_url=$1 WHERE id=$2", [cover, rows[0].id]);
+        rows[0].cover_url = cover;
         if (ebookFile) {
             const download = downloads[0];
             if (download) await q.query("UPDATE learning_lessons SET title=$1,file_path=$2,state=$3,preview=false,unlock_days=0,required=false WHERE id=$4", [title, ebookFile, state === 'published' ? 'published' : 'draft', download.id]);
@@ -315,7 +318,7 @@ export class LearningService {
     async classroom(user: string, productId: number, requestedLesson?: number) {
         positive(productId);if(requestedLesson!==undefined)positive(requestedLesson);
         return this.db.transaction(async q=>{
-            const grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 AND g.product_id=$2 ORDER BY g.id DESC',[user,productId]);
+            const grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 AND g.product_id=$2 ORDER BY g.id DESC',[user,productId]);
             const grant=groupLearningGrants(grants)[0]??null;
             if(!grant||!learningAccess(grant).active)return {grant,lessons:[],progress:[],material:null,materialError:''};
             const lessons=await this.syllabusQuery(q,user,productId);
@@ -335,7 +338,7 @@ export class LearningService {
         const fields:Record<string,string[]>={classes:['grants','progress'],orders:['purchases'],certificates:['certificates'],support:['notifications','tickets'],all:['grants','progress','purchases','notifications','tickets','certificates']};
         if(!Object.hasOwn(fields,section))throw new LearningError('Bagian akun tidak valid.');
         return this.db.transaction(async q=>{const result:Record<string,Row[]>={};
-            if(fields[section].includes('grants'))result.grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 ORDER BY g.id DESC LIMIT 200', [user]);
+            if(fields[section].includes('grants'))result.grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 ORDER BY g.id DESC LIMIT 200', [user]);
             if(fields[section].includes('progress'))result.progress=await q.query('SELECT pr.*,l.product_id FROM learning_progress pr JOIN learning_lessons l ON l.id=pr.lesson_id WHERE user_id=$1', [user]);
             if(fields[section].includes('purchases'))result.purchases=await q.query('SELECT p.id,p.product_id,p.snapshot,p.created_at,o.id AS order_id,o.number,o.total,o.state AS order_state,CASE WHEN (to_jsonb(o)->>\'moota_expires_at\')::timestamptz <= now() THEN NULL ELSE to_jsonb(o)->>\'moota_payment_url\' END AS moota_payment_url,to_jsonb(o)->>\'moota_invoice_status\' AS moota_invoice_status,to_jsonb(o)->>\'moota_expires_at\' AS moota_expires_at,EXISTS(SELECT 1 FROM commerce_ledger refund WHERE refund.order_id=o.id AND refund.kind=\'refund\') AS has_refund,COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS balance FROM learning_purchases p LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 ORDER BY p.id DESC LIMIT 100', [user]);
             if(fields[section].includes('notifications'))result.notifications=await q.query('SELECT message,created_at FROM learning_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50', [user]);

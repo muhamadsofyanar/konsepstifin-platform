@@ -37,7 +37,7 @@ export function Form({ title, actionName, children, onDone, transform, button = 
     const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [failed, setFailed] = useState(false);
     async function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (busy)
+        if (busy || disabled)
             return;
         const d: DataRow = Object.fromEntries(new FormData(e.currentTarget));
         setBusy(true);

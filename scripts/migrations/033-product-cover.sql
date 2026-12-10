@@ -1,0 +1,1 @@
+ALTER TABLE learning_products ADD COLUMN IF NOT EXISTS cover_url TEXT NOT NULL DEFAULT '';
