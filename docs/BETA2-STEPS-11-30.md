@@ -7,3 +7,5 @@
 24–25: trainer and Branch Manager dashboards deferred; migration 032 excluded from this candidate pending review.
 26–27: monitoring and automation pending.
 28–30: build, database, browser tests and deployment pending. Do not deploy as a finished release.
+
+Stage 4: step 26 partial: year/branch filter, branch label lookup, chronological months, stored annual sum, coverage and bar chart. Missing months distinct from zero. Admin-only read-only preserved. Target, export, sync action, scheduler and promoter-level metrics remain pending. Step 27 pending. No production access or runtime verification. Step 29 candidate documentation only; step 30 not released.
