@@ -1,9 +1,12 @@
 'use client';
+import Link from 'next/link';
+import { productPath } from '@/lib/product-links';
 import { useState } from 'react';
 import { productSlug } from '@/lib/slug';
 import { Form, Input, Notice, type DataRow } from '../../belajar/ui';
 
 export default function ProductEditor({ product: p, lessons, onDone, onCancel }: { product: DataRow | null; lessons: DataRow[]; onDone: () => void; onCancel: () => void }) {
+  const [description,setDescription]=useState(String(p?.description ?? ''));
   const [title, setTitle] = useState(String(p?.title ?? ''));
   const [slug, setSlug] = useState(String(p?.slug ?? ''));
   const [manual, setManual] = useState(Boolean(p));
@@ -35,7 +38,8 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
       <Input name="price" label="Harga Rupiah (0 untuk gratis / penawaran layanan)" type="number" defaultValue={Number(p?.price ?? 0)}/>
       <Input name="accessDays" label="Masa akses hari (kosong = tanpa batas)" type="number" required={false} defaultValue={String(p?.access_days ?? '')}/>
     </div>
-    <label>Deskripsi<textarea name="description" defaultValue={String(p?.description ?? '')} maxLength={20000}/></label>
+    <label>Deskripsi salespage<textarea name="description" value={description} onChange={e=>setDescription(e.target.value)} maxLength={20000}/></label>
+    <details className="lr-card"><summary>Pratinjau teks penawaran</summary><h3>{title || 'Nama produk'}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{description || 'Deskripsi belum diisi.'}</p>{p?.state==='published'&&<Link href={productPath(p)} target="_blank" rel="noopener noreferrer">Buka halaman publik ↗</Link>}</details>
     {service && <><div className="lr-fields"><Input name="eyebrow" label="Label layanan" defaultValue={String(details.eyebrow??'')}/><Input name="priceNote" label="Catatan harga / jumlah peserta" defaultValue={String(details.priceNote??p?.price_note??'')} required={false} maxLength={500}/></div><label>Manfaat layanan (satu per baris)<textarea name="featuresText" maxLength={20000} defaultValue={Array.isArray(details.features)?details.features.join('\n'):''}/></label><label>Bonus (satu per baris)<textarea name="bonusesText" maxLength={20000} defaultValue={Array.isArray(details.bonuses)?details.bonuses.join('\n'):''}/></label></>}
     {kind === 'ebook' ? <section className="lr-upload"><span className="lr-eyebrow">FILE EBOOK PRIVAT</span><h3>Unggah buku yang diterima pembeli</h3><p>PDF atau EPUB, maksimal 20 MB. Pembeli mendapat tombol unduh setelah akses aktif.</p><label>File ebook<input type="file" accept=".pdf,.epub" disabled={uploading} onChange={e => void upload(e.target.files?.[0])}/></label>{uploading && <p role="status">Mengunggah ebook…</p>}{file && <p role="status">✓ File siap: {file.split('/').pop()}</p>}<Notice message={error} error/><p className="lr-muted">File perlu diunggah sebelum produk diterbitkan. Simpan perubahan untuk menghubungkan file ke produk.</p></section> : <p className="lr-inline-notice">{kind === 'course' ? 'Setelah disimpan, susun modul, video, teks, dan latihan di menu Modul & materi.' : kind === 'bundle' ? 'Bundel hanya bisa disimpan sebagai draf pada rilis ini.' : 'Koordinasi jadwal dan pelaksanaan dilakukan pengelola. Produk ini tidak otomatis memberikan sertifikat kelas.'}</p>}
     <div className="lr-fields"><label>Kebijakan atribusi<select name="attributionEnabled" defaultValue={p?.attribution_enabled ? 'true' : 'false'}><option value="false">Nonaktif</option><option value="true">Aktifkan referral dan komisi produk</option></select></label><label>Komisi penjualan (%)<input name="commissionPercent" type="number" min="0" max="100" step="0.01" defaultValue={Number(p?.commission_bps ?? 0) / 100} required/></label></div>
