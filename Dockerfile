@@ -26,7 +26,8 @@ COPY --from=builder /app/src/lib/identity ./src/lib/identity
 COPY --from=builder /app/src/lib/network-domain.ts /app/src/lib/network-service.ts ./src/lib/
 COPY --from=builder /app/src/lib/voucher-domain.ts /app/src/lib/voucher-api.ts /app/src/lib/voucher-service.ts ./src/lib/
 COPY --from=deps /app/node_modules/postgres ./node_modules/postgres
-COPY --from=builder /app/src/lib/learning-service.ts /app/src/lib/product-cover-url.ts /app/src/lib/slug.ts /app/src/lib/portal-ui.ts /app/src/lib/starsender-client.ts /app/src/lib/whatsapp-media.ts /app/src/lib/integration-settings.ts /app/src/lib/whatsapp-store.ts /app/src/lib/mailketing-client.ts ./src/lib/
+COPY --from=builder /app/src/lib/learning-service.ts /app/src/lib/product-readiness.ts /app/src/lib/product-cover-url.ts /app/src/lib/slug.ts /app/src/lib/portal-ui.ts /app/src/lib/starsender-client.ts /app/src/lib/whatsapp-media.ts /app/src/lib/integration-settings.ts /app/src/lib/whatsapp-store.ts /app/src/lib/mailketing-client.ts ./src/lib/
+RUN node -e "Promise.all([import('./src/lib/learning-service.ts'), import('./src/lib/voucher-service.ts'), import('./src/lib/starsender-client.ts'), import('./src/lib/integration-settings.ts'), import('./src/lib/mailketing-client.ts')]).then(() => console.log('Runner runtime imports OK'))"
 RUN mkdir -p /app/storage/learning /app/storage/stifin-sources && chown -R node:node /app
 USER node
 EXPOSE 3000

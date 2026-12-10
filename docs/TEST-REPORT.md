@@ -10,3 +10,6 @@ Node targeted tests product-readiness and v93-access-presentation: 5 passed. No 
 
 ## V93 Partial 4
 P04 / langkah 14 dan 46 (PARTIAL): audit learning-service.ts menunjukkan layanan menggunakan snapshot kind=service dan tidak menerima classroom grant. Portal Pembelian menampilkan panduan berdasarkan status pembayaran dan jenis layanan, dengan tautan bantuan yang sudah ada. Tidak menampilkan jadwal atau status tes yang belum diketahui. File: src/lib/learning-presentation.ts, src/app/belajar/portal.tsx, tests/v93-access-presentation.test.mjs. Node unit test 5/5 lulus. Tidak ada migrasi, route, dependency atau environment baru. Build, TypeScript, browser, database dan production belum diuji.
+
+### V93 runtime hotfix
+Docker runner COPY now includes product-readiness.ts; runner-stage import smoke check added before rollout. Local learning-service import checked with Node 22 native TypeScript. Docker/production healthcheck not executed locally. No database migration introduced.
