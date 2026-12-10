@@ -73,6 +73,7 @@ d18ee7124eb26ba6d36eb57efb66dd60b9010861637ad208f3ca5bf330dbad4f  ./PROJECT_CONT
 7160983775dbc1c41d1f16671da6ed8a74de48e3baadc1b72b7387e5d682be05  ./RANCANGAN-CRM-INBOUND-FUNNEL-FLYWHEEL.md
 d8db94dc47f5c1c16d9222b6e06f13f41f52f7655fd4491cf72b147b2efb05d7  ./README.md
 a472e08eabdb540e9da9e69d24f18cf8957b26676ec508d1094ee23ce3b54bc8  ./RELEASE-0.12.0-alpha1.md
+c1295a224664f4d0be7e061ca81afca08d70417323fbfa7ad9305cac15736d16  ./RELEASE-0.12.0-alpha10.md
 f205b120966d624967572e65228afb216fcf516e22397637349e7a412b2409b8  ./RELEASE-0.12.0-alpha2.md
 5aec33ef881a48906ca214da5a274c4c8c82ab1d163a2c8d55c173f2ee668f54  ./RELEASE-0.12.0-alpha3.md
 66c268cabd51d96559c675dad967fdcf884c3e521b3ad373a0d209db78c358ab  ./RELEASE-0.12.0-alpha4.md
@@ -215,8 +216,8 @@ c6eefc1ccf17fac0b8ecab46c2d43434ca11e29b04fa7465e07e527887883d6c  ./konsepstifin
 9e149f12127c23412b6e61ed4f98e2994ff8f7ba1304ebc5770782a958b7ab0c  ./konsepstifin-wilayah-profil-cabang.patch
 7b550dda9686c16f36a17bf9051d5dbf31e98555b30d114ac49fc49a1e712651  ./next-env.d.ts
 496898063c834c666510bdb5bb472bcf08e01ca8eef297da101ad12680c8fc93  ./next.config.ts
-1482d5bcbc9ade2f04f487966145b6cb0b7c9f5a7421ec0a62a5d04f7e18d0b2  ./package-lock.json
-f0012027de418d8678bfd42c3435417086824f25f54cd531109ef8b3c867459b  ./package.json
+b739af8181283faecbb56931e54e42a5ea44b7553c9c732b08c3331aa128b718  ./package-lock.json
+96031166eaa83b7688aa3e47736bd1bb22efc331b805a4ba56bfcf088c327e36  ./package.json
 dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde  ./postcss.config.mjs
 2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4  ./public/file.svg
 6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7  ./public/fonts/LICENSE-DM-Sans.txt
@@ -487,12 +488,13 @@ e84aeced2d995b485b25037dfec085345144daf74de6df8e9105dea695421c29  ./src/app/api/
 2e092af2abbc144bddd1a4b26eb9ede5c85ec3a2fd57e5f5be61f339b34f7a91  ./src/app/api/webhooks/starsender/route.ts
 2fade61fabf063dd49abf88a68b697a85afad816d20494f215762a831bd456a6  ./src/app/api/whatsapp/attachments/[id]/route.ts
 735dc715eb4d651ba07f32571952f25a061e0734022da30ee906a9e3e3d757ce  ./src/app/api/wilayah/[level]/route.ts
+ed51175687cfe5dd87047316abb2abe8decd87cf72ea310ce3978ef128772434  ./src/app/belajar/course-cover.tsx
 3b393df6a8be41286e04a9b8871dce591d76ee8ef1b5e26bb6df82da0f5a12c4  ./src/app/belajar/kelas/[id]/classroom.tsx
 947ce112bcc6823992acc15d8b855606c3e3c7055802657860e528137db98e3e  ./src/app/belajar/kelas/[id]/page.tsx
-87eb702e4ef010bf9d9f7d61fe12f2b79eb7eb86bc30cd537a9aeb7e813fb160  ./src/app/belajar/learning.css
+0dec2478645b51fa9aedccbd60eec9b399eaacbd763240d6277a6c13e3818f2c  ./src/app/belajar/learning.css
 760ff0ac790296118cbbd2486063cdc7714dcd430bfd00f3f954bb18ba53a65a  ./src/app/belajar/loading.tsx
 095d0abdd12df931952b714e06470487d2dc883068889c4caf7644dc73a04fc5  ./src/app/belajar/page.tsx
-2bbb07db7cdc3c7894969bbe8ab99080413de184fff0f9f4462c7c3d921f36c8  ./src/app/belajar/portal.tsx
+31f82ce1b9d5eb420aebb43226983ceb0a4e4033d10e2551c0ecc22c6f84c39f  ./src/app/belajar/portal.tsx
 fc50f62f58cacc73d12463ec9df490a5463ee84092fef656ed89d0c2c5b96adf  ./src/app/belajar/ui.tsx
 cbbbcf17b12955a59a13dcf9d92b758be0f10ec522f1c67e32291567004111e6  ./src/app/belajar/video-player.tsx
 2d03ede582e2fb3da7d46e824e94722fe865c36e5111cbd10334a2984d0c53bd  ./src/app/brand-og-image.tsx
@@ -538,9 +540,9 @@ b7bdc22cd66894595bcee0075d83946462a1eb98fcc45fd67fb324fe2c49c5de  ./src/app/load
 62d9577ac755a9e0dd0c890acad871bec0a53fb30f6da89435f39c47f2bb6a60  ./src/app/navigation-progress.tsx
 0db4ba5350eb72a78e072884a36f8fb87de6ef3c17577c7c3d1386ff58afd244  ./src/app/opengraph-image.tsx
 37ba34e1a8933277131d4afdc8fbffae40cb7c2468ad7b4ca1fb128252c4e532  ./src/app/page.tsx
-f0c540a68cc2ee7db49032f6445042a8c816645590a7476e2b17ac673dfe3748  ./src/app/polish.css
+27a8bb6e2f03cfc0a019eccb5ce9a9980db4e351ed616421876c0cbf455473c6  ./src/app/polish.css
 496eb09d7c66d10e0d02cdcccd70ef7dd6e8f27c3fc6742006a67e7c7b8a4bce  ./src/app/privasi/page.tsx
-2d7618ce3ff812589670ac854beeac61a5b977c7b89b8f4fec03fde7b7a41b53  ./src/app/produk/[...identifier]/page.tsx
+ad20e7caa335deca53acabd8eadf55e95795e97cda51772e737a02f041cca10b  ./src/app/produk/[...identifier]/page.tsx
 760ff0ac790296118cbbd2486063cdc7714dcd430bfd00f3f954bb18ba53a65a  ./src/app/produk/loading.tsx
 d08c197779870105047697db0ec9c23f57e866f675f8dc16bb7b68748f1e6013  ./src/app/produk/product-checkout.tsx
 c90aacc6c6b25ff401475af516acc8d93d4715ba7f070df33c8df92481469591  ./src/app/promoter-checkout.css
@@ -606,6 +608,7 @@ c6936315795a0ef23fa4e397c7adfc99d1385d2660e78389be12b738e99df44c  ./src/lib/comm
 e770f5975ef38351b02950827c0ce79e4a7fc8666f77fb7387ec160248fe0540  ./src/lib/commerce-store.ts
 518dcc62db5fa27ea4b6d072430c9dfb72fce32a4f5c83d0adf996c5c8ebc83e  ./src/lib/content-intelligence.ts
 cd9d7402d4571e439a1d3f8994598a7ca404eb0a3beca7102a9e86ab49d03d1f  ./src/lib/content-optimizer.ts
+288f9d372847155cfe1e2fab545644c3c0a4189054d0054b1fabed11c5174219  ./src/lib/course-cover.ts
 aa5dbcf2a9c9de2c67bfa026e097cdc0fd5048d640ce63b1779be7a3138268e3  ./src/lib/crm-domain.test.ts
 0b727135d92e9d176ddda1ce07a6ebc9fee2660048354020091dd95933337988  ./src/lib/crm-domain.ts
 27b8fb4b5b015a79625a19ccf069c92f205009b5642fa75b4776e0c231cd6e7b  ./src/lib/crm-query.test.ts
@@ -728,6 +731,7 @@ b8c361d425cf302824f4bfd2fb80a2e294ac35ffe5e19359dd2289b4e31007c7  ./tests/busine
 6d6ab02318a826a81fed3239ba40ffc8c98d0f9b0e40397550c9d339cdcc9019  ./tests/commerce/store.test.ts
 ab26f74a95fffe78c46a52bab43220bd67665e9262aa2f768cc16893a788e7db  ./tests/commerce/ui.test.tsx
 eb540cb8cb6a16c83704228060bf43f805e95f05e9ef4211f5e6f7a06e567072  ./tests/commerce/wire.test.ts
+835a2a23b07885e9296a422ff5837a33b249dcf35e96bd9f63000a4fd143e943  ./tests/course-cover.test.mjs
 a6ac1aabae8e1fe3c41ee42941181d35642087fbd1749e647c015d0f2e3576c4  ./tests/education-specific-drafts.test.mjs
 1f05293fd3f2ec75c70ee8877ab5d2e72f9a65c498f374c52d37a4e3f1c0a122  ./tests/identity/access.test.mjs
 66c5b759ec40c8c5666d867ca805db08f6557ac6e4fefb09545a32ec0bde167a  ./tests/identity/crm.test.mjs

@@ -145,3 +145,14 @@
 .learning-app .lr-growth-link-label input{font-size:14px}
 .learning-app .lr-tag{white-space:normal}
 @media(max-width:600px){.learning-app .lr-search,.learning-app .lr-section-title{flex-wrap:wrap}.learning-app .lr-actions>*{max-width:100%}.learning-app .lr-fields{grid-template-columns:minmax(0,1fr)}.learning-app .lr-material-body{font-size:16px}.learning-app .lr-card :is(input,select,textarea){font-size:16px}}
+/* Alpha 10: category covers with solid, high-contrast surfaces. */
+.learning-app .lr-course-cover[data-theme]{background:var(--cover-bg,#174b36);color:#fff;min-height:100px;letter-spacing:.07em}
+.learning-app .lr-course-cover[data-theme] b{color:#fff;opacity:1;font-size:24px;border:1px solid #ffffff80;border-radius:12px;padding:8px;line-height:1}
+.learning-app .lr-course-cover[data-theme=parenting]{--cover-bg:#344e70}
+.learning-app .lr-course-cover[data-theme=couple]{--cover-bg:#784348}
+.learning-app .lr-course-cover[data-theme=business]{--cover-bg:#384657}
+.learning-app .lr-course-cover[data-theme=partner]{--cover-bg:#554275}
+.learning-app .lr-course-cover[data-theme=service]{--cover-bg:#104d38}
+.learning-app .lr-card h3{line-height:1.35;overflow-wrap:anywhere}
+.learning-app .lr-card p{line-height:1.65}
+.learning-app .lr-card .lr-button{min-height:44px}

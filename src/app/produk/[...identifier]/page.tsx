@@ -1,3 +1,4 @@
+import CourseCover from '@/app/belajar/course-cover';
 import { familyTestPrice } from '@/lib/family-test-price';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -6,7 +7,6 @@ import { notFound } from 'next/navigation';
 import { getLearningService } from '@/lib/learning-store';
 import { getPublicManagedProducts, getPublicProductByKey } from '@/lib/product-store';
 import { getAccountPrincipal } from '@/lib/identity/server';
-import { statusLabel } from '@/lib/portal-ui';
 import { catalogAmount, currentPublicCopy, formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
 import { productPath } from '@/lib/product-links';
 import PublicInterestAction from '../../public-interest-action';
@@ -194,7 +194,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
       <nav className="lr-breadcrumb" aria-label="Breadcrumb"><Link href="/">Beranda</Link><span>/</span><Link href={service ? (isPromoterProduct ? '/jadi-promotor' : '/tes-stifin') : '/belajar?tab=catalog'}>{service ? (isPromoterProduct ? 'Promotor & workshop' : 'Tes STIFIn') : 'Kelas & ebook'}</Link><span>/</span><span>{String(product.title)}</span></nav>
       <div className="lr-product-layout">
         <article className="lr-card lr-product-main-card">
-          <div className="lr-course-cover"><span>{service ? 'LAYANAN KONSEPSTIFIN' : statusLabel(product.kind).toUpperCase()}</span><b aria-hidden="true">◌</b></div>
+          <CourseCover title={product.title} kind={product.kind} service={Boolean(service)}/>
           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
           <h1>{String(product.title)}</h1>
           <p className="lr-product-description">{currentPublicCopy(String(product.description))}</p>

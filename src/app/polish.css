@@ -20,3 +20,8 @@ body{line-height:1.6;text-rendering:optimizeLegibility}
 :where(.portal-card,.lr-card) :is(input,select,textarea){max-width:100%;min-width:0}
 :where(.portal-card,.lr-card) :is(button,a){overflow-wrap:anywhere}
 @media(max-width:600px){:where(.portal-card,.lr-card){min-width:0}:where(.portal-card,.lr-card) :is(input,select,textarea){font-size:16px}}
+/* Alpha 10: targeted readability fixes on known light admin surfaces. */
+.sidebar .brand small,.sidebar .workspace small,.sidebar .workspace i{color:#4e6258}
+.lead-row small,.lead-empty,.lead-history span,.promoter-source-status dt,.promoter-admin-list>header p{color:#4e6258}
+:where(.lead-detail,.promoter-admin-list,.promoter-coverage-form) :is(input,select,textarea){color:#102019;background:#fff;min-width:0;max-width:100%}
+@media(max-width:600px){.lead-detail-section{padding:16px}.lead-detail-head{padding:16px}.lead-save{min-height:44px}.promoter-admin main{padding-inline:16px}}
