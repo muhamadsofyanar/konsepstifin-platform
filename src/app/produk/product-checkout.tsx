@@ -14,7 +14,10 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
   if(!signedIn)return <div className="lr-purchase-box"><h2>Mulai dengan satu akun</h2><p>Sudah punya akun member, affiliate atau promotor? Gunakan akun tersebut. Setelah masuk, Anda kembali ke produk ini.</p><div className="lr-actions"><Link className="lr-button" href={'/akun/login?next='+encodeURIComponent(path)}>Masuk untuk melanjutkan</Link><Link className="lr-button lr-secondary" href={'/akun/daftar?next='+encodeURIComponent(path)}>Daftar jika belum punya akun</Link></div></div>;
   return <form className="lr-purchase-box" onSubmit={async e=>{
     e.preventDefault();if(locked.current)return;
-    const input=Object.fromEntries(new FormData(e.currentTarget)),payload=JSON.stringify(input);
+    const input=Object.fromEntries(new FormData(e.currentTarget));
+    for(const field of ['name','phone','coupon']) if(typeof input[field]==='string') input[field]=input[field].trim();
+    if(!input.name || !input.phone){setError('Nama peserta dan nomor WhatsApp wajib diisi.');return;}
+    const payload=JSON.stringify(input);
     if(request.current&&request.current.payload!==payload){setError('Data berbeda dari percobaan sebelumnya. Untuk mencegah pesanan ganda, periksa Pembelian saya sebelum memulai pesanan baru.');return;}
     locked.current=true;setBusy(true);setError('');
     try{if(!request.current)request.current={key:crypto.randomUUID(),payload};const r=await action({action:'checkout',productId:p.id,key:request.current.key,...input});setResult(r);}catch(e){setError(e instanceof Error?e.message:'Pesanan belum berhasil dikonfirmasi.');}finally{locked.current=false;setBusy(false);}

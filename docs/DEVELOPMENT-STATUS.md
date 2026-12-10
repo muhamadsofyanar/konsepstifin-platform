@@ -24,3 +24,6 @@ V7: classroom search, module grouping, progress and retry improvements; syntax c
 
 ### Public Focus V11 (P02/P03)
 Homepage previews up to six published digital products using the existing learning catalog, valid slugs and known prices only. Removed duplicate ConversionPaths and VisitorPathFinder from homepage; CustomerPaths and ServiceGuide remain. Catalog failure is isolated. No schema or payment changes. Local syntax/helper checks only; full build and browser checks pending. Production commit contents not independently verified.
+
+### Public Focus V12–V16
+After-test page reuses published homepage catalog; catalog descending price sort and page reset; digital product access information; checkout trims fields and rejects blank participant/contact; member dashboard prioritizes learning shortcuts. No payment server, schema or authorization changes. Syntax validation only; full build and runtime pending.
