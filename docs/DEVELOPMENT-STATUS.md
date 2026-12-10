@@ -95,3 +95,6 @@ P06/P07 Implemented parsial: empat jalur kampanye pada growth-center, filter bun
 Adds partner-scoped aggregate test requests, promoter requests, bundle orders and course/ebook orders to existing referral activity. Counts are not unique customers or paid conversions. Legacy leads without lead_type are not classified. Adds manual consent-based follow-up templates; no automated messaging, schema, commission or publication changes. Native tests 165/165; three TS/TSX files transpile without diagnostics. Added integration assertions not executed (dependencies absent). Next build, production commit/schema and payment verification pending. No deployment.
 
 V85 candidate: P02/P03/P05 partial implementation; see V85-PARTIAL.md. Syntax transpile passed; full quality gates pending.
+
+## V86
+P02/P05/P06: partial UI implementation; TSX transpilation passed; full build/runtime pending. See V86-UPDATE.md.
