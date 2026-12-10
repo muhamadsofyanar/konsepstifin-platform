@@ -74,6 +74,7 @@ d18ee7124eb26ba6d36eb57efb66dd60b9010861637ad208f3ca5bf330dbad4f  ./PROJECT_CONT
 d8db94dc47f5c1c16d9222b6e06f13f41f52f7655fd4491cf72b147b2efb05d7  ./README.md
 a472e08eabdb540e9da9e69d24f18cf8957b26676ec508d1094ee23ce3b54bc8  ./RELEASE-0.12.0-alpha1.md
 f205b120966d624967572e65228afb216fcf516e22397637349e7a412b2409b8  ./RELEASE-0.12.0-alpha2.md
+5aec33ef881a48906ca214da5a274c4c8c82ab1d163a2c8d55c173f2ee668f54  ./RELEASE-0.12.0-alpha3.md
 d22bb6933fc6d3d488530b89dd018b0f85190ef84f9948052e28774603d39752  ./RELEASE-RC10.md
 e1076a5fb79fe693d44e505b6f52823efa4b7c61ef4d9ba314d4f37945730d41  ./RELEASE-RC12.md
 6c8872fd8a61df2479179e2619b891598e14e1d2f7e816e902ee674aa5e9079e  ./RELEASE-RC14.md
@@ -207,8 +208,8 @@ c6eefc1ccf17fac0b8ecab46c2d43434ca11e29b04fa7465e07e527887883d6c  ./konsepstifin
 9e149f12127c23412b6e61ed4f98e2994ff8f7ba1304ebc5770782a958b7ab0c  ./konsepstifin-wilayah-profil-cabang.patch
 7b550dda9686c16f36a17bf9051d5dbf31e98555b30d114ac49fc49a1e712651  ./next-env.d.ts
 496898063c834c666510bdb5bb472bcf08e01ca8eef297da101ad12680c8fc93  ./next.config.ts
-856e4c68ae2723285a557fceddcc7f4b59acaec56b18773b8c6005b8d98a4d9b  ./package-lock.json
-dfa98284b9a65eaa9743a08efe7ada60c4d88cb909c771c5f9dcefeaa741e17e  ./package.json
+64c0f294251eec6866f432e94fc5b9f051ca4f1511facda07cd296e4e47982cf  ./package-lock.json
+bdaf62ca1f16f72ea9cd8f1fafd190e31d7bf8c4615f54e58285a550ee4d5f7c  ./package.json
 dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde  ./postcss.config.mjs
 2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4  ./public/file.svg
 6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7  ./public/fonts/LICENSE-DM-Sans.txt
@@ -356,7 +357,7 @@ b7d0195665456b38566770e04ca226eda4aeba03db2add97f0e63bdfba50eb8e  ./src/app/admi
 c3ee0e21e58207a02846ef5f45ddedbd071f1c09ecfb208889905faa67b5efc2  ./src/app/akun/aktivasi/activation-form.tsx
 4bac5ed8451b5b38d23788f67623ac7f5311cc5ceb6fd02c00de5ca13c709e97  ./src/app/akun/aktivasi/page.tsx
 f4eaf79e9ee0094362fa545647bcb6b1e5775d54f2adab81676918bbbd82bda3  ./src/app/akun/components/development-plan.tsx
-d4c12f912fae7b2a7a6d94904f867ea52436a6ff6f2b39873d23897c06b19a7c  ./src/app/akun/components/first-client-plan.tsx
+db6c9574642692fe94de5b029f40c42242e917079a3ac27e72b7a4ab0028a823  ./src/app/akun/components/first-client-plan.tsx
 e96da62c8f374ab1a690cb82a7c291303c9bd7f28af3680baa038e5eea5b37eb  ./src/app/akun/components/lead-list.tsx
 9efcb6b0787bcad0ec08829cfc07d200d45a72008e41fc6d606594d471faafe7  ./src/app/akun/components/member-menu.tsx
 59804262884ea290a8dcf30c1d7d0154b6b3f03cc393c4304fea0f36324c74e8  ./src/app/akun/components/next-actions.tsx
@@ -378,7 +379,7 @@ aaac895588d893e57d98a9866aeba3ce2aaad80f0ff72f1b97401d07a7852623  ./src/app/akun
 1cf2d95c1abe951418a62e6bc161535718da1a50078e35498051692cb4c9e54c  ./src/app/akun/mitra/hub.tsx
 a14fd4c92c3b24809998c337c03e4b3d7b7fc1a7f05778f877e66d334f2d2b36  ./src/app/akun/mitra/page.tsx
 f407730e09103aec71cf6b4fb263b8abf0a2850a2f2104695e7126f7983b8372  ./src/app/akun/page.test.tsx
-0c6a5fb0cde6052f53842841364a9c6e3bc0a43cf12715418431d218c74ef8bf  ./src/app/akun/page.tsx
+030c5d1bc7b61c0e8e53ea12d45c35ef743a76c37ce65889a31e04028432be6d  ./src/app/akun/page.tsx
 6a254e45114a070f6e73df1bba82facb94ad4438e8dd231a24e0862798e9af4f  ./src/app/akun/pesan/page.tsx
 478ff9d2cf10939b82d789d1e907364d9c26637171d618cc35d17117c564695d  ./src/app/akun/portal.css
 5721c396f9b06f9fe769624a185de3809f8036f52e3e3c4b833efb3d4411e9ac  ./src/app/akun/produk/page.tsx

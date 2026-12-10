@@ -48,6 +48,6 @@ export default async function PromoterPortalPage() {
     {portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead terbaru dari {portal.total} lead.</p>}
     {!leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList leads={leads.map(({id,name,phone,email,city,status})=>({id,name,phone,email,city,status}))}/>}
     </section>
-  <FirstClientPlan/><PromoterWorkbench total={portal.total}/>
+  <FirstClientPlan key={principal.userId} userId={principal.userId}/><PromoterWorkbench total={portal.total}/>
 </main>;
 }
