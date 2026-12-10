@@ -75,6 +75,11 @@ export class LearningService {
             throw new LearningError('Produk tidak ditemukan.');
         await q.query("UPDATE learning_products SET cover_url=$1 WHERE id=$2", [cover, rows[0].id]);
         rows[0].cover_url = cover;
+        if (input.accessHeading !== undefined || input.accessInstructions !== undefined) {
+            const heading = text(input.accessHeading ?? current?.access_heading ?? '', 200, true);
+            const instructions = text(input.accessInstructions ?? current?.access_instructions ?? '', 5000, true);
+            await q.query('UPDATE learning_products SET access_heading=$1,access_instructions=$2 WHERE id=$3', [heading,instructions,rows[0].id]);
+        }
         const checkoutMode = input.checkoutMode === undefined ? String(current?.checkout_mode ?? 'choice') : String(input.checkoutMode);
         if (!['choice','direct','later'].includes(checkoutMode)) throw new LearningError('Metode checkout tidak valid.');
         await q.query('UPDATE learning_products SET checkout_mode=$1 WHERE id=$2', [checkoutMode, rows[0].id]);
@@ -370,6 +375,8 @@ export class LearningService {
             const grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 AND g.product_id=$2 ORDER BY g.id DESC',[user,productId]);
             const grant=groupLearningGrants(grants)[0]??null;
             if(!grant||!learningAccess(grant).active)return {grant,lessons:[],progress:[],material:null,materialError:''};
+            const [accessCopy]=await q.query("SELECT access_heading,access_instructions FROM learning_products WHERE id=$1",[productId]);
+            Object.assign(grant,accessCopy);
             const lessons=await this.syllabusQuery(q,user,productId);
             const progress=await q.query('SELECT pr.lesson_id,l.product_id FROM learning_progress pr JOIN learning_lessons l ON l.id=pr.lesson_id WHERE pr.user_id=$1 AND l.product_id=$2',[user,productId]);
             const allowed=(l:Row)=>l.preview===true||!learningAccess(grant,Number(l.unlock_days)).locked;

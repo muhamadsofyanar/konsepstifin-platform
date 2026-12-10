@@ -9,6 +9,8 @@ import { productSlug } from '@/lib/slug';
 import { Form, Input, Notice, rupiah, type DataRow } from '../../belajar/ui';
 
 export default function ProductEditor({ product: p, lessons, products, bundleItems, onDone, onCancel, onLessons, onRefresh }: { product: DataRow | null; lessons: DataRow[]; products: DataRow[]; bundleItems: DataRow[]; onDone: () => void; onCancel: () => void; onLessons?: () => void; onRefresh: () => void }) {
+  const [accessHeading,setAccessHeading]=useState(String(p?.access_heading ?? ''));
+  const [accessInstructions,setAccessInstructions]=useState(String(p?.access_instructions ?? ''));
   const [panel,setPanel] = useState('basic');
   const [bundleIds,setBundleIds] = useState<number[]>(bundleItems.filter(i => String(i.bundle_id) === String(p?.id)).map(i => Number(i.course_id)));
   const [coverUrl,setCoverUrl]=useState(String(p?.cover_url ?? ""));
@@ -67,6 +69,7 @@ export default function ProductEditor({ product: p, lessons, products, bundleIte
       <Input name="accessDays" label="Masa akses hari (kosong = tanpa batas)" type="number" required={false} defaultValue={String(p?.access_days ?? '')}/>
     </div>
     </section><section hidden={panel!=="content"} onInvalidCapture={()=>setPanel("content")}>
+    {!service && kind !== 'bundle' && <div className="lr-card"><h3>Konten halaman akses</h3><label>Judul sambutan<input name="accessHeading" maxLength={200} value={accessHeading} onChange={e=>setAccessHeading(e.target.value)}/></label><label>Petunjuk peserta<textarea name="accessInstructions" maxLength={5000} value={accessInstructions} onChange={e=>setAccessInstructions(e.target.value)}/></label><p className="lr-muted">Hanya ditampilkan dalam ruang materi dengan akses aktif. Jangan masukkan kata sandi atau data pribadi.</p><section className="lr-access-copy"><h3>{accessHeading || 'Selamat datang'}</h3><p>{accessInstructions || 'Petunjuk belum diisi.'}</p></section></div>}
     <div className="lr-card"><h3>Alur akses pembeli</h3><p>{service?"Pendaftaran → koordinasi layanan":kind==="ebook"?"Checkout → akses aktif → unduh ebook":kind==="course"?"Checkout → akses aktif → ruang belajar":kind==="bundle"?"Checkout → akses aktif → daftar kelas":"Checkout → koordinasi jadwal"}</p><p className="lr-muted">Pratinjau alur, bukan pemberian akses. Hak akses tetap diperiksa server.</p><Link href="/belajar?tab=classes">Buka area akses akun sendiri →</Link></div>{kind === 'bundle' && <fieldset className="lr-card"><legend>Isi paket membership ({bundleIds.length} kelas)</legend><p className="lr-muted">Pilih kelas untuk paket. Draf tetap tidak dijual.</p>{products.filter(c => c.kind === 'course' && !c.source_product_key && c.state !== 'archived').map(c => <label key={String(c.id)}><input type="checkbox" checked={bundleIds.includes(Number(c.id))} onChange={e => setBundleIds(old => e.target.checked ? [...old, Number(c.id)] : old.filter(id => id !== Number(c.id)))}/>{String(c.title)} · {String(c.state)}</label>)}</fieldset>}
     </section><section hidden={panel!=="media"} onInvalidCapture={()=>setPanel("media")}>
     <label>URL cover produk (HTTPS atau hasil unggah)<input type="text" value={coverUrl} onChange={e=>setCoverUrl(e.target.value)} placeholder="https://…" maxLength={2000}/><small className="lr-muted">Gunakan gambar publik yang Anda miliki. Kosongkan untuk cover otomatis.</small></label>

@@ -213,3 +213,6 @@
 .learning-app .lr-product-builder .lr-builder-tabs button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}.learning-app .lr-product-builder section{min-width:0}.learning-app .lr-product-builder textarea{width:100%;box-sizing:border-box}.learning-app .lr-scroll td:has(> .lr-tag){white-space:nowrap}
 
 .learning-app .lr-landing-copy section{margin:0 0 18px}.learning-app .lr-landing-copy h2{font-size:1.2rem;margin:0 0 8px}.learning-app .lr-admin td:has(> .lr-price){white-space:nowrap}.learning-app .lr-builder-tabs button:focus-visible{outline:3px solid #087f6c;outline-offset:2px}
+
+.lr-access-copy p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.lr-access-copy { margin-block: 1rem; }
