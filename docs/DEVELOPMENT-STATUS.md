@@ -66,3 +66,6 @@ Increment 2: catalog purchase action prioritized, consistent responsive catalog/
 
 ### V55–V64 visual refresh
 Scoped homepage, catalog, member summary, checkout steps, classroom and admin styling. Existing payment, access and referral logic retained. Browser and transaction acceptance tests pending.
+
+### V76 consolidated maintenance (P03/P06/P12/P13)
+Baseline ZIP commit 029cf0a65cba07b612f3d8fc3ced634cc63ce864. Checkout and LMS upload patches reverse-check clean; other recent patches conflict in both directions, so no historical patch was reapplied. Fixed cover fallback on URL changes, consultation promotion filter, empty descriptions and unexpected web exit status. Updated stale preview assertion to current UI; added three static regression assertions. Node 22 native tests 109/109 and mocked STIFIn tests 7/7 passed. No new migration; existing 033-product-cover.sql must be verified in production. Full dependency-backed build, browser and production verification pending. No deployment.
