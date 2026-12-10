@@ -1,6 +1,6 @@
 {
   "name": "konsepstifin-platform",
-  "version": "0.11.0-rc.11",
+  "version": "0.11.0-rc.12",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,7 +13,7 @@
     "identity:migrate": "node scripts/identity-admin.mjs migrate",
     "identity:provision": "node scripts/identity-admin.mjs provision",
     "identity:verify": "node scripts/identity-admin.mjs verify",
-    "test:unit:node": "node --test tests/*.test.mjs",
+    "test:unit:node": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:smoke": "node scripts/smoke-release.mjs",
     "test:network": "node --test --test-concurrency=2 tests/network/*.test.mjs",

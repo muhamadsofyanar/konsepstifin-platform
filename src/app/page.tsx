@@ -47,7 +47,7 @@ export default async function Home() {
 
       <PublicPromotionBanner />
 
-      <VisitorPathFinder />
+      <section className="section"><div className="section-heading"><span>DUA JALUR UTAMA</span><h2>Ikuti tes atau bangun layanan sebagai promotor</h2></div><div className="benefit-grid"><article><h3>Calon klien</h3><p>Pilih layanan dan ajukan jadwal tanpa akun.</p><Link href="/tes-stifin">Mulai dari tes →</Link></article><article><h3>Calon promotor</h3><p>Pelajari tahapan pelatihan, biaya dan tanggung jawab.</p><Link href="/jadi-promotor">Kenali peluang promotor →</Link></article></div></section><VisitorPathFinder />
 
       <section className="journey-grid home-primary-journeys" aria-label="Mulai dari kebutuhan Anda">
         {journeys.map((item) => <article className={`journey-card ${item.tone}`} key={item.href}>

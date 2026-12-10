@@ -860,3 +860,5 @@ body :is(a,button,summary,input,select,textarea):focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html:focus-within { scroll-behavior: auto; }
 }
+
+.business-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}.business-inputs label{display:grid;gap:.4rem}.business-inputs input{width:100%;border:1px solid #a0a0a0;border-radius:8px;padding:.6rem;background:transparent;color:inherit}
