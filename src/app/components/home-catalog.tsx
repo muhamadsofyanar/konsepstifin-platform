@@ -1,0 +1,17 @@
+import Link from 'next/link';
+import CourseCover from '../belajar/course-cover';
+import { getLearningService } from '@/lib/learning-store';
+import { homeDigitalProducts, catalogPrice } from '@/lib/public-catalog';
+import { currentPublicCopy, formatRupiah } from '@/lib/catalog-presentation';
+import { productPath } from '@/lib/product-links';
+import '../belajar/learning.css';
+import './home-catalog.css';
+
+export default async function HomeCatalog() {
+  const rows = await Promise.resolve().then(() => getLearningService().catalog()).catch(() => null);
+  const products = homeDigitalProducts(rows ?? []);
+  return <section className="learning-app home-catalog" aria-labelledby="home-catalog-title">
+    <div className="lr-section-title"><div><span className="lr-eyebrow">RUANG BELAJAR</span><h2 id="home-catalog-title">Kembangkan potensi dengan kelas dan ebook</h2><p>Temukan program sesuai kebutuhan Anda.</p></div><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat semua produk →</Link></div>
+    {products.length ? <div className="lr-grid lr-catalog-grid">{products.map(p => <article className="lr-card" key={String(p.id)}><CourseCover title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div> : <p className="lr-empty">{rows === null ? 'Produk belum dapat ditampilkan saat ini.' : 'Jelajahi katalog untuk melihat pilihan program yang tersedia.'}</p>}
+  </section>;
+}

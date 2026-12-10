@@ -21,3 +21,6 @@ Baseline deployment dilaporkan pengguna: a2a2bd526e72fa5ff0df78f7996e3c3cd339799
 P04/P05: implementasi parsial perbaikan portal member dan tampilan progres; sintaks TSX lulus. Belum deployment, build atau uji transaksi.
 
 V7: classroom search, module grouping, progress and retry improvements; syntax checked, runtime pending.
+
+### Public Focus V11 (P02/P03)
+Homepage previews up to six published digital products using the existing learning catalog, valid slugs and known prices only. Removed duplicate ConversionPaths and VisitorPathFinder from homepage; CustomerPaths and ServiceGuide remain. Catalog failure is isolated. No schema or payment changes. Local syntax/helper checks only; full build and browser checks pending. Production commit contents not independently verified.

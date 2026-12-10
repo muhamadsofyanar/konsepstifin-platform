@@ -20,3 +20,12 @@ export function relatedDigitalProducts(current: CatalogRow, rows: CatalogRow[], 
   .map((p,index)=>({p,index,score: (catalogTopic(p)===topic?2:0)+(p.kind===current.kind?1:0)}))
   .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,limit).map(x=>x.p);
 }
+
+// Homepage uses the existing published catalog; no draft or service products.
+export function homeDigitalProducts(rows: CatalogRow[], limit = 6) {
+ const seen = new Set<string>();
+ return rows.filter(p => {
+  if (p.state !== 'published' || p.source_product_key || p.id == null || typeof p.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || typeof p.title !== 'string' || !p.title.trim() || catalogPrice(p) === null || seen.has(p.slug)) return false;
+  seen.add(p.slug); return true;
+ }).slice(0, limit);
+}

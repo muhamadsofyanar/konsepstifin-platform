@@ -1,6 +1,5 @@
 import CustomerPaths from './components/customer-paths';
 import ServiceGuide from './components/service-guide';
-import ConversionPaths from './conversion-paths';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,7 +9,7 @@ import PublicPromotionBanner from './public-promotion-banner';
 import ActivityGallery from './activity-gallery';
 import PublicInterestAction from './public-interest-action';
 import { getActivePromotion } from '@/lib/promotion-store';
-import VisitorPathFinder from './visitor-path-finder';
+import HomeCatalog from './components/home-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,11 +48,9 @@ export default async function Home() {
       </section>
 
       <CustomerPaths />
-      <section className="hub-purpose"><div><span>RUANG BELAJAR</span><h2>Temukan kelas dan ebook sesuai kebutuhan.</h2></div><div><p>Jelajahi produk yang tersedia, bandingkan harga dan ketentuan akses sebelum membeli.</p><Link className="public-cta" href="/belajar?tab=catalog">Buka katalog pembelajaran →</Link></div></section>
-      <ConversionPaths />
+      <HomeCatalog />
       <ServiceGuide />
       <PublicPromotionBanner />
-      <VisitorPathFinder />
 
       <section className="journey-grid home-primary-journeys" aria-label="Mulai dari kebutuhan Anda">
         {journeys.map((item) => <article className={`journey-card ${item.tone}`} key={item.href}>

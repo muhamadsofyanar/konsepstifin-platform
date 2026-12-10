@@ -1,0 +1,5 @@
+.learning-app.home-catalog{min-height:0;padding:40px max(20px,calc((100vw - 1240px)/2));}
+.learning-app.home-catalog .lr-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
+.learning-app.home-catalog .lr-card{overflow:hidden}
+@media(max-width:900px){.learning-app.home-catalog .lr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.learning-app.home-catalog{padding:28px 16px}.learning-app.home-catalog .lr-grid{grid-template-columns:1fr}}
