@@ -110,7 +110,7 @@ export class LearningService {
             const p = (await q.query('SELECT * FROM learning_products WHERE id=$1 FOR UPDATE', [positive(id)]))[0];
             if (!p || p.state !== 'draft' || p.source_product_key || (p.kind !== 'course' && p.kind !== 'bundle')) throw new LearningError('Hanya draf kelas atau bundel lokal dapat diterbitkan massal.');
             const ready = async (productId: number) => Number((await q.query("SELECT count(*) AS n FROM learning_lessons WHERE product_id=$1 AND state='published'", [productId]))[0]?.n ?? 0) >= 7;
-            if (!(await ready(positive(p.id)))) throw new LearningError('Minimal tujuh materi terbit diperlukan.');
+            if (p.kind === 'course' && !(await ready(positive(p.id)))) throw new LearningError('Minimal tujuh materi terbit diperlukan.');
             if (p.kind === 'bundle') {
                 const items = await q.query('SELECT c.* FROM learning_bundle_items i JOIN learning_products c ON c.id=i.course_id WHERE i.bundle_id=$1', [p.id]);
                 if (!items.length) throw new LearningError('Paket belum memiliki kelas.');
