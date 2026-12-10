@@ -1,0 +1,2 @@
+# 040 — Draft membership editor
+Admin can select courses in a bundle and save the scope transactionally with validation and audit. Courses referenced by a bundle are archived rather than deleted. Existing bundle publication guard remains. No new migration; requires 034–038 before use. Existing node suite 165/165 passed; syntax checked, not full typecheck or integration. No production deployment or payment validation. Existing paid drafts remain unpublished.
