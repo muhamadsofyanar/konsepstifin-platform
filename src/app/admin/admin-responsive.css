@@ -137,3 +137,26 @@
 .admin-frame .portal-links a[aria-current]{color:#064a35;background:#e4f2ea}
 .admin-frame :is(input,select,textarea)::placeholder{color:#52665d;opacity:1}
 @media(max-width:600px){.admin-frame :is(input,select,textarea){font-size:16px}}
+
+/* V90: content widths relative to available workspace, not viewport. */
+.admin-frame > :not(.portal-bar){min-width:0;max-width:100%}
+.admin-frame .portal-page,.admin-frame .learning-app.lr-admin{width:100%;max-width:1500px;margin-inline:auto;padding:24px clamp(12px,2vw,28px) 48px}
+.admin-frame .overview-banner,.admin-frame .learning-app.lr-admin .lr-heading{padding:20px 24px;border-radius:12px;margin-bottom:18px}
+.admin-frame .portal-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.admin-frame .portal-stat{padding:16px;min-width:0}
+.admin-frame .portal-stat strong{margin:6px 0 8px}
+.admin-frame .learning-app.lr-admin .lr-workspace{display:block;min-width:0}
+.admin-frame .learning-app.lr-admin .lr-workspace-nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;margin:0 0 18px;background:#fff;border:1px solid #d6e2df;border-radius:10px;max-width:100%}
+.admin-frame .learning-app.lr-admin .lr-workspace-nav > .lr-eyebrow{display:none}
+.admin-frame .learning-app.lr-admin .lr-workspace-nav :is(button,a){display:inline-flex;align-items:center;width:auto;min-height:40px;color:#17483a;background:transparent;margin:0;padding:8px 12px;border-radius:7px;white-space:normal;text-align:left}
+.admin-frame .learning-app.lr-admin .lr-workspace-nav button[aria-current]{background:#dceee6;color:#075d43;font-weight:700}
+.admin-frame .learning-app.lr-admin .lr-scroll{max-width:100%;overflow-x:auto}
+.admin-frame .wa-inbox-shell{grid-template-columns:minmax(0, 280px) minmax(0,1fr);height:auto;min-height:560px}
+.admin-frame .wa-profile-panel{display:none}
+.admin-frame .wa-profile-open .wa-profile-panel{display:flex;grid-column:1/-1;border-top:1px solid #dce7df}
+.admin-frame .wa-compact-actions{display:flex;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.admin-frame .wa-compact-actions button{min-height:40px;padding:7px 10px;border:1px solid #cadcd1;border-radius:8px;color:#075d43;background:#fff}
+.admin-frame .wa-compact-actions .wa-back-button{display:none}
+.admin-frame .wa-chat-panel{min-height:560px}
+@media(min-width:1200px){.admin-frame:has(> .portal-bar){padding-left:216px}.admin-frame > .portal-bar{width:216px}}
+@media(max-width:760px){.admin-frame .wa-inbox-shell{grid-template-columns:minmax(0,1fr);min-height:0}.admin-frame .wa-thread-open .wa-back-button{display:inline-block}.admin-frame .wa-chat-panel{min-height:0}.admin-frame .overview-banner,.admin-frame .learning-app.lr-admin .lr-heading{padding:16px}.admin-frame .learning-app.lr-admin .lr-workspace-nav{flex-wrap:nowrap;overflow-x:auto}.admin-frame .learning-app.lr-admin .lr-workspace-nav :is(button,a){flex:0 0 auto}}

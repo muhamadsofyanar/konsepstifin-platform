@@ -1,0 +1,5 @@
+# V90 UI update
+Baseline V89 partial, user reports successful production deployment and migration 042.
+Changed: admin-responsive.css (workspace width, compact cards, horizontal product navigation, two-column WhatsApp with optional profile); belajar/learning.css (compact member summary); belajar/portal.tsx (remove duplicate tabs); akun/components/member-menu.tsx (certificate link retained).
+No files deleted, no schema/API/payment/authorization changes. Product subnavigation remains as horizontal tabs to preserve existing client state. Existing role filters retained. No claim of WhatsApp data bug resolution.
+Validation: TSX parser and ZIP integrity only; browser, full typecheck, build and database not tested. Next dependency documentation unavailable locally. Verify mobile and desktop, all member links, product tabs, WhatsApp selection/profile, checkout before promotion. Backup database and retain prior commit ab05cb58f567f6981654d92ea9b76587825ead88; deploy via existing Coolify workflow. Rollback to that commit if regressions; no schema rollback required for V90.
