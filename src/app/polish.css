@@ -15,3 +15,8 @@ body{line-height:1.6;text-rendering:optimizeLegibility}
 :where(.portal-card,.lr-card) :is(input,textarea)::placeholder{color:#52665d;opacity:1}
 :where(.portal-card,.lr-card) :is(button,a):focus-visible{outline:3px solid #087653;outline-offset:3px}
 @media(max-width:600px){:where(.portal-card,.lr-card) :is(button,.lr-button){min-height:44px}:where(.portal-card,.lr-card) table{max-width:100%}}
+/* Alpha 9: prevent clipping and preserve legibility in shared cards. */
+:where(.portal-card,.lr-card) :is(h2,h3,p){overflow-wrap:anywhere}
+:where(.portal-card,.lr-card) :is(input,select,textarea){max-width:100%;min-width:0}
+:where(.portal-card,.lr-card) :is(button,a){overflow-wrap:anywhere}
+@media(max-width:600px){:where(.portal-card,.lr-card){min-width:0}:where(.portal-card,.lr-card) :is(input,select,textarea){font-size:16px}}
