@@ -10,3 +10,6 @@ P00: Analyzed (source lokal); verifikasi commit/schema produksi masih Blocked. P
 
 ## Beta.2 langkah 03–10
 See BETA2-STEPS-03-10.md. Partial implementation; no production verification.
+
+## Public Focus V4
+P02/P03: Implemented parsial — rekomendasi produk digital pada salespage; 3 assertions helper dan transpile TSX lulus. Commit GitHub belum diverifikasi; build/browser/payment blocked. BM tetap pending.

@@ -8,3 +8,6 @@ P02/P03: kategori kebutuhan memakai tema cover yang sudah ada (heuristik judul, 
 
 ## Iterasi 3 — P02/P03
 Navigasi Sudah Tes pada header/footer bersama; CTA bawah salespage menuju formulir akses produk, bukan riwayat pesanan sebelum membeli; tautan kembali ke katalog; copy login netral untuk produk gratis dan berbayar. Tidak mengubah transaksi server. Thumbnail, rekomendasi produk individual dan pengujian browser masih pending.
+
+## Iterasi 4 — P02/P03
+Salespage digital menampilkan maksimal tiga produk published terkait, mengutamakan tema dan jenis, mengecualikan produk aktif dan layanan. Tidak mengubah harga server, checkout, role atau migrasi. Jika katalog gagal, bagian rekomendasi tidak tampil. Helper TypeScript dikompilasi dan 3 assertions lulus; sintaks TSX lulus. Build Next.js, browser dan pembayaran belum diuji.

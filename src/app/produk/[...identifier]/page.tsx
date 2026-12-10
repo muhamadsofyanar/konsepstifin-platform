@@ -1,3 +1,4 @@
+import { relatedDigitalProducts, catalogPrice } from '@/lib/public-catalog';
 import CourseCover from '@/app/belajar/course-cover';
 import { familyTestPrice } from '@/lib/family-test-price';
 import type { Metadata } from 'next';
@@ -184,6 +185,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
   const narrative = narrativeFor(key, service);
   const isPromoterProduct = ['previewPromotor', 'wsl1', 'wsl2', 'wst', 'idDanAlat', 'paketPromotor'].includes(key);
   const activePage: 'promoter' | 'test' | 'catalog' = isPromoterProduct ? 'promoter' : service ? 'test' : 'catalog';
+  const related = service ? [] : relatedDigitalProducts(product, await learning.catalog().catch(() => []));
   const headerAnnouncement = service
     ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
@@ -232,6 +234,7 @@ export default async function Page({ params }: { params: Promise<{ identifier: s
         <div className="lr-product-section-heading"><span className="lr-eyebrow">PERTANYAAN UMUM</span><h2>Yang sering ditanyakan.</h2></div>
         {narrative.faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
+      {related.length > 0 && <section className="lr-product-detail-section"><div className="lr-product-section-heading"><h2>Program terkait</h2><p>Pilihan berdasarkan tema dan jenis produk, bukan hasil tes pribadi.</p></div><div className="lr-grid lr-catalog-grid">{related.map(p => <article className="lr-card" key={String(p.id)}><CourseCover title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div></section>}
       <section className="lr-card"><h2>Jelajahi pilihan lainnya</h2><p>Bandingkan program sesuai kebutuhan Anda sebelum memilih.</p><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Katalog kelas dan produk</Link><Link href="/sudah-tes">Pengembangan setelah tes</Link></div></section>
       <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={owned ? '/belajar?tab=classes' : '#akses-produk'}>{owned ? 'Buka akses saya' : 'Lanjutkan ke pendaftaran'} →</Link>}</div>
     </main>

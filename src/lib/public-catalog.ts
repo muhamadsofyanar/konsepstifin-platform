@@ -12,3 +12,11 @@ export function catalogSearch(p: CatalogRow, search: string) {
  const hay=[p.title,p.description,p.kind,courseCover(p.title,p.kind,Boolean(p.source_product_key)).label].map(normalize).join(' ');
  return normalize(search).trim().split(/\s+/).every(word=>hay.includes(word));
 }
+
+// Recommendations are editorial navigation, not a personality assessment.
+export function relatedDigitalProducts(current: CatalogRow, rows: CatalogRow[], limit = 3) {
+ const topic = catalogTopic(current);
+ return rows.filter(p => p.state === 'published' && !p.source_product_key && p.id != null && String(p.id) !== String(current.id) && typeof p.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) && p.slug !== current.slug)
+  .map((p,index)=>({p,index,score: (catalogTopic(p)===topic?2:0)+(p.kind===current.kind?1:0)}))
+  .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,limit).map(x=>x.p);
+}
