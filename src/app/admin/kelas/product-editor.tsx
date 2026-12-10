@@ -8,6 +8,7 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
   const [slug, setSlug] = useState(String(p?.slug ?? ''));
   const [manual, setManual] = useState(Boolean(p));
   const [kind, setKind] = useState(String(p?.kind ?? 'course'));
+  const [state, setState] = useState(String(p?.state ?? 'draft'));
   const [file, setFile] = useState(String(lessons.find(l => l.kind === 'file')?.file_path ?? ''));
   const [uploading, setUploading] = useState(false), [error, setError] = useState('');
   const service = Boolean(p?.source_product_key);
@@ -29,8 +30,8 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
     <div className="lr-fields">
       <label>Nama produk<input name="title" required maxLength={200} value={title} onChange={e => { setTitle(e.target.value); if (!manual) setSlug(productSlug(e.target.value)); }}/></label>
       <label>Slug otomatis<input name="slug" maxLength={100} placeholder="Dibuat dari nama produk" value={slug} onChange={e => { setManual(Boolean(e.target.value)); setSlug(e.target.value); }}/><small className="lr-muted">{manual ? 'Slug khusus. Kosongkan untuk kembali otomatis.' : 'Server membuat slug unik saat disimpan, termasuk jika nama sama.'}</small></label>
-      <label>Jenis<select name="kind" value={kind} disabled={service} onChange={e => setKind(e.target.value)}><option value="course">E-course</option><option value="ebook">Ebook</option><option value="webinar">Webinar</option><option value="consultation">{service ? 'Layanan tes / promotor' : 'Konsultasi'}</option><option value="bundle">Bundel (draft saja)</option></select>{service && <input type="hidden" name="kind" value="consultation"/>}</label>
-      <label>Status<select name="state" defaultValue={String(p?.state ?? 'draft')}><option value="draft">Draf</option><option value="published">Terbit</option><option value="archived">Arsip</option></select></label>
+      <label>Jenis<select name="kind" value={kind} disabled={service} onChange={e => { const next = e.target.value; setKind(next); if (next === 'bundle' && state === 'published') setState('draft'); }}><option value="course">E-course</option><option value="ebook">Ebook</option><option value="webinar">Webinar</option><option value="consultation">{service ? 'Layanan tes / promotor' : 'Konsultasi'}</option><option value="bundle">Bundel (draft saja)</option></select>{service && <input type="hidden" name="kind" value="consultation"/>}</label>
+      <label>Status<select name="state" value={kind === 'bundle' && state === 'published' ? 'draft' : state} onChange={e => setState(e.target.value)}><option value="draft">Draf</option><option value="published" disabled={kind === 'bundle'}>Terbit</option><option value="archived">Arsip</option></select></label>
       <Input name="price" label="Harga Rupiah (0 untuk gratis / penawaran layanan)" type="number" defaultValue={Number(p?.price ?? 0)}/>
       <Input name="accessDays" label="Masa akses hari (kosong = tanpa batas)" type="number" required={false} defaultValue={String(p?.access_days ?? '')}/>
     </div>
