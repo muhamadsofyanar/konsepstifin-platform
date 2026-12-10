@@ -1,3 +1,5 @@
+import { requireAdminRequest } from '@/lib/admin-request';
+import { readAdminJson } from '@/lib/admin-json';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import {
   deleteKnowledgeSource,
@@ -26,11 +28,11 @@ export async function GET(_: Request, context: KnowledgeRouteContext) {
 }
 
 export async function PATCH(request: Request, context: KnowledgeRouteContext) {
-  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
+  if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
   try {
     const id = parseId((await context.params).id);
     if (!id) throw new Error('ID sumber tidak valid.');
-    const source = await updateKnowledgeSource(id, await request.json());
+    const source = await updateKnowledgeSource(id, await readAdminJson(request, 262144));
     return source
       ? Response.json({ source })
       : Response.json({ message: 'Sumber tidak ditemukan.' }, { status: 404 });
@@ -40,8 +42,8 @@ export async function PATCH(request: Request, context: KnowledgeRouteContext) {
   }
 }
 
-export async function DELETE(_: Request, context: KnowledgeRouteContext) {
-  if (!await isAdminAuthenticated()) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
+export async function DELETE(request: Request, context: KnowledgeRouteContext) {
+  if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
   const id = parseId((await context.params).id);
   if (!id) return Response.json({ message: 'ID sumber tidak valid.' }, { status: 400 });
   return await deleteKnowledgeSource(id)

@@ -1,4 +1,5 @@
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminRequest } from '@/lib/admin-request';
+import { readAdminJson } from '@/lib/admin-json';
 import { getAdminArticles, updateArticle, validateArticleInput } from '@/lib/article-store';
 import { buildContentIntelligence } from '@/lib/content-intelligence';
 import {
@@ -13,11 +14,11 @@ type OptimizationRequest = {
 };
 
 export async function POST(request: Request) {
-  if (!await isAdminAuthenticated()) {
+  if (!await requireAdminRequest(request)) {
     return Response.json({ message: 'Sesi tidak valid.' }, { status: 401 });
   }
   try {
-    const data = await request.json() as OptimizationRequest;
+    const data = await readAdminJson(request, 16384) as OptimizationRequest;
     const action = data.action === 'apply' ? 'apply' : 'preview';
     const articleIds = Array.isArray(data.articleIds)
       ? [...new Set(data.articleIds.map(Number).filter((id) => Number.isInteger(id) && id > 0))].slice(0, 100)

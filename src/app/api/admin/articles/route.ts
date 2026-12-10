@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { requireAdminRequest } from '@/lib/admin-request';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createArticle, getAdminArticles, validateArticleInput } from '@/lib/article-store';
@@ -17,7 +18,7 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!await requireAdminRequest(request)) return Response.json({ message: 'Sesi atau asal permintaan tidak valid.' }, { status: 403 });
   try {
-    const article = await createArticle(validateArticleInput(await request.json()));
+    const article = await createArticle(validateArticleInput(await readAdminJson(request, 2097152)));
     return Response.json({ article }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Artikel gagal disimpan.';

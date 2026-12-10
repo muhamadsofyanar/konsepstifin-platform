@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { requireAdminRequest } from '@/lib/admin-request';
@@ -14,9 +15,9 @@ export async function POST(request: NextRequest) {
   if (!principal) return privateJson({ error: 'Akses ditolak.' }, { status: 401 });
   let command;
   try {
-    const body = await request.json();
+    const body = await readAdminJson(request, 65536);
     assertCrmContactFields(body);
-    if (!crmGroups.includes(body.group)) throw new Error('Kelompok CRM tidak valid.');
+    if (typeof body.group !== 'string' || !crmGroups.includes(body.group as CrmGroup)) throw new Error('Kelompok CRM tidak valid.');
     const group = body.group as CrmGroup;
     const leadType = crmType(group);
     command = {

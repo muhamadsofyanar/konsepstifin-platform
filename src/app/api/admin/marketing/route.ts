@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { requireAdminRequest } from '@/lib/admin-request';
 import { createMarketingCampaign, listMarketingCampaigns, listMarketingContacts, setMarketingConsent } from '@/lib/marketing-store';
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
   const actor = await requireAdminRequest(request);
   if (!actor) return json({ message: 'Akses ditolak atau origin tidak valid.' }, 403);
   try {
-    const input = await request.json() as Record<string, unknown>;
+    const input = await readAdminJson(request, 262144) as Record<string, unknown>;
     if (input.action === 'consent') {
       const lead = await setMarketingConsent(Number(input.leadId), input.enabled === true, actor.userId, input.confirmation === true);
       return json({ lead, message: input.enabled === true ? 'Persetujuan marketing diaktifkan.' : 'Persetujuan marketing dicabut.' });

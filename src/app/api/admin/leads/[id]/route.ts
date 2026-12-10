@@ -1,3 +1,4 @@
+import { readAdminJson } from '@/lib/admin-json';
 import { getLeadOrders } from '@/lib/commerce-store';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminPrincipal } from '@/lib/admin-auth';
@@ -35,7 +36,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const id = leadId((await context.params).id);
   if (!id) return privateJson({ error: 'Referensi lead tidak valid.' }, { status: 400 });
   try {
-    const body = await request.json() as Record<string, unknown>;
+    const body = await readAdminJson(request, 65536) as Record<string, unknown>;
     assertCrmContactFields(body);
     const lead = await updateLead(id, {
       name: body.name == null ? undefined : String(body.name),
