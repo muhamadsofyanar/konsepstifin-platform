@@ -9,3 +9,9 @@ body{line-height:1.6;text-rendering:optimizeLegibility}
 :where(h1,h2,h3,p){overflow-wrap:break-word}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(max-width:600px){:where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}}
+/* Alpha 7: solid surfaces and readable interactive states. */
+:where(.portal-card,.lr-card) {min-width:0;overflow-wrap:anywhere}
+:where(.portal-card,.lr-card) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#fff;color:#102019;border-color:#879e91}
+:where(.portal-card,.lr-card) :is(input,textarea)::placeholder{color:#52665d;opacity:1}
+:where(.portal-card,.lr-card) :is(button,a):focus-visible{outline:3px solid #087653;outline-offset:3px}
+@media(max-width:600px){:where(.portal-card,.lr-card) :is(button,.lr-button){min-height:44px}:where(.portal-card,.lr-card) table{max-width:100%}}

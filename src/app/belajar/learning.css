@@ -125,3 +125,7 @@
 .learning-app .lr-lesson-content .lr-material-body{font-size:16px;line-height:1.85}
 .learning-app .lr-product-section-heading p{color:#4e6258}
 @media(max-width:600px){.learning-app .lr-search :is(input,select){font-size:16px}.learning-app .lr-card{min-width:0}.learning-app .lr-course-actions>*{min-height:44px}}
+.learning-app .lr-card :is(h2,h3){letter-spacing:-.02em}
+.learning-app .lr-card .lr-muted{color:#4e6258;opacity:1}
+.learning-app .lr-card .lr-actions>*{min-height:44px}
+.learning-app .lr-card .lr-share-link input{color:#102019;background:#fff;min-width:0;width:100%}

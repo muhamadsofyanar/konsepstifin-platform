@@ -13,8 +13,6 @@ export async function proxy(request: NextRequest) {
       target.pathname = '/etalase-mitra';
       return recordPromotionVisit(request,NextResponse.rewrite(target),alias,partnerDomain(origin)!);
     }
-    const canvas = /^\/c\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(request.nextUrl.pathname);
-    if (alias && canvas) return recordPromotionVisit(request,NextResponse.next(),alias,partnerDomain(origin)!,canvas[1]);
     const target = partnerRedirect(host, request.nextUrl.pathname, request.nextUrl.search, origin);
     if (target !== undefined) {
       if (!target) return new NextResponse(null,{status:404});

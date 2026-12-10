@@ -348,3 +348,6 @@
 .public-site .media-story-card :is(b,strong,span,small,p){color:#fff;opacity:1}
 .public-site .public-cta{min-height:44px;line-height:1.4}
 .public-site .section-heading p{line-height:1.75}
+.public-site .journey-card header>b{opacity:1}
+.public-site .journey-card.forest :is(h2,p,a,header){color:#fff}
+.public-site .media-story-card :is(h2,h3,p,small){color:#fff;opacity:1}

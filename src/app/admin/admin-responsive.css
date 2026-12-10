@@ -132,16 +132,6 @@
   }
 }
 
-.canvas-workspace label {display:grid;gap:5px;color:#21483b;font-weight:600}
-.canvas-workspace :is(input:not([type=checkbox]),select,textarea) {width:100%;box-sizing:border-box;padding:9px 12px;background:white;border:1px solid #a5baae;border-radius:8px}
-.canvas-workspace fieldset {min-width:0;border:0;padding:0}
-.canvas-workspace button {padding:8px 14px;border:1px solid #b4c9bc;border-radius:8px}
-.canvas-workspace form button {background:#125842;color:white}
-.canvas-workspace section>button {margin-block:12px}
-.canvas-table {overflow:auto}
-.canvas-table table {width:100%;text-align:left;border-collapse:collapse}
-.canvas-table :is(td,th) {padding:8px;border-bottom:1px solid #dae6df}
-.canvas-table small {display:block;color:#51675c}
 /* Admin forms and navigation */
 .admin-frame .portal-links a{line-height:1.4}
 .admin-frame .portal-links a[aria-current]{color:#064a35;background:#e4f2ea}
