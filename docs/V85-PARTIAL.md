@@ -1,0 +1,8 @@
+# V85 candidate — partial, not production ready
+Base ZIP comment: 6f53a41e12ec27a3cad0aa29ebd57e4cf47d9b98. Remote and production DB not verified.
+P02/P03/P05: split existing editor media and landing tabs; desktop/mobile-width preview; separate access configuration and inline lesson editor using existing lesson.save and private upload API. No new tables, migrations, environment variables, or payment changes. Existing lesson admin remains available. No automatic publication.
+Added: src/app/admin/kelas/inline-materials.tsx; docs/V85-PARTIAL.md.
+Modified: src/app/admin/kelas/product-editor.tsx; src/app/admin/kelas/learning-admin.tsx; src/app/belajar/learning.css; docs/DEVELOPMENT-STATUS.md. Removed: none.
+Validation: TypeScript transpileModule syntax diagnostics zero for three changed TSX files. Full typecheck, unit/integration tests, browser, production build, Docker, DB and webhook tests not run (dependencies/runtime unavailable). No claim of production readiness.
+Remaining: full landing/access block builders, marketing kit integration, editorial content, full product center audit, member/LMS and business/branch packages, payment/security audit. Inline editor saves lessons independently; product fields require separate save. Preview is approximate, not full public rendering.
+Deployment: do not deploy until reviewed, npm ci, project quality scripts, production build and Docker build pass. Back up DB and private learning storage, retain prior image and commit. On failure redeploy prior commit/image; no schema changes in this candidate. Smoke-test admin product edits, lesson create/edit, private upload, draft visibility, checkout, member access and progress on staging before release.
