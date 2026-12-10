@@ -1,3 +1,4 @@
+import ServiceGuide from './components/service-guide';
 import ConversionPaths from './conversion-paths';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -47,6 +48,7 @@ export default async function Home() {
       </section>
 
       <ConversionPaths />
+      <ServiceGuide />
       <PublicPromotionBanner />
       <VisitorPathFinder />
 

@@ -1,3 +1,4 @@
+import ServiceGuide from '../components/service-guide';
 import { familyTestPrice } from '@/lib/family-test-price';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -65,6 +66,7 @@ export default async function TestLandingPage() {
 
       <section className="section"><div className="section-heading"><span>LANGKAH BERIKUTNYA</span><h2>Siap mengatur tes?</h2><p>Ajukan kebutuhan tanpa akun, atau cari promotor sebelum memilih jadwal. Pembayaran dilakukan setelah konfirmasi.</p></div><div className="hero-actions"><PublicInterestAction linkKey="tesPersonal" leadType="test_service" service="Tes STIFIn Personal" label="Ajukan jadwal tes" className="public-cta big"/><Link href="/promotor">Cari promotor di wilayah Anda →</Link></div></section><section className="test-reassurance"><span>PERSONAL</span><span>KELUARGA</span><span>SEKOLAH</span><span>KOMUNITAS</span><span>INSTITUSI</span></section>
       <PublicPromotionBanner family workshop={false} compact />
+      <ServiceGuide />
       {promo.familyActive && <section id="promo-family" className="section family-promo-details"><div className="section-heading"><span>PROMO FAMILY TEST · {promo.settings.startDate} sampai {promo.settings.endDate}</span><h2>Paket Family Test dengan tes bonus</h2><p>Bandingkan harga dan jumlah peserta. Pilih paket, lalu hubungi tim untuk mengatur jadwal.</p></div><div className="family-promo-options">{promo.settings.familySchemes.map(scheme=><article key={scheme.key}><small>FAMILY TEST</small><h3>{scheme.label}</h3><p>{scheme.paidTests} tes berbayar + {scheme.freeTests} tes gratis</p><strong>Rp{familyTestPrice(scheme, promo.settings.minimumPaidTestPrice).toLocaleString('id-ID')}</strong><span>Jumlah peserta: {scheme.paidTests+scheme.freeTests}</span></article>)}</div><div className="family-promo-cta"><p>Tim akan mengonfirmasi jumlah peserta, wilayah, dan jadwal sebelum transaksi.</p><PublicInterestAction linkKey="paketKeluarga" service="Paket Tes Keluarga" label="Ajukan Family Test →" className="public-cta big" familyPromo={{minimumPaidTestPrice:promo.settings.minimumPaidTestPrice,schemes:promo.settings.familySchemes}} /></div></section>}
 
       <section className="test-problem-story">
