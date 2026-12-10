@@ -1,3 +1,4 @@
+import { countReadyCourseLessons } from './product-readiness.ts';
 import { isUploadedCoverUrl } from './product-cover-url.ts';
 /** One ledger, additive learning module. No external payment or messaging side effects. */
 import { createHash, randomUUID } from 'node:crypto';
@@ -114,8 +115,8 @@ export class LearningService {
             await q.query('LOCK TABLE learning_products IN SHARE ROW EXCLUSIVE MODE');
             const p = (await q.query('SELECT * FROM learning_products WHERE id=$1 FOR UPDATE', [positive(id)]))[0];
             if (!p || p.state !== 'draft' || p.source_product_key || (p.kind !== 'course' && p.kind !== 'bundle')) throw new LearningError('Hanya draf kelas atau bundel lokal dapat diterbitkan massal.');
-            const ready = async (productId: number) => Number((await q.query("SELECT count(*) AS n FROM learning_lessons WHERE product_id=$1 AND state='published'", [productId]))[0]?.n ?? 0) >= 7;
-            if (p.kind === 'course' && !(await ready(positive(p.id)))) throw new LearningError('Minimal tujuh materi terbit diperlukan.');
+            const ready = async (productId: number) => countReadyCourseLessons(await q.query("SELECT product_id,state,kind,title,body,file_path,url FROM learning_lessons WHERE product_id=$1 AND state='published'", [productId])) >= 7;
+            if (p.kind === 'course' && !(await ready(positive(p.id)))) throw new LearningError('Minimal tujuh judul materi terbit berbeda dan berisi diperlukan.');
             if (p.kind === 'bundle') {
                 const items = await q.query('SELECT c.* FROM learning_bundle_items i JOIN learning_products c ON c.id=i.course_id WHERE i.bundle_id=$1', [p.id]);
                 if (!items.length) throw new LearningError('Paket belum memiliki kelas.');
@@ -137,17 +138,9 @@ export class LearningService {
                 await this.audit(q, actor, 'product.archive', id);
                 return { archived: true, message: 'Layanan disembunyikan dari katalog dan halaman publik. Riwayat tetap tersimpan.' };
             }
-            const used = await q.query('SELECT id FROM learning_purchases WHERE product_id=$1 UNION ALL SELECT id FROM learning_grants WHERE product_id=$1 UNION ALL SELECT 1 FROM learning_certificates WHERE product_id=$1 LIMIT 1', [id]);
-            if (used.length || (await q.query('SELECT bundle_id FROM learning_bundle_items WHERE course_id=$1 LIMIT 1', [id])).length) {
-                await q.query("UPDATE learning_products SET state='archived',updated_at=now() WHERE id=$1", [id]);
-                await this.audit(q, actor, 'product.archive', id);
-                return { archived: true, message: 'Produk diarsipkan karena memiliki riwayat. Akses pembeli dan transaksi tetap tersimpan.' };
-            }
-            await q.query('DELETE FROM learning_lessons WHERE product_id=$1', [id]);
-            await q.query('DELETE FROM learning_coupons WHERE product_id=$1', [id]);
-            await q.query('DELETE FROM learning_products WHERE id=$1', [id]);
-            await this.audit(q, actor, 'product.delete', id, { title: p.title });
-            return { deleted: true, message: 'Produk dan materi yang belum digunakan berhasil dihapus.' };
+            await q.query("UPDATE learning_products SET state='archived',updated_at=now() WHERE id=$1", [id]);
+            await this.audit(q, actor, 'product.archive', id);
+            return { archived: true, message: 'Produk diarsipkan. Materi, kupon, akses pembeli dan riwayat tetap tersimpan.' };
         });
     }
     async removeLesson(id: number, actor: string) {
@@ -158,11 +151,9 @@ export class LearningService {
             await q.query('SELECT id FROM learning_products WHERE id=$1 FOR UPDATE', [ref.product_id]);
             const l = (await q.query('SELECT * FROM learning_lessons WHERE id=$1 FOR UPDATE', [id]))[0];
             if (!l) throw new LearningError('Materi tidak ditemukan.');
-            const used = await q.query('SELECT id FROM learning_grants WHERE product_id=$1 UNION ALL SELECT id FROM learning_purchases WHERE product_id=$1 UNION ALL SELECT 1 FROM learning_progress WHERE lesson_id=$2 LIMIT 1', [l.product_id, id]);
-            if (used.length) await q.query("UPDATE learning_lessons SET state='archived' WHERE id=$1", [id]);
-            else await q.query('DELETE FROM learning_lessons WHERE id=$1', [id]);
-            await this.audit(q, actor, used.length ? 'lesson.archive' : 'lesson.delete', id);
-            return { archived: !!used.length, message: used.length ? 'Materi diarsipkan. Materi wajib pada pembelian lama tetap dapat diselesaikan.' : 'Materi berhasil dihapus.' };
+            await q.query("UPDATE learning_lessons SET state='archived' WHERE id=$1", [id]);
+            await this.audit(q, actor, 'lesson.archive', id);
+            return { archived: true, message: 'Materi diarsipkan. Materi wajib pada pembelian lama tetap dapat diselesaikan.' };
         });
     }
     async saveLesson(input: Row, actor: string): Promise<Row & {

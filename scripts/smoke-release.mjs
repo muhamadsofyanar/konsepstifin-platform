@@ -196,7 +196,7 @@ try{
  check((await fetch(origin+'/api/learning/files/'+bookFile.id,{headers:{Cookie:memberCookie}})).ok,'Ebook download denied to owner');
  check((await fetch(origin+'/api/learning/files/'+bookFile.id,{headers:{Cookie:promoterCookie}})).status===400,'Ebook exposed to unrelated partner');
  const unused=(await api('/api/learning','POST',{action:'product.save',title:'Draft salah',kind:'course',state:'draft',price:0})).result;
- check((await api('/api/learning','POST',{action:'product.delete',id:unused.id})).result.deleted,'Unused product cannot be deleted');
+ check((await api('/api/learning','POST',{action:'product.delete',id:unused.id})).result.archived,'Unused product cannot be archived');
  check((await api('/api/learning','POST',{action:'product.delete',id:ebook.id})).result.archived,'Purchased ebook is not archived safely');
  console.log('PASS: 0.10 unified legacy catalog, product-specific relative referral, CRM service paid commission, auto slug, private ebook upload/download ownership, delete and archive.');
 

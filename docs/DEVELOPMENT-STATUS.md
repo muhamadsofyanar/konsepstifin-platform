@@ -98,3 +98,6 @@ V85 candidate: P02/P03/P05 partial implementation; see V85-PARTIAL.md. Syntax tr
 
 ## V86
 P02/P05/P06: partial UI implementation; TSX transpilation passed; full build/runtime pending. See V86-UPDATE.md.
+
+## V93 partial
+P03/P05: Implemented sebagian (arsip dan readiness bulk); unit readiness lulus; integration/build blocked. P00 audit statis parsial; tidak ada bukti produksi. Lihat MASTER-AUDIT.md dan TEST-REPORT.md.

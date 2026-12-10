@@ -47,9 +47,10 @@ it('ebook requires a protected download and grants only the buyer access after s
  await expect(s.saveLesson({productId:p.id,kind:'text',title:'Salah',module:'Modul',state:'published'},'admin')).rejects.toThrow(/file privat/);
  await expect(s.saveProduct({...p,kind:'course'},'admin')).rejects.toThrow(/sudah digunakan/);
 });
-it('deletes unused products and archives sold products without losing access or payment history',async()=>{
- const unused=await product({slug:'unused'});await lesson(unused.id);expect((await s.removeProduct(unused.id,'admin')).deleted).toBe(true);
- expect((await s.catalog(true)).some(p=>p.id===unused.id)).toBe(false);
+it('archives unused and sold products without losing access or payment history',async()=>{
+ const unused=await product({slug:'unused'});await lesson(unused.id);expect((await s.removeProduct(unused.id,'admin')).archived).toBe(true);
+ expect((await s.catalog(true)).some(p=>p.id===unused.id && p.state==='archived')).toBe(true);
+ expect((await db.query('SELECT id FROM learning_lessons WHERE product_id=$1',[unused.id])).rows).toHaveLength(1);
  const p=await product(),l=await lesson(p.id),o=await checkout(p.id);await pay(o.id!);
  expect((await s.removeProduct(p.id,'admin')).archived).toBe(true);expect((await s.catalog()).some(x=>x.id===p.id)).toBe(false);
  expect((await s.material(buyer,l.id)).body).toBe('Isi aman');expect((await c.get(o.id!))?.ledger).toHaveLength(1);
@@ -92,4 +93,12 @@ it('reserves only chosen commission entries and validates replay and ownership',
     await expect(s.requestPayout(partner, { ...request, key: 'foreign', entryIds: [foreign] })).rejects.toThrow('tidak tersedia');
     await s.payoutCommand(Number(payout.id), 'rejected', 'Uji pelepasan', 'admin');
     expect((await s.partner(partner)).available).toBe(100000);
+});
+
+it('bulk publication rejects duplicate titles and accepts seven distinct populated lessons', async()=>{
+ const p=await product({state:'draft',slug:'bulk-ready'});
+ for(let i=0;i<7;i++) await lesson(p.id,{title:'Same',position:i+1});
+ await expect(s.publishReadyProduct(p.id,'admin')).rejects.toThrow(/tujuh/);
+ for(let i=0;i<7;i++) await lesson(p.id,{title:`Unique ${i}`,position:i+8});
+ await expect(s.publishReadyProduct(p.id,'admin')).resolves.toBeTruthy();
 });
