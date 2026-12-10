@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './experience.css';
 import JsonLd from './json-ld';
 import MetaPixel from './meta-pixel';
 import { Suspense } from 'react';

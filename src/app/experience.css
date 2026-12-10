@@ -1,0 +1,14 @@
+/* RC14: shared interaction and responsive accessibility layer. */
+:where(.public-site,.promoter-portal,.admin-frame) :where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #0b7a55;outline-offset:3px}
+:where(.public-site,.promoter-portal,.admin-frame) :where(input,select,textarea){max-width:100%;min-width:0}
+:where(.public-site,.promoter-portal,.admin-frame) :where(button,a){touch-action:manipulation}
+:where(.public-site,.promoter-portal) :where(p,dd,td){overflow-wrap:anywhere}
+:where(.public-site,.promoter-portal) :where(section[id],main[id]){scroll-margin-top:110px}
+.portal-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.portal-task-grid a{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid #dce7e1;border-radius:14px;background:white;color:#043f2b;min-height:100px}
+.portal-task-grid a:hover{border-color:#0b7a55;background:#f0f8f4}.portal-task-grid strong{font-size:1.1rem}.portal-task-grid span{font-size:.9rem;color:#455d51}
+.portal-status-summary{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}.portal-status-summary li{border:1px solid #dce7e1;border-radius:10px;padding:10px 14px;background:#f6f9f7}.portal-status-summary b{display:block;font-size:1.3rem;color:#043f2b}
+.promoter-portal .portal-table-wrap{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}.promoter-portal .portal-table-wrap:focus-visible{outline:3px solid #0b7a55}
+.promoter-portal .lr-member-menu a[aria-current=page]{box-shadow:inset 0 -3px #0b7a55;font-weight:700}
+@media(max-width:640px){.public-site .hero-actions{flex-wrap:wrap;gap:10px}.public-site .hero-actions>*{max-width:100%}.public-site .public-cta,.promoter-portal .member-primary-action{min-height:44px}.promoter-portal .lr-member-menu{display:flex;overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}.promoter-portal .lr-member-menu a{flex:0 0 auto;min-height:44px;display:flex;align-items:center}.promoter-portal .business-inputs{grid-template-columns:1fr}.promoter-portal .business-inputs input{font-size:16px;min-height:44px}.public-site .conversion-subnav a{min-height:44px;display:inline-flex;align-items:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}:where(.public-site,.promoter-portal,.admin-frame,.route-loading) *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
