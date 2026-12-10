@@ -1,0 +1,2 @@
+# Kandidat 3
+Melanjutkan kandidat 2. Validasi URL pembayaran disatukan untuk checkout dan Moota; URL dengan kredensial ditolak. Nominal respons Moota yang tidak valid atau kurang dari tagihan ditolak (kebijakan konservatif; perlu verifikasi kontrak akun Moota). Tiga pengujian Node lulus (generator dan URL). Belum menguji API live, build penuh, atau dashboard BM. Tidak ada migrasi. Jangan deploy sebagai final.

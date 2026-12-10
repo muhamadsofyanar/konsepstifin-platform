@@ -1,3 +1,4 @@
+import { safePaymentUrl } from './payment-url';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getIntegrationConfig } from '@/lib/integration-settings';
 
@@ -105,17 +106,18 @@ export async function createMootaInvoice(input: MootaInvoiceInput): Promise<Moot
   const response = await request(path, 'POST', payload);
   const data = nestedData(response);
   const invoiceId = firstString(data, ['invoice_id', 'invoiceId', 'transaction_id', 'transactionId', 'id', 'reference', 'payment_id', 'paymentId', 'uuid']);
-  const paymentUrl = firstString(data, ['payment_url', 'paymentUrl', 'payment_link_url', 'paymentLinkUrl', 'url', 'link', 'payment_link', 'checkout_url', 'checkoutUrl', 'redirect_url', 'short_url']);
-  if (!invoiceId || !paymentUrl || !/^https:\/\//i.test(paymentUrl)) {
+  const paymentUrl = safePaymentUrl(firstString(data, ['payment_url', 'paymentUrl', 'payment_link_url', 'paymentLinkUrl', 'url', 'link', 'payment_link', 'checkout_url', 'checkoutUrl', 'redirect_url', 'short_url']));
+  if (!invoiceId || !paymentUrl) {
     throw new Error('Respons Moota tidak memuat ID tagihan dan URL pembayaran HTTPS yang dikenali. Periksa kontrak endpoint Terima Uang yang dikonfigurasi.');
   }
   const amountRaw = data.payment_amount ?? data.paymentAmount ?? data.total_amount ?? data.amount_to_pay ?? data.amount ?? input.amount;
   const paymentAmount = Number(amountRaw);
+  if (!Number.isSafeInteger(paymentAmount) || paymentAmount < input.amount) throw new Error('Nominal respons Moota tidak valid atau kurang dari tagihan.');
   const expiryRaw = firstString(data, ['expired_at', 'expires_at', 'due_date', 'expiredAt']);
   return {
     invoiceId,
     paymentUrl,
-    paymentAmount: Number.isSafeInteger(paymentAmount) && paymentAmount > 0 ? paymentAmount : input.amount,
+    paymentAmount,
     expiresAt: expiryRaw && !Number.isNaN(Date.parse(expiryRaw)) ? new Date(expiryRaw).toISOString() : requestedExpiry,
     response,
   };
