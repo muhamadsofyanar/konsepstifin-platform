@@ -391,7 +391,7 @@ ebd9c0c9695d4194d93cc92b18f24a5b87ccd5f5f69b501e1c92384011ad82af  src/app/admin/
 3f16dc5a187daad58fc05b19e187938097992a222bb8f824cfdd1ac2b3e2603c  src/app/admin/jaringan/network.css
 c7d6dc5d9db7cd48739bdbfc67eef3d84c4f64d3a6db7ae8599ddd0ba852a20e  src/app/admin/jaringan/page.test.tsx
 2779e9469b185041bf0a63b1482fcf267c9a2fc9ff008b68c3c8e536909f11b0  src/app/admin/jaringan/page.tsx
-e173a6c27a65cbf2e778d8ecdafaa5655c9a78f96c781cb97b4a7a20148be600  src/app/admin/kelas/learning-admin.tsx
+2208d92d76e148bce8a743d4b84f3d162679fecb07745b2d48bb5d9a4c8dc164  src/app/admin/kelas/learning-admin.tsx
 314e911c5f96e2f619c97ba0130c65ca1bf5920943cda139b30f778e3087ec81  src/app/admin/kelas/page.tsx
 428fbb80f29d39431541748eeac838c5100b5e6072e69eabd31193378f4796f8  src/app/admin/kelas/product-editor.tsx
 5ee48a576d1a3da5c1c38d50150ab3601864f23a580baed33fdbfec74d4321ab  src/app/admin/konten/page.tsx
