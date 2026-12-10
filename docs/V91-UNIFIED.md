@@ -1,0 +1,2 @@
+# V91 unified navigation (partial)
+Shared PortalNavigation now serves admin and existing MemberMenu consumers, retaining role-derived member links and admin links. Existing route-level authorization and logout endpoints are unchanged. Shared CSS aligns desktop sidebar and mobile menu; old headers hidden only in containers with the new navigation. No database migration. Remaining: browser verification, query-tab active state, pages without MemberMenu, dashboard consolidation, production build. Rollback: deploy prior V90 commit. Back up database before deployment as usual.

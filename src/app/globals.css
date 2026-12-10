@@ -876,3 +876,24 @@ body :is(a,button,summary,input,select,textarea):focus-visible {
 .media-story-card{background:#073e2d;color:#fff;backdrop-filter:none}
 .media-story-card :is(b,strong,span,small,p){color:#fff;opacity:1}
 .sidebar .brand small,.sidebar .workspace small,.metric p,.metric i,.x-labels,.y-labels{color:#52645b}
+
+/* V91 shared workspace navigation; scoped to authenticated menu instances. */
+.unified-portal-bar{background:#143f33;color:#fff;padding:16px;box-sizing:border-box;z-index:30}
+.unified-portal-bar .crm-portal-nav,.unified-portal-bar .portal-links,.unified-portal-bar .portal-subnav{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:transparent;padding:0;margin:0;border:0}
+.unified-portal-bar :is(a,.portal-brand,.portal-brand span,.portal-brand small){color:#fff!important;text-decoration:none}
+.unified-portal-bar .portal-brand small{display:block;font-size:10px;letter-spacing:1px}
+.unified-portal-bar nav a{padding:9px 10px;border:0;border-radius:7px;font-size:13px;line-height:1.4}
+.unified-portal-bar nav a[aria-current],.unified-portal-bar nav a:hover{background:#326354;color:white!important}
+.unified-portal-bar .workspace-search{width:100%;min-width:0;padding:9px;border-radius:7px;color:#173c31;background:white;border:1px solid #abc4b8}
+.unified-portal-bar .portal-account{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;color:white;overflow-wrap:anywhere}
+.unified-portal-bar button{background:white;color:#143f33;border:0;border-radius:7px;padding:9px;cursor:pointer}
+.unified-portal-bar .portal-menu-toggle{display:none}
+:is(.portal-shell,.learning-app,.dc-page):has(>.unified-portal-bar){display:block!important;box-sizing:border-box;width:100%;max-width:none!important;min-width:0;margin:0!important;padding:24px!important}
+:is(.portal-shell,.learning-app,.dc-page):has(>.unified-portal-bar)>:is(.portal-header,.lr-topbar){display:none}
+@media(min-width:1000px){
+ :is(.portal-shell,.learning-app,.dc-page):has(>.unified-portal-bar){padding-left:240px!important}
+ .unified-portal-bar{position:fixed!important;inset:0 auto 0 0;width:216px!important;height:100dvh;overflow-y:auto}
+ .admin-frame:has(>.unified-portal-bar){padding-left:216px!important;box-sizing:border-box;width:100%;min-width:0}
+}
+@media(max-width:999px){.unified-portal-bar{position:relative!important;width:100%;height:auto;margin-bottom:16px}.unified-portal-bar .portal-menu-toggle{display:block}.unified-portal-bar .portal-links:not(.is-open){display:none}.admin-frame:has(>.unified-portal-bar){padding-left:0!important}}
+@media print{.unified-portal-bar{display:none!important}:is(.portal-shell,.learning-app,.dc-page):has(>.unified-portal-bar){padding:0!important}}

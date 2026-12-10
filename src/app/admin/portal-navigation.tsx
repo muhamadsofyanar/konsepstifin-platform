@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { memberLinks } from '@/lib/portal-ui';
 import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
 
 type MenuItem = { href: string; label: string; unread?: boolean };
@@ -37,14 +38,11 @@ const groups: MenuGroup[] = [
   { href: '/admin/pengaturan', label: 'Pengaturan' },
 ];
 
-const promoterGroups: MenuGroup[] = [
-  { href: '/akun/pesan', label: 'Pesan Admin', unread: true },
-  { href: '/admin/whatsapp', label: 'WhatsApp Inbox' },
-];
 
-const match = (path: string, href: string) => path === href || (href !== '/admin' && path.startsWith(href + '/'));
 
-export default function PortalNavigation({ email, roles }: { email: string; roles: readonly string[] }) {
+const match = (path: string, href: string) => path === href || (!['/admin','/akun'].includes(href) && path.startsWith(href + '/'));
+
+export default function PortalNavigation({ email, roles, accountMode = false }: { email: string; roles: readonly string[]; accountMode?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
@@ -53,9 +51,12 @@ export default function PortalNavigation({ email, roles }: { email: string; role
   const [error, setError] = useState('');
   const admin = roles.some(role => role === 'admin' || role === 'super_admin');
   const promoterOnly = !admin && roles.includes('promoter');
-  if (path === '/admin/login' || !email || (!admin && !promoterOnly)) return null;
+  if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
 
-  const menu = promoterOnly ? promoterGroups : groups;
+  const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
+  accountLinks.splice(2, 0, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
+  if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
+  const menu = [...(admin ? groups : []), ...accountLinks.filter(l => admin || accountMode || promoterOnly)];
   const current = menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
@@ -69,10 +70,10 @@ export default function PortalNavigation({ email, roles }: { email: string; role
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/admin/logout', { method: 'POST' });
+      const response = await fetch(accountMode ? '/api/account/logout' : '/api/admin/logout', { method: 'POST' });
       if (!response.ok) throw new Error('Keluar belum berhasil. Coba lagi.');
       closeMenu();
-      router.replace('/admin/login');
+      router.replace(accountMode ? '/akun/login' : '/admin/login');
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Keluar gagal.');
@@ -81,15 +82,15 @@ export default function PortalNavigation({ email, roles }: { email: string; role
     }
   }
 
-  return <header className="portal-bar">
+  return <header className="portal-bar unified-portal-bar">
     <div className="crm-portal-nav">
-      <Link href={promoterOnly ? '/admin/whatsapp' : '/admin'} onClick={closeMenu} className="portal-brand">
-        Konsep<span>STIFIn</span><small>{promoterOnly ? 'RUANG PROMOTOR' : 'RUANG ADMIN'}</small>
+      <Link href={admin ? '/admin' : '/akun'} onClick={closeMenu} className="portal-brand">
+        Konsep<span>STIFIn</span><small>RUANG KERJA</small>
       </Link>
       <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
         onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
-      <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu admin">
-        <input className="workspace-search" type="search" aria-label="Cari menu admin" placeholder="Cari menu…" value={query} onChange={e => setQuery(e.target.value)} />
+      <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu utama">
+        <input className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu…" value={query} onChange={e => setQuery(e.target.value)} />
         {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
         {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
           aria-current={current === item ? (currentItem && currentItem.href !== item.href ? 'true' : 'page') : undefined}>
