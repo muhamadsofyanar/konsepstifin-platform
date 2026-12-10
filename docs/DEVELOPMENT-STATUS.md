@@ -63,3 +63,6 @@ Increment 2: catalog purchase action prioritized, consistent responsive catalog/
 ### Commerce & Learning consolidated update
 - Dedicated digital checkout view and authenticated PDF inline reader. Existing payment, access grants, curriculum admin and referral ledger retained.
 - Production payment, browser PDF compatibility, and end-to-end checks remain release gates.
+
+### V55–V64 visual refresh
+Scoped homepage, catalog, member summary, checkout steps, classroom and admin styling. Existing payment, access and referral logic retained. Browser and transaction acceptance tests pending.

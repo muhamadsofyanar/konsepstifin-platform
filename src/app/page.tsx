@@ -32,7 +32,7 @@ export default async function Home() {
   const [latestArticles, promo] = await Promise.all([getPublishedArticles(3), getActivePromotion()]);
 
 
-  return <div className="public-site journey-site">
+  return <div className="public-site journey-site commerce-home">
     <PublicHeader active="home" announcement="Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim" />
     <main id="main-content">
       <section className="hub-hero">
