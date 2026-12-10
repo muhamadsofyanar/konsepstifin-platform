@@ -19,3 +19,5 @@ Baseline deployment dilaporkan pengguna: a2a2bd526e72fa5ff0df78f7996e3c3cd339799
 
 ## Public Focus V6
 P04/P05: implementasi parsial perbaikan portal member dan tampilan progres; sintaks TSX lulus. Belum deployment, build atau uji transaksi.
+
+V7: classroom search, module grouping, progress and retry improvements; syntax checked, runtime pending.

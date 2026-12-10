@@ -9,9 +9,10 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
  const [grant,setGrant]=useState<DataRow|null>(null),[lessons,setLessons]=useState<DataRow[]>([]),[progress,setProgress]=useState<DataRow[]>([]);
  const [material,setMaterial]=useState<DataRow|null>(null),[loading,setLoading]=useState(true),[reading,setReading]=useState(false),[busy,setBusy]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
+ const [search,setSearch]=useState('');
  const version=useRef(0), heading=useRef<HTMLHeadingElement>(null);
  const invalidate=useCallback(()=>{version.current++;},[]);
- function reload(){setLoading(true);setError('');setMaterial(null);setRetry(v=>v+1);}
+ function reload(){invalidate();setReading(false);setGrant(null);setLessons([]);setProgress([]);setLoading(true);setError('');setMaterial(null);setRetry(v=>v+1);}
 
  useEffect(()=>{
   let active=true;
@@ -28,14 +29,18 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
   const request=++version.current;setReading(true);setError('');setMessage('');setMaterial(null);setOutline(false);
   try {const data=await query('view=material&id='+lesson.id);if(request!==version.current)return;setMaterial(data.material);
    if(updateHistory){const u=new URL(window.location.href);u.searchParams.set('materi',String(lesson.id));window.history.pushState(null,'',u);}
-   heading.current?.focus();
+   
   }catch(e){if(request===version.current)setError(e instanceof Error?e.message:'Materi belum dapat dibuka.');}
   finally{if(request===version.current)setReading(false);}
  },[]);
  useEffect(()=>{const restore=()=>{const id=Number(new URL(window.location.href).searchParams.get('materi'));const lesson=lessons.find(l=>Number(l.id)===id);if(lesson)void read(lesson,false);};window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);},[lessons,read]);
 
- const required=Array.isArray(grant?.required_lessons)?grant.required_lessons:[];
+ useEffect(()=>{if(material&&!reading)heading.current?.focus();},[material,reading]);
+ const required=Array.isArray(grant?.required_lessons)?Array.from(new Set(grant.required_lessons.map(Number).filter(Number.isFinite))):[];
  const done=new Set(progress.filter(p=>required.includes(Number(p.lesson_id))).map(p=>Number(p.lesson_id))).size;
+ const percent=required.length?Math.round(100*done/required.length):0;
+ const visible=lessons.filter(l=>`${l.title??''} ${l.module??''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+ const modules=Array.from(new Set(visible.map(l=>String(l.module||'Materi umum'))));
  const completed=(id:unknown)=>progress.some(p=>Number(p.lesson_id)===Number(id));
  const index=lessons.findIndex(l=>Number(l.id)===Number(material?.id));
  const isEbook=grant?.kind==='ebook', access=grant?learningAccess(grant):null;
@@ -51,9 +56,9 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
   <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link></header>
   <div className="lr-classroom-title"><div><span className="lr-eyebrow">{isEbook?'PUSTAKA EBOOK':'RUANG BELAJAR'}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
-   <section className="lr-learning-summary" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':required.length?`${done} dari ${required.length} materi wajib selesai`:'Materi pilihan'}</span>{!isEbook&&required.length>0&&<progress aria-label="Progres kelas" value={done} max={required.length}/>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
+   <section className="lr-learning-summary" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':required.length?`${done} dari ${required.length} materi wajib selesai · ${percent}%`:'Materi pilihan'}</span>{!isEbook&&required.length>0&&<progress aria-label="Progres kelas" value={done} max={required.length}/>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
    <div className="lr-classroom-layout">
-    <aside className={'lr-class-outline'+(outline?' is-open':'')} aria-label="Daftar materi"><button className="lr-outline-toggle lr-secondary" aria-expanded={outline} onClick={()=>setOutline(v=>!v)}>Daftar {isEbook?'unduhan':'materi'} · {lessons.length}<span>{outline?'−':'+'}</span></button><div className="lr-outline-items"><h2>{isEbook?'Unduhan Anda':'Daftar materi'}</h2>{lessons.map((l,i)=>{const allowed=unlocked(l),unlock=learningAccess(grant,Number(l.unlock_days));return <button className="lr-lesson" key={String(l.id)} aria-current={Number(material?.id)===Number(l.id)?'step':undefined} disabled={!allowed||busy} onClick={()=>read(l)}><span className="lr-lesson-number" aria-hidden="true">{completed(l.id)?'✓':i+1}</span><span>{String(l.title)}<small>{String(l.module)}{!allowed?' · Buka '+date(unlock.unlockAt):completed(l.id)?' · Selesai':''}</small></span></button>;})}{!lessons.length&&<p className="lr-muted">Materi belum diterbitkan. Hubungi pengelola jika kelas seharusnya sudah dimulai.</p>}</div></aside>
+    <aside className={'lr-class-outline'+(outline?' is-open':'')} aria-label="Daftar materi"><button className="lr-outline-toggle lr-secondary" aria-expanded={outline} onClick={()=>setOutline(v=>!v)}>Daftar {isEbook?'unduhan':'materi'} · {lessons.length}<span>{outline?'−':'+'}</span></button><div className="lr-outline-items"><h2>{isEbook?'Unduhan Anda':'Daftar materi'}</h2><label>Cari {isEbook?'unduhan':'materi'}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Judul atau modul"/></label>{search&&<button className="lr-secondary" onClick={()=>setSearch('')}>Hapus pencarian</button>}{!visible.length&&lessons.length>0&&<p role="status">Tidak ada materi yang cocok.</p>}{modules.map(module=><section key={module}><h3>{module}</h3>{visible.filter(l=>String(l.module||'Materi umum')===module).map(l=>{const i=lessons.indexOf(l);const allowed=unlocked(l),unlock=learningAccess(grant,Number(l.unlock_days));return <button className="lr-lesson" key={String(l.id)} aria-current={Number(material?.id)===Number(l.id)?'step':undefined} disabled={!allowed||busy} onClick={()=>read(l)}><span className="lr-lesson-number" aria-hidden="true">{completed(l.id)?'✓':i+1}</span><span>{String(l.title)}<small>{String(l.module)}{!allowed?' · Buka '+date(unlock.unlockAt):completed(l.id)?' · Selesai':''}</small></span></button>;})}</section>)}{!lessons.length&&<p className="lr-muted">Materi belum diterbitkan. Hubungi pengelola jika kelas seharusnya sudah dimulai.</p>}</div></aside>
     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
      {material.kind==='video'&&!!material.url&&<VideoPlayer key={String(material.id)} url={String(material.url)} title={String(material.title)}/>}

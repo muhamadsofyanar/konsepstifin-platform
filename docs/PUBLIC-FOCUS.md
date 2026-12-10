@@ -17,3 +17,6 @@ Checkout digital: konfirmasi pesanan/free access, petunjuk pembayaran resmi, tau
 
 ## Iterasi 6 — P04/P05
 Filter akses aktif/nonaktif, empty state filter, deduplikasi progres, sembunyikan data lama saat loading/error (akses, pesanan, sertifikat, tiket, notifikasi), fallback judul pesanan, akses belajar tetap tersedia saat data cabang gagal atau belum dipetakan. Tidak mengubah otorisasi server. Sintaks TSX lulus; build dan browser belum diuji.
+
+## Iterasi 7 — P05
+Classroom: pencarian judul/modul, pengelompokan modul, hasil kosong, reset pencarian, persentase progres, normalisasi ID wajib, fokus judul setelah render, invalidasi request dan reset data saat retry. Sintaks TSX lulus; build/browser belum diuji. Tidak mengubah otorisasi server.
