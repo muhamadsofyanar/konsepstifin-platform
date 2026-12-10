@@ -16,7 +16,8 @@ export function catalogSearch(p: CatalogRow, search: string) {
 // Recommendations are editorial navigation, not a personality assessment.
 export function relatedDigitalProducts(current: CatalogRow, rows: CatalogRow[], limit = 3) {
  const topic = catalogTopic(current);
- return rows.filter(p => p.state === 'published' && !p.source_product_key && p.id != null && String(p.id) !== String(current.id) && typeof p.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) && p.slug !== current.slug)
+ const candidates = homeDigitalProducts(rows, rows.length).filter(p => String(p.id) !== String(current.id) && p.slug !== current.slug);
+ return candidates
   .map((p,index)=>({p,index,score: (catalogTopic(p)===topic?2:0)+(p.kind===current.kind?1:0)}))
   .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,limit).map(x=>x.p);
 }
@@ -24,8 +25,9 @@ export function relatedDigitalProducts(current: CatalogRow, rows: CatalogRow[], 
 // Homepage uses the existing published catalog; no draft or service products.
 export function homeDigitalProducts(rows: CatalogRow[], limit = 6) {
  const seen = new Set<string>();
+ const ids = new Set<string>();
  return rows.filter(p => {
-  if (p.state !== 'published' || p.source_product_key || p.id == null || typeof p.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || typeof p.title !== 'string' || !p.title.trim() || catalogPrice(p) === null || seen.has(p.slug)) return false;
-  seen.add(p.slug); return true;
+  if (p.state !== 'published' || p.source_product_key || p.id == null || typeof p.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || typeof p.title !== 'string' || !p.title.trim() || catalogPrice(p) === null || seen.has(p.slug) || ids.has(String(p.id))) return false;
+  seen.add(p.slug); ids.add(String(p.id)); return true;
  }).slice(0, limit);
 }

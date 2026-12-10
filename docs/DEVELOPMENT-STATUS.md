@@ -30,3 +30,6 @@ After-test page reuses published homepage catalog; catalog descending price sort
 
 ### Public Focus V17–V20
 P05: product-specific access labels, shared classroom progress summary, completion message; no change to entitlement or publication. P06/P07: direct promotion catalog navigation in partner hub, existing role verification retained. P12/P13: local helper assertions and syntax checks; full dependency-backed tests, production commit comparison, payment sandbox and browser acceptance remain pending. V10 deployment reported at 90d4921. No new migration. V18 does not publish or author the 40 draft products or 120 draft lessons.
+
+### Public Focus V21 (P02/P03/P12)
+Reported V20 production commit c8b2b8f. Shared catalog eligibility now applies to related products, with ID and slug deduplication. Two standalone assertions passed; Vitest suite, full build and production verification pending. No schema changes.
