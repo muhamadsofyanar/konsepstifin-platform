@@ -1,0 +1,56 @@
+TAP version 13
+# node:internal/modules/esm/get_format:219
+#   throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+#         ^
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /tmp/rc11/src/lib/assistant-presets.ts
+#     at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)
+#     at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+#     at defaultLoad (node:internal/modules/esm/load:120:22)
+#     at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32) {
+#   code: 'ERR_UNKNOWN_FILE_EXTENSION'
+# }
+# Node.js v22.16.0
+# Subtest: tests/assistant-presets.test.mjs
+not ok 1 - tests/assistant-presets.test.mjs
+  ---
+  duration_ms: 43.849422
+  type: 'test'
+  location: '/tmp/rc11/tests/assistant-presets.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/esm/get_format:219
+#   throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+#         ^
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /tmp/rc11/src/lib/business-summary.ts
+#     at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)
+#     at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+#     at defaultLoad (node:internal/modules/esm/load:120:22)
+#     at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32) {
+#   code: 'ERR_UNKNOWN_FILE_EXTENSION'
+# }
+# Node.js v22.16.0
+# Subtest: tests/business-summary.test.mjs
+not ok 2 - tests/business-summary.test.mjs
+  ---
+  duration_ms: 43.284693
+  type: 'test'
+  location: '/tmp/rc11/tests/business-summary.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54.427495

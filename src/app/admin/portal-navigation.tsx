@@ -28,6 +28,7 @@ const groups: MenuGroup[] = [
   { href: '/admin/konten', label: 'Konten', items: [
     { href: '/admin/konten', label: 'Ringkasan Konten' },
     { href: '/admin/artikel', label: 'Artikel & AI' },
+    { href: '/admin/asisten', label: 'Asisten AI Bisnis' },
     { href: '/admin/pustaka', label: 'Pustaka' },
     { href: '/admin/intelligence', label: 'Pemeriksaan SEO' },
     { href: '/admin/produk', label: 'Layanan & Harga' },
