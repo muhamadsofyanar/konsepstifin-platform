@@ -116,3 +116,12 @@
 }
 
 .learning-app .register-password-toggle{background:transparent;color:#07523d;border:1px solid #cbdcd3;min-height:44px;padding:8px 12px;width:100%;font-weight:700}
+/* Catalog and classroom readability */
+.learning-app{--lr-muted:#4e6258;--lr-line:#cddbd3}
+.learning-app .lr-card{border-radius:16px;box-shadow:0 3px 12px #123d2510;min-width:0}
+.learning-app .lr-card h3{line-height:1.4;overflow-wrap:anywhere}
+.learning-app .lr-button{min-height:44px;line-height:1.4}
+.learning-app .lr-product-bottom-cta :is(h2,h3,p,small,span){color:#fff;opacity:1}
+.learning-app .lr-lesson-content .lr-material-body{font-size:16px;line-height:1.85}
+.learning-app .lr-product-section-heading p{color:#4e6258}
+@media(max-width:600px){.learning-app .lr-search :is(input,select){font-size:16px}.learning-app .lr-card{min-width:0}.learning-app .lr-course-actions>*{min-height:44px}}
