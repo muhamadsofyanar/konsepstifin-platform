@@ -1,6 +1,7 @@
 'use client';
+import { learningResponse } from '@/lib/learning-client-response';
 import { statusLabel } from '@/lib/portal-ui';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 export type DataRow = Record<string, unknown>;
 export const rupiah = (v: unknown) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(v ?? 0)).replace(/\u00a0/g,'');
 export const date = (v: unknown) => v ? new Date(typeof v === 'number' ? v : String(v)).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }) + ' WIB' : 'Tanpa batas';
@@ -9,16 +10,14 @@ export async function readLearningJson(url: string) {
     // Retry one transient server failure for read-only loading. Mutations are never retried here.
     if (r.status >= 500) r = await fetch(url, { cache: 'no-store' });
     const d = await r.json().catch(() => null);
-    if (!r.ok || !d)
-        throw new Error(d?.message || 'Layanan belum dapat diakses. Silakan coba kembali.');
+    learningResponse(d, r.ok);
     return d;
 }
 export function query(view: string) { return readLearningJson('/api/learning?' + view); }
 export async function action(input: DataRow) {
     const r = await fetch('/api/learning', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
     const d = await r.json().catch(() => null);
-    if (!r.ok || !d)
-        throw new Error(d?.message || 'Hasil permintaan belum dapat dikonfirmasi. Periksa status sebelum mengulang.');
+    learningResponse(d, r.ok, true);
     return d.result;
 }
 export function Notice({ message, error = false }: {
@@ -35,11 +34,13 @@ export function Form({ title, actionName, children, onDone, transform, button = 
     disabled?: boolean;
 }) {
     const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [failed, setFailed] = useState(false);
+    const locked = useRef(false);
     async function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (busy || disabled)
+        if (locked.current || busy || disabled)
             return;
         const d: DataRow = Object.fromEntries(new FormData(e.currentTarget));
+        locked.current = true;
         setBusy(true);
         setFailed(false);
         try {
@@ -52,6 +53,7 @@ export function Form({ title, actionName, children, onDone, transform, button = 
             setMessage(e instanceof Error ? e.message : 'Gagal menyimpan.');
         }
         finally {
+            locked.current = false;
             setBusy(false);
         }
     }
@@ -94,4 +96,4 @@ export function AccountSelect({ name, rows }: {
     return; const timer = setTimeout(() => { setLoading(true); setError(''); query('view=users&q=' + encodeURIComponent(search.trim())).then(d => { if (active)
     setResults(d.users); }).catch(() => { if (active)
     setError('Pencarian akun belum tersedia. Coba kembali.'); }).finally(() => { if (active)
-    setLoading(false); }); }, 250); return () => { active = false; clearTimeout(timer); }; }, [search]); const options = search.trim().length >= 2 ? results : rows; return <div><label>Cari email peserta<input type="search" value={search} placeholder="Ketik minimal 2 karakter untuk mencari semua akun…" onChange={e => { setSearch(e.target.value); setSelected(''); setResults([]); }}/></label><label>Pilih akun peserta<select name={name} required value={selected} onChange={e => setSelected(e.target.value)}><option value="">{loading ? 'Mencari akun…' : options.length ? 'Pilih email peserta…' : 'Belum ada akun. Cari melalui email di atas.'}</option>{options.map(r => <option key={String(r.id)} value={String(r.id)}>{String(r.email)}</option>)}</select></label>{error && <Notice message={error} error/>}</div>; }
+    setLoading(false); }); }, 250); return () => { active = false; clearTimeout(timer); }; }, [search]); const options = search.trim().length >= 2 ? results : rows; return <div><label>Cari email peserta<input type="search" value={search} placeholder="Ketik minimal 2 karakter untuk mencari semua akun…" onChange={e => { setSearch(e.target.value); setSelected(''); setResults([]); setLoading(false); setError(''); }}/></label><label>Pilih akun peserta<select name={name} required value={selected} onChange={e => setSelected(e.target.value)}><option value="">{loading ? 'Mencari akun…' : options.length ? 'Pilih email peserta…' : 'Belum ada akun. Cari melalui email di atas.'}</option>{options.map(r => <option key={String(r.id)} value={String(r.id)}>{String(r.email)}</option>)}</select></label>{error && <Notice message={error} error/>}</div>; }

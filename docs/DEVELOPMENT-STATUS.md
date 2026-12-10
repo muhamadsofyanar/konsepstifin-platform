@@ -72,3 +72,6 @@ Baseline ZIP commit 029cf0a65cba07b612f3d8fc3ced634cc63ce864. Checkout and LMS u
 
 ### V78 consolidated candidate (P02/P03/P04/P05/P12/P13)
 Based on V77 integrated ZIP. Catalog and owned-product filters now include consultation and bundle; search aliases and allowlisted catalog return paths expanded. Invalid/missing learning start dates and invalid unlock offsets fail closed in presentation and non-preview server material access. Progress rejects boolean IDs; status labels avoid inherited object properties. CI adds Vitest and synthetic standalone smoke gate. Node 22 native tests 117/117 and mocked STIFIn scripts 7/7 passed. No schema changes. Dependencies and Next documentation unavailable locally; full build, typecheck, Vitest, CI smoke, browser and production checks pending. No deployment. Not completion of P02–P13.
+
+## V79
+P01/P03/P04/P05/P12: partial implementation and standalone tests passed; see RELEASE-V79.md. Production and dependency-backed gates pending.

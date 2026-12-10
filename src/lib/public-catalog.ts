@@ -9,7 +9,7 @@ export function catalogPrice(p: CatalogRow): number | null {
  if ((typeof raw !== 'number' && typeof raw !== 'string') || String(raw).trim()==='') return null;
  if (typeof raw === 'string' && !/^\d+$/.test(raw.trim())) return null;
  const n=Number(raw);
- return Number.isSafeInteger(n)&&n>=0&&!(p.source_product_key&&n===0)?n:null;
+ return Number.isSafeInteger(n)&&n<=999_999_999_999&&n>=0&&!(p.source_product_key&&n===0)?n:null;
 }
 export function catalogSearch(p: CatalogRow, search: string) {
  const normalize=(s:unknown)=>String(s??'').normalize('NFKC').toLocaleLowerCase('id');
