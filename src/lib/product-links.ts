@@ -7,6 +7,7 @@ export function oldProductPath(identifier: string, kind?: string) {
 }
 export function safeReturnPath(value: unknown) {
   if(typeof value !== 'string' || value.length > 600 || /[\\\r\n]/.test(value)) return '/akun';
+  if (['/','/akun','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi'].includes(value)) return value;
   if(/^\/produk\/(?:layanan\/)?[a-zA-Z0-9-]+$/.test(value)) return value;
   if(/^\/akun\/mitra(?:\?tab=(?:growth|products|commissions|links|activity))?$/.test(value)) return value;
   if(/^\/belajar\/kelas\/[1-9][0-9]*(?:\?materi=[1-9][0-9]*)?$/.test(value)) return value;

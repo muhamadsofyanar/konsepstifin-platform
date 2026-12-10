@@ -33,3 +33,6 @@ P05: product-specific access labels, shared classroom progress summary, completi
 
 ### Public Focus V21 (P02/P03/P12)
 Reported V20 production commit c8b2b8f. Shared catalog eligibility now applies to related products, with ID and slug deduplication. Two standalone assertions passed; Vitest suite, full build and production verification pending. No schema changes.
+
+### Public Focus V22 (P02/P04/P06)
+Allowlisted exact public return paths and preserve valid partner tab on login. No permission changes. Standalone redirect assertions and TSX syntax check; browser and full build pending.
