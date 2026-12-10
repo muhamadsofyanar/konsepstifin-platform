@@ -118,7 +118,7 @@ export function PromoterDirectoryView({
         <p>{error ? 'Silakan coba kembali.' : page.total ? `Menampilkan ${start}–${end}` : 'Tidak ada hasil untuk filter ini.'}{updatedAt ? ` · Diperbarui ${new Date(updatedAt).toLocaleDateString('id-ID')}` : ''}</p>
       </div>
 
-      {error ? <div className="promoter-directory-error" role="alert">{error} <Link href={queryHref(query, query.page)}>Coba kembali</Link></div> : null}
+      {error ? <div className="promoter-directory-error" role="alert">{error} <Link href={queryHref(query, query.page ?? 1)}>Coba kembali</Link></div> : null}
       {page.items.length ? <div className="region-promoters promoter-card-grid">
         {page.items.map((promoter) => <article key={promoter.code}>
           <div className="promoter-card-heading">
