@@ -12,3 +12,13 @@ export function accessPresentation(kind: unknown) {
  if (kind === 'bundle') return { heading: 'AKSES PAKET', action: 'Buka paket', noun: 'materi paket' };
  return { heading: 'AKSES PRODUK', action: 'Buka akses', noun: 'materi' };
 }
+
+/** Service purchases are tracked through CRM/orders, never classroom grants. */
+export function servicePurchaseGuidance(snapshot: unknown, state: string) {
+ if (!snapshot || typeof snapshot !== 'object' || !('kind' in snapshot) || snapshot.kind !== 'service') return null;
+ const key = 'productKey' in snapshot ? snapshot.productKey : undefined;
+ const recruitment = ['previewPromotor','wsl1','wsl2','wst','idDanAlat','paketPromotor'].some(k => k === key);
+ const settled = state === 'paid' || state === 'active';
+ const stopped = ['cancelled','refunded','partial_refund'].includes(state);
+ return { heading: recruitment ? 'Layanan persiapan promotor' : 'Layanan STIFIn', message: stopped ? 'Hubungi pengelola untuk memeriksa status pesanan.' : settled ? 'Pembayaran tercatat. Konfirmasikan jadwal dan tahapan layanan kepada pengelola. Status pembayaran bukan bukti layanan selesai.' : 'Selesaikan pembayaran melalui instruksi resmi pada pesanan ini.', href: '/belajar?tab=support', action: 'Hubungi pengelola' };
+}
