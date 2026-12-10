@@ -156,3 +156,11 @@
 .learning-app .lr-card h3{line-height:1.35;overflow-wrap:anywhere}
 .learning-app .lr-card p{line-height:1.65}
 .learning-app .lr-card .lr-button{min-height:44px}
+
+/* P02/P03: public catalog navigation and readable cards */
+.learning-app .lr-catalog-topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.learning-app .lr-catalog-topics button{border-radius:999px;font-size:13px}
+.learning-app .lr-catalog-grid .lr-catalog-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.8em}
+.learning-app .lr-catalog-grid .lr-button{align-self:stretch;margin-top:auto}
+.learning-app .lr-catalog-grid .lr-price{font-size:23px;overflow-wrap:anywhere}
+@media(max-width:700px){.learning-app .lr-search label{margin-bottom:12px}.learning-app .lr-catalog-topics{gap:6px}.learning-app .lr-catalog-topics button{padding:8px 12px}}

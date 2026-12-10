@@ -2,3 +2,6 @@
 Prioritas: landing page dan katalog, termasuk dependensi salespage/checkout yang menghambat perjalanan pelanggan. BM/trainer pending. Jangan publikasi produk draft.
 Perubahan: hero dua jalur, CTA katalog, metadata, urutan katalog, reset filter, jumlah hasil, perbaikan loading navigasi riwayat.
 Status: implementasi lokal, belum build atau uji browser. Uji wajib: pengunjung anonim, akun aktif, pencarian/filter/reset, produk gratis/berbayar, tautan produk, login kembali ke produk, pembayaran sandbox, akses setelah verifikasi, HP/desktop. Jangan klaim 100% sebelum semua kriteria lulus.
+
+## Iterasi katalog 2
+P02/P03: kategori kebutuhan memakai tema cover yang sudah ada (heuristik judul, bukan kategori database); pencarian multi-kata; harga kosong/invalid tidak dianggap gratis; kartu ringkas, CTA jelas, hasil lama disembunyikan saat loading/error. Harga nol layanan tetap konfirmasi. Tidak mengubah checkout/API atau publikasi draft. Uji helper: 8 assertions lulus; TSX transpile lulus. Build/browser belum diuji.
