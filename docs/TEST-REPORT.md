@@ -1,0 +1,2 @@
+# Pengujian
+PASS: unzip -t kedua arsip; git diff --check; node --experimental-strip-types --test tests/product-readiness.test.mjs tests/course-draft.test.mjs (3 test). BLOCKED: npm ci offline ENOTCACHED zod-validation-error; Node 22.16 juga di bawah engine sejumlah dependency. Vitest, typecheck, lint, build, Docker, migration, browser dan smoke test belum dijalankan. Regresi service ditulis tetapi belum dieksekusi. Tidak layak dianggap production-ready.

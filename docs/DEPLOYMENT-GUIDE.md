@@ -1,0 +1,2 @@
+# Coolify — staging terlebih dahulu
+Backup DB dan file privat; simpan commit produksi. Ekstrak ZIP ke branch review, jangan timpa .env. Commit perubahan dan push branch. Gunakan Node sesuai Dockerfile; npm ci, npm run typecheck, npm run lint, npm test, npm run build, Docker build. Cocokkan migrasi existing. Deploy staging, periksa /api/health dan /api/ready, uji arsip, pembelian, akses, Moota, referral, role dan smoke test. Hanya deploy produksi setelah gate lulus. Jangan jalankan smoke test yang menulis data pada produksi.
