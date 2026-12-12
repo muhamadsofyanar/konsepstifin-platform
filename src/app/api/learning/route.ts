@@ -1,3 +1,4 @@
+import { familyTestPrice } from '@/lib/family-test-price';
 import { getManagedProducts } from '@/lib/product-store';
 import { cookies } from 'next/headers';
 import { getLearningService } from '@/lib/learning-store';
@@ -18,6 +19,15 @@ export async function GET(request: Request) {
                 productKey: String(product.source_product_key), price: formatRupiah(Number(product.price)),
             })));
             return learningJson({ products: products.filter(product => product.source_product_key !== 'wst' || promo.workshopActive).map(product => {
+                if (promo.familyActive && promo.settings.familySchemes.length &&
+                    ['paketKeluarga', 'paketKeluargaPlus'].includes(String(product.source_product_key))) {
+                    const schemes = promo.settings.familySchemes;
+                    const priceOf = (scheme: typeof schemes[number]) => familyTestPrice(scheme, promo.settings.minimumPaidTestPrice);
+                    const first = schemes.reduce((a,b) => priceOf(a) <= priceOf(b) ? a : b);
+                    return { ...product, price: priceOf(first), compare_at_price: null,
+                        price_note: 'Family Test · ' + first.label + ' (' + (first.paidTests + first.freeTests) + ' peserta) · Lihat pilihan paket',
+                        description: 'Pilih paket Family Test dan ajukan jadwal tes tatap muka bersama keluarga.' };
+                }
                 const offer = workshopOffer(promo, String(product.source_product_key ?? ''));
                 if (offer) return { ...product, price: offer.price, compare_at_price: offer.compareAt };
                 return product.source_product_key === 'paketPromotor' && regularInvestment.saving !== null

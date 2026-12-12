@@ -25,3 +25,13 @@ body{line-height:1.6;text-rendering:optimizeLegibility}
 .lead-row small,.lead-empty,.lead-history span,.promoter-source-status dt,.promoter-admin-list>header p{color:#4e6258}
 :where(.lead-detail,.promoter-admin-list,.promoter-coverage-form) :is(input,select,textarea){color:#102019;background:#fff;min-width:0;max-width:100%}
 @media(max-width:600px){.lead-detail-section{padding:16px}.lead-detail-head{padding:16px}.lead-save{min-height:44px}.promoter-admin main{padding-inline:16px}}
+
+/* P03 Family Test */
+.family-highlight{background:#eef7f1;color:#143f33;border-radius:18px;padding:clamp(15px,3vw,30px)}
+.family-highlight>strong{font-size:.85rem;color:#09634d}
+.family-highlight>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:12px 0;border-top:1px solid #c6dfd3}
+.family-highlight .lr-button{margin:12px 0;width:100%;white-space:normal}
+.family-highlight small{display:block;line-height:1.5}
+body header.portal-bar.unified-portal-bar{background:#143f33!important;color:white!important}
+body header.unified-portal-bar nav a:is([aria-current],:hover,:focus-visible){background:#d9f3e6!important;color:#123c32!important}
+body header.unified-portal-bar .portal-links a:not([aria-current]):not(:hover):not(:focus-visible){background:transparent!important;color:white!important}

@@ -192,3 +192,26 @@ it('always offers a WhatsApp confirmation link with prefilled service, contact a
   expect(href.searchParams.get('text')).toContain('KSF-207');
   expect(href.searchParams.get('text')).toContain('panduan tahapan pendaftaran promotor');
 });
+
+it.each(['KSF-42', ''])('Family Test mengirim Lead hanya dengan referensi valid [%s]', async reference => {
+  const pixel = vi.fn();
+  vi.stubGlobal('fbq', pixel);
+  try {
+    const fetcher = mockSubmissionResponse({ ok: true, reference });
+    render(<PublicInterestAction linkKey="paketKeluarga" service="Tes STIFIn Keluarga" label="Pilih paket" trackLead
+      familyPromo={{ minimumPaidTestPrice: 500000, schemes: [{ key:'family-3-1', paidTests:3, freeTests:1, label:'3 tes + 1 gratis' }] }} />);
+    await userEvent.click(screen.getByRole('button', {name:'Pilih paket'}));
+    await fillRequiredFields();
+    expect(screen.getByText(/1\.650\.000/)).toBeInTheDocument();
+    expect(pixel).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', {name:'Kirim permintaan →'}));
+    await screen.findByText(reference ? /KSF-42/ : /belum mendapat nomor referensi/);
+    const request = fetcher.mock.calls.find(call => call[1]?.method === 'POST')!;
+    expect(JSON.parse(String(request[1]?.body))).toMatchObject({familyPromoKey:'family-3-1',utmSource:'meta'});
+    expect(pixel).toHaveBeenCalledTimes(reference ? 1 : 0);
+    if (reference) expect(pixel).toHaveBeenCalledWith('track','Lead',expect.objectContaining({content_category:'test_service'}));
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});

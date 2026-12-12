@@ -11,6 +11,7 @@ COPY . .
 RUN node -e "import('./src/lib/voucher-service.ts').then(() => console.log('Voucher worker runtime imports OK'))"
 RUN node -e "Promise.all([import('./src/lib/starsender-client.ts'), import('./src/lib/integration-settings.ts'), import('./src/lib/mailketing-client.ts')]).then(() => console.log('WhatsApp and email worker runtime imports OK'))"
 RUN node -e "import('./src/lib/learning-service.ts').then(() => console.log('Learning worker runtime imports OK'))"
+ARG NEXT_PUBLIC_META_PIXEL_ID
 RUN npm run build
 
 FROM node:24-alpine AS runner

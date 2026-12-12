@@ -171,7 +171,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const owned = signedIn && !service ? await learning.hasProductAccess(account!.userId, Number(product.id)) : false;
   const offer = service ? workshopOffer(promo, key) : null;
   const workshopPromoPrice = offer?.price ?? null;
-  const familyPromo = service && promo.familyActive && ['paketKeluarga', 'paketKeluargaPlus'].includes(key)
+  const familyPromo = service && promo.familyActive && promo.settings.familySchemes.length > 0 && ['paketKeluarga', 'paketKeluargaPlus'].includes(key)
     ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined;
   const packageInvestment = service && key === 'paketPromotor'
     ? promoterInvestment(await getPublicManagedProducts('promoter')) : null;
@@ -200,14 +200,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <nav className="lr-breadcrumb" aria-label="Breadcrumb"><Link href="/">Beranda</Link><span>/</span><Link href={service ? (isPromoterProduct ? '/jadi-promotor' : '/tes-stifin') : '/belajar?tab=catalog'}>{service ? (isPromoterProduct ? 'Promotor & workshop' : 'Tes STIFIn') : 'Kelas & ebook'}</Link><span>/</span><span>{String(product.title)}</span></nav>
       <div className="lr-product-layout">
         <article className="lr-card lr-product-main-card">
-          <CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>
+          {familyPromo ? <section className="family-highlight">
+            <strong>PROMO FAMILY TEST · Hingga {new Date(promo.settings.endDate + 'T00:00:00+07:00').toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})}</strong>
+            <h1>{String(product.title)}</h1>
+            <p>Satu rumah, beda cara berkomunikasi. Ikuti tes tatap muka dan bahas hasilnya bersama promotor.</p>
+            {familyPromo.schemes.map(item => <div key={item.key}><span>{item.label} · {item.paidTests + item.freeTests} peserta</span><b>Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</b></div>)}
+            <PublicInterestAction trackLead linkKey={key as ProductKey} service={String(product.title)} label="Pilih paket dan ajukan jadwal" className="lr-button" familyPromo={familyPromo} />
+            <small>Tanpa membuat akun. Tim akan mengonfirmasi lokasi dan jadwal.</small>
+          </section> : <><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>
           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
-          <h1>{String(product.title)}</h1>
+          <h1>{String(product.title)}</h1></>}
           <LandingCopy copy={currentPublicCopy(String(product.description ?? ''))}/>
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
           {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
-          {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}
           {!!legacy?.bonuses.length && <section className="lr-inline-notice"><h3>Bonus atau materi pendukung</h3><ul className="lr-benefits">{legacy.bonuses.map(item => <li key={item}>{item}</li>)}</ul></section>}
@@ -219,7 +225,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="lr-price">{familyPromo ? 'Harga sesuai skema promo' : service && !Number(product.price) && workshopPromoPrice === null ? 'Minta penawaran' : !service && catalogPrice(product) === null ? 'Konfirmasi harga' : (workshopPromoPrice !== null || Number(product.price)) ? price : 'Gratis'}</div>
           {workshopPromoPrice !== null && <span className="promo-product-badge">PROMO PUSAT</span>}
           <p>{service ? priceNote : product.access_days ? `${product.access_days} hari akses` : 'Akses sesuai ketentuan produk'}</p>
-          {service ? <><PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+"?checkout=1"} />}
+          {service ? <><PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+"?checkout=1"} />}
           {!signedIn && !service ? <p className="lr-muted">Untuk produk digital, masuk atau daftar agar akses dan pesanan tercatat pada akun Anda.</p> : null}
         </aside>
       </div>
