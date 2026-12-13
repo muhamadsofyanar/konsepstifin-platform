@@ -1,3 +1,4 @@
+import PackagePicker from './components/package-picker';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -33,14 +34,14 @@ export default async function Home() {
     && (!schemes.length || !p.productKey.startsWith('paketKeluarga'))).map(p=>{
     const count = p.productKey==='tesPersonal' ? 1 : p.productKey==='tesPasangan' ? 2 : 0;
     const amount = catalogAmount(p.price);
-    return { title: count===1 ? 'Personal' : count===2 ? 'Berdua' : p.title,
+    return { count: count || Number(p.priceNote?.match(/(\d+)\s+peserta/i)?.[1]??0), title: count===1 ? 'Personal' : count===2 ? 'Berdua' : p.title,
       participants: count ? 'Untuk '+count+' peserta' : 'Paket keluarga',
       price: p.price || 'Tanyakan harga', detail: count && amount && amount%count===0 ? count+' × '+formatRupiah(amount/count) : p.priceNote,
       href:'/produk/layanan/'+p.productKey };
   });
   if (family) for (const item of schemes) {
     const total = familyTestPrice(item,promo.settings.minimumPaidTestPrice);
-    packages.push({title:'Family '+item.paidTests+'+'+item.freeTests,
+    packages.push({count:item.paidTests+item.freeTests,title:'Family '+item.paidTests+'+'+item.freeTests,
       participants:'Untuk '+(item.paidTests+item.freeTests)+' peserta',price:formatRupiah(total),
       detail:item.paidTests+' × '+formatRupiah(total/item.paidTests)+' + '+item.freeTests+' gratis',
       href:'/produk/layanan/'+family.productKey+'?paket='+encodeURIComponent(item.key)});
@@ -67,13 +68,7 @@ export default async function Home() {
       <section className="km-pricing" id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
         <h2>Pilih paket Tes STIFIn</h2>
-        <div className="km-grid">
-          {packages.map(pkg=><article key={pkg.title+pkg.href}>
-            <h3>{pkg.title}</h3><span>{pkg.participants}</span>
-            <strong>{pkg.price}</strong><span>{pkg.detail}</span>
-            <Link href={pkg.href}>{'Pilih '+pkg.title} →</Link>
-          </article>)}
-        </div>
+        <PackagePicker items={packages}/>
         <p>Tim akan mengonfirmasi jadwal dan lokasi sebelum pembayaran. <Link href="/tes-stifin#layanan">Lihat semua layanan →</Link></p>
       </section>
       <section className="home-faq section" aria-labelledby="home-faq-title">

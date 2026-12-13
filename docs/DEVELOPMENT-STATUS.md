@@ -113,3 +113,5 @@ P03 — Revisi beranda. Hero krem, tipografi serif, foto keluarga, harga dari ka
 
 ## P03 V3 · 13 Desember 2026
 Build produksi lulus. 34 pengujian terarah lulus. Delapan rute publik diuji lokal dengan Chromium. Katalog tanpa koneksi database memperlihatkan keadaan gagal memuat. Komponen belajar dashboard diuji terpisah memakai data contoh. Belum deploy atau menguji transaksi produksi.
+
+P03 V4 — 13 Desember 2026. Pemilihan paket, perbandingan, navigasi materi dan kontak promotor. Build produksi dan 39 tes terarah lulus. Belum deploy. Lihat BACA-V4.md.
