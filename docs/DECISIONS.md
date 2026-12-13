@@ -57,3 +57,6 @@ Akademi menggunakan akun dan akses LMS lama. Ruang latihan BM terpisah dari penj
 
 ## 13 Desember 2026 • P05 • Koreksi Dashboard 12
 Gantikan pratinjau Akademi dengan learning_lessons pada wsl1, wsl2 dan wst. Tiga tema mengikuti satu hak WST. Admin mengelola materi dan akses manual di LMS lama. Pertahankan aturan checkout layanan dan riwayat migrasi 048.
+
+## 13 Desember 2026 · P05 Dashboard 13
+Gunakan learning_grants, learning_progress dan learning_certificates yang tersedia. Pisahkan pengakuan promotor lama dari kelulusan digital. Aktivasi katalog melalui transaksi eksplisit agar deploy berikutnya tidak menerbitkan draf tanpa sengaja. Detail dan rollback di P05-AKTIVASI.md.

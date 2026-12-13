@@ -284,3 +284,22 @@ body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap
 .learning-app .ks-partner-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));background:#e6f0ec;border-radius:16px;padding:8px;gap:6px}
 .learning-app .ks-partner-menu>a{display:grid;place-items:center;min-height:44px;padding:10px;border:0;border-radius:10px;background:transparent;color:#174739;font:650 14px/1.4 system-ui;text-align:center}
 .learning-app .ks-partner-menu>a:is([aria-current],:hover){background:#104e3d;color:white}
+
+/* P05 — ruang belajar dan evaluasi */
+body main.learning-app.lr-classroom.ks-night .lr-lesson-content .ks-lesson-type{color:#104737;background:#daf5e8}
+body main.learning-app.lr-classroom.ks-night .lr-notice{background:#103e39;color:#e0fff2}
+body main.learning-app.lr-classroom.ks-night .lr-notice.lr-error{background:#502b25;color:#fff2e7}
+.lr-classroom .academy-example{display:block;margin:1rem 0;padding:1rem;border:1px solid #6e9f94;border-radius:12px;text-decoration:underline;text-underline-offset:3px}
+.academy-exam fieldset{min-width:0;border:1px solid #7c9d93;padding:1rem;border-radius:14px;margin:1.5rem 0}
+.academy-exam legend{font-weight:700;padding:0 .5rem}
+.lr-classroom .academy-exam label{display:flex;align-items:center;gap:.8rem;cursor:pointer;min-height:44px}
+.lr-classroom .academy-exam input[type=radio]{width:18px;height:18px;flex:none;accent-color:#09836b;margin:0}
+.learning-app .academy-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:24px 0}
+.learning-app .academy-paths button{display:grid;align-content:start;gap:8px;text-align:left;white-space:normal;padding:22px;border:1px solid #b7d1c7;border-radius:18px;background:#fff;color:#123e37}
+.learning-app .academy-paths button:is(:hover,[aria-pressed=true]){background:#104438;color:#fff}
+.academy-paths small{letter-spacing:.15em;font-size:11px}
+.academy-paths strong{font-size:21px}
+.academy-paths span{font-size:14px;font-weight:400;line-height:1.5}
+.academy-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0}
+.academy-metrics span{background:#e0f3eb;color:#143d34;border-radius:12px;padding:12px 16px}
+.academy-metrics b{margin-left:10px}

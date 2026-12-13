@@ -113,7 +113,7 @@ export async function POST(request: Request) {
                 break;
             }
             case 'complete':
-                result = await s.complete(user, positive(input.id));
+                result = await s.complete(user, positive(input.id), input.answers);
                 break;
             case 'payout.request':
                 result = await s.requestPayout(user, input);

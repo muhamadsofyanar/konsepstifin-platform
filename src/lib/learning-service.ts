@@ -370,7 +370,10 @@ export class LearningService {
         return { l, g };
     }
     private async readMaterial(q: CommerceQuery,user: string, lessonId: number) { const { l, g } = await this.accessible(q, user, lessonId); if (g)
-        await q.query('UPDATE learning_grants SET last_lesson_id=$1 WHERE user_id=$2 AND product_id=$3 AND status=$4', [lessonId, user, l.product_id, 'active']); return l; }
+        await q.query('UPDATE learning_grants SET last_lesson_id=$1 WHERE user_id=$2 AND product_id=$3 AND status=$4', [lessonId, user, l.product_id, 'active']);
+        const {academy_exam: exam,...material}=l;
+        if(Array.isArray(exam))return {...material,questions:exam.map(({question,options})=>({question,options}))} as Row;
+        return material as Row; }
     async material(user: string, lessonId: number) { return this.db.transaction(q=>this.readMaterial(q,user,lessonId)); }
     async hasProductAccess(user: string, productId: number) {
         const [row]=await this.db.query("SELECT EXISTS(SELECT 1 FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now())) AS active",[user,positive(productId)]);
@@ -394,8 +397,17 @@ export class LearningService {
             return {grant,lessons,progress,material,materialError:''};
         });
     }
-    async complete(user: string, lessonId: number) { return this.db.transaction(async (q) => { const { g } = await this.accessible(q, user, lessonId); if (!g)
-        throw new LearningError('Daftar kelas sebelum menyimpan progres.'); await q.query('INSERT INTO learning_progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [user, lessonId]); return { saved: true }; }); }
+    async complete(user: string, lessonId: number, answers?: unknown) { return this.db.transaction(async (q) => { const { g,l } = await this.accessible(q, user, lessonId); if (!g)
+        throw new LearningError('Daftar kelas sebelum menyimpan progres.');
+        const exam=l.academy_exam;
+        let score:number|undefined;
+        if(exam!=null){
+            if(!Array.isArray(exam)||exam.length!==3||!Array.isArray(answers)||answers.length!==3||
+                !answers.every(n=>Number.isInteger(n)&&n>=0&&n<3))throw new LearningError('Jawab semua soal sebelum mengirim.');
+            score=exam.filter((item,i)=>item.answer===answers[i]).length;
+            if(score<2)throw new LearningError('Skor '+score+'/3. Baca kembali latihan, lalu coba lagi. Minimal 2 jawaban tepat.');
+        }
+        await q.query('INSERT INTO learning_progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [user, lessonId]); return score===undefined?{saved:true}:{saved:true,score}; }); }
     async dashboard(user: string, section='all'): Promise<Record<string,Row[]>> {
         const fields:Record<string,string[]>={overview:['grants','progress','purchases','summary'],classes:['grants','progress'],orders:['purchases'],certificates:['certificates'],support:['notifications','tickets'],all:['grants','progress','purchases','notifications','tickets','certificates']};
         if(!Object.hasOwn(fields,section))throw new LearningError('Bagian akun tidak valid.');

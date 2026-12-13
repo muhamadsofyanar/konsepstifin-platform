@@ -171,3 +171,6 @@ Pratinjau lokal berdasarkan Dashboard 11. Berkas di docs/dashboard-12/source.sha
 Basis da94b360083ffd5902ff2f486df379e81aef616e. Hapus src/app/belajar/akademi dan demo docs/dashboard-12, lepas tautan akun/cabang dan belajar/kelas. Perbarui admin/kelas/learning-admin.tsx, lib/learning-service.ts dan lib/workshop.ts agar workshop dapat memakai akses LMS. Migrasi 049-workshop-lms.sql. Uji lokal PGlite skema terbatas lulus untuk impor ulang, materi lama, akses manual, silabus aktif dan dicabut serta penolakan layanan lain. Sintaks TSX lulus. Belum build penuh atau staging. Lihat docs/dashboard-12/AKTIVASI.md untuk uji lanjutan dan pemulihan.
 
 13 Desember 2026 • P05 • Koreksi Coolify. Dockerfile menyertakan workshop.ts untuk runner. Typecheck, build Next.js, impor modul runner dengan Node 24 dan 15 tes LMS lokal lulus. Belum diuji pada Docker atau Coolify. Pemulihan mengikuti AKTIVASI.md.
+
+## 13 Desember 2026 · P05 Dashboard 13
+Implementasi lokal dan hasil uji di P05-AKTIVASI.md. Perubahan pada scripts/academy, learning-service, workshop, API learning, kelas admin, portal, classroom, CSS dan verifikasi sertifikat. Staging, validasi nama, materi dan produksi masih menunggu. Rollback melalui commit dan snapshot terkait.
