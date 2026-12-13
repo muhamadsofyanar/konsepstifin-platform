@@ -194,6 +194,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
       <article><b>{metrics.milestone}</b><span>{activeType === 'test_service' ? 'Dijadwalkan' : 'Aktivasi'}</span></article><article><b>{metrics.selesai}</b><span>Selesai</span></article><article><b>{metrics.ditutup}</b><span>Ditutup</span></article>
     </section>
 
+    <div className="ks-quick" role="group" aria-label="Pintasan tenggat CRM">{[["","Semua tenggat"],["1","Respons terlambat"],["today","Hari ini"],["due","Jatuh tempo"]].map(([id,label])=><button key={id} type="button" aria-pressed={filters.overdue===id} onClick={()=>updateFilter("overdue",id)}>{label}</button>)}<span role="status">{Object.values(filters).filter(Boolean).length} filter aktif</span></div>
     <section className="lead-filters" aria-label="Filter lead">
       <label>Tenggat<select value={filters.overdue} onChange={event=>updateFilter('overdue',event.target.value)}><option value="">Semua tenggat</option><option value="1">Respons pertama terlambat</option><option value="due">Tindak lanjut jatuh tempo</option><option value="today">Tindak lanjut hari ini (WIB)</option></select></label>
       <label>Hasil terakhir<select value={filters.outcome} onChange={e=>updateFilter('outcome',e.target.value)}><option value="">Semua hasil</option>{Object.values(outcomes).flat().map(v=><option key={v}>{v}</option>)}</select></label>

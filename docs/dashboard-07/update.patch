@@ -1,0 +1,1257 @@
+diff --git a/.env.example b/.env.example
+index 89c73ab..e2edec2 100644
+--- a/.env.example
++++ b/.env.example
+@@ -75,3 +75,9 @@ OPENAI_MODEL=gpt-4.1-mini
+ 
+ # Optional. Enable after wildcard DNS, TLS and ingress are ready.
+ # PARTNER_SUBDOMAIN_BASE=konsepstifin.com
++
++# Tahap 7. Apply 045-account-providers.sql before enabling.
++WA_LOGIN_ENABLED=false
++WA_OTP_SECRET=
++GOOGLE_CLIENT_ID=
++GOOGLE_CLIENT_SECRET=
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index 85acc2e..2080dfd 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 7 | 13 Desember 2026
++Baca docs/dashboard-07/AKTIVASI.md terlebih dahulu. Paket kumulatif, jangan terapkan patch lagi. Migrasi 045 serta konfigurasi diperlukan untuk login tambahan. Jalankan sha256sum -c docs/dashboard-07/source.sha256 dari akar proyek. Bagian di bawah adalah riwayat.
++
+ # Dashboard tahap 6 | 13 Desember 2026
+ Paket lengkap dari tahap 5. Gunakan salinan staging tanpa pemasangan patch ulang. Jalankan sha256sum -c docs/dashboard-06/source.sha256 dari akar proyek. Baca entri terbaru docs/DEVELOPMENT-STATUS.md. Catatan tahap sebelumnya dipertahankan sebagai arsip.
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 7eee2a1..7bf8d17 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -35,3 +35,7 @@ Uji pembayaran menjalankan CommerceService, processMootaWebhookPayload, dan SQL
+ ## 13 Desember 2026 | Dashboard 6 | P03 P04 P05 P06 P07 P12
+ Gunakan required_lessons dari hak akses untuk penanda, filter dan prioritas materi wajib. Progres dan izin tetap berasal dari layanan belajar. Filter berlaku untuk daftar, sementara tombol Sebelumnya dan Berikutnya tetap mengikuti urutan silabus. Checkout berbayar menandai data peserta dan pembayaran, sedangkan halaman akses hanya dapat dibuka sesuai hak yang tersedia. Indikator tidak menetapkan status lunas. Navigasi mitra memakai tautan lama dan kartu admin memakai kembali MenuIcon.
+ Uji alur gabungan memakai PGlite dengan migrasi proyek, CommerceService, LearningService serta processMootaWebhookPayload. Pengujian memasukkan callback simulasi setelah tahap verifikasi tanda tangan. Adapter SQL dan layanan voucher menggunakan pengganti lokal. Tidak ada panggilan Moota, pengiriman notifikasi atau transaksi nyata. Pengujian menilai akses setelah rekonsiliasi refund selesai. Tidak mencakup jangka waktu sebelum worker berjalan.
++
++## 13 Desember 2026 | Dashboard 7 | P01 P04 P07 P09 P11 P12
++Averion 1.2.262 dipakai sebagai acuan alur OTP dan OAuth. Kode PHP, data contoh, dan rahasia tidak disalin. Gunakan akun, referral, dan sesi platform yang sudah ada. Identitas WA memakai HMAC nomor Indonesia yang dinormalisasi. Google memakai hash sub dari UserInfo, authorization code, PKCE S256 dan state yang terikat cookie browser. Alamat email kontak WA tidak diverifikasi lewat email. Email tidak cukup untuk menggabungkan akun. Tautan baru membutuhkan sesi aktif dan verifikasi penyedia. Untuk Google, email harus sama saat menautkan. Admin dan super admin tetap menggunakan login lama. Verifikasi dilakukan sebelum transaksi pembuatan akun, tautan dan sesi. Tidak menambahkan peran istimewa.
++Tombol tambahan bersifat opsional. Panduan aktivasi, implikasi rollback dan batasan ada di docs/dashboard-07/AKTIVASI.md. Ilustrasi lokal ks-welcome.webp dibuat untuk halaman akun. Referensi teknis https://developers.google.com/identity/openid-connect/openid-connect
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index bd9abfb..63cc605 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -144,3 +144,8 @@ Staging dan produksi belum diakses. Periksa sesi aktual, isolasi antar cabang da
+ Dasar Dashboard 05, checksum 13 berkas cocok. ZIP awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Daftar berkas dan perubahan di docs/dashboard-06/update.patch, alasan di DECISIONS.md. Kartu admin berikon, panduan tab mitra, label dan filter materi wajib, prioritas materi wajib yang terbuka, tahapan checkout berbayar dan keterangan durasi akses. Tidak ada migrasi baru.
+ Node 24.24.0 lokal, npm test -- --maxWorkers=5 menghasilkan 481 lulus dan 6 dilewati. Build Webpack dan typecheck lulus. Chromium dengan data simulasi pada komponen kelas dan checkout lebar 390, 1024 dan 1360 piksel, tanpa overflow horizontal. Filter menyisakan dua dari tiga pelajaran. PGlite memastikan satu hak akses setelah callback ganda, akun lain ditolak, saldo nol dan materi tertutup setelah refund penuh diproses serta callback dikirim ulang. Log tersedia di docs/dashboard-06.
+ Staging dan produksi belum diakses. Berikutnya periksa visual admin dan mitra dengan sesi nyata, isolasi cabang, callback bertanda tangan, waktu antrean rekonsiliasi, akses setelah refund dan pengiriman notifikasi dalam sandbox. Rollback dengan membangun ulang paket 05 memakai konfigurasi semula.
++
++## 13 Desember 2026 | Dashboard 7 | P01 P04 P07 P09 P11 P12
++Basis Dashboard 06, 12 checksum cocok. ZIP sumber awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Lihat docs/dashboard-07/update.patch dan source.sha256 untuk berkas. Login dan daftar Google atau WhatsApp, penautan eksplisit, ilustrasi, pintasan akun, filter tenggat CRM dan pilihan cabang sesuai penugasan. Migrasi aditif 045-account-providers.sql. Keputusan dan alasan di DECISIONS.md.
++Lokal Node 24.24.0, TypeScript dan build Webpack lulus. Vitest 488 lulus, 6 dilewati. PGlite migrasi berulang dan sesi, OTP, penautan, verifikasi identitas, pembatasan admin dan akun nonaktif. Penyedia eksternal simulasi. Chromium pada build lokal dengan konfigurasi uji dan respons pengiriman OTP simulasi, tombol Google tampil, formulir WhatsApp dapat mencapai input OTP tanpa overflow horizontal di 390, 1024, 1360 px. Health 200. Log dan pratinjau di docs/dashboard-07.
++Belum menjalankan migrasi di server, verifikasi domain, pengiriman nyata, OAuth Google nyata, sesi admin dan cabang staging atau deployment. Uji regresi akun lama, referral, callback resmi, pembatasan antar cabang dan pemulihan pada staging. Rollback ke 06 sesuai AKTIVASI.md dengan mempertahankan tabel.
+diff --git a/docs/dashboard-07/AKTIVASI.md b/docs/dashboard-07/AKTIVASI.md
+new file mode 100644
+index 0000000..eb1cac7
+--- /dev/null
++++ b/docs/dashboard-07/AKTIVASI.md
+@@ -0,0 +1,52 @@
++# Tahap 7 | Aktivasi di staging
++
++Paket kumulatif berbasis Dashboard 06. Pakai isi ZIP lengkap di branch pengujian. Pertahankan konfigurasi, volume dan data lama. Jangan menjalankan arsip patch atau migrasi lama. Untuk audit berkas, jalankan `sha256sum -c docs/dashboard-07/source.sha256` dari akar proyek.
++
++## 1. Persiapan
++
++Cocokkan commit server dengan basis proyek dan pastikan skema sebelumnya sudah lengkap. Catat versi yang aktif, cadangkan database serta konfigurasi dan uji pemulihan. Siapkan PostgreSQL staging terpisah. Gunakan Node 24 dan jalankan npm ci, npm run typecheck, npm test, serta npm run build -- --webpack. Gunakan PLATFORM_ORIGIN berbentuk origin HTTPS utama tanpa garis miring penutup. Pastikan proxy meneruskan Host dan mengganti header IP dari klien dengan alamat terpercaya.
++
++## 2. Migrasi aditif
++
++Set DATABASE_URL ke database staging yang tepat. Setelah backup terverifikasi, jalankan di akar aplikasi.
++
++```sh
++IDENTITY_ADMIN_CONFIRM=yes node scripts/apply-migration.mjs 045-account-providers.sql
++node scripts/audit-database.mjs
++```
++
++Verifikasi dua tabel tambahan dengan kueri berikut karena audit versi lama belum tentu memeriksanya.
++
++```sql
++SELECT to_regclass('public.platform_login_providers'),
++       to_regclass('public.platform_login_challenges');
++```
++
++## 3. WhatsApp
++
++Gunakan perangkat StarSender staging. Periksa kunci API perangkat pada pengaturan integrasi atau STARSENDER_API_KEY. Pastikan STARSENDER_API_URL menggunakan endpoint pengiriman resmi yang dipercaya. Aktifkan WA_LOGIN_ENABLED=true dan isi WA_OTP_SECRET dengan nilai acak privat, misalnya hasil perintah berikut.
++
++```sh
++openssl rand -hex 32
++```
++
++Simpan hasilnya di secret manager, jangan di repositori. Gunakan nilai yang sama di semua replika. Pertahankan nilai saat restart dan backup. Nilai ini juga digunakan untuk indeks nomor. Mengganti nilai tanpa rencana penautan ulang membuat tautan WA lama tidak ditemukan. Batasi permintaan pada proxy dan pantau kuota. Kode berlaku lima menit, maksimal lima percobaan per kode. Pengiriman ulang memiliki jeda satu menit dan batas enam permintaan per nomor per 15 menit, termasuk permintaan terlalu dini.
++
++## 4. Google
++
++Buat OAuth client tipe Web application untuk domain staging. Isi Authorized redirect URIs dengan origin yang sama ditambah /akun/google. Misalnya https://staging.example.org/akun/google. Gunakan klien dan domain produksi yang sesuai saat rilis. Siapkan consent screen dan pengguna penguji. Simpan GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET pada konfigurasi server, tanpa awalan NEXT_PUBLIC. Gunakan domain utama untuk masuk melalui Google. Hindari pencatatan query string callback di log proxy.
++
++Mulai ulang aplikasi setelah pengaturan. Kedua tombol bersifat independen dan hanya muncul saat konfigurasi terkait tersedia. Tampilan tombol belum membuktikan penyedia dapat dihubungi.
++
++## 5. Verifikasi sebelum rilis
++
++1. Uji akun email lama dan admin. Akun lama masuk dahulu, buka /akun/metode-masuk lalu hubungkan nomor atau Google dengan email yang sama. Tidak ada pencocokan otomatis dari daftar kontak CRM.
++2. Daftarkan peserta baru melalui WA dengan nomor Indonesia dan email kontak unik. Hanya WA yang diverifikasi. Email kontak tidak otomatis menjadi kredensial login. Jangan menggunakannya sebagai bukti kepemilikan untuk pemulihan. Verifikasi penerimaan kode pada perangkat uji dan masuk kembali setelah logout.
++3. Uji pendaftaran Google, pembatalan, masuk ulang dan tautan produk dengan next. Pendaftaran alternatif tidak menetapkan kata sandi pilihan pengguna. Untuk mencegah akun ganda, hubungkan metode kedua dari akun aktif.
++4. Uji sesi kedaluwarsa, kode salah, kode lama, akun nonaktif, konflik nomor, duplikat email, referral dan akun admin. Pastikan data dan komisi tetap milik user_id lama. Uji pembatasan cabang dengan dua kepala cabang berbeda.
++5. Uji filter CRM, perpindahan cabang, dashboard, kelas, pembayaran serta akses setelah refund di staging. Jangan mengirim pesan ke pelanggan nyata.
++6. Periksa /api/health, error provider dan jumlah sesi. Jangan merekam kode OTP, cookie, token atau kredensial. Tantangan kedaluwarsa dibersihkan saat permintaan baru. Untuk nomor hilang atau berganti pemilik, siapkan prosedur verifikasi operator dan pencabutan sesi. Paket ini belum menyediakan lepas tautan mandiri.
++
++## Rollback
++
++Matikan WA_LOGIN_ENABLED dan kosongkan konfigurasi Google, lalu restart. Untuk mengembalikan kode, bangun ulang Dashboard 06. Jangan menjatuhkan tabel 045 atau memulihkan backup secara membabi buta. Akun yang hanya memakai metode baru memerlukan jalur pemulihan terverifikasi jika fitur dinonaktifkan. Penonaktifan metode tidak mencabut sesi yang telah terbit.
+diff --git a/public/ks-welcome.webp b/public/ks-welcome.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f1d1ed839345a4b6d4eacf4c175d41b051c8011
+GIT binary patch
+literal 27438
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/scripts/migrations/045-account-providers.sql b/scripts/migrations/045-account-providers.sql
+new file mode 100644
+index 0000000..32815d6
+--- /dev/null
++++ b/scripts/migrations/045-account-providers.sql
+@@ -0,0 +1,21 @@
++BEGIN;
++CREATE TABLE IF NOT EXISTS platform_login_providers (
++ provider text NOT NULL CHECK(provider IN ('wa','google')),
++ subject_hash text NOT NULL CHECK(length(subject_hash)=64),
++ user_id uuid NOT NULL REFERENCES platform_users(id) ON DELETE CASCADE,
++ linked_at timestamptz NOT NULL DEFAULT now(),
++ PRIMARY KEY(provider,subject_hash), UNIQUE(user_id,provider)
++);
++CREATE TABLE IF NOT EXISTS platform_login_challenges (
++ key_hash text PRIMARY KEY,
++ provider text NOT NULL CHECK(provider IN ('wa','google')),
++ intent text NOT NULL CHECK(intent IN ('login','register','link')),
++ actor uuid REFERENCES platform_users(id) ON DELETE CASCADE,
++ destination text NOT NULL, subject_hash text, email text, proof text NOT NULL,
++ attempts integer NOT NULL DEFAULT 0,
++ expires_at timestamptz NOT NULL DEFAULT now()+interval '5 minutes',
++ CHECK((intent='link')=(actor IS NOT NULL))
++);
++CREATE UNIQUE INDEX IF NOT EXISTS platform_wa_pending ON platform_login_challenges(subject_hash) WHERE provider='wa';
++CREATE INDEX IF NOT EXISTS platform_login_challenge_expiry ON platform_login_challenges(expires_at);
++COMMIT;
+diff --git a/src/app/admin/leads/lead-manager.tsx b/src/app/admin/leads/lead-manager.tsx
+index 2221582..6021513 100644
+--- a/src/app/admin/leads/lead-manager.tsx
++++ b/src/app/admin/leads/lead-manager.tsx
+@@ -194,6 +194,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError,
+       <article><b>{metrics.milestone}</b><span>{activeType === 'test_service' ? 'Dijadwalkan' : 'Aktivasi'}</span></article><article><b>{metrics.selesai}</b><span>Selesai</span></article><article><b>{metrics.ditutup}</b><span>Ditutup</span></article>
+     </section>
+ 
++    <div className="ks-quick" role="group" aria-label="Pintasan tenggat CRM">{[["","Semua tenggat"],["1","Respons terlambat"],["today","Hari ini"],["due","Jatuh tempo"]].map(([id,label])=><button key={id} type="button" aria-pressed={filters.overdue===id} onClick={()=>updateFilter("overdue",id)}>{label}</button>)}<span role="status">{Object.values(filters).filter(Boolean).length} filter aktif</span></div>
+     <section className="lead-filters" aria-label="Filter lead">
+       <label>Tenggat<select value={filters.overdue} onChange={event=>updateFilter('overdue',event.target.value)}><option value="">Semua tenggat</option><option value="1">Respons pertama terlambat</option><option value="due">Tindak lanjut jatuh tempo</option><option value="today">Tindak lanjut hari ini (WIB)</option></select></label>
+       <label>Hasil terakhir<select value={filters.outcome} onChange={e=>updateFilter('outcome',e.target.value)}><option value="">Semua hasil</option>{Object.values(outcomes).flat().map(v=><option key={v}>{v}</option>)}</select></label>
+diff --git a/src/app/akun/alternative-login.tsx b/src/app/akun/alternative-login.tsx
+new file mode 100644
+index 0000000..2349bdb
+--- /dev/null
++++ b/src/app/akun/alternative-login.tsx
+@@ -0,0 +1,58 @@
++'use client';
++import {useState,useEffect,useRef} from 'react';
++import Link from 'next/link';
++import type {Intent} from '@/lib/identity/alternative';
++export type Options={wa:boolean;google:boolean};
++async function submit(body:object){
++ const result=await fetch('/api/account/alternative',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
++ const data=await result.json();
++ if(!result.ok)throw Error(data.message||'Verifikasi gagal.');
++ if(data.url)window.location.assign(data.url);
++ if(data.next)window.location.replace(data.next);
++ return data;
++}
++const message=(e:unknown)=>e instanceof Error&&!(e instanceof SyntaxError)?e.message:'Layanan belum tersedia.';
++export function GoogleReturn(){
++ const once=useRef(false);
++ const [error,setError]=useState('');
++ useEffect(()=>{
++  if(once.current)return;
++  once.current=true;
++  const url=new URL(location.href);
++  history.replaceState(null,'','/akun/google');
++  const code=url.searchParams.get('code');
++  if(!code){setError('Verifikasi Google dibatalkan.');return;}
++  void submit({action:'finish',provider:'google',state:url.searchParams.get('state'),code}).catch(e=>setError(message(e)));
++ },[]);
++ return <main className="ks-connect"><h1>Verifikasi Google</h1><p role="status">{error||'Memeriksa akun Anda…'}</p>
++ {error&&<><Link href="/akun/login">Kembali ke halaman masuk</Link> · <Link href="/akun/daftar">Daftar</Link> · <Link href="/akun/metode-masuk">Metode masuk</Link></>}</main>;
++}
++export default function AlternativeLogin({options,intent,next}:{options?:Options;intent:Intent;next:string}){
++ const [open,setOpen]=useState(false),[sent,setSent]=useState(false),[busy,setBusy]=useState(false);
++ const [phone,setPhone]=useState(''),[email,setEmail]=useState(''),[code,setCode]=useState(''),[error,setError]=useState('');
++ const [wait,setWait]=useState(0);
++ useEffect(()=>{if(!wait)return;const t=setTimeout(()=>setWait(n=>n-1),1000);return()=>clearTimeout(t)},[wait]);
++ if(!options?.google&&!options?.wa)return null;
++ const label=intent==='login'?'Masuk':intent==='link'?'Hubungkan':'Daftar';
++ async function run(provider:'wa'|'google',verify=false){
++  if(busy)return;
++  setBusy(true);setError('');
++  try{
++   const data=await submit({action:verify?'finish':'begin',provider,intent,next,...(provider==='wa'?verify?{code}:{phone,email}:{})});
++   if(data.sent){setSent(true);setCode('');setWait(60)}
++  }catch(e){setError(message(e))}finally{setBusy(false)}
++ }
++ return <div className="ks-alternative">
++ {options.google&&<button className="ks-google" type="button" disabled={busy} onClick={()=>run('google')}>{label} dengan Google</button>}
++ {options.wa&&<button className="ks-wa" type="button" aria-expanded={open} disabled={busy} onClick={()=>{setOpen(!open);setError('')}}>{label} dengan WhatsApp</button>}
++ {open&&<form onSubmit={e=>{e.preventDefault();void run('wa',sent)}}>
++ {!sent?<><label>Nomor WhatsApp<input type="tel" required autoComplete="tel" value={phone} placeholder="0812 3456 7890" maxLength={22} onChange={e=>setPhone(e.target.value)}/></label>
++ {intent==='register'&&<label>Email kontak untuk pembelian<input type="email" required autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>}</>
++ :<><p role="status">Kode dikirim ke {phone}. Berlaku 5 menit.</p><label>Kode 6 digit<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label></>}
++ <button type="submit" disabled={busy}>{busy?'Memproses…':sent?'Verifikasi kode':'Kirim kode WhatsApp'}</button>
++ {sent&&<><button disabled={busy||wait>0} type="button" onClick={()=>run('wa')}>{wait?'Kirim ulang dalam '+wait+' detik':'Kirim ulang'}</button><button disabled={busy} type="button" onClick={()=>{setSent(false);setCode('');setError('')}}>Ganti nomor</button></>}
++ </form>}
++ {error&&<p role="alert">{error}</p>}
++ {intent!=='link'&&<><small>Untuk menautkan akun lama, masuk seperti biasa lalu buka <Link href="/akun/metode-masuk">Metode masuk</Link> untuk menghubungkan akun.</small><div className="ks-or">atau gunakan email</div></>}
++ </div>;
++}
+diff --git a/src/app/akun/cabang/page.tsx b/src/app/akun/cabang/page.tsx
+index c66d0e8..c3d049d 100644
+--- a/src/app/akun/cabang/page.tsx
++++ b/src/app/akun/cabang/page.tsx
+@@ -41,7 +41,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams:
+   }
+   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
+   return <main className="portal-shell">
+-    <header className="portal-header"><Link href="/akun">Akun saya</Link></header>
++    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
+     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
+     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
+       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
+@@ -61,10 +61,11 @@ export default async function BranchDashboard({ searchParams }: { searchParams:
+       {hasil==='gagal'&&<p role="alert">Target belum tersimpan. Periksa angka dan penugasan cabang.</p>}
+       <small>Profil dan referral mengikuti pemetaan promotor saat ini. Member dihitung sekali bila menyelesaikan minimal satu materi pada periode tersebut setelah mendaftar lewat referral promotor cabang.</small>
+     </section>}
+-    {branches.map(branch=>{
++    {branches.length>1&&<nav className="ks-jump" aria-label="Pilih cabang">{branches.map((branch,i)=><a key={String(branch.code)} href={'#cabang-'+i}>{String(branch.name)} · {String(branch.code)}</a>)}</nav>}
++    {branches.map((branch,i)=>{
+       const code=String(branch.code),g=find(growth,code),goal=find(goals,code),lead=find(leads,code),live=reports.get(code);
+       const actual:Row={...g,tests:live?.skippedRows?null:live?.total??g?.total};
+-      return <section className="portal-card" key={code}>
++      return <section id={'cabang-'+i} className="portal-card" key={code}>
+         <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
+         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
+         <div className={styles.grid}>{measures.map(([key,label])=>{
+diff --git a/src/app/akun/daftar/page.tsx b/src/app/akun/daftar/page.tsx
+index 2652569..3125f94 100644
+--- a/src/app/akun/daftar/page.tsx
++++ b/src/app/akun/daftar/page.tsx
+@@ -1,3 +1,4 @@
+ import { safeReturnPath } from '@/lib/product-links';
++import {methods} from '@/lib/identity/alternative';
+ import RegisterForm from './register-form';
+-export default async function Page({searchParams}:{searchParams:Promise<{next?:string}>}){return <RegisterForm next={safeReturnPath((await searchParams).next)}/>;}
++export default async function Page({searchParams}:{searchParams:Promise<{next?:string}>}){return <RegisterForm options={methods()} next={safeReturnPath((await searchParams).next)}/>;}
+diff --git a/src/app/akun/daftar/register-form.tsx b/src/app/akun/daftar/register-form.tsx
+index b819ca9..8f5ba23 100644
+--- a/src/app/akun/daftar/register-form.tsx
++++ b/src/app/akun/daftar/register-form.tsx
+@@ -1,11 +1,12 @@
+ 'use client';
++import AlternativeLogin,{type Options} from '../alternative-login';
+ import Link from 'next/link';
+ import { useState } from 'react';
+ import { Notice } from '../../belajar/ui';
+ import '../../belajar/learning.css';
+-export default function RegisterForm({next}:{next:string}) {
++export default function RegisterForm({next,options}:{next:string;options?:Options}) {
+  const [busy,setBusy]=useState(false),[success,setSuccess]=useState(false),[message,setMessage]=useState('');
+  const [showPassword,setShowPassword]=useState(false);
+  const login='/akun/login?next='+encodeURIComponent(next);
+- return <main className="learning-app"><header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href={login}>Sudah punya akun? Masuk</Link></header><section className="lr-card lr-auth-card"><span className="lr-eyebrow">SATU AKUN KONSEP STIFIN</span><h1>{success?'Akun Anda sudah dibuat.':'Mulai perjalanan Anda.'}</h1><p>{success?'Masuk untuk melanjutkan ke halaman yang Anda pilih.':'Gunakan email aktif untuk mengakses layanan, kelas, dan pembelian Anda.'}</p><Notice message={message} error={!success}/>{success?<Link className="lr-button" href={login}>Masuk dan lanjutkan →</Link>:<form aria-busy={busy} onSubmit={async e=>{e.preventDefault();if(busy)return;const d=Object.fromEntries(new FormData(e.currentTarget));setBusy(true);setMessage('');try{const response=await fetch('/api/account/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const result=await response.json();if(!response.ok)throw new Error(result.message||'Pendaftaran belum berhasil.');setSuccess(true);setMessage(result.message);}catch(error){setMessage(error instanceof Error?error.message:'Pendaftaran belum berhasil. Coba lagi.');}finally{setBusy(false);}}}><label>Email aktif<input name="email" type="email" maxLength={254} autoComplete="email" required /></label><label>Kata sandi (minimal 12 karakter)<input type={showPassword?"text":"password"} name="password" minLength={12} maxLength={1024} required autoComplete="new-password"/></label><button className="register-password-toggle" type="button" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Sembunyikan kata sandi":"Tampilkan kata sandi"}</button><p className="lr-muted">Jika Anda datang melalui tautan mitra, asal referral yang valid dicatat bersama pendaftaran. Baca <Link href="/privasi">kebijakan privasi</Link> untuk penggunaan data Anda.</p><button disabled={busy} type="submit">{busy?'Menyimpan…':'Buat akun peserta'}</button></form>}<p className="lr-muted" style={{marginTop:22}}>Sudah memiliki akun peserta atau promotor? <Link href={login}>Masuk dengan akun yang sama</Link>.</p></section></main>;
++ return <main className="learning-app"><header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href={login}>Sudah punya akun? Masuk</Link></header><section className="lr-card lr-auth-card"><div className="ks-welcome" aria-hidden="true"/><span className="lr-eyebrow">SATU AKUN KONSEP STIFIN</span><h1>{success?'Akun Anda sudah dibuat.':'Buat akun peserta'}</h1><p>{success?'Masuk untuk melanjutkan ke halaman yang Anda pilih.':'Satu akun untuk kelas, pembelian, dan layanan tes.'}</p>{!success&&<AlternativeLogin options={options} intent="register" next={next}/>}<Notice message={message} error={!success}/>{success?<Link className="lr-button" href={login}>Masuk dan lanjutkan →</Link>:<form aria-busy={busy} onSubmit={async e=>{e.preventDefault();if(busy)return;const d=Object.fromEntries(new FormData(e.currentTarget));setBusy(true);setMessage('');try{const response=await fetch('/api/account/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const result=await response.json();if(!response.ok)throw new Error(result.message||'Pendaftaran belum berhasil.');setSuccess(true);setMessage(result.message);}catch(error){setMessage(error instanceof Error?error.message:'Pendaftaran belum berhasil. Coba lagi.');}finally{setBusy(false);}}}><label>Email aktif<input name="email" type="email" maxLength={254} autoComplete="email" required /></label><label>Kata sandi (minimal 12 karakter)<input type={showPassword?"text":"password"} name="password" minLength={12} maxLength={1024} required autoComplete="new-password"/></label><button className="register-password-toggle" type="button" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Sembunyikan kata sandi":"Tampilkan kata sandi"}</button><p className="lr-muted">Jika Anda datang melalui tautan mitra, asal referral yang valid dicatat bersama pendaftaran. Baca <Link href="/privasi">kebijakan privasi</Link> untuk penggunaan data Anda.</p><button disabled={busy} type="submit">{busy?'Menyimpan…':'Buat akun peserta'}</button></form>}<p className="lr-muted" style={{marginTop:22}}>Sudah memiliki akun peserta atau promotor? <Link href={login}>Masuk dengan akun yang sama</Link>.</p></section></main>;
+ }
+diff --git a/src/app/akun/google/page.tsx b/src/app/akun/google/page.tsx
+new file mode 100644
+index 0000000..4dfe35d
+--- /dev/null
++++ b/src/app/akun/google/page.tsx
+@@ -0,0 +1,3 @@
++import {GoogleReturn} from '../alternative-login';
++export const metadata={title:'Verifikasi Google',robots:{index:false,follow:false}};
++export default function Page(){return <GoogleReturn/>}
+diff --git a/src/app/akun/login/page.tsx b/src/app/akun/login/page.tsx
+index 2dd2c8a..a6ca49d 100644
+--- a/src/app/akun/login/page.tsx
++++ b/src/app/akun/login/page.tsx
+@@ -1,7 +1,9 @@
+ import Link from 'next/link';
+ import { safeReturnPath } from '@/lib/product-links';
++import AlternativeLogin from '../alternative-login';
++import {methods} from '@/lib/identity/alternative';
+ import LoginForm from './login-form';
+ export default async function AccountLoginPage({searchParams}:{searchParams:Promise<{next?:string}>}) {
+   const next=safeReturnPath((await searchParams).next);
+-  return <main className="portal-auth portal-auth-refresh"><Link className="portal-brand" href="/">Konsep STIFIn</Link><section className="portal-card"><span className="portal-eyebrow">SATU AKUN KONSEPSTIFIn</span><h1>Masuk ke akun Anda</h1><p>Masuk untuk membuka kelas, memeriksa pembelian, atau mengelola aktivitas promotor.</p><p className="portal-auth-context">Satu akun digunakan bersama. Menu yang tersedia menyesuaikan peran dan akses yang diberikan kepada Anda.</p><LoginForm next={next}/><p className="portal-muted"><Link href="/kontak#pemulihan-akun">Lupa kata sandi?</Link> Tim admin akan membantu setelah memverifikasi kepemilikan akun.</p><p className="portal-muted">Akun promotor baru? Minta tautan aktivasi pribadi kepada kepala cabang.</p><p className="portal-muted">Belum punya akun peserta? <Link href={'/akun/daftar?next='+encodeURIComponent(next)}>Daftar di sini</Link>.</p><Link href="/">← Kembali ke website</Link></section></main>;
++  return <main className="portal-auth portal-auth-refresh"><Link className="portal-brand" href="/">Konsep STIFIn</Link><section className="portal-card"><div className="ks-welcome" aria-hidden="true"/><span className="portal-eyebrow">SATU AKUN KONSEPSTIFIn</span><h1>Masuk ke akun Anda</h1><p>Masuk untuk membuka kelas, memeriksa pembelian, atau mengelola aktivitas promotor.</p><AlternativeLogin options={methods()} intent="login" next={next}/><LoginForm next={next}/><p className="portal-muted"><Link href="/kontak#pemulihan-akun">Lupa kata sandi?</Link> Tim admin akan membantu setelah memverifikasi kepemilikan akun.</p><p className="portal-muted">Akun promotor baru? Minta tautan aktivasi pribadi kepada kepala cabang.</p><p className="portal-muted">Belum punya akun peserta? <Link href={'/akun/daftar?next='+encodeURIComponent(next)}>Daftar di sini</Link>.</p><Link href="/">← Kembali ke website</Link></section></main>;
+ }
+diff --git a/src/app/akun/metode-masuk/page.tsx b/src/app/akun/metode-masuk/page.tsx
+new file mode 100644
+index 0000000..131c28f
+--- /dev/null
++++ b/src/app/akun/metode-masuk/page.tsx
+@@ -0,0 +1,21 @@
++import Link from 'next/link';
++import {redirect} from 'next/navigation';
++import {getAccountPrincipal} from '@/lib/identity/server';
++import {methods} from '@/lib/identity/alternative';
++import {getDatabaseClient} from '@/lib/article-store';
++import AlternativeLogin from '../alternative-login';
++export default async function Page(){
++ const user=await getAccountPrincipal();
++ if(!user?.active||!user.sessionValid)redirect('/akun/login?next=%2Fakun%2Fmetode-masuk');
++ const config=methods();
++ const allowed=!user.roles.some(r=>['admin','super_admin'].includes(r));
++ const rows=allowed&&(config.google||config.wa)?await getDatabaseClient()`SELECT provider FROM platform_login_providers WHERE user_id=${user.userId}`.catch(()=>null):[];
++ const available={google:config.google&&!rows?.some(r=>r.provider==='google'),wa:config.wa&&!rows?.some(r=>r.provider==='wa')};
++ return <main className="ks-connect"><Link href="/akun">← Akun saya</Link><h1>Metode masuk</h1>
++ {!allowed?<p>Akun admin tetap menggunakan email dan kata sandi.</p>:!rows?<p>Pengaturan belum tersedia.</p>:<>
++ <p>Hubungkan hanya nomor dan akun Google milik Anda. Email Google harus sama dengan email akun ini.</p>
++ {rows.map(r=><p key={r.provider}>{r.provider==='wa'?'WhatsApp':'Google'} sudah terhubung.</p>)}
++ {!config.wa&&!config.google&&<p>Metode tambahan belum diaktifkan.</p>}
++ <AlternativeLogin intent="link" next="/akun" options={available}/></>}
++ </main>;
++}
+diff --git a/src/app/akun/page.tsx b/src/app/akun/page.tsx
+index 44323a1..b025b85 100644
+--- a/src/app/akun/page.tsx
++++ b/src/app/akun/page.tsx
+@@ -26,7 +26,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
+     const isAffiliate = principal.roles.includes('affiliate');
+     if (isAdmin && (await searchParams)?.ruang!=='pribadi') redirect('/admin');
+     if (principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
+-    const header = <MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>;
++    const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>{!isAdmin&&<nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav>}</>;
+     if (!principal.roles.includes('promoter') && !isAffiliate)
+         return <main className="portal-shell">{header}<h1 className="ks-title">Ruang belajar saya</h1>
+         <StudyHub/>
+diff --git a/src/app/api/account/alternative/route.test.ts b/src/app/api/account/alternative/route.test.ts
+new file mode 100644
+index 0000000..1ee5702
+--- /dev/null
++++ b/src/app/api/account/alternative/route.test.ts
+@@ -0,0 +1,48 @@
++import {beforeAll,afterAll,it,vi,expect} from 'vitest';
++import {PGlite,type Transaction} from '@electric-sql/pglite';
++import {readFileSync} from 'node:fs';
++import {POST} from './route';
++const db=new PGlite();
++const {jar,send}=vi.hoisted(()=>({jar:new Map<string,string>(),send:vi.fn()}));
++vi.mock('next/headers',()=>({cookies:async()=>({get:(name:string)=>({value:jar.get(name)}),set:(name:string,v:string)=>jar.set(name,v)})}));
++vi.mock('@/lib/starsender-client',()=>({sendStarSenderText:send}));
++vi.mock('@/lib/identity/server',()=>({getAccountPrincipal:async()=>null}));
++vi.mock('@/lib/article-store',()=>({getDatabaseClient:()=>({
++ unsafe:async(t:string,v:unknown[])=>(await db.query(t,v)).rows,
++ begin:(fn:(adapter:unknown)=>Promise<unknown>)=>db.transaction((tx:Transaction)=>fn({unsafe:async(t:string,v:unknown[])=>(await tx.query(t,v)).rows}))
++})}));
++const origin='https://example.test';
++const post=(data:object,url=origin)=>POST(new Request(origin+'/api/account/alternative',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify(data)}));
++beforeAll(async()=>{
++ vi.stubEnv('PLATFORM_ORIGIN',origin);
++ vi.stubEnv('WA_LOGIN_ENABLED','true');
++ vi.stubEnv('WA_OTP_SECRET','q'.repeat(40));
++ vi.stubEnv('GOOGLE_CLIENT_ID','demo');vi.stubEnv('GOOGLE_CLIENT_SECRET','test');
++ for(const file of ['001-identity','045-account-providers'])await db.exec(readFileSync('scripts/migrations/'+file+'.sql','utf8'));
++});
++afterAll(async()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();await db.close()});
++it('rejects cross-origin requests and returns a session only after OTP verification',async()=>{
++ const start={action:'begin',intent:'register',provider:'wa',phone:'081234567891',email:'participant@example.test',next:'/belajar/kelas/12'};
++ expect((await post(start,'https://other.test')).status).toBe(403);
++ send.mockResolvedValue({success:true});
++ const r=await post(start);
++ expect(await r.json()).toEqual({sent:true});
++ const code=send.mock.calls[0][1].match(/[0-9]{6}/)[0];
++ const finish={action:'finish',provider:'wa',code};
++ const verified=await post(finish);
++ expect(verified.headers.get('set-cookie')).toContain('HttpOnly; SameSite=Strict; Max-Age=28800; Secure');
++ expect(await verified.json()).toEqual({next:'/belajar/kelas/12'});
++ expect((await post(finish)).status).toBe(400);
++});
++it('binds Google state to the browser and creates an account through a simulated OAuth exchange',async()=>{
++ const r=await post({provider:'google',intent:'register',action:'begin'});
++ const state=new URL((await r.json()).url).searchParams.get('state');
++ const fetcher=vi.fn().mockResolvedValueOnce(Response.json({access_token:'demo'})).mockResolvedValueOnce(Response.json({sub:'g-new',email:'example@example.test',email_verified:true}));
++ vi.stubGlobal('fetch',fetcher);
++ const body={provider:'google',action:'finish',code:'demo',state};
++ expect((await post({...body,state:'bad'})).status).toBe(400);
++ expect(fetcher).not.toHaveBeenCalled();
++ expect((await post(body)).headers.get('set-cookie')).toContain('konsepstifin_account=');
++ expect((await post(body)).status).toBe(400);
++ expect(fetcher).toHaveBeenCalledTimes(2);
++});
+diff --git a/src/app/api/account/alternative/route.ts b/src/app/api/account/alternative/route.ts
+new file mode 100644
+index 0000000..23c7ac8
+--- /dev/null
++++ b/src/app/api/account/alternative/route.ts
+@@ -0,0 +1,63 @@
++import {cookies} from 'next/headers';
++import {getAccountPrincipal} from '@/lib/identity/server';
++import {getDatabaseClient} from '@/lib/article-store';
++import {resolveAccountOrigin} from '@/lib/account-origin';
++import {checkRateLimit} from '@/lib/rate-limit';
++import {REFERRAL_COOKIE} from '@/lib/referral-service';
++import {cookie,readBody} from '@/lib/identity/http';
++import {type Query} from '@/lib/identity/store';
++import {begin,consume,finish,methods,phoneNumber,LoginIssue,digest} from '@/lib/identity/alternative';
++import {authorize,googleProfile} from '@/lib/identity/google';
++import {sendStarSenderText} from '@/lib/starsender-client';
++
++const json=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
++export async function POST(request:Request){
++ try{
++  const origin=await resolveAccountOrigin(request);
++  if(!origin)return json({message:'Buka kembali halaman dari alamat resmi.'},403);
++  if(!checkRateLimit(request,'alternate-signin',30,900000).allowed)return json({message:'Tunggu sebelum mencoba lagi.'},429);
++  const data=await readBody(request).catch(()=>null);
++  const provider=data?.provider;
++  if(provider!=='google'&&provider!=='wa')return json({message:'Pilih metode masuk.'},400);
++  const google=provider==='google';
++  if(!methods()[google?'google':'wa'])return json({message:'Metode ini belum aktif.'},503);
++  if(google&&origin!==process.env.PLATFORM_ORIGIN)return json({message:'Gunakan Google di situs utama Konsep STIFIn.'},403);
++  const jar=await cookies(),secure=origin.startsWith('https:'),name='ks_login_'+provider;
++  const principal=await getAccountPrincipal();
++  const current=principal?.active&&principal.sessionValid?principal.userId:null;
++  const sql=getDatabaseClient();
++  const q:Query=async(t,v)=>[...await sql.unsafe(t,v)];
++  if(data.action==='begin'){
++   const intent=data.intent;
++   if(!['link','login','register'].includes(intent)||Boolean(current)!==(intent==='link'))
++    throw new LoginIssue('Periksa sesi Anda. Gunakan menu Metode masuk jika sudah login.');
++   if(current&&principal?.roles.some(r=>['admin','super_admin'].includes(r)))throw new LoginIssue('Gunakan login admin.');
++   const phone=google?'':phoneNumber(String(data.phone??''));
++   const {key,code}=await begin(q,provider,intent,current,data.next,phone,String(data.email??''));
++   if(!google){
++    const purpose=intent==='link'?'menautkan nomor ke akun':intent==='register'?'pendaftaran':'masuk';
++    const sent=await sendStarSenderText(phone,'Kode Konsep STIFIn untuk '+purpose+' adalah '+code+'. Berlaku 5 menit. Jangan berikan kode ini kepada siapa pun.').catch(()=>null);
++    if(!sent?.success){
++     await q('DELETE FROM platform_login_challenges WHERE key_hash=$1',[digest(key)]);
++     return json({message:'Kode belum terkirim. Periksa nomor atau coba lagi nanti.'},503);
++    }
++   }
++   jar.set(name,google?key+'.'+code:key,{httpOnly:true,sameSite:'lax',secure,maxAge:300,path:'/api/account/alternative'});
++   return json(google?{url:authorize(key,code)}:{sent:true});
++  }
++  if(data.action!=='finish'||typeof data.code!=='string'||!data.code||data.code.length>2048)throw new LoginIssue('Masukkan kode yang valid.');
++  const [key,verifier]=(jar.get(name)?.value??'').split('.');
++  if(!key||(google&&(!verifier||key!==data.state)))throw new LoginIssue('Verifikasi berakhir. Mulai lagi di browser yang sama.');
++  const challenge=await consume(q,provider,key,google?verifier:data.code);
++  const profile=google?await googleProfile(data.code,verifier):undefined;
++  const ref=jar.get(REFERRAL_COOKIE)?.value??null;
++  const result=await sql.begin(tx=>finish(async(t,v)=>[...await tx.unsafe(t,v)],challenge,current,ref,profile));
++  const response=json({next:result.next});
++  if(result.session)response.headers.set('Set-Cookie',cookie(result.session,secure,28800));
++  return response;
++ }catch(error){
++  if(error instanceof LoginIssue)return json({message:error.message},400);
++  if((error as {code?:string})?.code==='23505')return json({message:'Data sudah digunakan. Masuk dengan metode lama lalu pilih Metode masuk.'},409);
++  return json({message:'Layanan verifikasi belum tersedia. Coba lagi nanti.'},503);
++ }
++}
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index 5f33694..be580ba 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -266,3 +266,27 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
+ .ks-overview .ks-totals a:last-child :is(span,strong){color:white}
+ .ks-overview .ks-totals a:focus-visible{outline:3px solid #b06000;outline-offset:3px}
+ @media(max-width:520px){.ks-overview .ks-totals span{flex-direction:column;align-items:start;gap:6px}}
++
++.ks-welcome{width:100%;aspect-ratio:3/1;max-height:174px;border-radius:16px;background:#e1f4df url(/ks-welcome.webp) center/contain no-repeat;margin-bottom:18px}
++.ks-connect{box-sizing:border-box;width:min(94vw,500px);margin:6vh auto;padding:clamp(18px,4vw,36px);border:1px solid #cee2db;border-radius:22px;color:#153a30;background:white;line-height:1.6}
++.ks-connect a,.ks-alternative a{color:#0c624c;text-decoration:underline}
++body .ks-alternative{display:grid;gap:10px;margin-block:16px;min-width:0}
++body .ks-alternative form,body .ks-alternative label{display:grid;gap:9px;min-width:0}
++body .ks-alternative :is(input,button){width:100%;min-width:0;box-sizing:border-box;min-height:46px;border:1px solid #96b6ae;padding:10px 12px;background:#fff;color:#123c32;border-radius:12px;font:500 16px/1.4 system-ui}
++body .ks-alternative button{cursor:pointer;font-weight:650}
++body .ks-alternative :is(.ks-wa,[type=submit]){background:#095b45;color:white;border-color:#095b45}
++body .ks-alternative button:disabled{cursor:wait;opacity:.68}
++body .ks-alternative [role=alert]{color:#93251e;background:#fff2ee;border-radius:10px;padding:12px}
++.ks-alternative small{color:#415e56;line-height:1.5}
++.ks-or{display:flex;align-items:center;gap:10px;font-size:14px;color:#45625a}
++.ks-or:before,.ks-or:after{content:"";height:1px;background:#ccdcd4;flex:1}
++.ks-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
++.ks-quick button{background:white;border:1px solid #bad4c7;border-radius:12px;padding:9px 14px;min-height:44px;color:#104734;cursor:pointer}
++.ks-quick button[aria-pressed=true]{background:#104734;color:white}
++.ks-quick span{font-size:14px;color:#3a594d}
++:is(.ks-quick,.ks-alternative) :focus-visible{outline:3px solid #ae5900;outline-offset:3px}
++body .promoter-portal :is(.portal-auth-refresh,.lr-auth-card,.ks-connect) :is(.ks-alternative button[type=button]:not(.ks-wa),button[aria-pressed]){
++ background:#fff!important;color:#13483a!important;border:1px solid #86a99c!important;box-shadow:none!important;font-size:15px
++}
++body .promoter-portal .ks-alternative button:is(.ks-wa,[type=submit]){background:#095b45!important;color:white!important}
++body .promoter-portal .ks-alternative button:focus-visible{outline:3px solid #b46100!important;outline-offset:3px}
+diff --git a/src/lib/identity/alternative.test.ts b/src/lib/identity/alternative.test.ts
+new file mode 100644
+index 0000000..6feac05
+--- /dev/null
++++ b/src/lib/identity/alternative.test.ts
+@@ -0,0 +1,76 @@
++import {it,expect,vi,beforeAll,afterAll} from 'vitest';
++import {PGlite} from '@electric-sql/pglite';
++import {readFileSync} from 'node:fs';
++import {begin,consume,finish} from './alternative';
++import {IdentityStore,type Query} from './store';
++import {resolveSession} from './session';
++import {authorize,googleProfile} from './google';
++const db=new PGlite();
++const q:Query=async(t,v)=>(await db.query<Record<string,unknown>>(t,v)).rows;
++const commit=(...args:Parameters<typeof finish> extends [Query,...infer A]?A:never)=>db.transaction(tx=>finish(async(t,v)=>(await tx.query<Record<string,unknown>>(t,v)).rows,...args));
++beforeAll(async()=>{
++ vi.stubEnv('WA_OTP_SECRET','a'.repeat(40));
++ for(const file of ['001-identity','045-account-providers','045-account-providers'])
++  await db.exec(readFileSync('scripts/migrations/'+file+'.sql','utf8'));
++});
++afterAll(async()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();await db.close()});
++it('creates a member through WA, returns to class, consumes once and logs in with the same phone',async()=>{
++ const a=await begin(q,'wa','register',null,'/belajar/kelas/7','081234567890','demo@example.test');
++ await expect(begin(q,'wa','login',null,'/akun','6281234567890','')).rejects.toThrow(/satu menit/);
++ const challenge=await consume(q,'wa',a.key,a.code);
++ await expect(consume(q,'wa',a.key,a.code)).rejects.toThrow();
++ const result=await commit(challenge,null,null);
++ expect(result.next).toBe('/belajar/kelas/7');
++ const store=new IdentityStore(q);
++ const p=await resolveSession(result.session,store);
++ expect(p?.roles).toEqual(['member']);
++ const b=await begin(q,'wa','login',null,'//external.example','+6281234567890','');
++ const login=await commit(await consume(q,'wa',b.key,b.code),null,null);
++ expect(login.next).toBe('/akun');
++ expect((await resolveSession(login.session,store))?.userId).toBe(p?.userId);
++});
++it('rejects expired and exhausted OTPs',async()=>{
++ const a=await begin(q,'wa','login',null,'/akun','081234567899','');
++ for(let i=0;i<5;i++)await expect(consume(q,'wa',a.key,'000000')).rejects.toThrow();
++ await expect(consume(q,'wa',a.key,a.code)).rejects.toThrow();
++ const b=await begin(q,'wa','login',null,'/akun','081234567898','');
++ await q("UPDATE platform_login_challenges SET expires_at=now()-interval '1 second'",[]);
++ await expect(consume(q,'wa',b.key,b.code)).rejects.toThrow();
++});
++it('does not auto-link a matching email, requires the same session to link and rejects inactive accounts',async()=>{
++ const google={sub:'g1',email:'same@example.test'};
++ const id=await new IdentityStore(q).createAccount(google.email,'scrypt$32768$8$1$'+'01'.repeat(16)+'$'+'00'.repeat(64),['member']);
++ const a=await begin(q,'google','register',null,'/akun','','');
++ const c=await consume(q,'google',a.key,a.code);
++ await expect(commit(c,null,null,google)).rejects.toMatchObject({code:'23505'});
++ const link={...c,intent:'link' as const,actor:id};
++ await expect(commit(link,null,null,google)).rejects.toThrow(/Sesi/);
++ await expect(commit(link,id,null,{...google,email:'other@example.test'})).rejects.toThrow(/email/);
++ expect((await commit(link,id,null,google)).session).toBeNull();
++ const login={...c,intent:'login' as const};
++ expect((await resolveSession((await commit(login,null,null,google)).session,new IdentityStore(q)))?.userId).toBe(id);
++ await q("INSERT INTO platform_user_roles VALUES($1,'admin')",[id]);
++ await expect(commit(login,null,null,google)).rejects.toThrow(/tidak tersedia/);
++ await q('UPDATE platform_users SET active=false WHERE id=$1',[id]);
++ await q("DELETE FROM platform_user_roles WHERE user_id=$1 AND role='admin'",[id]);
++ await expect(commit(login,null,null,google)).rejects.toThrow(/tidak tersedia/);
++});
++it('uses PKCE and requires a verified Google address',async()=>{
++ vi.stubEnv('PLATFORM_ORIGIN','https://example.test');
++ const url=new URL(authorize('state','verifier'));
++ expect(url.searchParams.get('code_challenge_method')).toBe('S256');
++ expect(url.searchParams.get('redirect_uri')).toBe('https://example.test/akun/google');
++ vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({access_token:'demo'})).mockResolvedValueOnce(Response.json({email_verified:false,email:'demo@example.test',sub:'1'})));
++ await expect(googleProfile('code','verifier')).rejects.toThrow(/terverifikasi/);
++});
++it('registers with a verified Google profile, then uses the subject across later logins',async()=>{
++ const a=await begin(q,'google','register',null,'/akun','','');
++ const c=await consume(q,'google',a.key,a.code);
++ const g={sub:'sub-new',email:'new-google@example.test'};
++ const first=await commit(c,null,null,g);
++ const second=await commit({...c,intent:'login'},null,null,{...g,email:'renamed@example.test'});
++ const store=new IdentityStore(q);
++ const p=await resolveSession(first.session,store);
++ expect(p?.email).toBe(g.email);
++ expect((await resolveSession(second.session,store))?.userId).toBe(p?.userId);
++});
+diff --git a/src/lib/identity/alternative.ts b/src/lib/identity/alternative.ts
+new file mode 100644
+index 0000000..8aa25f3
+--- /dev/null
++++ b/src/lib/identity/alternative.ts
+@@ -0,0 +1,85 @@
++import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
++import {IdentityStore,type Query} from './store';
++import {hashPassword} from './password';
++import {safeReturnPath} from '../product-links';
++
++export const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
++export const token=()=>randomBytes(32).toString('base64url');
++export class LoginIssue extends Error{}
++export type Intent='login'|'register'|'link';
++export type Provider='google'|'wa';
++export type Challenge={provider:Provider;intent:Intent;actor:string|null;destination:string;subject_hash:string|null;email:string|null};
++export function methods(){
++ return {wa:process.env.WA_LOGIN_ENABLED==='true'&&(process.env.WA_OTP_SECRET?.length??0)>=32,
++ google:Boolean(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET&&process.env.PLATFORM_ORIGIN)};
++}
++export function phoneNumber(value:string){
++ const digits=value.replace(/[ ()+-]/g,'').replace(/^0/,'62').replace(/^8/,'628');
++ if(!/^628\d{8,11}$/.test(digits))throw new LoginIssue('Gunakan nomor WhatsApp Indonesia yang aktif.');
++ return digits;
++}
++function mac(value:string){
++ const secret=process.env.WA_OTP_SECRET;
++ if(!secret||secret.length<32)throw Error('Configuration');
++ return createHmac('sha256',secret).update(value).digest('hex');
++}
++function contact(value:string){
++ const email=value.trim().toLowerCase();
++ if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new LoginIssue('Masukkan email kontak yang valid.');
++ return email;
++}
++export async function begin(q:Query,provider:Provider,intent:Intent,actor:string|null,next:string,phone:string,email:string){
++ const key=token(),code=provider==='wa'?String(randomInt(100000,1000000)):token();
++ const subject=provider==='wa'?mac('wa:'+phoneNumber(phone)):null;
++ const address=provider==='wa'&&intent==='register'?contact(email):null;
++ if(subject&&!await new IdentityStore(q).consumeLoginAttempt('send:'+subject))throw new LoginIssue('Batas pengiriman tercapai. Coba lagi dalam 15 menit.');
++ await q('DELETE FROM platform_login_challenges WHERE expires_at<=now()',[]);
++ const rows=await q(`INSERT INTO platform_login_challenges(key_hash,provider,intent,actor,destination,subject_hash,email,proof)
++ VALUES($1,$2,$3,$4,$5,$6,$7,$8)
++ ON CONFLICT(subject_hash) WHERE provider='wa' DO UPDATE SET
++ key_hash=excluded.key_hash,intent=excluded.intent,actor=excluded.actor,destination=excluded.destination,
++ email=excluded.email,proof=excluded.proof,attempts=0,expires_at=excluded.expires_at
++ WHERE platform_login_challenges.expires_at<=now()+interval '4 minutes' RETURNING key_hash`,
++ [digest(key),provider,intent,actor,safeReturnPath(next),subject,address,subject?mac(key+':'+code):digest(code)]);
++ if(!rows.length)throw new LoginIssue('Tunggu satu menit sebelum meminta kode baru.');
++ return {key,code};
++}
++export async function consume(q:Query,provider:Provider,key:string,code:string){
++ const proof=provider==='wa'?mac(key+':'+code):digest(code);
++ const params=[digest(key),provider,proof];
++ const [row]=await q(`DELETE FROM platform_login_challenges WHERE key_hash=$1 AND provider=$2 AND proof=$3
++ AND expires_at>now() AND attempts<5 RETURNING provider,intent,actor,destination,subject_hash,email`,params);
++ if(!row){
++  await q('UPDATE platform_login_challenges SET attempts=attempts+1 WHERE key_hash=$1 AND provider=$2 AND attempts<5',[params[0],provider]);
++  throw new LoginIssue('Kode tidak sesuai atau sudah kedaluwarsa. Minta kode baru jika perlu.');
++ }
++ return row as Challenge;
++}
++// Called only inside one transaction after the challenge was consumed separately.
++export async function finish(q:Query,c:Challenge,current:string|null,referral:string|null,google?:{sub:string;email:string}){
++ if(c.actor!==current)throw new LoginIssue('Sesi berubah. Mulai ulang verifikasi.');
++ const subject=c.provider==='google'&&google?digest('google:'+google.sub):c.subject_hash;
++ if(!subject)throw new LoginIssue('Identitas belum terverifikasi.');
++ const [binding]=await q('SELECT user_id FROM platform_login_providers WHERE provider=$1 AND subject_hash=$2',[c.provider,subject]);
++ let id=binding?String(binding.user_id):null;
++ if(c.intent==='link'&&id&&id!==current)throw new LoginIssue('Metode ini sudah digunakan akun lain.');
++ if(!id){
++  if(c.intent==='login')throw new LoginIssue('Metode belum terhubung. Daftar sebagai peserta baru atau masuk dengan email untuk menautkan akun lama.');
++  if(c.intent==='register'){
++   const email=contact(google?.email??c.email??'');
++   id=await new IdentityStore(q).createAccount(email,await hashPassword(token()),['member'],null,referral);
++  }else id=current;
++  if(!id)throw new LoginIssue('Masuk kembali untuk menautkan akun.');
++  await q('INSERT INTO platform_login_providers(provider,subject_hash,user_id) VALUES($1,$2,$3)',[c.provider,subject,id]);
++ }
++ const [user]=await q(`SELECT id,email FROM platform_users u WHERE id=$1 AND active AND NOT EXISTS
++  (SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role IN ('admin','super_admin')) FOR UPDATE`,[id]);
++ if(!user)throw new LoginIssue('Metode ini tidak tersedia untuk akun tersebut.');
++ if(c.intent==='link'){
++  if(google&&contact(google.email)!==user.email)throw new LoginIssue('Pilih Google dengan email yang sama seperti akun Anda.');
++  return {next:'/akun/metode-masuk?linked=1',session:null};
++ }
++ const session=randomBytes(32).toString('hex');
++ await q("INSERT INTO platform_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",[digest(session),id]);
++ return {session,next:safeReturnPath(c.destination)};
++}
+diff --git a/src/lib/identity/google.ts b/src/lib/identity/google.ts
+new file mode 100644
+index 0000000..27c57ba
+--- /dev/null
++++ b/src/lib/identity/google.ts
+@@ -0,0 +1,25 @@
++import {createHash} from 'node:crypto';
++import {LoginIssue} from './alternative';
++const callback=()=>process.env.PLATFORM_ORIGIN+'/akun/google';
++export function authorize(state:string,verifier:string){
++ const url=new URL('https://accounts.google.com/o/oauth2/v2/auth');
++ url.search=new URLSearchParams({client_id:process.env.GOOGLE_CLIENT_ID!,redirect_uri:callback(),
++ response_type:'code',scope:'openid email',prompt:'select_account',state,
++ code_challenge_method:'S256',code_challenge:createHash('sha256').update(verifier).digest('base64url')}).toString();
++ return url.href;
++}
++export async function googleProfile(code:string,verifier:string){
++ const settings={cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)} as const;
++ const exchange=await fetch('https://oauth2.googleapis.com/token',{...settings,method:'POST',
++ body:new URLSearchParams({code,code_verifier:verifier,client_id:process.env.GOOGLE_CLIENT_ID!,
++ client_secret:process.env.GOOGLE_CLIENT_SECRET!,grant_type:'authorization_code',redirect_uri:callback()})});
++ if(!exchange.ok)throw new LoginIssue('Google belum memberikan akses. Silakan ulangi.');
++ const {access_token}=await exchange.json();
++ if(typeof access_token!=='string'||!access_token)throw Error('Token missing');
++ const info=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{...settings,headers:{Authorization:'Bearer '+access_token}});
++ if(!info.ok)throw Error('Profile unavailable');
++ const {sub,email,email_verified}=await info.json();
++ if(typeof sub!=='string'||!sub||typeof email!=='string'||email_verified!==true)
++  throw new LoginIssue('Gunakan akun Google dengan email terverifikasi.');
++ return {sub,email};
++}
+diff --git a/src/lib/identity/http.ts b/src/lib/identity/http.ts
+index 1bec295..b1a91a6 100644
+--- a/src/lib/identity/http.ts
++++ b/src/lib/identity/http.ts
+@@ -5,10 +5,10 @@ function sameOrigin(request: Request, origin: string): boolean {
+   try { return new URL(origin).origin === origin && request.headers.get('origin') === origin; }
+   catch { return false; }
+ }
+-function cookie(token: string, secure: boolean, maxAge: number) {
++export function cookie(token: string, secure: boolean, maxAge: number) {
+   return `${ACCOUNT_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
+ }
+-async function readBody(request: Request) {
++export async function readBody(request: Request) {
+   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new Error('Invalid body');
+   const reader = request.body?.getReader();
+   if (!reader) throw new Error('Invalid body');
+diff --git a/src/lib/product-links.ts b/src/lib/product-links.ts
+index 2d399eb..fa488e8 100644
+--- a/src/lib/product-links.ts
++++ b/src/lib/product-links.ts
+@@ -7,7 +7,7 @@ export function oldProductPath(identifier: string, kind?: string) {
+ }
+ export function safeReturnPath(value: unknown) {
+   if(typeof value !== 'string' || value.length > 600 || /[\\\x00-\x1f\x7f]/.test(value)) return '/akun';
+-  if (['/','/akun','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
++  if (['/','/akun','/akun/metode-masuk','/akun/cabang','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
+   if(/^\/produk\/(?:layanan\/)?[a-zA-Z0-9-]+(?:\?checkout=1)?$/.test(value)) return value;
+   if(/^\/akun\/mitra(?:\?tab=(?:growth|products|commissions|links|activity))?$/.test(value)) return value;
+   if(/^\/belajar\/kelas\/[1-9][0-9]*(?:\?materi=[1-9][0-9]*)?$/.test(value)) return value;

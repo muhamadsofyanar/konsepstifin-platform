@@ -1,3 +1,6 @@
+# Dashboard tahap 7 | 13 Desember 2026
+Baca docs/dashboard-07/AKTIVASI.md terlebih dahulu. Paket kumulatif, jangan terapkan patch lagi. Migrasi 045 serta konfigurasi diperlukan untuk login tambahan. Jalankan sha256sum -c docs/dashboard-07/source.sha256 dari akar proyek. Bagian di bawah adalah riwayat.
+
 # Dashboard tahap 6 | 13 Desember 2026
 Paket lengkap dari tahap 5. Gunakan salinan staging tanpa pemasangan patch ulang. Jalankan sha256sum -c docs/dashboard-06/source.sha256 dari akar proyek. Baca entri terbaru docs/DEVELOPMENT-STATUS.md. Catatan tahap sebelumnya dipertahankan sebagai arsip.
 

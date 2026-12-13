@@ -266,3 +266,27 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
 .ks-overview .ks-totals a:last-child :is(span,strong){color:white}
 .ks-overview .ks-totals a:focus-visible{outline:3px solid #b06000;outline-offset:3px}
 @media(max-width:520px){.ks-overview .ks-totals span{flex-direction:column;align-items:start;gap:6px}}
+
+.ks-welcome{width:100%;aspect-ratio:3/1;max-height:174px;border-radius:16px;background:#e1f4df url(/ks-welcome.webp) center/contain no-repeat;margin-bottom:18px}
+.ks-connect{box-sizing:border-box;width:min(94vw,500px);margin:6vh auto;padding:clamp(18px,4vw,36px);border:1px solid #cee2db;border-radius:22px;color:#153a30;background:white;line-height:1.6}
+.ks-connect a,.ks-alternative a{color:#0c624c;text-decoration:underline}
+body .ks-alternative{display:grid;gap:10px;margin-block:16px;min-width:0}
+body .ks-alternative form,body .ks-alternative label{display:grid;gap:9px;min-width:0}
+body .ks-alternative :is(input,button){width:100%;min-width:0;box-sizing:border-box;min-height:46px;border:1px solid #96b6ae;padding:10px 12px;background:#fff;color:#123c32;border-radius:12px;font:500 16px/1.4 system-ui}
+body .ks-alternative button{cursor:pointer;font-weight:650}
+body .ks-alternative :is(.ks-wa,[type=submit]){background:#095b45;color:white;border-color:#095b45}
+body .ks-alternative button:disabled{cursor:wait;opacity:.68}
+body .ks-alternative [role=alert]{color:#93251e;background:#fff2ee;border-radius:10px;padding:12px}
+.ks-alternative small{color:#415e56;line-height:1.5}
+.ks-or{display:flex;align-items:center;gap:10px;font-size:14px;color:#45625a}
+.ks-or:before,.ks-or:after{content:"";height:1px;background:#ccdcd4;flex:1}
+.ks-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.ks-quick button{background:white;border:1px solid #bad4c7;border-radius:12px;padding:9px 14px;min-height:44px;color:#104734;cursor:pointer}
+.ks-quick button[aria-pressed=true]{background:#104734;color:white}
+.ks-quick span{font-size:14px;color:#3a594d}
+:is(.ks-quick,.ks-alternative) :focus-visible{outline:3px solid #ae5900;outline-offset:3px}
+body .promoter-portal :is(.portal-auth-refresh,.lr-auth-card,.ks-connect) :is(.ks-alternative button[type=button]:not(.ks-wa),button[aria-pressed]){
+ background:#fff!important;color:#13483a!important;border:1px solid #86a99c!important;box-shadow:none!important;font-size:15px
+}
+body .promoter-portal .ks-alternative button:is(.ks-wa,[type=submit]){background:#095b45!important;color:white!important}
+body .promoter-portal .ks-alternative button:focus-visible{outline:3px solid #b46100!important;outline-offset:3px}

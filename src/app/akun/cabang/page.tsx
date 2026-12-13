@@ -41,7 +41,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
   }
   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
   return <main className="portal-shell">
-    <header className="portal-header"><Link href="/akun">Akun saya</Link></header>
+    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
@@ -61,10 +61,11 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       {hasil==='gagal'&&<p role="alert">Target belum tersimpan. Periksa angka dan penugasan cabang.</p>}
       <small>Profil dan referral mengikuti pemetaan promotor saat ini. Member dihitung sekali bila menyelesaikan minimal satu materi pada periode tersebut setelah mendaftar lewat referral promotor cabang.</small>
     </section>}
-    {branches.map(branch=>{
+    {branches.length>1&&<nav className="ks-jump" aria-label="Pilih cabang">{branches.map((branch,i)=><a key={String(branch.code)} href={'#cabang-'+i}>{String(branch.name)} · {String(branch.code)}</a>)}</nav>}
+    {branches.map((branch,i)=>{
       const code=String(branch.code),g=find(growth,code),goal=find(goals,code),lead=find(leads,code),live=reports.get(code);
       const actual:Row={...g,tests:live?.skippedRows?null:live?.total??g?.total};
-      return <section className="portal-card" key={code}>
+      return <section id={'cabang-'+i} className="portal-card" key={code}>
         <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
         <div className={styles.grid}>{measures.map(([key,label])=>{
