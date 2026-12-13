@@ -5,6 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
 import {getLearningService} from './learning-store';
+import {listOrders} from './commerce-store';
 import {createDoitPayment} from './doit-store';
 import {doitMode,requestDoit} from './doit';
 import {POST} from '@/app/api/webhooks/doit/route';
@@ -36,6 +37,9 @@ it('uses one invoice and one grant, verifies signature, owner, amount, expiratio
     const service=getLearningService(),input={key:randomUUID(),name:'Demo',phone:'081234567890',productId:1};
     const order=await service.checkout(user,input,null,'sandbox');
     const id=Number(order.id);
+    expect((await listOrders({filter:'new'})).total).toBe(1);
+    expect((await listOrders({filter:'doit',leadId:99})).total).toBe(0);
+    expect((await listOrders({filter:'pending'})).total).toBe(0);
     await expect(service.checkout(user,input,null)).rejects.toThrow();
     const reference=(await sql`SELECT number FROM commerce_orders`)[0].number;
     const payment={reference,amount:75000,id:'pay_demo',status:'pending',hosted_url:'https://pay.doit.id/p/pay_demo',expires_at:'2099-01-01'};
@@ -62,7 +66,10 @@ it('uses one invoice and one grant, verifies signature, owner, amount, expiratio
     expect(await send('expired')).toBe(200);
     expect(await send('paid')).toBe(200);
     expect(await sql`SELECT * FROM learning_grants WHERE status='active'`).toHaveLength(1);
+    expect((await listOrders({filter:'review'})).total).toBe(0);
+    expect((await listOrders({filter:'paid'})).total).toBe(1);
     await sql`INSERT INTO commerce_ledger(order_id,kind,amount,reason,actor) VALUES(${id},'refund',-75000,'test','admin')`;
+    expect((await listOrders({filter:'review'})).orders[0]?.balance).toBe(0);
     await service.reconcile(id);
     expect(await send('paid')).toBe(200);
     expect(await sql`SELECT * FROM learning_grants WHERE status='active'`).toHaveLength(0);

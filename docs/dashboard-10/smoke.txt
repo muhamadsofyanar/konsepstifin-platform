@@ -1,0 +1,3 @@
+{"status":"ok","service":"konsepstifin-platform","version":"0.12.0-beta.3"}
+200 
+HTML redirect NEXT_REDIRECT;replace;/admin/login;307; (HTTP 200 streaming)

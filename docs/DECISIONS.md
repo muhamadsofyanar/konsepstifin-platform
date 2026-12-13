@@ -45,3 +45,6 @@ Profil memperluas platform_contact_profiles. Kontak dapat diedit terpisah dari i
 
 ## 13 Desember 2026 | Dashboard 9 | P03 P04 P12
 Pilihan Doit disimpan saat transaksi checkout berbayar pada commerce_orders.doit (JSONB). NULL mempertahankan jalur Moota. Nomor pesanan menjadi kunci idempotensi dan referensi merchant. Tidak ada tabel akun, checkout, ledger atau akses kedua. Kunci merchant hanya di server. Webhook diverifikasi dari body asli dan dicocokkan dengan identitas tagihan serta nominal dasar rupiah. Lock pesanan, indeks unik dan status paid mencegah pemberian akses berulang setelah refund. Status expired boleh menjadi paid. Tautan baru setelah kedaluwarsa memerlukan peninjauan untuk mencegah penagihan ganda. Pembelian saya menyediakan pencarian dan filter pada data akun aktif. P09 multi-cabang tetap terpisah dari nomor iterasi Dashboard 9.
+
+## 13 Desember 2026 | Dashboard 10 | P03 P12
+Daftar pesanan admin memakai filter server yang sama untuk hitungan dan halaman. Filter lead tetap digabung dengan AND. Status tagihan Doit.id dan saldo ledger bisa berbeda setelah refund. Tampilan review hanya membaca selisih tanpa menulis transaksi, mengubah akses, atau menghubungi penyedia. Instruksi Moota disembunyikan pada pesanan Doit agar petugas tidak mengarahkan pembayaran kedua.

@@ -54,8 +54,17 @@ export class CommerceService {
    await tx.query('INSERT INTO commerce_audit(order_id,action,operation_key,payload,actor) VALUES($1,$2,$3,$4,$5)',[orderId,input.action,key,payload,actor]);
   });return this.get(orderId);
  }
- async list(options:{page?:number;leadId?:number}={}){
-  const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];let where='';if(options.leadId!==undefined){where=' WHERE lead_id=$1';params.push(id(options.leadId));}
+ async list(options:{page?:number;leadId?:number;filter?:import('./order-filter').OrderFilter}={}){
+  const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];const conditions:string[]=[];
+  if(options.leadId!==undefined){conditions.push('lead_id=$1');params.push(id(options.leadId));}
+  if(options.filter==='doit') conditions.push('doit IS NOT NULL');
+  else if(options.filter==='review') conditions.push(`doit->>'status'='paid' AND total <> COALESCE(
+    (SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)`);
+  else if(options.filter && options.filter!=='all'){
+    params.push(options.filter);
+    conditions.push("doit->>'status'=$"+params.length);
+  }
+  const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   const total=Number((await this.db.query('SELECT count(*) AS count FROM commerce_orders'+where,params))[0].count);
   const rows=await this.db.query('SELECT id FROM commerce_orders'+where+` ORDER BY id DESC LIMIT 25 OFFSET $${params.length+1}`,[...params,(page-1)*25]);
   return {orders:await Promise.all(rows.map(row=>this.get(Number(row.id)))),total,page,pageSize:25};

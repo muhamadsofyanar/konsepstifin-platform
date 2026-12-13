@@ -1,3 +1,6 @@
+# Dashboard tahap 10 | 13 Desember 2026
+Baca docs/dashboard-10/AKTIVASI.md. Paket kumulatif. Tidak ada migrasi tambahan setelah 047.
+
 # Dashboard tahap 9 | 13 Desember 2026
 Paket kumulatif KonsepSTIFIn. Baca docs/dashboard-09/AKTIVASI.md dan gunakan migrasi 047-doit.sql. Doit nonaktif secara bawaan. Riwayat tahap sebelumnya ada di bawah.
 

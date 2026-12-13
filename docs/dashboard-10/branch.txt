@@ -1,0 +1,14 @@
+✔ branch dashboard binds manager and requires active assignment and role in SQL (24.797723ms)
+✔ branch dashboard menu only for explicit role (1.218023ms)
+✔ partner report scopes all aggregates and excludes simulated orders (0.788271ms)
+✔ aggregate deduplicates certificates and excludes personal data (1.754083ms)
+✔ month rejects arrays and invalid periods (0.443212ms)
+✔ planning target validates input and permits overachievement (0.418346ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.88795
