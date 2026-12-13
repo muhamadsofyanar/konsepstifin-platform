@@ -598,10 +598,10 @@ export function assertCrmContactFields(input: Record<string, unknown>) {
   }
 }
 
-export async function getCrmLeads(input: CrmQuery = {}) {
+export async function getCrmLeads(input: CrmQuery = {}, dashboard = false) {
   await initializeInterestSchema();
   const sql = getDatabaseClient();
-  const result = await listCrmLeads(async (text, values) => await sql.unsafe(text, values as string[]), input);
+  const result = await listCrmLeads(async (text, values) => await sql.unsafe(text, values as string[]), input, dashboard);
   return { ...result, items: result.items.map(mapLead) };
 }
 

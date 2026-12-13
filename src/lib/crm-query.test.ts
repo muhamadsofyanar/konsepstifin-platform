@@ -47,3 +47,11 @@ it('separates four offline outcomes, outstanding follow-ups and first contact',a
  expect(due.metrics.due).toBe(2);
  expect((await listCrmLeads(query,{overdue:'today'})).total).toBe(due.metrics.today);
 });
+it('uses one dashboard query matching both CRM groups', async()=>{
+ let calls=0;
+ const overview=await listCrmLeads(async(t,v)=>{calls++;return query(t,v)}, {pageSize:5},true);
+ expect(calls).toBe(1);
+ expect(overview.items).toHaveLength(5);
+ expect(overview.metrics).toEqual((await listCrmLeads(query,{})).metrics);
+ expect(overview.candidateMetrics).toEqual((await listCrmLeads(query,{group:'candidate'})).metrics);
+});

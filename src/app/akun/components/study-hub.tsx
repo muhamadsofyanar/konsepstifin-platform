@@ -26,12 +26,13 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
  return <section className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
+   {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
    <nav aria-label="Pintasan belajar">
-     <Link href="/belajar?tab=classes">Semua akses</Link>
+     <Link href="/belajar?tab=classes">Akses saya</Link>
      <Link href="/belajar?tab=catalog">Katalog</Link>
      <Link href="/belajar?tab=orders">Pembelian</Link>
-     <Link href="/belajar?tab=certificates">Sertifikat</Link>
-     <Link href="/belajar?tab=support">Bantuan</Link>
+
+
    </nav></div>
    <div className="study-list">
    {failed?<p role="alert">Akses belajar belum termuat. <button onClick={()=>{setFailed(false);setAttempt(v=>v+1)}}>Coba lagi</button></p>
@@ -45,7 +46,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
      {g.kind!=='ebook'&&stats.total>0&&<div><progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
     </Link>)}
-   {rows.length>3&&<Link href="/belajar?tab=classes">Lihat semua akses aktif ({rows.length}) →</Link>}
+
    </div>
    {promoter&&<nav className="study-work" aria-label="Pekerjaan promotor">
      <strong>Ruang promotor</strong>
