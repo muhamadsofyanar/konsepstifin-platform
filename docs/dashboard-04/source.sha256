@@ -1,0 +1,8 @@
+e67e0b9ee77320a6ebcf356a44d462e1cee707c7250ae2cd96b8c8000e6770e5  BACA-DULU-DASHBOARD.md
+42c08dc9552e97da6a80ad2ad82b5f7f6bcb4c0ed37a50b6fab2a94c782e112b  docs/DECISIONS.md
+08fc1eb6258dd1d2995f92ec885c27340a73f910439fe3e6b590b2df91df7d17  docs/DEVELOPMENT-STATUS.md
+64f25c4eb84998040477e26ee1ab8d588ec8778a4a17d3de197c6133e86faba5  src/app/akun/components/study-hub.test.tsx
+28dfe45128ad51e28d3c39b7f516dcc3748110e8cdd1f7fa3e21ee5751917b69  src/app/akun/components/study-hub.tsx
+94a4c69b91f02e3ffa56461e674f5a98343eff276734eaa07d6be4db92d30d17  src/app/api/learning/route.test.ts
+cbe6b24f0a2f567822370812b095b4c7d700ef00d7e1347ae86587b336275444  src/app/api/learning/route.ts
+8e1ac94405a64ffa294544e9e80ab2dd15da53cc7380fe7fc657d2b0f043b3b0  src/app/editorial-v3.css

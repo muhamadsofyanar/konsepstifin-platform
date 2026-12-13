@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {afterEach,expect,it,vi} from 'vitest';
+import StudyHub from './study-hub';
+vi.mock('../../belajar/ui',()=>({query:async()=>({
+ grants:[1,2,3,4,5,6].map(id=>({id,product_id:id,status:id===5?'revoked':'active',required_lessons:[id],title:'Produk '+id,last_lesson_id:id===1?9:null,expires_at:id===6?'2020-01-01':id===1?'2099-01-01T00:00:00Z':null})),
+ progress:[{lesson_id:2,product_id:2}]
+})}));
+afterEach(cleanup);
+it('filters accessible products and keeps the last lesson link',async()=>{
+ render(<StudyHub/>);
+ fireEvent.click(await screen.findByText('Lihat 1 lainnya'));
+ expect(screen.queryByText(/Produk [56]/)).toBeNull();
+ expect(screen.getByText(/Produk 2/)).toBeTruthy();
+ fireEvent.click(screen.getByText('Sedang dipelajari (1)'));
+ expect(screen.getByText(/Produk 1/).closest('a')?.getAttribute('href')).toBe('/belajar/kelas/1?materi=9');
+ expect(screen.getByText(/WIB/)).toBeTruthy();
+ fireEvent.click(screen.getByText('Selesai (1)'));
+ expect(screen.queryByText(/Produk 1/)).toBeNull();
+ expect(screen.getByText(/Produk 2/)).toBeTruthy();
+ fireEvent.click(screen.getByText('Belum mulai (2)'));
+ expect(screen.getAllByText('Tanpa batas waktu')).toHaveLength(2);
+});

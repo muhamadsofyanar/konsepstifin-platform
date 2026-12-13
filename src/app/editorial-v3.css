@@ -241,3 +241,8 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
 @media(max-width:999px){
  body header.ks-rail.unified-portal-bar .crm-portal-nav{min-height:44px}
 }
+
+.study-hub .ks-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.study-hub .ks-filters button{padding:10px 13px;min-height:44px;border-radius:12px;border:1px solid #ffffff80;color:white;background:#103d35;font:600 14px/1.4 system-ui;cursor:pointer}
+.study-hub .ks-filters button[aria-pressed=true]{color:#103d35;background:#d4f8df;border-color:#d4f8df}
+.study-hub button:focus-visible{outline:3px solid #ffd779;outline-offset:3px}

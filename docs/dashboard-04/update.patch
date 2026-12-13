@@ -1,0 +1,219 @@
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index 197d7aa..dfd45a5 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 4 | 13 Desember 2026
++Gunakan paket lengkap di staging. Jangan menerapkan patch lagi. Periksa sha256sum -c docs/dashboard-04/source.sha256 dari akar proyek. Lihat docs/DEVELOPMENT-STATUS.md untuk cakupan pengujian dan rollback. Bagian di bawah adalah riwayat.
++
+ # Dashboard tahap 3 | 13 Desember 2026
+ Gunakan source lengkap ini di staging tanpa menerapkan patch tambahan. Versi tetap beta.3. Perubahan dan batas validasi ada di docs/DEVELOPMENT-STATUS.md dan docs/DECISIONS.md. Jalankan sha256sum -c docs/dashboard-03/source.sha256 dari akar proyek. Catatan tahap 2 berikut merupakan arsip.
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 603414b..42bdd7e 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -23,3 +23,7 @@ Paket Admina yang diterima berisi HTML Bootstrap LTR/RTL. Eduspace berisi Vite,
+ 
+ ## 13 Desember 2026 | P04/P05
+ Simpan detik pemutaran MP4, WebM dan OGV per ID hak akses dan materi pada browser yang sama. Tidak menyimpan URL, token atau nama. Simpan berkala sekitar lima detik, saat jeda dan setelah geser. Abaikan lima detik pertama dan hapus posisi di tiga detik terakhir. Pilihan lanjut memindahkan posisi tanpa autoplay. Sumber harus mendukung pencarian posisi. Penggantian video pada ID materi sama dapat memakai posisi lama. YouTube dan Vimeo mengikuti pemutar penyedia. Progres selesai dan otorisasi tetap di server. Referensi desain mengikuti catatan tahap 2 karena kedua ZIP tema tidak tersedia.
++
++## 13 Desember 2026 | Dashboard 4 | P04 P05 P12
++API GET privat memanggil learningGuard sebelum getLearningService. Katalog dan verifikasi sertifikat tetap publik. Tanpa cookie, pemeriksaan sesi dapat mengembalikan 401 tanpa DATABASE_URL. Sesi sah tetap memerlukan database. Kegagalan layanan tetap menghasilkan 503.
++Main_file.zip (Eduspace, CoursesDetailsTwoArea.tsx) memberi acuan pengelompokan materi. Main-file_Admina_Dashboard_Template.zip (admina-admin/index.html) memberi acuan ringkasan progres. StudyHub menggunakan tombol filter dengan aria-pressed dan data hak akses yang sudah tersedia. Selesai berarti semua materi wajib tuntas. Batas akses tampil dalam WIB. Tidak mengimpor aset, akun, dependency atau runtime template.
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index 3581603..e915956 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -131,3 +131,7 @@ Baseline lokal 13a19e7 sampai 5f6c481. Navigasi, progres, kelas, beranda dan pre
+ ## 13 Desember 2026 | Dashboard 3 | P04/P05 lokal, P12 parsial
+ Basis ZIP 4e6d56e5eff9c950b9a63753e980cb6254da5a8d, 13 checksum tahap 2 cocok. Berkas dan perubahan tercantum di docs/dashboard-03/update.patch. Tujuan dan batas fitur ada di DECISIONS.md. Node 24.24, npm ci --ignore-scripts, npm run typecheck, npm run build -- --webpack lulus. Vitest 456 lulus, 6 dilewati. Komponen Chromium terisolasi dengan WebM simulasi HTTP 206, muat ulang lalu pilih detik 17 berhasil, tanpa overflow pada 390/1024/1360. Health standalone 200, halaman kelas 200 tanpa bukti login, API kelas 503 pada lingkungan lokal tanpa konfigurasi produksi. Log di docs/dashboard-03. Tidak ada migrasi atau deploy. Pulihkan ZIP tahap 2 lalu build ulang untuk rollback.
+ Berikutnya cocokkan commit dan skema staging, periksa konfigurasi DB dan sesi, pastikan API kelas berfungsi untuk peserta aktif, tolak akses dicabut dan lintas cabang, periksa enam peran serta alur selesai dan lanjut dari akun sesuai BACA-DULU-DASHBOARD.md. P03 rekonsiliasi masih tertunda.
++
++## 13 Desember 2026 | P04 P05 P12 | Dashboard 4
++Dasar Dashboard 03, tujuh checksum sesuai, commit ZIP asal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Perbaikan urutan autentikasi dan filter progres serta masa akses. Daftar berkas dan perubahan di docs/dashboard-04/update.patch, alasan di DECISIONS.md. Lokal Node 24.24.0. Build webpack dan typecheck lulus setelah memperbaiki pemanggilan katalog. Vitest 468 lulus, 6 dilewati. 12 uji terarah termasuk simulasi sesi dan layanan. Chromium dengan data simulasi pada 390, 1024, 1360 px lulus perluas daftar, tanpa overflow horizontal, filter Selesai melalui Enter. Standalone tanpa sesi health 200, kelas/dashboard/admin 401 sesuai harapan. Log di docs/dashboard-04.
++Tanpa migrasi atau deployment. Belum ada akses staging dan database terkonfigurasi. P12 belum lengkap. Verifikasi sesi aktif dengan enam peran, isolasi cabang, hak dicabut, materi dan progres sesudah login. P03 masih perlu order uji Moota sampai refund. Untuk rollback pulihkan paket 03 dan build ulang dengan konfigurasi lama.
+diff --git a/src/app/akun/components/study-hub.test.tsx b/src/app/akun/components/study-hub.test.tsx
+new file mode 100644
+index 0000000..8c61c9c
+--- /dev/null
++++ b/src/app/akun/components/study-hub.test.tsx
+@@ -0,0 +1,23 @@
++// @vitest-environment jsdom
++import {cleanup,fireEvent,render,screen} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import StudyHub from './study-hub';
++vi.mock('../../belajar/ui',()=>({query:async()=>({
++ grants:[1,2,3,4,5,6].map(id=>({id,product_id:id,status:id===5?'revoked':'active',required_lessons:[id],title:'Produk '+id,last_lesson_id:id===1?9:null,expires_at:id===6?'2020-01-01':id===1?'2099-01-01T00:00:00Z':null})),
++ progress:[{lesson_id:2,product_id:2}]
++})}));
++afterEach(cleanup);
++it('filters accessible products and keeps the last lesson link',async()=>{
++ render(<StudyHub/>);
++ fireEvent.click(await screen.findByText('Lihat 1 lainnya'));
++ expect(screen.queryByText(/Produk [56]/)).toBeNull();
++ expect(screen.getByText(/Produk 2/)).toBeTruthy();
++ fireEvent.click(screen.getByText('Sedang dipelajari (1)'));
++ expect(screen.getByText(/Produk 1/).closest('a')?.getAttribute('href')).toBe('/belajar/kelas/1?materi=9');
++ expect(screen.getByText(/WIB/)).toBeTruthy();
++ fireEvent.click(screen.getByText('Selesai (1)'));
++ expect(screen.queryByText(/Produk 1/)).toBeNull();
++ expect(screen.getByText(/Produk 2/)).toBeTruthy();
++ fireEvent.click(screen.getByText('Belum mulai (2)'));
++ expect(screen.getAllByText('Tanpa batas waktu')).toHaveLength(2);
++});
+diff --git a/src/app/akun/components/study-hub.tsx b/src/app/akun/components/study-hub.tsx
+index bab5065..ca57400 100644
+--- a/src/app/akun/components/study-hub.tsx
++++ b/src/app/akun/components/study-hub.tsx
+@@ -7,6 +7,8 @@ import { query, type DataRow } from '../../belajar/ui';
+ 
+ export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
+  const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[]}|null>(null);
++ const [filter,setFilter]=useState(-1);
++ const [expanded,setExpanded]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+@@ -23,6 +25,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
+    const finished=stats.total>0&&stats.done>=stats.total;
+    return {g,stats,started,finished,rank:finished?2:started?0:1};
+  }).sort((a,b)=>a.rank-b.rank);
++ const visible=rows.filter(row=>filter===-1||row.rank===filter);
+  return <section className="study-hub" aria-label="Belajar di dashboard">
+    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
+    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
+@@ -33,19 +36,30 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
+      <Link href="/belajar?tab=orders">Pembelian</Link>
+ 
+ 
+-   </nav></div>
++   </nav>
++   {rows.length>1 && <div className="ks-filters" role="group" aria-label="Filter progres belajar">
++    {['Semua','Sedang dipelajari','Belum mulai','Selesai'].map((label,i)=>
++      <button type="button" key={label} aria-pressed={filter===i-1}
++       onClick={()=>{setFilter(i-1);setExpanded(false)}}>{label} ({i===0?rows.length:rows.filter(row=>row.rank===i-1).length})</button>)}
++   </div>}
++   </div>
+    <div className="study-list">
+    {failed?<p role="alert">Akses belajar belum termuat. <button onClick={()=>{setFailed(false);setAttempt(v=>v+1)}}>Coba lagi</button></p>
+    : !data?<p role="status">Memuat akses belajar…</p>
+    : !rows.length?<><p>Belum ada kelas atau buku aktif. Pilih materi untuk mulai belajar.</p>
+    <Link href="/belajar?tab=catalog&jenis=course">Jelajahi kelas →</Link>
+    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
+-   : rows.slice(0,3).map(({g,stats,started,finished})=>
++   : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={()=>setFilter(-1)}>Tampilkan semua</button></p>
++   : visible.slice(0,expanded?visible.length:3).map(({g,stats,started,finished})=>
+     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
+      <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>
+      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
++     <div>{g.expires_at?'Akses hingga '+new Date(String(g.expires_at)).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'Tanpa batas waktu'}</div>
+      {g.kind!=='ebook'&&stats.total>0&&<div><strong>{Math.round(100*stats.done/stats.total)}%</strong> <progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
+     </Link>)}
++   {visible.length>3 && <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
++     {expanded?'Ringkas daftar':'Lihat '+(visible.length-3)+' lainnya'}
++   </button>}
+ 
+    </div>
+    {promoter&&<nav className="study-work" aria-label="Pekerjaan promotor">
+diff --git a/src/app/api/learning/route.test.ts b/src/app/api/learning/route.test.ts
+new file mode 100644
+index 0000000..5f3a4a4
+--- /dev/null
++++ b/src/app/api/learning/route.test.ts
+@@ -0,0 +1,50 @@
++import {beforeEach,expect,it,vi} from 'vitest';
++import {GET} from './route';
++const {principal,store}=vi.hoisted(()=>({principal:vi.fn(),store:vi.fn()}));
++vi.mock('@/lib/identity/server',()=>({getAccountPrincipal:principal}));
++vi.mock('@/lib/learning-store',()=>({getLearningService:store}));
++const get=(view:string)=>GET(new Request('https://example.org/api/learning?view='+view+'&id=7'));
++const member={active:true,sessionValid:true,userId:'student',roles:['member']};
++beforeEach(()=>{principal.mockReset();store.mockReset()});
++it.each([null,{...member,active:false},{...member,sessionValid:false}])('rejects invalid session before opening learning database %j',async session=>{
++ principal.mockResolvedValue(session);
++ const r=await get('classroom');
++ expect(r.status).toBe(401);
++ expect(r.headers.get('cache-control')).toContain('no-store');
++ expect(store).not.toHaveBeenCalled();
++});
++it.each(['admin','users','setup','partner'])('rejects member for %s',async view=>{
++ principal.mockResolvedValue(member);
++ expect((await get(view)).status).toBe(403);
++ expect(store).not.toHaveBeenCalled();
++});
++it('uses session identity and removes file paths',async()=>{
++ principal.mockResolvedValue(member);
++ const classroom=vi.fn().mockResolvedValue({material:{id:1,file_path:'/private/test.pdf'}});
++ store.mockReturnValue({classroom});
++ const response=await get('classroom&user=other');
++ expect(classroom).toHaveBeenCalledWith('student',7,undefined);
++ expect((await response.json()).material).toEqual({id:1,isPdf:true,hasFile:true});
++});
++it('reports unavailable database after authentication',async()=>{
++ principal.mockResolvedValue(member);
++ store.mockImplementation(()=>{throw new Error('private')});
++ vi.spyOn(console,'error').mockImplementation(()=>{});
++ const r=await get('classroom');
++ expect(r.status).toBe(503);
++ expect(await r.text()).not.toContain('private');
++});
++vi.mock('@/lib/promotion-store',()=>({getActivePromotion:async()=>({familyActive:false,workshopActive:false})}));
++it('keeps the catalog public',async()=>{
++ store.mockReturnValue({catalog:async()=>[]});
++ const r=await get('catalog');
++ expect(r.status).toBe(200);
++ expect((await r.json()).products).toEqual([]);
++ expect(principal).not.toHaveBeenCalled();
++});
++it('keeps public certificate verification available',async()=>{
++ store.mockReturnValue({verifyCertificate:async(code:string)=>({code})});
++ const r=await get('certificate&code=test');
++ expect((await r.json()).certificate.code).toBe('test');
++ expect(principal).not.toHaveBeenCalled();
++});
+diff --git a/src/app/api/learning/route.ts b/src/app/api/learning/route.ts
+index e7d0cad..5acfce0 100644
+--- a/src/app/api/learning/route.ts
++++ b/src/app/api/learning/route.ts
+@@ -12,9 +12,9 @@ import { getPublicIntegrationSettings } from '@/lib/integration-settings';
+ export const dynamic = 'force-dynamic';
+ export async function GET(request: Request) {
+     try {
+-        const u = new URL(request.url), view = u.searchParams.get('view') ?? 'catalog', s = getLearningService();
++        const u = new URL(request.url), view = u.searchParams.get('view') ?? 'catalog';
+         if (view === 'catalog') {
+-            const [products, promo] = await Promise.all([s.catalog(), getActivePromotion()]);
++            const [products, promo] = await Promise.all([getLearningService().catalog(), getActivePromotion()]);
+             const regularInvestment = promoterInvestment(products.filter(product => product.source_product_key).map(product => ({
+                 productKey: String(product.source_product_key), price: formatRupiah(Number(product.price)),
+             })));
+@@ -36,13 +36,14 @@ export async function GET(request: Request) {
+             }) });
+         }
+         if (view === 'certificate')
+-            return learningJson({ certificate: await s.verifyCertificate(u.searchParams.get('code') ?? '') });
++            return learningJson({ certificate: await getLearningService().verifyCertificate(u.searchParams.get('code') ?? '') });
+         const g = await learningGuard(request, false, view === 'admin' || view === 'setup' || view === 'users');
+         if (g.response)
+             return g.response;
+         const user = g.principal!.userId;
+         if (view === 'partner' && !g.principal!.roles.some(r => ['promoter', 'affiliate'].includes(r)))
+             return learningJson({ message: 'Akses mitra diperlukan.' }, 403);
++        const s = getLearningService();
+         if (view === 'users')
+             return learningJson({ users: await s.searchUsers(u.searchParams.get('q') ?? '') });
+         if (view === 'setup')
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index 99c7ca4..a5e24a1 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -241,3 +241,8 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
+ @media(max-width:999px){
+  body header.ks-rail.unified-portal-bar .crm-portal-nav{min-height:44px}
+ }
++
++.study-hub .ks-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
++.study-hub .ks-filters button{padding:10px 13px;min-height:44px;border-radius:12px;border:1px solid #ffffff80;color:white;background:#103d35;font:600 14px/1.4 system-ui;cursor:pointer}
++.study-hub .ks-filters button[aria-pressed=true]{color:#103d35;background:#d4f8df;border-color:#d4f8df}
++.study-hub button:focus-visible{outline:3px solid #ffd779;outline-offset:3px}

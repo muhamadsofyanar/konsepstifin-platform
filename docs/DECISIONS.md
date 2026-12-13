@@ -23,3 +23,7 @@ Paket Admina yang diterima berisi HTML Bootstrap LTR/RTL. Eduspace berisi Vite, 
 
 ## 13 Desember 2026 | P04/P05
 Simpan detik pemutaran MP4, WebM dan OGV per ID hak akses dan materi pada browser yang sama. Tidak menyimpan URL, token atau nama. Simpan berkala sekitar lima detik, saat jeda dan setelah geser. Abaikan lima detik pertama dan hapus posisi di tiga detik terakhir. Pilihan lanjut memindahkan posisi tanpa autoplay. Sumber harus mendukung pencarian posisi. Penggantian video pada ID materi sama dapat memakai posisi lama. YouTube dan Vimeo mengikuti pemutar penyedia. Progres selesai dan otorisasi tetap di server. Referensi desain mengikuti catatan tahap 2 karena kedua ZIP tema tidak tersedia.
+
+## 13 Desember 2026 | Dashboard 4 | P04 P05 P12
+API GET privat memanggil learningGuard sebelum getLearningService. Katalog dan verifikasi sertifikat tetap publik. Tanpa cookie, pemeriksaan sesi dapat mengembalikan 401 tanpa DATABASE_URL. Sesi sah tetap memerlukan database. Kegagalan layanan tetap menghasilkan 503.
+Main_file.zip (Eduspace, CoursesDetailsTwoArea.tsx) memberi acuan pengelompokan materi. Main-file_Admina_Dashboard_Template.zip (admina-admin/index.html) memberi acuan ringkasan progres. StudyHub menggunakan tombol filter dengan aria-pressed dan data hak akses yang sudah tersedia. Selesai berarti semua materi wajib tuntas. Batas akses tampil dalam WIB. Tidak mengimpor aset, akun, dependency atau runtime template.

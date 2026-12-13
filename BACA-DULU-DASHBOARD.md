@@ -1,3 +1,6 @@
+# Dashboard tahap 4 | 13 Desember 2026
+Gunakan paket lengkap di staging. Jangan menerapkan patch lagi. Periksa sha256sum -c docs/dashboard-04/source.sha256 dari akar proyek. Lihat docs/DEVELOPMENT-STATUS.md untuk cakupan pengujian dan rollback. Bagian di bawah adalah riwayat.
+
 # Dashboard tahap 3 | 13 Desember 2026
 Gunakan source lengkap ini di staging tanpa menerapkan patch tambahan. Versi tetap beta.3. Perubahan dan batas validasi ada di docs/DEVELOPMENT-STATUS.md dan docs/DECISIONS.md. Jalankan sha256sum -c docs/dashboard-03/source.sha256 dari akar proyek. Catatan tahap 2 berikut merupakan arsip.
 

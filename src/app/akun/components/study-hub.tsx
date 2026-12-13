@@ -7,6 +7,8 @@ import { query, type DataRow } from '../../belajar/ui';
 
 export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
  const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[]}|null>(null);
+ const [filter,setFilter]=useState(-1);
+ const [expanded,setExpanded]=useState(false);
  const [failed,setFailed]=useState(false);
  const [attempt,setAttempt]=useState(0);
  useEffect(()=>{
@@ -23,6 +25,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    const finished=stats.total>0&&stats.done>=stats.total;
    return {g,stats,started,finished,rank:finished?2:started?0:1};
  }).sort((a,b)=>a.rank-b.rank);
+ const visible=rows.filter(row=>filter===-1||row.rank===filter);
  return <section className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
@@ -33,19 +36,30 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
      <Link href="/belajar?tab=orders">Pembelian</Link>
 
 
-   </nav></div>
+   </nav>
+   {rows.length>1 && <div className="ks-filters" role="group" aria-label="Filter progres belajar">
+    {['Semua','Sedang dipelajari','Belum mulai','Selesai'].map((label,i)=>
+      <button type="button" key={label} aria-pressed={filter===i-1}
+       onClick={()=>{setFilter(i-1);setExpanded(false)}}>{label} ({i===0?rows.length:rows.filter(row=>row.rank===i-1).length})</button>)}
+   </div>}
+   </div>
    <div className="study-list">
    {failed?<p role="alert">Akses belajar belum termuat. <button onClick={()=>{setFailed(false);setAttempt(v=>v+1)}}>Coba lagi</button></p>
    : !data?<p role="status">Memuat akses belajar…</p>
    : !rows.length?<><p>Belum ada kelas atau buku aktif. Pilih materi untuk mulai belajar.</p>
    <Link href="/belajar?tab=catalog&jenis=course">Jelajahi kelas →</Link>
    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
-   : rows.slice(0,3).map(({g,stats,started,finished})=>
+   : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={()=>setFilter(-1)}>Tampilkan semua</button></p>
+   : visible.slice(0,expanded?visible.length:3).map(({g,stats,started,finished})=>
     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
      <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>
      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
+     <div>{g.expires_at?'Akses hingga '+new Date(String(g.expires_at)).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'Tanpa batas waktu'}</div>
      {g.kind!=='ebook'&&stats.total>0&&<div><strong>{Math.round(100*stats.done/stats.total)}%</strong> <progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
     </Link>)}
+   {visible.length>3 && <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+     {expanded?'Ringkas daftar':'Lihat '+(visible.length-3)+' lainnya'}
+   </button>}
 
    </div>
    {promoter&&<nav className="study-work" aria-label="Pekerjaan promotor">
