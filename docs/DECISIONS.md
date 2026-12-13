@@ -64,3 +64,6 @@ Gunakan learning_grants, learning_progress dan learning_certificates yang tersed
 ## 2026-12-13 • P05 V14
 
 Pertahankan ID agar progres, akses dan sertifikat tetap terhubung. scripts/v14 memakai transaksi terpisah dan memeriksa isi awal sebelum mengganti materi standar. scripts/academy/run.mjs mendeteksi penanda V14 untuk mengurangi risiko aktivasi lama. src/app memisahkan alur layanan, bacaan dan belajar. Video bersifat opsional. Draf e-book menunggu pemeriksaan file. Uji ulang lokal tidak menambah sesi. Pemulihan kode dan cadangan data dijelaskan di P14-AKTIVASI.md.
+
+## 2026-12-13 · P05 · KonsepSTIFIn_V15
+Gunakan grant, progress, audit dan nomor sertifikat V14. Sisipkan media hanya melalui rute yang memeriksa hak kelas. Simpan snapshot ujian di PostgreSQL agar penyuntingan soal tidak mengubah nilai lama. Trigger mencakup kedua urutan penyelesaian materi dan koreksi nilai. Pengisian 052 satu kali per kelas sebelum konfigurasi manual. Draf tidak diaktifkan tanpa tinjauan. Tidak menyertakan tanda tangan tiruan. Lihat docs/V15.md untuk prosedur pemulihan.

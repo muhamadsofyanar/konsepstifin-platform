@@ -1,4 +1,5 @@
 'use client';
+import Resource from "../../../evaluasi/video";
 import {useReadingOption} from '../../use-reading-option';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -78,6 +79,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
     <button aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?'Tampilkan daftar materi':'Mode fokus'}</button>
     {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}
     {!isEbook&&nextOpen&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
+    {!isEbook&&grant?.kind==="course"&&<Link href={"/evaluasi?p="+productId}>Ujian, nilai & sertifikat</Link>}
     <Link href="/akun">Dashboard</Link>
    </div>
    {!isEbook&&lessons.length>1&&<details className="ks-plan14"><summary>Garis besar kelas · {new Set(lessons.map(l=>l.module)).size} bagian</summary>
@@ -91,6 +93,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&!material&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
      {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
+     {!isEbook&&<Resource key={String(material.id)} p={productId} l={Number(material.id)} show={material.kind!=="video"||!material.url}/> }
      {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
      {!!material.body&&<article className="lr-material-body">{String(material.body).split(/\n{2,}/).map((text,i)=>{
       const [first,...lines]=text.split('\n');

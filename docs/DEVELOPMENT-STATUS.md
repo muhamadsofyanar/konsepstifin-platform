@@ -178,3 +178,6 @@ Implementasi lokal dan hasil uji di P05-AKTIVASI.md. Perubahan pada scripts/acad
 ## 2026-12-13 • P05 V14
 
 Katalog, akun, kelas, produk dan admin diperbarui di src/app. scripts/v14 memperbarui materi V13 tanpa menambah produk. Build Next.js dan 46 tes antarmuka lulus. Uji PGlite lokal untuk 12 akun mencakup pembatalan, penerapan dan pengulangan dengan 50 produk berisi bab, 631 sesi dan 52 ujian. Katalog diuji dengan data simulasi pada lebar 380 dan 1280 px. Produksi belum diuji. Aktivasi dan pemulihan mengikuti P14-AKTIVASI.md.
+
+## 2026-12-13 · P05 · KonsepSTIFIn_V15 · Implementasi lokal
+Lokasi src/app/evaluasi, src/app/api/v15, src/lib/v15, private/v15, migrasi 051–052, kelas dan portal V14, Dockerfile dan pengujian. Penambahan evaluasi dan materi menjaga akun dan transaksi lama. Titik awal arsip main (7), tanpa metadata commit git. Status uji dan batasan ada di docs/V15.md. Belum ada staging atau deployment. Syarat rilis meliputi review soal, hak media, tanda tangan, uji akses dan QR pada domain target. Cadangkan database dan storage sebelum aktivasi. Rollback mengikuti panduan V15.
