@@ -43,7 +43,8 @@ test('activation is one-use, expires, refuses admins, and pending invite reissue
 test('one branch per regency and portal scopes consenting own leads only',async()=>{const s=await setup();try{
  const result=await s.service.importNetwork(s.sanitizeNetwork(members()));await assert.rejects(s.query("INSERT INTO platform_branches(code,name,regency_code,regency_name,manager_code) VALUES('OTHER','Other','33.26','Same','OTHER')"));
  const first=result.invitations[0];assert.equal(await s.service.getPromoterPortal(first.userId),null);await s.service.activatePromoter(new URL(first.activationUrl).hash.slice(7),'A-long-password-123');
- await s.db.exec('CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,created_at timestamptz DEFAULT now())');
+ await s.db.exec('CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,updated_at timestamptz DEFAULT now(),created_at timestamptz DEFAULT now())');
+ await s.db.exec(await readFile("scripts/migrations/044-crm-followup.sql","utf8"));
  for(const [code,consent] of [[first.promoterCode,true],[first.promoterCode,false],['OTHER',true]])await s.query("INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share) VALUES('Lead',$1,$2)",[code,consent]);
  const portal=await s.service.getPromoterPortal(first.userId);assert.equal(portal.total,1);assert.equal(portal.leads.length,1);assert.equal(portal.profile.branchCode,'JML-CAB-62');
  }finally{await s.db.close();}});

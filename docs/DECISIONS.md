@@ -11,3 +11,6 @@ V4 — Pilihan pembanding sementara di browser, tanpa penyimpanan kontak baru. S
 
 ## Beta.2 | 13 Desember 2026
 P09 dan P10-07 menggunakan target bersama per cabang dan bulan dengan versi tambahan, terpisah dari target pribadi periode 7/30/90 hari. Kode pengelola resmi dicocokkan di server, tanpa penetapan otomatis atas akun lain. Angka akuisisi dan edukasi memiliki cakupan referral promotor. Semua keputusan dan batasan di MULAI-BETA-2.md.
+
+## Beta.3 | P03 P04 P05 P07 P09 P11 P12
+Hasil komunikasi, penjualan dan pertemuan dipisah dari status utama dan pembayaran. Migrasi 044 eksplisit sebelum rollout. Laporan promotor dibatasi penugasan dan persetujuan. Materi uji 040/041 ditahan tanpa menghapus pembelajaran. Akses kepala cabang tetap bergantung peran dan penugasan.

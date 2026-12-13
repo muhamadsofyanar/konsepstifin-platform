@@ -56,7 +56,10 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
   accountLinks.splice(2, 0, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
-  const menu = [...(admin ? groups : []), ...accountLinks.filter(l => admin || accountMode || promoterOnly)];
+  for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
+  const menu: MenuGroup[] = admin && !accountMode
+    ? [...groups,{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
+    : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
   const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];

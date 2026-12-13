@@ -1,3 +1,4 @@
+import { validateFollowup } from './followup';
 import type { ReferralSource } from './referral-service';
 import { listCrmLeads, type CrmQuery } from './crm-query';
 import { getDatabaseClient } from '@/lib/article-store';
@@ -84,6 +85,11 @@ export type StoredLead = InterestInput & {
   margin: number;
   scheduledAt: string | null;
   paymentCheckedAt: string | null;
+  contactResult?: string;
+  salesResult?: string;
+  meetingResult?: string;
+  firstContactAt?: string | null;
+  followUpAt?: string | null;
   internalNotes: string;
   responseDueAt: string;
   consentAt: string;
@@ -130,6 +136,12 @@ export type LeadAdminUpdate = {
   assignedPromoterCode?: string;
   pic?: string;
   scheduledAt?: string | null;
+  contactResult?: string;
+  salesResult?: string;
+  meetingResult?: string;
+  firstContactAt?: string | null;
+  followUpAt?: string | null;
+  expectedUpdatedAt?: string;
   internalNotes?: string;
 
 
@@ -287,6 +299,7 @@ export function validateLeadAdminUpdate(value: unknown): LeadAdminUpdate {
     assignedPromoterCode: compact(data.assignedPromoterCode, 80),
     pic: compact(data.pic, 120),
     scheduledAt,
+    ...validateFollowup(data),
     internalNotes: compact(data.internalNotes, 2000),
 
 };
@@ -456,6 +469,11 @@ export function mapLead(row: Record<string, unknown>): StoredLead {
     margin: saleAmount - promoterPayout - otherCost,
     scheduledAt: nullableIsoString(row.scheduled_at),
     paymentCheckedAt: nullableIsoString(row.payment_checked_at),
+    contactResult: String(row.contact_result ?? ''),
+    salesResult: String(row.sales_result ?? ''),
+    meetingResult: String(row.meeting_result ?? ''),
+    firstContactAt: nullableIsoString(row.first_contact_at),
+    followUpAt: nullableIsoString(row.follow_up_at),
     internalNotes: String(row.internal_notes ?? ''),
     responseDueAt: isoString(row.response_due_at),
     consentAt: isoString(row.consent_at),
@@ -596,7 +614,8 @@ export async function updateLead(id: number, input: Omit<LeadAdminUpdate, 'leadT
     const rows = await transaction`SELECT * FROM public_interest_leads WHERE id=${id} FOR UPDATE`;
     if (!rows[0]) throw new Error('Lead tidak ditemukan.');
     const current = mapLead(rows[0] as Record<string, unknown>);
-    const merged = Object.fromEntries(['name','phone','email','city','status','assignedPromoterCode','pic','scheduledAt','internalNotes'].map(key => [key,(input as Record<string,unknown>)[key] === undefined ? (current as unknown as Record<string,unknown>)[key] : (input as Record<string,unknown>)[key]]));
+    if (input.expectedUpdatedAt && current.updatedAt!==input.expectedUpdatedAt) throw new Error('Data berubah. Buka kembali detail pelanggan.');
+    const merged = Object.fromEntries(['contactResult', 'salesResult', 'meetingResult', 'firstContactAt', 'followUpAt','name','phone','email','city','status','assignedPromoterCode','pic','scheduledAt','internalNotes'].map(key => [key,(input as Record<string,unknown>)[key] === undefined ? (current as unknown as Record<string,unknown>)[key] : (input as Record<string,unknown>)[key]]));
     const update = validateLeadAdminUpdate({ ...merged, leadType: current.leadType });
     const details = Object.fromEntries(Object.entries(update).filter(([key]) => key !== 'leadType').map(([key,value]) => [key,changed((current as unknown as Record<string,unknown>)[key],value)]).filter(([,value])=>value !== undefined));
     // Repeating the same save does not create duplicate history entries.
@@ -606,9 +625,14 @@ export async function updateLead(id: number, input: Omit<LeadAdminUpdate, 'leadT
       province_code=${update.city !== current.city ? '' : current.provinceCode}, province_name=${update.city !== current.city ? '' : current.provinceName},
       regency_code=${update.city !== current.city ? '' : current.regencyCode}, regency_name=${update.city !== current.city ? '' : current.regencyName},
       status=${update.status}, assigned_promoter_code=${update.assignedPromoterCode || ''}, pic=${update.pic || ''},
+      contact_result=${update.contactResult ?? ''},
+      sales_result=${update.salesResult ?? ''},
+      meeting_result=${update.meetingResult ?? ''},
+      first_contact_at=${update.firstContactAt ?? null},
+      follow_up_at=${update.followUpAt ?? null},
       scheduled_at=${update.scheduledAt || null}, internal_notes=${update.internalNotes || ''},updated_at=NOW() WHERE id=${id} RETURNING *`;
     await transaction`INSERT INTO lead_status_history (lead_id,old_status,new_status,note,actor,event_type,details)
-      VALUES (${id},${current.status},${update.status},'Lead diperbarui dari dashboard',${compact(actor,160)},'admin_update',${transaction.json(details)})`;
+      VALUES (${id},${current.status},${update.status}, ${[update.contactResult,update.salesResult,update.meetingResult,update.followUpAt ? 'Tindak lanjut '+update.followUpAt : ''].filter(Boolean).join(' · ') || 'Lead diperbarui dari dashboard'},${compact(actor,160)},'admin_update',${transaction.json(details)})`;
     return mapLead(updated[0] as Record<string,unknown>);
   });
 }

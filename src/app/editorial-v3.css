@@ -146,3 +146,18 @@ body .v4-filter button,body .v4-leads a{background:#086b53;color:white;font-weig
  .v4-leads article>div{grid-column:1/-1}
  .v4-filter label:first-child,.v4-filter button{grid-column:1/-1}
 }
+
+/* Keep dashboard headings legible regardless of route stylesheet order. */
+body .promoter-portal .portal-welcome :is(h1,p,.portal-eyebrow),
+body .learning-app .v3-study-title :is(h1,p,.lr-eyebrow){
+ color:#12344a!important;opacity:1!important;-webkit-text-fill-color:currentColor
+}
+body .promoter-portal .portal-welcome,body .learning-app .v3-study-title{
+ background:#fff8ea!important;min-width:0;max-width:100%;box-sizing:border-box
+}
+@media(max-width:600px){
+ body .learning-app .lr-classroom-title h1{font-size:26px;line-height:1.12;margin:6px 0}
+ body .learning-app .lr-classroom-title,body .learning-app .lr-learning-summary{padding:10px;margin:6px 0;gap:6px}
+ body .learning-app .lr-class-outline{margin-block:6px}
+ body .learning-app iframe{max-width:100%}
+}

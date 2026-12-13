@@ -114,3 +114,15 @@ it('private syllabus hides non-preview metadata and archived previews from non-b
  expect(await s.syllabus(other,p.id)).toHaveLength(0);
  await expect(s.material(other,preview.id)).rejects.toThrow();
 });
+
+it('hides test videos, blocks checkout and completion without revoking earlier access',async()=>{
+ const p=await product({price:0});
+ const l=await lesson(p.id);
+ await checkout(p.id,'before-preview');
+ await db.query("UPDATE learning_lessons SET body='Video sementara untuk uji tampilan' WHERE id=$1",[l.id]);
+ expect(await s.publicCurriculum(p.id)).toHaveLength(0);
+ expect((await s.classroom(buyer,p.id)).lessons).toHaveLength(0);
+ await expect(s.complete(buyer,l.id)).rejects.toThrow('disiapkan');
+ await expect(checkout(p.id,'after-preview')).rejects.toThrow('disiapkan');
+ expect(await s.hasProductAccess(buyer,p.id)).toBe(true);
+});

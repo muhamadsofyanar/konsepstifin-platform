@@ -14,7 +14,7 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const group = crmGroups.includes(params.group as CrmGroup) ? params.group as CrmGroup : 'prospect';
   const status = params.status === 'baru' ? 'baru' : '';
-  const overdue = params.overdue === '1' ? '1' : '';
+  const overdue = ['1','due','today'].includes(params.overdue || '') ? params.overdue || '' : '';
   let leads: Awaited<ReturnType<typeof getCrmLeads>> = { items: [], total: 0, page: 1, pageSize: 25, groups: {prospect:0,client:0,candidate:0,promoter:0}, metrics: {baru:0,terlambat:0,milestone:0,selesai:0,ditutup:0}, options:{province:[],regency:[],service:[],campaign:[]} };
   let initialError = '';
   if (databaseConfigured()) {

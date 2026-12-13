@@ -31,7 +31,7 @@ export class LearningService {
     private async lockUser(q: CommerceQuery, user: string) { if (!(await q.query('SELECT id FROM platform_users WHERE id=$1 AND active=true FOR UPDATE', [user])).length)
         throw new LearningError('Akun aktif diperlukan.'); }
     async publicCurriculum(productId: number) {
-        return this.db.query("SELECT l.module,l.title,l.kind FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE p.id=$1 AND p.state='published' AND l.state='published' AND p.source_product_key IS NULL AND p.kind='course' ORDER BY l.position,l.id LIMIT 200", [positive(productId)]);
+        return this.db.query("SELECT l.module,l.title,l.kind FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE p.id=$1 AND p.state='published' AND l.state='published' AND p.source_product_key IS NULL AND p.kind='course' AND COALESCE(trim(l.body),'') !~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )' ORDER BY l.position,l.id LIMIT 200", [positive(productId)]);
     }
     async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
     async publicProduct(identifier: string, service = false) {
@@ -203,6 +203,11 @@ export class LearningService {
             for (const c of bundleItems) if (!(await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' LIMIT 1", [c.id])).length) throw new LearningError('Materi kelas paket belum siap.');
             const bundleCourses = await Promise.all(bundleItems.map(async c => ({ productId: Number(c.id), required: (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' AND required=true ORDER BY position,id", [c.id])).map(r => Number(r.id)) })));
             if (p.source_product_key) throw new LearningError('Layanan tes dipesan melalui formulir layanan untuk koordinasi jadwal dan peserta.');
+            // Do not sell courses containing only test videos or mandatory placeholders.
+            for(const course of (p.kind==='course'?[p]:bundleItems)){
+                const blocked=await q.query("SELECT 1 FROM learning_lessons WHERE product_id=$1 AND state='published' HAVING bool_or(COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )') AND (bool_and(COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )') OR bool_or(required AND COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )'))",[course.id]);
+                if(blocked.length) throw new LearningError('Materi kelas sedang disiapkan. Pembelian belum tersedia.');
+            }
             let price = Number(p.price);
             if (coupon) {
                 const cp = (await q.query('SELECT * FROM learning_coupons WHERE code=$1 AND product_id=$2 AND active=true AND (expires_at IS NULL OR expires_at>now()) FOR UPDATE', [coupon, productId]))[0];
@@ -342,7 +347,7 @@ export class LearningService {
     async manualGrant(user: string, productId: number, reason: string, actor: string) { text(reason, 1000); return this.db.transaction(async (q) => { await this.lockUser(q, user); const p = (await q.query('SELECT * FROM learning_products WHERE id=$1', [positive(productId)]))[0]; if (!p)
         throw new LearningError('Produk tidak ditemukan.'); if (p.source_product_key) throw new LearningError('Layanan tes dikelola melalui CRM dan pesanan, bukan hak akses kelas.'); const required = (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND required=true AND state='published'", [productId])).map(r => Number(r.id)); const row = (await q.query('INSERT INTO learning_grants(user_id,product_id,source,reason,expires_at,required_lessons,duration_days) VALUES($1,$2,$3,$4,CASE WHEN $5::int IS NULL THEN NULL ELSE now()+$5::int*interval \'1 day\' END,$6::text::jsonb,$5) RETURNING id', [user, productId, 'admin', reason, p.access_days, JSON.stringify(required)]))[0]; await this.audit(q, actor, 'grant.manual', row.id, { reason, user }); return row; }); }
     async syllabus(user: string, productId: number) { return this.syllabusQuery(this.db,user,productId); }
-    private async syllabusQuery(q: CommerceQuery,user: string, productId: number) { return q.query(`SELECT l.id,l.product_id,l.module,l.title,l.kind,l.position,l.unlock_days,l.required,l.preview FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.product_id=$1 AND p.state<>'draft' AND (EXISTS(SELECT 1 FROM learning_grants a WHERE a.product_id=l.product_id AND a.user_id=$2 AND a.status='active' AND (a.expires_at IS NULL OR a.expires_at>now())) OR (p.state='published' AND l.preview=true)) AND (l.state='published' OR (l.state='archived' AND EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=l.product_id AND g.user_id=$2 AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now()) AND g.required_lessons @> to_jsonb(l.id)))) ORDER BY l.position,l.id`, [positive(productId), user]); }
+    private async syllabusQuery(q: CommerceQuery,user: string, productId: number) { return q.query(`SELECT l.id,l.product_id,l.module,l.title,l.kind,l.position,l.unlock_days,l.required,l.preview FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.product_id=$1 AND COALESCE(trim(l.body),'') !~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )' AND p.state<>'draft' AND (EXISTS(SELECT 1 FROM learning_grants a WHERE a.product_id=l.product_id AND a.user_id=$2 AND a.status='active' AND (a.expires_at IS NULL OR a.expires_at>now())) OR (p.state='published' AND l.preview=true)) AND (l.state='published' OR (l.state='archived' AND EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=l.product_id AND g.user_id=$2 AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now()) AND g.required_lessons @> to_jsonb(l.id)))) ORDER BY l.position,l.id`, [positive(productId), user]); }
     private async accessible(q: CommerceQuery, user: string, lessonId: number) {
         const l = (await q.query("SELECT l.*,p.state AS product_state FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE l.id=$1 AND l.state IN ('published','archived') AND p.state<>'draft'", [positive(lessonId)]))[0];
         if (!l)
@@ -353,6 +358,9 @@ export class LearningService {
             throw new LearningError('Akses kelas belum aktif atau sudah berakhir.');
         if (!l.preview && g && learningAccess(g, Number(l.unlock_days)).locked)
             throw new LearningError('Materi masih terkunci.');
+        if (/^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )/i.test(String(l.body??'').trim())) {
+            throw new LearningError('Materi ini sedang disiapkan. Pilih materi lain atau hubungi pengelola.');
+        }
         delete l.product_state;
         return { l, g };
     }

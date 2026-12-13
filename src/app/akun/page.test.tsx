@@ -18,7 +18,7 @@ it('requests only the session owner portal and describes empty leads and links t
 it('never loads promoter data for unrelated roles',async()=>{vi.mocked(getAccountPrincipal).mockResolvedValue({...principal,roles:['member']});const html=renderToStaticMarkup(await Page());expect(html).toContain('Kelas dan e-book saya');expect(html).not.toContain('Pekerjaan promotor');expect(html).toContain('/belajar');expect(getPromoterPortal).not.toHaveBeenCalled();});
 it('explains when the scoped preview is smaller than the total',async()=>{
  vi.mocked(getPromoterPortal).mockResolvedValue({profile:{userId:'member',promoterCode:'CODE',name:'Anggota Uji',email:'member@example.test',area:'Area Uji',branchCode:'BRANCH',branchName:'Cabang Uji',isManager:false},leads:[{id:1,name:'Lead Uji',phone:'',email:'',city:'',status:'new'}],total:101});
- expect(renderToStaticMarkup(await Page())).toContain('Menampilkan 1 lead terbaru dari 101 lead.');
+ expect(renderToStaticMarkup(await Page())).toContain('Menampilkan 1 lead berdasarkan prioritas tindak lanjut dari 101 lead.');
 });
 it('redirects administrators to the dedicated admin workspace', async () => {
   vi.mocked(getAccountPrincipal).mockResolvedValue({ ...principal, roles: ['admin'] });
