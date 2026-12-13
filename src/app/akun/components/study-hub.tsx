@@ -26,7 +26,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    return {g,stats,started,finished,rank:finished?2:started?0:1};
  }).sort((a,b)=>a.rank-b.rank);
  const visible=rows.filter(row=>filter===-1||row.rank===filter);
- return <section className="study-hub" aria-label="Belajar di dashboard">
+ return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}

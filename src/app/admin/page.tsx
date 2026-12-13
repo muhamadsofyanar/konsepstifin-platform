@@ -11,11 +11,13 @@ import {getNetworkOverview} from '@/lib/network-store';
 export const dynamic='force-dynamic';
 export const metadata={title:'Ringkasan Admin | Konsep STIFIn'};
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
-export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[]}>}){
+export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[];panel?:string}>}){
  const actor=await getAdminPrincipal();if(!actor)redirect('/admin/login');
- const period=(await searchParams)?.hari;
+ const {hari:period,panel}=await searchParams;
+ const showNetwork=panel==='jaringan';
+ const showReport=!showNetwork&&Boolean(period);
  const days=reportPeriod(period);
- const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),getNetworkOverview()]);
+ const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),showNetwork?getNetworkOverview():Promise.resolve(null)]);
  const crm=crmResult.status==='fulfilled'?crmResult.value:null,commerce=commerceResult.status==='fulfilled'?commerceResult.value:null;
  const network=networkResult.status==='fulfilled'?networkResult.value:null;
  let schedules:Record<string,unknown>[]=[],scheduleError=false;
@@ -43,13 +45,17 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  })}</tr>)}</tbody></table><small>Satu kontak bisa muncul di beberapa antrean. Tanda — berarti data belum tersedia.</small></section>
  <div className="portal-columns"><section className="portal-card"><div className="portal-card-heading"><h2>Calon klien terbaru</h2><Link href="/admin/leads">Semua lead →</Link></div>{crm?.items.length?<ul className="portal-records">{crm.items.map(lead=><li key={lead.id}><div><b>{lead.name}</b><span>{lead.service} · {lead.city}</span></div><Link href={`/admin/leads?leadId=${lead.id}`}>Tindak lanjuti →</Link></li>)}</ul>:<p className="portal-empty">{crm?'Belum ada calon klien. Formulir website akan masuk ke CRM.':'Data belum dapat dimuat.'}</p>}</section>
  <section className="portal-card"><div className="portal-card-heading"><h2>Jadwal layanan mendatang</h2><Link href="/admin/leads">Kelola →</Link></div>{schedules.length?<ul className="portal-records">{schedules.map(row=><li key={String(row.id)}><div><b>{String(row.name)}</b><span>{String(row.service)}</span><time>{new Date(row.scheduled_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{scheduleError||!crm?'Jadwal belum dapat dimuat.':'Belum ada jadwal untuk hari ini atau setelahnya.'}</p>}</section></div>
- <details className="portal-card ks-more" open={Boolean(period)}><summary>Laporan kinerja dan transaksi</summary><PerformanceReport days={days}/></details>
- <details className="portal-card ks-more"><summary>Klien, jaringan dan tagihan</summary>
+ <nav className="ks-panels" id="panel-admin" aria-label="Tampilan operasional">
+ {([['Ringkasan','/admin',!showNetwork&&!showReport],['Kinerja dan transaksi','/admin?hari=30',showReport],['Klien, jaringan dan tagihan','/admin?panel=jaringan',showNetwork]] as const).map(([label,url,current])=>
+ <Link key={url} prefetch={false} href={url+'#panel-admin'} aria-current={current?'page':undefined}>{label}</Link>)}
+ </nav>
+ {showReport&&<PerformanceReport days={days}/>}
+ {showNetwork&&<section className="portal-card"><h2>Klien, jaringan dan tagihan</h2>
  <div className="portal-shortcuts"><Link href="/admin/leads?group=client">Klien selesai tes · {crm?.groups.client??'—'}</Link>
  <Link href="/admin/jaringan">Jaringan termasuk kepala · {network?.members.length??'—'}</Link>
  <Link href="/admin/jaringan#hasil-tes">Hasil tes STIFIn</Link>
  <Link href="/admin/pesanan">Sisa tagihan · {commerce?money(commerce.outstanding):'—'}</Link>
  {actor.roles.includes('super_admin')&&<Link href="/admin/stifin-sync">Sinkronisasi STIFIn</Link>}</div>
  {network?<p>Akun aktif {network.members.filter(m=>m.active).length} · Menunggu aktivasi {network.members.filter(m=>!m.active).length}</p>:<p>Data jaringan belum tersedia.</p>}
- </details></main>;
+ </section>}</main>;
 }

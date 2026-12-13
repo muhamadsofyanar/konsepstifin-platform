@@ -60,7 +60,11 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
     const visibleGrants = grants.filter(g => (accessFilter === 'all' || learningAccess(g).active === (accessFilter === 'active')) && (ownedKind==='all'||g.kind===ownedKind) && String(g.title??'').toLocaleLowerCase().includes(ownedSearch.trim().toLocaleLowerCase()));
     const visibleError = loading?'':tab === 'catalog' ? catalogError : accountError;
     const topics = [['all','Semua kebutuhan'],['service','Layanan STIFIn'],['personal','Pengembangan diri'],['parenting','Parenting'],['couple','Keluarga'],['business','Bisnis & karier'],['partner','Kemitraan']];
-    const matchingProducts = products.filter(p => (topic==='all'||catalogTopic(p)===topic) && (priceFilter==='all'||(catalogPrice(p)!==null&&(priceFilter==='free'?catalogPrice(p)===0:catalogPrice(p)!>0))) && (!productFocus || p.slug === productFocus || p.source_product_key === productFocus) && (kindFilter === 'all' || (kindFilter === 'service' ? !!p.source_product_key : !p.source_product_key && p.kind === kindFilter)) && catalogSearch(p,search));
+    const candidates = products.filter(p => (topic==='all'||catalogTopic(p)===topic) && (priceFilter==='all'||(catalogPrice(p)!==null&&(priceFilter==='free'?catalogPrice(p)===0:catalogPrice(p)!>0))) && catalogSearch(p,search));
+    const kindOf=(p:DataRow)=>p.source_product_key?'service':String(p.kind);
+    const counts=new Map<string,number>();
+    for(const p of candidates) counts.set(kindOf(p),(counts.get(kindOf(p))??0)+1);
+    const matchingProducts=candidates.filter(p=>(!productFocus || p.slug===productFocus || p.source_product_key===productFocus) && (kindFilter==='all'||kindOf(p)===kindFilter));
     const orderedProducts = sortCatalogProducts(matchingProducts, sort);
     const catalogPages=Math.max(1,Math.ceil(matchingProducts.length/12)),page=Math.min(catalogPage,catalogPages),visibleProducts=orderedProducts.slice((page-1)*12,page*12);
     return <main className="learning-app lr-commerce-portal"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
@@ -72,9 +76,9 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
  <Link className="lr-button" href="/tes-stifin#layanan">Pilih paket tes →</Link>
  </header>
  {signedIn&&<nav className="study-tabs" aria-label="Ruang belajar">{tabs.map(([id,label])=><button key={id} aria-current={id===tab?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>}
- {tab==='catalog'&&<div className="study-tabs" role="group" aria-label="Jenis dan harga">
+ {tab==='catalog'&&<div className="study-tabs" role="group" aria-label="Jenis produk">
  {Object.entries({all:'Semua',course:'E-course',ebook:'E-book',webinar:'Webinar',bundle:'Paket kelas',service:'Layanan',consultation:'Konsultasi'}).map(([id,label])=>
- <button key={id} aria-pressed={kindFilter===id} onClick={()=>{setKindFilter(id);setProductFocus('');setCatalogPage(1)}}>{label}</button>)}
+ <button key={id} aria-pressed={kindFilter===id} onClick={()=>{setKindFilter(id);setProductFocus('');setCatalogPage(1)}}>{label}{!loading&&!catalogError&&<span className="ks-kind-count"> {id==='all'?candidates.length:counts.get(id)??0}</span>}</button>)}
 
  <button onClick={()=>{setKindFilter('all');setTopic('all');setPriceFilter('all');setCatalogPage(1);setProductFocus('');setSearch('');setSort('default')}}>Hapus filter</button>
  </div>}

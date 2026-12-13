@@ -246,3 +246,14 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
 .study-hub .ks-filters button{padding:10px 13px;min-height:44px;border-radius:12px;border:1px solid #ffffff80;color:white;background:#103d35;font:600 14px/1.4 system-ui;cursor:pointer}
 .study-hub .ks-filters button[aria-pressed=true]{color:#103d35;background:#d4f8df;border-color:#d4f8df}
 .study-hub button:focus-visible{outline:3px solid #ffd779;outline-offset:3px}
+
+.ks-overview .ks-panels{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px;padding:6px;background:#e4efe9;border-radius:16px;scroll-margin-top:90px}
+.ks-overview .ks-panels a{flex:1 1 190px;display:grid;place-items:center;padding:12px;border-radius:12px;min-height:44px;font:650 15px/1.4 system-ui;text-decoration:none;color:#184738;text-align:center}
+.ks-overview .ks-panels a:hover{background:#fff}
+.ks-overview .ks-panels a[aria-current]{background:#104c3b;color:white}
+.ks-overview .ks-panels a:focus-visible{outline:3px solid #bd6600;outline-offset:2px}
+.study-tabs .ks-kind-count{display:inline-block;border-radius:16px;padding:2px 7px;background:#e3f5ea;color:#124534;margin-left:5px;font:650 12px/1.4 system-ui}
+.portal-shell .ks-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.portal-shell .ks-jump a{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid #bfdacf;color:#144b3c;padding:8px 14px;border-radius:12px;font:650 14px/1.4 system-ui;text-decoration:none}
+.portal-shell .ks-jump a:is(:focus-visible,:hover){background:#124d3e;color:white}
+.portal-shell :is(.portal-card,.study-hub)[id]{scroll-margin-top:100px}

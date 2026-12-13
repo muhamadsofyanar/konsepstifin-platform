@@ -43,8 +43,14 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
   return <main className="portal-shell">
     <header className="portal-header"><Link href="/akun">Akun saya</Link></header>
     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
+    <nav className="ks-jump" aria-label="Pintasan kepala cabang">
+      {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
+      {selected&&<a href="#aktivitas-mitra">Aktivitas mitra</a>}
+      <a href="#pengembangan">Jaringan</a>
+      <a href="#ruang-belajar">Ruang belajar</a>
+    </nav>
     {!branches.length?<section className="portal-card">Belum ada penugasan cabang aktif. Hubungi admin.</section>:
-    <section className="portal-card"><h2>Laporan tes bulanan</h2>
+    <section id="laporan-tes" className="portal-card"><h2>Laporan tes bulanan</h2>
       <form action="/akun/cabang" className={styles.form}>
         <label>Periode<input type="month" name="bulan" defaultValue={month} required/></label>
         <label>Simulasi tes (opsional)<input type="number" name="target" min={1} max={999999} defaultValue={planningTarget??undefined}/></label>
@@ -84,8 +90,8 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
         <Link href="/edukasi">Pilih materi edukasi untuk dibagikan →</Link>
       </section>
     })}
-    {selected && <section className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div className={styles.table}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
-    <section className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
+    {selected && <section id="aktivitas-mitra" className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div className={styles.table}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
+    <section id="pengembangan" className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
     <StudyHub branch/>
   </main>;
 }

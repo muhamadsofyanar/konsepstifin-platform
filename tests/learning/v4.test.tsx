@@ -53,3 +53,13 @@ it('jumps past completed and locked lessons',async()=>{
  expect(await screen.findByRole('heading',{name:'Pelajaran 4'})).toBeVisible();
  expect(fetcher.mock.calls[1][0]).toContain('view=material&id=4');
 });
+
+it('counts each kind without classifying a service as a course',async()=>{
+ const products=[{id:1,kind:'course',slug:'satu',title:'Kelas satu',price:1000},{id:2,kind:'course',source_product_key:'tes',slug:'dua',title:'Tes dua',price:2000}];
+ vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,status:200,json:async()=>({products})})));
+ render(<Portal signedIn={false}/>);
+ await screen.findByRole('button',{name:/^Semua *2$/});
+ await userEvent.click(screen.getByRole('button',{name:/^E-course *1$/}));
+ expect(screen.getByRole('button',{name:/^Layanan *1$/})).toBeVisible();
+ expect(screen.queryByText('Tes dua')).toBeNull();
+});

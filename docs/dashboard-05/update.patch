@@ -1,0 +1,314 @@
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index dfd45a5..825a279 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 5 | 13 Desember 2026
++Paket lengkap kumulatif. Gunakan salinan staging. Jangan terapkan patch ulang. Jalankan sha256sum -c docs/dashboard-05/source.sha256 dari akar proyek. Lihat entri terakhir docs/DEVELOPMENT-STATUS.md untuk hasil dan batas uji. Catatan di bawah merupakan riwayat.
++
+ # Dashboard tahap 4 | 13 Desember 2026
+ Gunakan paket lengkap di staging. Jangan menerapkan patch lagi. Periksa sha256sum -c docs/dashboard-04/source.sha256 dari akar proyek. Lihat docs/DEVELOPMENT-STATUS.md untuk cakupan pengujian dan rollback. Bagian di bawah adalah riwayat.
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 42bdd7e..fb68f49 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -27,3 +27,7 @@ Simpan detik pemutaran MP4, WebM dan OGV per ID hak akses dan materi pada browse
+ ## 13 Desember 2026 | Dashboard 4 | P04 P05 P12
+ API GET privat memanggil learningGuard sebelum getLearningService. Katalog dan verifikasi sertifikat tetap publik. Tanpa cookie, pemeriksaan sesi dapat mengembalikan 401 tanpa DATABASE_URL. Sesi sah tetap memerlukan database. Kegagalan layanan tetap menghasilkan 503.
+ Main_file.zip (Eduspace, CoursesDetailsTwoArea.tsx) memberi acuan pengelompokan materi. Main-file_Admina_Dashboard_Template.zip (admina-admin/index.html) memberi acuan ringkasan progres. StudyHub menggunakan tombol filter dengan aria-pressed dan data hak akses yang sudah tersedia. Selesai berarti semua materi wajib tuntas. Batas akses tampil dalam WIB. Tidak mengimpor aset, akun, dependency atau runtime template.
++
++## 13 Desember 2026 | Dashboard 5 | P03 P04 P05 P07 P09 P12 P13
++Panel admin menggunakan tautan server tanpa prefetch. Halaman awal tidak menjalankan getNetworkOverview atau merender PerformanceReport. Parameter hari tetap membuka laporan, panel=jaringan membuka jaringan. Uji komponen mengukur pemanggilan fungsi dengan data simulasi, tanpa klaim latensi produksi. Pemilihan panel memuat ulang ringkasan. Pola navigasi mengikuti pengelompokan Admina. Katalog mengikuti pengelompokan Eduspace. Angka jenis mengikuti pencarian, topik dan harga sebelum pilihan jenis. Memilih jenis menghapus fokus satu produk. Pintasan akun memakai target lokal dan memanfaatkan izin yang ada.
++Uji pembayaran menjalankan CommerceService, processMootaWebhookPayload, dan SQL migrasi 002 serta 011 pada PGlite sementara. Input simulasi masuk setelah tahap verifikasi tanda tangan. Layanan voucher dan rekonsiliasi belajar diganti dengan fungsi uji. Tidak mengubah aturan pembayaran, tidak menghubungi penyedia, tidak mengirim notifikasi.
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index e915956..20ae9b9 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -135,3 +135,7 @@ Berikutnya cocokkan commit dan skema staging, periksa konfigurasi DB dan sesi, p
+ ## 13 Desember 2026 | P04 P05 P12 | Dashboard 4
+ Dasar Dashboard 03, tujuh checksum sesuai, commit ZIP asal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Perbaikan urutan autentikasi dan filter progres serta masa akses. Daftar berkas dan perubahan di docs/dashboard-04/update.patch, alasan di DECISIONS.md. Lokal Node 24.24.0. Build webpack dan typecheck lulus setelah memperbaiki pemanggilan katalog. Vitest 468 lulus, 6 dilewati. 12 uji terarah termasuk simulasi sesi dan layanan. Chromium dengan data simulasi pada 390, 1024, 1360 px lulus perluas daftar, tanpa overflow horizontal, filter Selesai melalui Enter. Standalone tanpa sesi health 200, kelas/dashboard/admin 401 sesuai harapan. Log di docs/dashboard-04.
+ Tanpa migrasi atau deployment. Belum ada akses staging dan database terkonfigurasi. P12 belum lengkap. Verifikasi sesi aktif dengan enam peran, isolasi cabang, hak dicabut, materi dan progres sesudah login. P03 masih perlu order uji Moota sampai refund. Untuk rollback pulihkan paket 03 dan build ulang dengan konfigurasi lama.
++
++## 13 Desember 2026 | Dashboard 5 | P03 P04 P05 P07 P09 P12 P13
++Basis Dashboard 04, semua checksum tahap 4 cocok. ZIP sumber awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Perubahan di docs/dashboard-05/update.patch dan source.sha256, alasan di DECISIONS.md. Panel admin memuat laporan dan jaringan hanya jika dipilih. Jumlah jenis katalog serta pintasan promotor dan cabang. Tanpa migrasi baru. Node 24.24, npm test -- --maxWorkers=5 menghasilkan 477 lulus dan 6 dilewati. Typecheck dan build webpack lulus. Chromium pada HTML admin simulasi 390, 1024 dan 1360 px, fokus tombol Tab dan lebar panel sesuai. Health 200, kelas tanpa sesi 401, kedua panel admin tanpa sesi mengarahkan ke login melalui HTML streaming. Admin dan super admin dapat membuka ringkasan simulasi, empat peran lain ditolak. PGlite mencatat satu pembayaran, satu permintaan rekonsiliasi, saldo nol setelah refund dan pengulangan callback. Log di docs/dashboard-05.
++Staging dan produksi belum diakses. Periksa sesi aktual, isolasi antar cabang dan siklus pembayaran bertanda tangan sampai aktivasi lalu pencabutan akses pada refund. Ukur waktu respons dengan data staging. Rilis hanya setelah verifikasi dan backup. Rollback dengan membangun ulang paket 04 dengan konfigurasi yang sama.
+diff --git a/src/app/admin/overview.test.tsx b/src/app/admin/overview.test.tsx
+new file mode 100644
+index 0000000..3534f03
+--- /dev/null
++++ b/src/app/admin/overview.test.tsx
+@@ -0,0 +1,40 @@
++import {renderToStaticMarkup} from 'react-dom/server';
++import {beforeEach,expect,it,vi} from 'vitest';
++import Overview from './page';
++const {identity,network,report,crm}=vi.hoisted(()=>({
++ identity:vi.fn(),network:vi.fn(async()=>({members:[]})),report:vi.fn(({days}:{days:number})=><div>{days} hari</div>),crm:vi.fn(async()=>null)
++}));
++vi.mock('@/lib/identity/server',()=>({getAccountPrincipal:identity}));
++vi.mock('@/lib/network-store',()=>({getNetworkOverview:network}));
++vi.mock('@/lib/commerce-store',()=>({getCommerceSummary:async()=>null}));
++vi.mock('@/lib/interest-store',()=>({getCrmLeads:crm}));
++vi.mock('./performance-report',()=>({default:report}));
++function as(role:string){
++ identity.mockResolvedValue({roles:[role],email:'demo@example.test',userId:'demo',active:true,sessionValid:true});
++}
++beforeEach(()=>{vi.clearAllMocks();as('admin')});
++async function page(params:{hari?:string;panel?:string}={}){
++ return renderToStaticMarkup(await Overview({searchParams:Promise.resolve(params)}));
++}
++it.each(['member','affiliate','promoter','branch_manager'])('blocks %s before admin data loads',async role=>{
++ as(role);
++ await expect(page({panel:'jaringan'})).rejects.toThrow('NEXT_REDIRECT');
++ expect(network).not.toHaveBeenCalled();
++ expect(crm).not.toHaveBeenCalled();
++});
++it('does not load unopened sections',async()=>{
++ await page();
++ expect(network).not.toHaveBeenCalled();
++ expect(report).not.toHaveBeenCalled();
++});
++it('preserves deep links for reporting',async()=>{
++ expect(await page({hari:'7'})).toContain('7 hari');
++ expect(network).not.toHaveBeenCalled();
++});
++it('limits sync link to super admin and loads only network',async()=>{
++ expect(await page({panel:'jaringan'})).not.toContain('/admin/stifin-sync');
++ expect(network).toHaveBeenCalledTimes(1);
++ as('super_admin');
++ expect(await page({panel:'jaringan'})).toContain('/admin/stifin-sync');
++ expect(report).not.toHaveBeenCalled();
++});
+diff --git a/src/app/admin/page.tsx b/src/app/admin/page.tsx
+index e0f2863..fc0f47a 100644
+--- a/src/app/admin/page.tsx
++++ b/src/app/admin/page.tsx
+@@ -11,11 +11,13 @@ import {getNetworkOverview} from '@/lib/network-store';
+ export const dynamic='force-dynamic';
+ export const metadata={title:'Ringkasan Admin | Konsep STIFIn'};
+ const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+-export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[]}>}){
++export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[];panel?:string}>}){
+  const actor=await getAdminPrincipal();if(!actor)redirect('/admin/login');
+- const period=(await searchParams)?.hari;
++ const {hari:period,panel}=await searchParams;
++ const showNetwork=panel==='jaringan';
++ const showReport=!showNetwork&&Boolean(period);
+  const days=reportPeriod(period);
+- const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),getNetworkOverview()]);
++ const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),showNetwork?getNetworkOverview():Promise.resolve(null)]);
+  const crm=crmResult.status==='fulfilled'?crmResult.value:null,commerce=commerceResult.status==='fulfilled'?commerceResult.value:null;
+  const network=networkResult.status==='fulfilled'?networkResult.value:null;
+  let schedules:Record<string,unknown>[]=[],scheduleError=false;
+@@ -43,13 +45,17 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
+  })}</tr>)}</tbody></table><small>Satu kontak bisa muncul di beberapa antrean. Tanda — berarti data belum tersedia.</small></section>
+  <div className="portal-columns"><section className="portal-card"><div className="portal-card-heading"><h2>Calon klien terbaru</h2><Link href="/admin/leads">Semua lead →</Link></div>{crm?.items.length?<ul className="portal-records">{crm.items.map(lead=><li key={lead.id}><div><b>{lead.name}</b><span>{lead.service} · {lead.city}</span></div><Link href={`/admin/leads?leadId=${lead.id}`}>Tindak lanjuti →</Link></li>)}</ul>:<p className="portal-empty">{crm?'Belum ada calon klien. Formulir website akan masuk ke CRM.':'Data belum dapat dimuat.'}</p>}</section>
+  <section className="portal-card"><div className="portal-card-heading"><h2>Jadwal layanan mendatang</h2><Link href="/admin/leads">Kelola →</Link></div>{schedules.length?<ul className="portal-records">{schedules.map(row=><li key={String(row.id)}><div><b>{String(row.name)}</b><span>{String(row.service)}</span><time>{new Date(row.scheduled_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{scheduleError||!crm?'Jadwal belum dapat dimuat.':'Belum ada jadwal untuk hari ini atau setelahnya.'}</p>}</section></div>
+- <details className="portal-card ks-more" open={Boolean(period)}><summary>Laporan kinerja dan transaksi</summary><PerformanceReport days={days}/></details>
+- <details className="portal-card ks-more"><summary>Klien, jaringan dan tagihan</summary>
++ <nav className="ks-panels" id="panel-admin" aria-label="Tampilan operasional">
++ {([['Ringkasan','/admin',!showNetwork&&!showReport],['Kinerja dan transaksi','/admin?hari=30',showReport],['Klien, jaringan dan tagihan','/admin?panel=jaringan',showNetwork]] as const).map(([label,url,current])=>
++ <Link key={url} prefetch={false} href={url+'#panel-admin'} aria-current={current?'page':undefined}>{label}</Link>)}
++ </nav>
++ {showReport&&<PerformanceReport days={days}/>}
++ {showNetwork&&<section className="portal-card"><h2>Klien, jaringan dan tagihan</h2>
+  <div className="portal-shortcuts"><Link href="/admin/leads?group=client">Klien selesai tes · {crm?.groups.client??'—'}</Link>
+  <Link href="/admin/jaringan">Jaringan termasuk kepala · {network?.members.length??'—'}</Link>
+  <Link href="/admin/jaringan#hasil-tes">Hasil tes STIFIn</Link>
+  <Link href="/admin/pesanan">Sisa tagihan · {commerce?money(commerce.outstanding):'—'}</Link>
+  {actor.roles.includes('super_admin')&&<Link href="/admin/stifin-sync">Sinkronisasi STIFIn</Link>}</div>
+  {network?<p>Akun aktif {network.members.filter(m=>m.active).length} · Menunggu aktivasi {network.members.filter(m=>!m.active).length}</p>:<p>Data jaringan belum tersedia.</p>}
+- </details></main>;
++ </section>}</main>;
+ }
+diff --git a/src/app/admin/performance-report.tsx b/src/app/admin/performance-report.tsx
+index 0154358..2402671 100644
+--- a/src/app/admin/performance-report.tsx
++++ b/src/app/admin/performance-report.tsx
+@@ -14,7 +14,7 @@ export default async function PerformanceReport({days}:{days:number}) {
+   const peak = Math.max(1,...(activity ?? []).flatMap(row=>[Number(row.leads),Number(row.orders)]));
+   return <section className="portal-card ko-report" aria-labelledby="activity-title">
+     <div className="portal-card-heading"><h2 id="activity-title">Aktivitas bisnis</h2><Link href="/admin/asisten?mode=analyst">Analisis AI 30 hari</Link>
+-    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
++    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link prefetch={false} key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
+     {activity ? <>
+       <div className="ko-metrics">{[['Lead masuk','leads'],['Pesanan dibuat¹','orders'],['Pembayaran bersih','amount']].map(([title,key])=>{
+         const value=activity.reduce((sum,row)=>sum+Number(row[key]),0);
+diff --git a/src/app/akun/cabang/page.tsx b/src/app/akun/cabang/page.tsx
+index 7d1a3fa..c66d0e8 100644
+--- a/src/app/akun/cabang/page.tsx
++++ b/src/app/akun/cabang/page.tsx
+@@ -43,8 +43,14 @@ export default async function BranchDashboard({ searchParams }: { searchParams:
+   return <main className="portal-shell">
+     <header className="portal-header"><Link href="/akun">Akun saya</Link></header>
+     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
++    <nav className="ks-jump" aria-label="Pintasan kepala cabang">
++      {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
++      {selected&&<a href="#aktivitas-mitra">Aktivitas mitra</a>}
++      <a href="#pengembangan">Jaringan</a>
++      <a href="#ruang-belajar">Ruang belajar</a>
++    </nav>
+     {!branches.length?<section className="portal-card">Belum ada penugasan cabang aktif. Hubungi admin.</section>:
+-    <section className="portal-card"><h2>Laporan tes bulanan</h2>
++    <section id="laporan-tes" className="portal-card"><h2>Laporan tes bulanan</h2>
+       <form action="/akun/cabang" className={styles.form}>
+         <label>Periode<input type="month" name="bulan" defaultValue={month} required/></label>
+         <label>Simulasi tes (opsional)<input type="number" name="target" min={1} max={999999} defaultValue={planningTarget??undefined}/></label>
+@@ -84,8 +90,8 @@ export default async function BranchDashboard({ searchParams }: { searchParams:
+         <Link href="/edukasi">Pilih materi edukasi untuk dibagikan →</Link>
+       </section>
+     })}
+-    {selected && <section className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div className={styles.table}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
+-    <section className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
++    {selected && <section id="aktivitas-mitra" className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div className={styles.table}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
++    <section id="pengembangan" className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
+     <StudyHub branch/>
+   </main>;
+ }
+diff --git a/src/app/akun/components/study-hub.tsx b/src/app/akun/components/study-hub.tsx
+index ca57400..9b00446 100644
+--- a/src/app/akun/components/study-hub.tsx
++++ b/src/app/akun/components/study-hub.tsx
+@@ -26,7 +26,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
+    return {g,stats,started,finished,rank:finished?2:started?0:1};
+  }).sort((a,b)=>a.rank-b.rank);
+  const visible=rows.filter(row=>filter===-1||row.rank===filter);
+- return <section className="study-hub" aria-label="Belajar di dashboard">
++ return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
+    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
+    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
+    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
+diff --git a/src/app/akun/page.tsx b/src/app/akun/page.tsx
+index 0776b1c..44323a1 100644
+--- a/src/app/akun/page.tsx
++++ b/src/app/akun/page.tsx
+@@ -52,10 +52,16 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
+     return <main className="portal-shell">{header}
+ 
+     <section className="portal-welcome"><span className="portal-eyebrow">{profile.isManager ? "RUANG BRANCH MANAGER" : "RUANG PROMOTOR"}</span><h1>Halo, {profile.name}.</h1><p>Promotor dan mitra referral KonsepSTIFIn. Kelola tautan, voucher, dan calon klien Anda.</p></section>
++    <nav className="ks-jump" aria-label="Pintasan promotor">
++      <a href="#my-leads">Kontak saya ({portal.total})</a>
++      <a href="#voucher-cabang">Voucher cabang</a>
++      <a href="#ruang-belajar">Ruang belajar</a>
++      {principal.roles.includes('branch_manager')&&<Link href="/akun/cabang">Laporan cabang</Link>}
++    </nav>
+     {profile.isManager&&<section className="portal-card"><h2>Rekrut dan bina promotor</h2><p>Bagikan tautan rekrutmen pribadi dan pantau pendaftaran melalui aktivitas referral.</p><div className="lr-actions"><Link href="/akun/tautan">Tautan rekrutmen</Link><Link href="/akun/mitra?tab=activity">Aktivitas referral</Link><Link href="/jadi-promotor">Tahapan promotor</Link></div></section>}<NextActions promoter total={portal.total}/><section className="portal-task-grid" aria-label="Akses cepat promotor"><a href="#my-leads"><strong>{portal.total} kontak ditugaskan</strong><span>Tindak lanjuti klien yang menjadi tanggung jawab Anda.</span><small>Lihat kontak →</small></a><Link href="/akun/voucher"><strong>Voucher tes</strong><span>Cek saldo dan buat pembelian voucher.</span><small>Kelola voucher →</small></Link><Link href="/admin/whatsapp"><strong>WhatsApp Inbox</strong><span>Baca dan balas pesan calon klien yang ditugaskan kepada Anda.</span><small>Buka percakapan →</small></Link><Link href="/akun/mitra"><strong>Pusat bisnis promotor</strong><span>Dapatkan klien, Rekrut promotor, Undang member dan Jual produk digital.</span><small>Pilih layanan →</small></Link><Link href="/belajar?tab=classes"><strong>Kelas saya</strong><span>Belajar melalui akun promotor yang sama.</span><small>Lanjutkan belajar →</small></Link></section>
+     
+     <section className="portal-card"><h2>Ringkasan pekerjaan promotor</h2><p>{portal.total} kontak ditugaskan. Rincian berikut hanya dari {leads.length} kontak yang dimuat.</p><ul className="portal-status-summary">{Object.entries(leads.reduce<Record<string,number>>((acc,lead)=>{acc[lead.status]=(acc[lead.status]||0)+1;return acc;},{})).map(([status,count])=><li key={status}><b>{count}</b>{status}</li>)}</ul><Link href="/akun/tautan">Siapkan tautan promosi →</Link></section><details><summary>Profil, cabang, dan tautan pribadi</summary><div className="portal-profile-grid"><section className="portal-card"><span className="portal-eyebrow">PROFIL ANDA</span><h2>{profile.name}</h2><dl className="portal-details"><dt>Kode promotor</dt><dd>{profile.promoterCode}</dd><dt>Email</dt><dd>{profile.email}</dd><dt>Area layanan</dt><dd>{profile.area || 'Belum ditentukan'}</dd><dt>Peran cabang</dt><dd>{profile.isManager ? 'Kepala Cabang' : 'Promotor'}</dd></dl></section>
+-    <section className="portal-card"><span className="portal-eyebrow">CABANG RESMI</span><h2>{profile.branchName}</h2><p>Kode cabang: <strong>{profile.branchCode}</strong></p><h3>Voucher tes STIFIn</h3><p>Beli voucher melalui cabang dan pantau saldo akun STIFIn Anda.</p><p><Link href="/akun/voucher">Cek saldo dan beli voucher →</Link></p><h3>Tautan referral pribadi</h3><p>Bagikan tautan produk atau pendaftaran dari pusat affiliate. Lihat akun baru yang terhubung di tab Aktivitas referral.</p><p><Link href="/akun/tautan">Atur dan salin tautan saya →</Link></p></section></div></details>
++    <section id="voucher-cabang" className="portal-card"><span className="portal-eyebrow">CABANG RESMI</span><h2>{profile.branchName}</h2><p>Kode cabang: <strong>{profile.branchCode}</strong></p><h3>Voucher tes STIFIn</h3><p>Beli voucher melalui cabang dan pantau saldo akun STIFIn Anda.</p><p><Link href="/akun/voucher">Cek saldo dan beli voucher →</Link></p><h3>Tautan referral pribadi</h3><p>Bagikan tautan produk atau pendaftaran dari pusat affiliate. Lihat akun baru yang terhubung di tab Aktivitas referral.</p><p><Link href="/akun/tautan">Atur dan salin tautan saya →</Link></p></section></div></details>
+     <section id="my-leads" className="portal-card portal-leads"><div className="portal-section-title"><div><span className="portal-eyebrow">LEAD ANDA</span><h2>Kontak yang ditugaskan</h2></div><span className="portal-count">{portal.total} lead</span></div><p>Hanya lead yang ditugaskan kepada Anda dan telah memberikan persetujuan untuk dihubungi.</p>
+     {portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead berdasarkan prioritas tindak lanjut dari {portal.total} lead.</p>}
+     {!leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList leads={leads}/>}
+diff --git a/src/app/belajar/portal.tsx b/src/app/belajar/portal.tsx
+index 87f6350..c093795 100644
+--- a/src/app/belajar/portal.tsx
++++ b/src/app/belajar/portal.tsx
+@@ -60,7 +60,11 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
+     const visibleGrants = grants.filter(g => (accessFilter === 'all' || learningAccess(g).active === (accessFilter === 'active')) && (ownedKind==='all'||g.kind===ownedKind) && String(g.title??'').toLocaleLowerCase().includes(ownedSearch.trim().toLocaleLowerCase()));
+     const visibleError = loading?'':tab === 'catalog' ? catalogError : accountError;
+     const topics = [['all','Semua kebutuhan'],['service','Layanan STIFIn'],['personal','Pengembangan diri'],['parenting','Parenting'],['couple','Keluarga'],['business','Bisnis & karier'],['partner','Kemitraan']];
+-    const matchingProducts = products.filter(p => (topic==='all'||catalogTopic(p)===topic) && (priceFilter==='all'||(catalogPrice(p)!==null&&(priceFilter==='free'?catalogPrice(p)===0:catalogPrice(p)!>0))) && (!productFocus || p.slug === productFocus || p.source_product_key === productFocus) && (kindFilter === 'all' || (kindFilter === 'service' ? !!p.source_product_key : !p.source_product_key && p.kind === kindFilter)) && catalogSearch(p,search));
++    const candidates = products.filter(p => (topic==='all'||catalogTopic(p)===topic) && (priceFilter==='all'||(catalogPrice(p)!==null&&(priceFilter==='free'?catalogPrice(p)===0:catalogPrice(p)!>0))) && catalogSearch(p,search));
++    const kindOf=(p:DataRow)=>p.source_product_key?'service':String(p.kind);
++    const counts=new Map<string,number>();
++    for(const p of candidates) counts.set(kindOf(p),(counts.get(kindOf(p))??0)+1);
++    const matchingProducts=candidates.filter(p=>(!productFocus || p.slug===productFocus || p.source_product_key===productFocus) && (kindFilter==='all'||kindOf(p)===kindFilter));
+     const orderedProducts = sortCatalogProducts(matchingProducts, sort);
+     const catalogPages=Math.max(1,Math.ceil(matchingProducts.length/12)),page=Math.min(catalogPage,catalogPages),visibleProducts=orderedProducts.slice((page-1)*12,page*12);
+     return <main className="learning-app lr-commerce-portal"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
+@@ -72,9 +76,9 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
+  <Link className="lr-button" href="/tes-stifin#layanan">Pilih paket tes →</Link>
+  </header>
+  {signedIn&&<nav className="study-tabs" aria-label="Ruang belajar">{tabs.map(([id,label])=><button key={id} aria-current={id===tab?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>}
+- {tab==='catalog'&&<div className="study-tabs" role="group" aria-label="Jenis dan harga">
++ {tab==='catalog'&&<div className="study-tabs" role="group" aria-label="Jenis produk">
+  {Object.entries({all:'Semua',course:'E-course',ebook:'E-book',webinar:'Webinar',bundle:'Paket kelas',service:'Layanan',consultation:'Konsultasi'}).map(([id,label])=>
+- <button key={id} aria-pressed={kindFilter===id} onClick={()=>{setKindFilter(id);setProductFocus('');setCatalogPage(1)}}>{label}</button>)}
++ <button key={id} aria-pressed={kindFilter===id} onClick={()=>{setKindFilter(id);setProductFocus('');setCatalogPage(1)}}>{label}{!loading&&!catalogError&&<span className="ks-kind-count"> {id==='all'?candidates.length:counts.get(id)??0}</span>}</button>)}
+ 
+  <button onClick={()=>{setKindFilter('all');setTopic('all');setPriceFilter('all');setCatalogPage(1);setProductFocus('');setSearch('');setSort('default')}}>Hapus filter</button>
+  </div>}
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index a5e24a1..1988621 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -246,3 +246,14 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
+ .study-hub .ks-filters button{padding:10px 13px;min-height:44px;border-radius:12px;border:1px solid #ffffff80;color:white;background:#103d35;font:600 14px/1.4 system-ui;cursor:pointer}
+ .study-hub .ks-filters button[aria-pressed=true]{color:#103d35;background:#d4f8df;border-color:#d4f8df}
+ .study-hub button:focus-visible{outline:3px solid #ffd779;outline-offset:3px}
++
++.ks-overview .ks-panels{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px;padding:6px;background:#e4efe9;border-radius:16px;scroll-margin-top:90px}
++.ks-overview .ks-panels a{flex:1 1 190px;display:grid;place-items:center;padding:12px;border-radius:12px;min-height:44px;font:650 15px/1.4 system-ui;text-decoration:none;color:#184738;text-align:center}
++.ks-overview .ks-panels a:hover{background:#fff}
++.ks-overview .ks-panels a[aria-current]{background:#104c3b;color:white}
++.ks-overview .ks-panels a:focus-visible{outline:3px solid #bd6600;outline-offset:2px}
++.study-tabs .ks-kind-count{display:inline-block;border-radius:16px;padding:2px 7px;background:#e3f5ea;color:#124534;margin-left:5px;font:650 12px/1.4 system-ui}
++.portal-shell .ks-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
++.portal-shell .ks-jump a{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid #bfdacf;color:#144b3c;padding:8px 14px;border-radius:12px;font:650 14px/1.4 system-ui;text-decoration:none}
++.portal-shell .ks-jump a:is(:focus-visible,:hover){background:#124d3e;color:white}
++.portal-shell :is(.portal-card,.study-hub)[id]{scroll-margin-top:100px}
+diff --git a/tests/commerce/moota-flow.test.ts b/tests/commerce/moota-flow.test.ts
+new file mode 100644
+index 0000000..6f7f78b
+--- /dev/null
++++ b/tests/commerce/moota-flow.test.ts
+@@ -0,0 +1,40 @@
++import {readFileSync} from 'node:fs';
++import {PGlite} from '@electric-sql/pglite';
++import {it,expect,vi} from 'vitest';
++import {CommerceService,type CommerceDatabase} from '@/lib/commerce-service';
++import {processMootaWebhookPayload} from '@/lib/moota-store';
++const {client,reconcile}=vi.hoisted(()=>({client:vi.fn(),reconcile:vi.fn()}));
++vi.mock('@/lib/article-store',()=>({getDatabaseClient:client}));
++vi.mock('@/lib/learning-store',()=>({getLearningService:()=>({reconcile})}));
++vi.mock('@/lib/voucher-store',()=>({processVoucherOrder:vi.fn()}));
++
++it('records one Moota receipt for a CRM order, requests reconciliation once and accepts a refund',async()=>{
++ const db=new PGlite();
++ try{
++  await db.exec("CREATE TABLE public_interest_leads(id BIGINT PRIMARY KEY,name TEXT,phone TEXT,email TEXT); INSERT INTO public_interest_leads VALUES(1,'Demo','','')");
++  await db.exec(readFileSync('scripts/migrations/002-commerce.sql','utf8'));
++  await db.exec(readFileSync('scripts/migrations/011-integrations.sql','utf8'));
++  const adapter:CommerceDatabase={
++   query:async(text,params=[]) => (await db.query(text,params)).rows as Record<string,unknown>[],
++   transaction:fn=>db.transaction(tx=>fn({query:async(text,params=[]) => (await tx.query(text,params)).rows as Record<string,unknown>[]}))
++  };
++  client.mockReturnValue({begin:(fn:(query:unknown)=>Promise<void>)=>db.transaction(tx=>fn(async(parts:TemplateStringsArray,...values:unknown[])=>{
++   const sql=parts.reduce((s,part,i)=>s+'$'+i+part);
++   return (await tx.query(sql,values)).rows;
++  }))});
++  const service=new CommerceService(adapter);
++  const {id}=await service.create({leadId:1,lines:[{name:'Kelas',unitPrice:100000,quantity:1}],key:'demo1'},'staff');
++  await service.command(id,{action:'issue',key:'issue1'},'staff');
++  await db.query("UPDATE commerce_orders SET moota_invoice_id='inv1' WHERE id=$1",[id]);
++  const event={event_id:'evt1',invoice_id:'inv1',amount:100000,status:'paid'};
++  const result=await processMootaWebhookPayload([event,event]);
++  expect(result.results.map(r=>r.state)).toEqual(['processed','duplicate']);
++  expect(reconcile).toHaveBeenCalledExactlyOnceWith(id);
++  expect((await service.get(id))?.balance).toBe(100000);
++  await service.command(id,{action:'refund',amount:100000,reference:'bank-refund',reason:'Pembatalan',key:'refund1'},'staff');
++  expect((await processMootaWebhookPayload(event)).results[0].state).toBe('duplicate');
++  const order=await service.get(id);
++  expect(order?.balance).toBe(0);
++  expect(order?.ledger).toHaveLength(2);
++ } finally {await db.close()}
++});
+diff --git a/tests/learning/v4.test.tsx b/tests/learning/v4.test.tsx
+index 80d7296..d5c7466 100644
+--- a/tests/learning/v4.test.tsx
++++ b/tests/learning/v4.test.tsx
+@@ -53,3 +53,13 @@ it('jumps past completed and locked lessons',async()=>{
+  expect(await screen.findByRole('heading',{name:'Pelajaran 4'})).toBeVisible();
+  expect(fetcher.mock.calls[1][0]).toContain('view=material&id=4');
+ });
++
++it('counts each kind without classifying a service as a course',async()=>{
++ const products=[{id:1,kind:'course',slug:'satu',title:'Kelas satu',price:1000},{id:2,kind:'course',source_product_key:'tes',slug:'dua',title:'Tes dua',price:2000}];
++ vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,status:200,json:async()=>({products})})));
++ render(<Portal signedIn={false}/>);
++ await screen.findByRole('button',{name:/^Semua *2$/});
++ await userEvent.click(screen.getByRole('button',{name:/^E-course *1$/}));
++ expect(screen.getByRole('button',{name:/^Layanan *1$/})).toBeVisible();
++ expect(screen.queryByText('Tes dua')).toBeNull();
++});

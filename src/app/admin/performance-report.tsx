@@ -14,7 +14,7 @@ export default async function PerformanceReport({days}:{days:number}) {
   const peak = Math.max(1,...(activity ?? []).flatMap(row=>[Number(row.leads),Number(row.orders)]));
   return <section className="portal-card ko-report" aria-labelledby="activity-title">
     <div className="portal-card-heading"><h2 id="activity-title">Aktivitas bisnis</h2><Link href="/admin/asisten?mode=analyst">Analisis AI 30 hari</Link>
-    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
+    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link prefetch={false} key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
     {activity ? <>
       <div className="ko-metrics">{[['Lead masuk','leads'],['Pesanan dibuat¹','orders'],['Pembayaran bersih','amount']].map(([title,key])=>{
         const value=activity.reduce((sum,row)=>sum+Number(row[key]),0);
