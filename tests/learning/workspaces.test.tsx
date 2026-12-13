@@ -24,7 +24,7 @@ finally {
     style.remove();
 } });
 it('ebook editor exposes file delivery and generates the slug as the title is typed',async()=>{
- const {default:Editor}=await import('../../src/app/admin/kelas/product-editor');render(<Editor product={null} lessons={[]} onDone={()=>{}} onCancel={()=>{}}/>);
+ const {default:Editor}=await import('../../src/app/admin/kelas/product-editor');render(<Editor product={null} products={[]} bundleItems={[]} onRefresh={()=>{}} lessons={[]} onDone={()=>{}} onCancel={()=>{}}/>);
  await userEvent.click(screen.getByText('Tambah produk'));await userEvent.type(screen.getByLabelText('Nama produk'),'Panduan Keluarga STIFIn');expect(screen.getByLabelText(/Slug otomatis/)).toHaveValue('panduan-keluarga-stifin');
  await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
 });

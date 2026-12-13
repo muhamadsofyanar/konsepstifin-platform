@@ -1,3 +1,6 @@
+import { digitalOffer, promoDate } from '@/lib/offer-summary';
+import { splitLandingCopy } from '@/lib/landing-sections';
+import './offers.css';
 import LandingCopy from "../../components/landing-copy";
 import { relatedDigitalProducts, catalogPrice } from '@/lib/public-catalog';
 import CourseCover from '@/app/belajar/course-cover';
@@ -181,48 +184,79 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const priceNote = familyPromo
     ? 'Pilih skema Family Test. Harga total mengikuti skema yang dipilih.'
     : workshopPromoPrice !== null
-      ? `Harga promo pusat berlaku sampai ${promo.settings.endDate}. Format, jadwal, persyaratan, dan rincian program dikonfirmasi tim.`
-      : currentPublicCopy(String(product.price_note));
+      ? `Harga promo pusat berlaku sampai ${promoDate(promo.settings.endDate)}. Format, jadwal, persyaratan, dan rincian program dikonfirmasi tim.`
+      : currentPublicCopy(String(product.price_note ?? ''));
   const narrative = narrativeFor(key, service);
   const isPromoterProduct = ['previewPromotor', 'wsl1', 'wsl2', 'wst', 'idDanAlat', 'paketPromotor'].includes(key);
   const activePage: 'promoter' | 'test' | 'catalog' = isPromoterProduct ? 'promoter' : service ? 'test' : 'catalog';
   const curriculum = !service && product.kind === 'course' ? await learning.publicCurriculum(Number(product.id)).catch(() => []) : [];
   const related = service ? [] : relatedDigitalProducts(product, await learning.catalog().catch(() => []));
+  const digital = digitalOffer(product.kind, product.access_days, curriculum.length);
+  const sections = splitLandingCopy(currentPublicCopy(String(product.description ?? '')));
+  const intro = sections[0]?.heading === '' && sections[0].body.length <= 260 ? sections[0].body : '';
+  const summary = intro || (service ? narrative.purpose : digital[1]);
+  const remainingCopy = currentPublicCopy(String(product.description ?? '')).replace(/\r\n/g, '\n').trim().slice(intro.length).trim();
+  const amount = catalogPrice(product);
+  const displayPrice = workshopPromoPrice !== null ? price : amount === null || (service && amount === 0)
+    ? service ? 'Minta penawaran' : 'Konfirmasi harga'
+    : amount === 0 ? 'Gratis' : price;
+  const actionText = owned ? 'Buka akses saya' : amount === null ? 'Tanyakan harga'
+    : amount === 0 ? 'Dapatkan akses gratis' : 'Lanjut ke pemesanan';
+  const orderLink = owned ? '/belajar?tab=classes' : amount === null ? '/kontak' : productPath(product)+'?checkout=1';
+  const period = (familyPromo || offer) ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : '';
   const headerAnnouncement = service
     ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
 
-  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke salespage</Link><h1>Checkout</h1><ol className="lr-checkout-steps" aria-label="Tahapan pembelian"><li aria-current="step">1. Pesanan</li><li>2. Pembayaran</li><li>3. Akses produk</li></ol><article className="lr-card"><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind}/><ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
+  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke detail produk</Link><h1>Checkout</h1><ol className="lr-checkout-steps" aria-label="Tahapan pembelian"><li aria-current="step">1. Pesanan</li><li>2. Pembayaran</li><li>3. Akses produk</li></ol><article className="lr-card"><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind}/><ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
 
   return <div className="public-site journey-site product-landing-site">
     <PublicHeader active={activePage} announcement={headerAnnouncement} ctaHref={service ? (isPromoterProduct ? '/jadi-promotor#tahapan' : '/tes-stifin#layanan') : '/belajar?tab=catalog'} ctaLabel={service ? (isPromoterProduct ? 'Lihat tahapan' : 'Bandingkan layanan') : 'Lihat katalog'} />
     <main id="main-content" className="learning-app lr-product-detail">
       <nav className="lr-breadcrumb" aria-label="Breadcrumb"><Link href="/">Beranda</Link><span>/</span><Link href={service ? (isPromoterProduct ? '/jadi-promotor' : '/tes-stifin') : '/belajar?tab=catalog'}>{service ? (isPromoterProduct ? 'Promotor & workshop' : 'Tes STIFIn') : 'Kelas & ebook'}</Link><span>/</span><span>{String(product.title)}</span></nav>
-      <div className="lr-product-layout">
+      <section className="ks-offer" aria-labelledby="offer-title">
+        <div>
+          <span className="ks-kind">{service ? legacy?.eyebrow || 'Layanan STIFIn' : digital[0]}</span>
+          <h1 id="offer-title">{String(product.title)}</h1>
+          <p>{summary}</p>
+          {period && <b className="ks-period">Promo · {period}</b>}
+          {familyPromo ? <div className="ks-options">
+            {familyPromo.schemes.map(item => <div key={item.key}>
+              <b>{item.label} · {item.paidTests + item.freeTests} peserta</b>
+              <strong>{formatRupiah(familyTestPrice(item, familyPromo.minimumPaidTestPrice))}</strong>
+              <span>{item.paidTests} tes berbayar + {item.freeTests} gratis</span>
+            </div>)}
+          </div> : <>
+            <strong className="ks-amount">{owned ? 'Akses aktif' : displayPrice}</strong>
+            {regularTotal != null && packageSaving > 0 && <div><s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</div>}
+            <div className="ks-terms">{service ? workshopPromoPrice !== null ? 'Jadwal dan format dikonfirmasi tim' : priceNote : digital.slice(intro ? 1 : 2).join(' · ')}</div>
+          </>}
+          <div className="ks-actions">
+            {service ? <PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Pilih paket dan ajukan jadwal' : legacy?.action || 'Tanyakan jadwal dan biaya'} className="lr-button" familyPromo={familyPromo} />
+              : <Link className="lr-button" href={orderLink}>{actionText} →</Link>}
+            <a href="#rincian">{curriculum.length ? 'Lihat materi' : 'Lihat rincian'} ↓</a>
+          </div>
+        </div>
+        <div className="ks-art">
+          {service && !product.cover_url ? <img alt="" src={isPromoterProduct ? '/images/hero-promotor-v3.webp' : '/images/hero-tes-v3.webp'}/> :
+            <CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>}
+        </div>
+      </section>
+      <div id="rincian" className="lr-product-layout">
         <article className="lr-card lr-product-main-card">
-          {familyPromo ? <section className="family-highlight">
-            <strong>PROMO FAMILY TEST · Hingga {new Date(promo.settings.endDate + 'T00:00:00+07:00').toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})}</strong>
-            <h1>{String(product.title)}</h1>
-            <p>Satu rumah, beda cara berkomunikasi. Ikuti tes tatap muka dan bahas hasilnya bersama promotor.</p>
-            {familyPromo.schemes.map(item => <div key={item.key}><span>{item.label} · {item.paidTests + item.freeTests} peserta</span><b>Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</b></div>)}
-            <PublicInterestAction trackLead linkKey={key as ProductKey} service={String(product.title)} label="Pilih paket dan ajukan jadwal" className="lr-button" familyPromo={familyPromo} />
-            <small>Tanpa membuat akun. Tim akan mengonfirmasi lokasi dan jadwal.</small>
-          </section> : <><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>
-          <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
-          <h1>{String(product.title)}</h1></>}
-          <LandingCopy copy={currentPublicCopy(String(product.description ?? ''))}/>
+          {remainingCopy && <LandingCopy copy={remainingCopy}/>}
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
           {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}
           {!!legacy?.bonuses.length && <section className="lr-inline-notice"><h3>Bonus atau materi pendukung</h3><ul className="lr-benefits">{legacy.bonuses.map(item => <li key={item}>{item}</li>)}</ul></section>}
-          <p className="lr-muted">{service ? narrative.purpose : product.access_days ? `${product.access_days} hari akses` : 'Akses mengikuti ketentuan produk dan status pesanan Anda.'}</p>
+          <p className="lr-muted">{service ? 'Tim akan mengonfirmasi rincian layanan sebelum pembayaran.' : product.access_days ? `${product.access_days} hari akses` : 'Akses mengikuti ketentuan produk dan status pesanan Anda.'}</p>
         </article>
         <aside id="akses-produk" className="lr-card lr-product-purchase">
           <span className="lr-eyebrow">{service ? 'LANGKAH BERIKUTNYA' : 'AKSES PRODUK'}</span>
           {regularTotal != null && packageSaving > 0 && <p>Total jika dibeli satuan <s>{formatRupiah(regularTotal)}</s> · Hemat {formatRupiah(packageSaving)}</p>}
-          <div className="lr-price">{familyPromo ? 'Harga sesuai skema promo' : service && !Number(product.price) && workshopPromoPrice === null ? 'Minta penawaran' : !service && catalogPrice(product) === null ? 'Konfirmasi harga' : (workshopPromoPrice !== null || Number(product.price)) ? price : 'Gratis'}</div>
+          <div className="lr-price">{familyPromo ? 'Pilih paket keluarga' : owned ? 'Akses aktif' : displayPrice}</div>
           {workshopPromoPrice !== null && <span className="promo-product-badge">PROMO PUSAT</span>}
           <p>{service ? priceNote : product.access_days ? `${product.access_days} hari akses` : 'Akses sesuai ketentuan produk'}</p>
           {service ? <><PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+"?checkout=1"} />}
@@ -247,7 +281,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
       {related.length > 0 && <section className="lr-product-detail-section"><div className="lr-product-section-heading"><h2>Program terkait</h2><p>Pilihan berdasarkan tema dan jenis produk, bukan hasil tes pribadi.</p></div><div className="lr-grid lr-catalog-grid">{related.map(p => <article className="lr-card" key={String(p.id)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div></section>}
       <section className="lr-card"><h2>Jelajahi pilihan lainnya</h2><p>Bandingkan program sesuai kebutuhan Anda sebelum memilih.</p><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Katalog kelas dan produk</Link><Link href="/sudah-tes">Pengembangan setelah tes</Link></div></section>
-      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Lanjutkan melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={owned ? '/belajar?tab=classes' : '#akses-produk'}>{owned ? 'Buka akses saya' : 'Lanjutkan ke pendaftaran'} →</Link>}</div>
+      <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Buka produk melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} /> : <Link className="lr-button" href={orderLink}>{actionText} →</Link>}</div>
     </main>
     <PublicFooter />
   </div>;

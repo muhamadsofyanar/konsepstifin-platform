@@ -16,7 +16,7 @@ it('keeps referral tracking, API calls, downloads, external pages and anchors ou
 it('renders twelve catalog cards and loads no account dashboard for an anonymous visitor',async()=>{
  const products=Array.from({length:25},(_,i)=>({id:i+1,slug:'produk-'+i,title:'Produk '+i,kind:'course',description:'Deskripsi',price:100000}));
  const fetcher=vi.fn(async()=>({ok:true,status:200,json:async()=>({products})}));vi.stubGlobal('fetch',fetcher);
- render(<Portal signedIn={false}/>);await screen.findByRole('heading',{name:'Produk 0'});expect(screen.getAllByRole('link',{name:'Lihat produk →'})).toHaveLength(12);
+ render(<Portal signedIn={false}/>);await screen.findByRole('heading',{name:'Produk 0'});expect(screen.getAllByRole('link',{name:'Lihat materi →'})).toHaveLength(12);
  expect(screen.queryByRole('heading',{name:'Produk 12'})).not.toBeInTheDocument();await userEvent.click(screen.getByRole('button',{name:'Berikutnya →'}));expect(screen.getByRole('heading',{name:'Produk 12'})).toBeVisible();expect(fetcher).toHaveBeenCalledTimes(1);
 });
 

@@ -104,3 +104,7 @@ P03/P05: Implemented sebagian (arsip dan readiness bulk); unit readiness lulus; 
 
 ## V93 Partial 4
 P04 / langkah 14 dan 46 (PARTIAL): audit learning-service.ts menunjukkan layanan menggunakan snapshot kind=service dan tidak menerima classroom grant. Portal Pembelian menampilkan panduan berdasarkan status pembayaran dan jenis layanan, dengan tautan bantuan yang sudah ada. Tidak menampilkan jadwal atau status tes yang belum diketahui. File: src/lib/learning-presentation.ts, src/app/belajar/portal.tsx, tests/v93-access-presentation.test.mjs. Node unit test 5/5 lulus. Tidak ada migrasi, route, dependency atau environment baru. Build, TypeScript, browser, database dan production belum diuji.
+
+## P03 — Landing page, 13 Desember 2026
+Implemented pada salinan ZIP, belum deployed. Templat detail layanan dan produk digital menampilkan harga, syarat akses dan aksi utama di awal. Katalog, beranda, tes, promotor, affiliate dan halaman setelah tes disesuaikan. Tidak ada perubahan skema, autentikasi, checkout, pelacakan, atau pengaturan promo.
+Build Next.js dan 15 pengujian terarah lulus. Pada pemeriksaan awal seluruh suite terdapat 44 kegagalan dan 6 tes dilewati. Uji navigasi katalog telah diperbarui dan lulus saat dijalankan ulang. Belum semua kegagalan di luar cakupan diselesaikan, termasuk skema PGlite tanpa cover_url, pengujian akun dan admin. Belum ada verifikasi produksi atau transaksi riil.
