@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { groupLearningGrants, learningAccess } from '@/lib/portal-ui';
+import { purchaseState,statusLabel,groupLearningGrants, learningAccess } from '@/lib/portal-ui';
 import { lessonSummary } from '@/lib/learning-presentation';
 import { query, type DataRow } from '../../belajar/ui';
 
 export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
- const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[]}|null>(null);
+ const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[],purchases?:DataRow[],summary?:DataRow[]}|null>(null);
  const [filter,setFilter]=useState(-1);
  const [expanded,setExpanded]=useState(false);
  const [failed,setFailed]=useState(false);
@@ -37,6 +37,11 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
 
 
    </nav>
+   {!!data?.purchases?.length&&<div className="ks-recent"><strong>Pembelian terbaru</strong>
+    {data.purchases.slice(0,3).map(p=><Link href="/belajar?tab=orders" key={String(p.id)}>{String((p.snapshot as DataRow)?.title||p.number||'Produk')} · {statusLabel(purchaseState(p))}</Link>)}
+    {Number(data.summary?.[0]?.unpaid)>0&&<Link href="/belajar?tab=orders">{String(data.summary?.[0]?.unpaid)} pesanan belum lunas →</Link>}
+   </div>}
+   {data&&<Link className="ks-suggest" href={active.some(g=>g.kind==='course')?'/belajar?tab=catalog&jenis=ebook':'/belajar?tab=catalog&jenis=course'}>{active.some(g=>g.kind==='course')?'Cari e-book pendamping kelas':'Temukan kelas untuk dipelajari'} →</Link>}
    {rows.length>1 && <div className="ks-filters" role="group" aria-label="Filter progres belajar">
     {['Semua','Sedang dipelajari','Belum mulai','Selesai'].map((label,i)=>
       <button type="button" key={label} aria-pressed={filter===i-1}

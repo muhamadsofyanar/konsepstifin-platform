@@ -409,10 +409,14 @@ export class LearningService {
             return result;
         });
     }
+    async partnerBalance(user:string,q:CommerceQuery=this.db){
+        const [r] = await q.query("SELECT COALESCE(sum(amount) FILTER(WHERE state='available'),0) AS available,COALESCE(sum(amount) FILTER(WHERE state='reversed' AND amount<0 AND reverses_id IN (SELECT id FROM affiliate_entries WHERE state IN ('paid','reserved'))),0) AS debt FROM affiliate_entries WHERE user_id=$1", [user]);
+        return {available: Math.max(0, Number(r.available) + Number(r.debt)), debt: Number(r.debt)};
+    }
     async partner(user: string) { return this.db.transaction(async q=>{ const [commissions, payouts] = [await q.query("SELECT e.id,e.purchase_id,e.amount,e.state,e.payout_id,e.reason,e.created_at,p.snapshot->>'title' AS product_title,o.number AS order_number FROM affiliate_entries e LEFT JOIN learning_purchases p ON p.id=e.purchase_id LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE e.user_id=$1 ORDER BY e.id DESC LIMIT 200", [user]),
-await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC LIMIT 100', [user])]; const [r] = await q.query("SELECT COALESCE(sum(amount) FILTER(WHERE state='available'),0) AS available,COALESCE(sum(amount) FILTER(WHERE state='reversed' AND amount<0 AND reverses_id IN (SELECT id FROM affiliate_entries WHERE state IN ('paid','reserved'))),0) AS debt FROM affiliate_entries WHERE user_id=$1", [user]); return { commissions: commissions.map((r): Row & {
+await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC LIMIT 100', [user])]; const balance=await this.partnerBalance(user,q); return { commissions: commissions.map((r): Row & {
             amount: number;
-        } => ({ ...r, amount: Number(r.amount) })), payouts, available: Math.max(0, Number(r.available) + Number(r.debt)), debt: Number(r.debt) }; }); }
+        } => ({ ...r, amount: Number(r.amount) })), payouts, ...balance }; }); }
     async commissionCommand(entryId: number, state: string, reason: string, actor: string) { if (!['approved', 'available', 'rejected'].includes(state))
         throw new LearningError('Status komisi tidak valid.'); text(reason, 1000); return this.db.transaction(async (q) => { const e = (await q.query('SELECT * FROM affiliate_entries WHERE id=$1', [positive(entryId)]))[0]; if (!e)
         throw new LearningError('Komisi tidak ditemukan.'); await q.query('SELECT id FROM platform_users WHERE id=$1 FOR UPDATE', [e.user_id]); const fresh = (await q.query('SELECT * FROM affiliate_entries WHERE id=$1 FOR UPDATE', [entryId]))[0]; const allowed: Record<string, string[]> = { pending: ['approved', 'rejected'], approved: ['available', 'rejected'] }; if (!allowed[String(fresh.state)]?.includes(state))

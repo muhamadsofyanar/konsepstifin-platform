@@ -4,6 +4,7 @@ import { sendStarSenderText, starsenderStatus, normalizeWhatsAppNumber } from '.
 
 let stopping = false;
 let timer;
+let nextLearningCheck=0;
 const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 2, connect_timeout: 10, idle_timeout: 20 }) : null;
 
 async function tick() {
@@ -12,6 +13,10 @@ async function tick() {
     try {
       const [schema] = await sql`SELECT to_regclass('public.whatsapp_inbound_sessions') AS session_table`;
       if (!schema?.session_table) throw new Error('Migration 013 belum diterapkan.');
+      if(process.env.LEARNING_WA_ALERTS==='true'&&Date.now()>=nextLearningCheck){
+        nextLearningCheck=Date.now()+300000;
+        try{await sql`SELECT ks_queue_learning_alerts()`;}catch{console.error('Periksa migrasi 046 untuk notifikasi belajar.');}
+      }
       // Expire stale payment instructions before checking inbound sessions.
       await sql`UPDATE notification_outbox SET status='expired',last_error='Link pembayaran kedaluwarsa sebelum pesan dikirim.',updated_at=now() WHERE status IN ('pending','awaiting_inbound') AND expires_at IS NOT NULL AND expires_at<=now()`;
       // A worker crash after claiming a message is treated as an unknown outcome, not auto-resend.
@@ -32,6 +37,13 @@ async function tick() {
           catch {
             await sql`UPDATE notification_outbox SET status='failed',last_error='Nomor WhatsApp tidak valid.',updated_at=now() WHERE id=${job.id}`;
             blocked = true;
+          }
+          if(job.created_by==='ks8'){
+            const [allowed]=await sql`SELECT ks_alert_allowed(n) AS ok FROM notification_outbox n WHERE id=${job.id}`;
+            if(process.env.LEARNING_WA_ALERTS!=='true'||!allowed?.ok){
+              await sql`UPDATE notification_outbox SET status='expired',updated_at=now() WHERE id=${job.id}`;
+              blocked=true;
+            }
           }
           if (!blocked) {
             const [session] = await sql`SELECT last_inbound_at,opted_out_at FROM whatsapp_inbound_sessions WHERE phone_e164=${phone}`;

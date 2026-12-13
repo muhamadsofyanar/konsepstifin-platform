@@ -290,3 +290,23 @@ body .promoter-portal :is(.portal-auth-refresh,.lr-auth-card,.ks-connect) :is(.k
 }
 body .promoter-portal .ks-alternative button:is(.ks-wa,[type=submit]){background:#095b45!important;color:white!important}
 body .promoter-portal .ks-alternative button:focus-visible{outline:3px solid #b46100!important;outline-offset:3px}
+
+.ks-profile-form,.ks-recent{display:grid;gap:12px;margin:18px 0}
+.ks-identity{display:flex;gap:15px;align-items:center;overflow-wrap:anywhere}
+.ks-identity :is(img,b){border-radius:50%;flex:none;background:#d9f3e8;width:76px;height:76px;display:grid;place-items:center;font-size:26px}
+.ks-profile-form :is(input:not([type=checkbox]),textarea,button){display:block;width:100%;box-sizing:border-box;background:white;color:#153a30;border:1px solid #89aca0;min-height:44px;border-radius:10px;font-size:16px;padding:10px}
+.ks-profile-form button{background:#10563e;color:white;cursor:pointer}
+body .ks-alternative input[type=checkbox],body .ks-profile-form input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#125940;vertical-align:middle}
+body .study-hub .ks-recent{border-top:1px solid #ffffff73;padding-top:15px;color:white;gap:6px}
+body .study-hub .ks-recent a,body .study-hub a.ks-suggest{color:#fff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+body .study-hub a.ks-suggest{display:inline-block;margin:12px 0;color:#ffdf94}
+.ks-partner-target progress{width:min(100%,480px);accent-color:#10563e}
+.ks-saving{display:table;color:#13553f;background:#dcf6e8;border-radius:12px;padding:5px 10px;font:650 14px/1.4 system-ui;margin:8px 0}
+.ks-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:16px 0}
+.ks-trends section{min-width:0;padding:18px;border-radius:14px;background:#f4f9f7;overflow-wrap:anywhere}
+.ks-bars{height:118px;display:flex;gap:1px;margin-top:16px;border-bottom:1px solid #b2c9bd;background:repeating-linear-gradient(#dde9e5 0 1px,transparent 1px 25%)}
+.ks-bars div{flex:1;position:relative}
+.ks-bars i{position:absolute;left:0;width:100%;border-radius:3px}
+.ks-trends .ko-axis{display:flex;justify-content:space-between;font-size:13px;color:#3a5b50;margin:5px 0 12px}
+body .promoter-portal .ks-profile-form button{background:#095b45!important;color:white!important}
+body .promoter-portal .ks-profile-form button:focus-visible{outline:3px solid #b55e00;outline-offset:3px}

@@ -1,3 +1,6 @@
+# Dashboard tahap 8 | 13 Desember 2026
+Baca docs/dashboard-08/AKTIVASI.md dahulu. Paket kumulatif dengan migrasi 046. Jangan terapkan patch lama. Periksa sha256sum -c docs/dashboard-08/source.sha256 dari akar proyek. Bagian berikut memuat riwayat.
+
 # Dashboard tahap 7 | 13 Desember 2026
 Baca docs/dashboard-07/AKTIVASI.md terlebih dahulu. Paket kumulatif, jangan terapkan patch lagi. Migrasi 045 serta konfigurasi diperlukan untuk login tambahan. Jalankan sha256sum -c docs/dashboard-07/source.sha256 dari akar proyek. Bagian di bawah adalah riwayat.
 

@@ -1,0 +1,939 @@
+diff --git a/.env.example b/.env.example
+index e2edec2..7b8b350 100644
+--- a/.env.example
++++ b/.env.example
+@@ -81,3 +81,4 @@ WA_LOGIN_ENABLED=false
+ WA_OTP_SECRET=
+ GOOGLE_CLIENT_ID=
+ GOOGLE_CLIENT_SECRET=
++LEARNING_WA_ALERTS=false
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index 2080dfd..28ea6a9 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 8 | 13 Desember 2026
++Baca docs/dashboard-08/AKTIVASI.md dahulu. Paket kumulatif dengan migrasi 046. Jangan terapkan patch lama. Periksa sha256sum -c docs/dashboard-08/source.sha256 dari akar proyek. Bagian berikut memuat riwayat.
++
+ # Dashboard tahap 7 | 13 Desember 2026
+ Baca docs/dashboard-07/AKTIVASI.md terlebih dahulu. Paket kumulatif, jangan terapkan patch lagi. Migrasi 045 serta konfigurasi diperlukan untuk login tambahan. Jalankan sha256sum -c docs/dashboard-07/source.sha256 dari akar proyek. Bagian di bawah adalah riwayat.
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 7bf8d17..9cf119d 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -39,3 +39,6 @@ Uji alur gabungan memakai PGlite dengan migrasi proyek, CommerceService, Learnin
+ ## 13 Desember 2026 | Dashboard 7 | P01 P04 P07 P09 P11 P12
+ Averion 1.2.262 dipakai sebagai acuan alur OTP dan OAuth. Kode PHP, data contoh, dan rahasia tidak disalin. Gunakan akun, referral, dan sesi platform yang sudah ada. Identitas WA memakai HMAC nomor Indonesia yang dinormalisasi. Google memakai hash sub dari UserInfo, authorization code, PKCE S256 dan state yang terikat cookie browser. Alamat email kontak WA tidak diverifikasi lewat email. Email tidak cukup untuk menggabungkan akun. Tautan baru membutuhkan sesi aktif dan verifikasi penyedia. Untuk Google, email harus sama saat menautkan. Admin dan super admin tetap menggunakan login lama. Verifikasi dilakukan sebelum transaksi pembuatan akun, tautan dan sesi. Tidak menambahkan peran istimewa.
+ Tombol tambahan bersifat opsional. Panduan aktivasi, implikasi rollback dan batasan ada di docs/dashboard-07/AKTIVASI.md. Ilustrasi lokal ks-welcome.webp dibuat untuk halaman akun. Referensi teknis https://developers.google.com/identity/openid-connect/openid-connect
++
++## 13 Desember 2026 | Dashboard 8 | P01 P03 P04 P05 P06 P07 P11 P12
++Profil memperluas platform_contact_profiles. Kontak dapat diedit terpisah dari identitas login. Foto diproses ulang dalam ukuran kecil. Pemulihan hanya memakai OTP WhatsApp yang terikat ke identitas login. Pelepasan penyedia memerlukan kata sandi, sesi aktif dan pencabutan sesi. Akun admin tidak memakai pemulihan alternatif. Ringkasan mitra dan halaman komisi memakai perhitungan saldo yang sama. Grafik mengikuti periode WIB laporan admin. Notifikasi belajar memakai persetujuan eksplisit, pemeriksaan nomor tertaut serta notification_outbox dan worker lama. Tidak ada pengiriman selama pengembangan. Keterbatasan dan pengaturan di docs/dashboard-08/AKTIVASI.md.
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index 63cc605..e7ad524 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -149,3 +149,7 @@ Staging dan produksi belum diakses. Berikutnya periksa visual admin dan mitra de
+ Basis Dashboard 06, 12 checksum cocok. ZIP sumber awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Lihat docs/dashboard-07/update.patch dan source.sha256 untuk berkas. Login dan daftar Google atau WhatsApp, penautan eksplisit, ilustrasi, pintasan akun, filter tenggat CRM dan pilihan cabang sesuai penugasan. Migrasi aditif 045-account-providers.sql. Keputusan dan alasan di DECISIONS.md.
+ Lokal Node 24.24.0, TypeScript dan build Webpack lulus. Vitest 488 lulus, 6 dilewati. PGlite migrasi berulang dan sesi, OTP, penautan, verifikasi identitas, pembatasan admin dan akun nonaktif. Penyedia eksternal simulasi. Chromium pada build lokal dengan konfigurasi uji dan respons pengiriman OTP simulasi, tombol Google tampil, formulir WhatsApp dapat mencapai input OTP tanpa overflow horizontal di 390, 1024, 1360 px. Health 200. Log dan pratinjau di docs/dashboard-07.
+ Belum menjalankan migrasi di server, verifikasi domain, pengiriman nyata, OAuth Google nyata, sesi admin dan cabang staging atau deployment. Uji regresi akun lama, referral, callback resmi, pembatasan antar cabang dan pemulihan pada staging. Rollback ke 06 sesuai AKTIVASI.md dengan mempertahankan tabel.
++
++## 13 Desember 2026 | Dashboard 8 | P01 P03 P04 P05 P06 P07 P11 P12
++Basis Dashboard 07, 24 checksum sesuai, commit ZIP awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Daftar berkas di docs/dashboard-08/source.sha256. Rincian perubahan di update.patch dan DECISIONS.md. Migrasi 046 untuk profil, target, pemulihan dan notifikasi. Profil, reset WA, lepas tautan, ringkasan member, mitra, tren admin, hemat katalog dan checkout. Node 24.24.0 lokal, build Webpack dan typecheck lulus. Vitest 494 lulus, 6 dilewati. Enam uji tambahan cabang lulus. PGlite memeriksa migrasi dua kali, pencabutan sesi dan kelayakan antrean. Uji profil memakai adapter simulasi. Chromium komponen profil dan grafik dengan data contoh, halaman pemulihan dengan respons OTP simulasi pada 390/1024/1360, tanpa overflow. Health lokal OK dan tamu profil diarahkan ke login. Bukti di docs/dashboard-08.
++Belum diterapkan di staging atau produksi. Langkah berikutnya uji sesi aktual, cakupan cabang, pengiriman dengan akun uji berizin dan pembayaran sandbox. Kriteria dan rollback ke 07 ada di AKTIVASI.md. Nonaktifkan antrean baru sebelum mengganti worker.
+diff --git a/docs/dashboard-08/AKTIVASI.md b/docs/dashboard-08/AKTIVASI.md
+new file mode 100644
+index 0000000..cf20b19
+--- /dev/null
++++ b/docs/dashboard-08/AKTIVASI.md
+@@ -0,0 +1,28 @@
++# Konsep STIFIn | Tahap 8
++Paket kumulatif untuk staging. Gunakan isi ZIP lengkap pada salinan kerja terpisah. Jangan menerapkan update.patch di atas ZIP ini. Versi aplikasi tetap 0.12.0-beta.3. Jalankan sha256sum -c docs/dashboard-08/source.sha256 dari akar proyek untuk memeriksa berkas perubahan.
++
++## Akun dan profil
++Buka /akun/profil untuk mengelola nama, biodata, foto dan kontak. Foto JPG, PNG atau WebP maksimal 2 MB dan 16 megapiksel. Server memproses ulang gambar menjadi WebP 192 × 192. Kontak profil tidak menetapkan nomor untuk pemulihan. Akun mitra dapat menentukan target pendaftaran kumulatif.
++
++Buka /akun/pulihkan dari halaman login. Gunakan nomor WhatsApp yang telah ditautkan. Verifikasi OTP dan tentukan kata sandi minimal 12 karakter. Sistem mengakhiri seluruh sesi lama. Akun admin dan super admin tidak memakai jalur ini. Jika nomor hilang, gunakan verifikasi operator. Buka /akun/metode-masuk untuk melepas Google atau WhatsApp memakai kata sandi yang valid. Pengguna yang belum punya kata sandi perlu memulihkannya dahulu. Melepas WhatsApp menghentikan pengingat belajar.
++
++## Instalasi
++1. Cocokkan commit server dan skema dengan paket. Cadangkan PostgreSQL dan konfigurasi, lalu uji pemulihannya. Siapkan lingkungan staging terpisah dengan Node 24. Ikuti docs/dashboard-07/AKTIVASI.md untuk konfigurasi Google dan StarSender. Pertahankan WA_OTP_SECRET yang sudah dipakai.
++2. Pastikan migrasi sebelumnya, termasuk 045, sudah diterapkan. Gunakan DATABASE_URL staging. Jangan menjalankan ulang migrasi lama. Jalankan perintah berikut dari akar paket.
++
++```sh
++npm ci
++npm run typecheck
++npm test
++npm run build -- --webpack
++IDENTITY_ADMIN_CONFIRM=yes node scripts/apply-migration.mjs 046-account-preferences.sql
++node scripts/audit-database.mjs
++```
++
++3. Pastikan modul sharp tersedia di runtime untuk pemrosesan foto. Periksa kolom bio, avatar, referral_target pada platform_contact_profiles, tabel platform_learning_alerts dan fungsi ks_queue_learning_alerts serta ks_alert_allowed.
++4. Biarkan LEARNING_WA_ALERTS=false sampai perangkat uji siap. Set true pada aplikasi dan worker untuk mengaktifkan notifikasi belajar. WA_LOGIN_ENABLED, WA_OTP_SECRET, API perangkat StarSender dan worker notifikasi yang sudah ada harus aktif. Mulai ulang keduanya. Pantau healthcheck dan antrean.
++5. Gunakan akun uji untuk memeriksa pendaftaran melalui WA dengan persetujuan, aktivasi kelas dan pengingat tiga hari sebelum masa akses berakhir untuk akses lebih dari tiga hari. Periksa pembatalan setelah refund atau opt-out. Worker memeriksa kelas setiap lima menit dan mengikuti kebijakan jendela chat 24 jam. Notifikasi transaksi pembayaran tetap memakai alur Moota terdahulu. Persetujuan belajar tidak mengubah preferensi pembayaran. Kode OTP memakai jalur verifikasi tersendiri.
++6. Uji unggah dan hapus foto, tautan login, akun nonaktif, dashboard dua cabang, grafik 7/30/90 hari, perhitungan komisi dan harga checkout. Rasio pendaftaran dihitung per 100 kunjungan tercatat, bukan persentase pengunjung unik. Rekomendasi member memakai jenis akses aktif.
++
++## Pembatalan
++Matikan LEARNING_WA_ALERTS pada server dan worker. Periksa antrean sebelum rollback. Tahan pengiriman lama yang masih pending atau awaiting_inbound dengan created_by='ks8' sebelum menghidupkan worker tahap 7 yang belum memeriksa persetujuan tahap 8. Tunggu pekerjaan sending selesai. Bangun ulang paket 07 dengan konfigurasi semula. Pertahankan tabel dan kolom baru. Jangan menghapus data pengguna atau memulihkan backup tanpa menilai transaksi setelah pencadangan.
+diff --git a/scripts/migrations/046-account-preferences.sql b/scripts/migrations/046-account-preferences.sql
+new file mode 100644
+index 0000000..cf6cdf2
+--- /dev/null
++++ b/scripts/migrations/046-account-preferences.sql
+@@ -0,0 +1,42 @@
++BEGIN;
++ALTER TABLE platform_login_challenges DROP CONSTRAINT IF EXISTS platform_login_challenges_intent_check;
++ALTER TABLE platform_login_challenges ADD CONSTRAINT platform_login_challenges_intent_check
++ CHECK(intent IN ('login','register','link') OR (intent='reset' AND provider='wa'));
++ALTER TABLE platform_contact_profiles
++ ADD COLUMN IF NOT EXISTS bio text NOT NULL DEFAULT '' CHECK(length(bio)<=300),
++ ADD COLUMN IF NOT EXISTS avatar text CHECK(length(avatar)<=150000),
++ ADD COLUMN IF NOT EXISTS referral_target integer CHECK(referral_target BETWEEN 1 AND 1000000);
++CREATE TABLE IF NOT EXISTS platform_learning_alerts(
++ user_id uuid PRIMARY KEY REFERENCES platform_users(id) ON DELETE CASCADE,
++ phone text NOT NULL CHECK(phone ~ '^628[0-9]{8,11}$'),
++ subject_hash text NOT NULL,
++ since timestamptz NOT NULL DEFAULT now()
++);
++CREATE OR REPLACE FUNCTION ks_queue_learning_alerts() RETURNS void LANGUAGE plpgsql AS $$
++BEGIN
++ INSERT INTO notification_outbox(event_type,recipient_phone,message,dedupe_key,created_by,expires_at)
++ SELECT 'ks_learning_'||event.kind,a.phone,event.body,
++ 'ks8:'||g.id||':'||event.kind||':'||coalesce(extract(epoch from g.expires_at)::text,'open'),
++ 'ks8',least(now()+interval '24 hours',g.expires_at)
++ FROM platform_learning_alerts a
++ JOIN platform_login_providers v ON v.user_id=a.user_id AND v.provider='wa' AND v.subject_hash=a.subject_hash
++ JOIN platform_users u ON u.id=a.user_id AND u.active
++ JOIN learning_grants g ON g.user_id=a.user_id AND g.status='active'
++ CROSS JOIN LATERAL (VALUES
++ ('active','Akses belajar Anda sudah aktif. Buka menu Akses saya di Konsep STIFIn.',g.started_at>=a.since AND g.started_at>now()-interval '24 hours'),
++ ('expiry','Masa akses belajar Anda tersisa paling lama tiga hari. Periksa Akses saya di Konsep STIFIn.',g.expires_at<=now()+interval '3 days' AND g.expires_at-g.started_at>interval '3 days')
++ ) event(kind,body,ready)
++ WHERE event.ready AND g.started_at<=now() AND (g.expires_at IS NULL OR g.expires_at>now())
++ ON CONFLICT(dedupe_key) DO NOTHING;
++END $$;
++CREATE OR REPLACE FUNCTION ks_alert_allowed(job notification_outbox) RETURNS boolean LANGUAGE sql STABLE AS $$
++ SELECT EXISTS(SELECT 1 FROM platform_learning_alerts a
++ JOIN platform_users u ON u.id=a.user_id AND u.active
++ JOIN platform_login_providers v ON v.user_id=a.user_id AND v.provider='wa' AND v.subject_hash=a.subject_hash
++ LEFT JOIN learning_grants g ON g.user_id=a.user_id AND g.id::text=split_part(job.dedupe_key,':',2)
++ WHERE a.phone=job.recipient_phone AND a.since<=job.created_at AND
++ ((job.event_type='ks_registration' AND job.dedupe_key='ks8:welcome:'||a.user_id)
++ OR (g.status='active' AND g.started_at<=now() AND (g.expires_at IS NULL OR g.expires_at>now())
++ AND split_part(job.dedupe_key,':',4)=coalesce(extract(epoch from g.expires_at)::text,'open'))))
++$$;
++COMMIT;
+diff --git a/scripts/notification-worker.mjs b/scripts/notification-worker.mjs
+index b651fea..a59fcd9 100644
+--- a/scripts/notification-worker.mjs
++++ b/scripts/notification-worker.mjs
+@@ -4,6 +4,7 @@ import { sendStarSenderText, starsenderStatus, normalizeWhatsAppNumber } from '.
+ 
+ let stopping = false;
+ let timer;
++let nextLearningCheck=0;
+ const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 2, connect_timeout: 10, idle_timeout: 20 }) : null;
+ 
+ async function tick() {
+@@ -12,6 +13,10 @@ async function tick() {
+     try {
+       const [schema] = await sql`SELECT to_regclass('public.whatsapp_inbound_sessions') AS session_table`;
+       if (!schema?.session_table) throw new Error('Migration 013 belum diterapkan.');
++      if(process.env.LEARNING_WA_ALERTS==='true'&&Date.now()>=nextLearningCheck){
++        nextLearningCheck=Date.now()+300000;
++        try{await sql`SELECT ks_queue_learning_alerts()`;}catch{console.error('Periksa migrasi 046 untuk notifikasi belajar.');}
++      }
+       // Expire stale payment instructions before checking inbound sessions.
+       await sql`UPDATE notification_outbox SET status='expired',last_error='Link pembayaran kedaluwarsa sebelum pesan dikirim.',updated_at=now() WHERE status IN ('pending','awaiting_inbound') AND expires_at IS NOT NULL AND expires_at<=now()`;
+       // A worker crash after claiming a message is treated as an unknown outcome, not auto-resend.
+@@ -33,6 +38,13 @@ async function tick() {
+             await sql`UPDATE notification_outbox SET status='failed',last_error='Nomor WhatsApp tidak valid.',updated_at=now() WHERE id=${job.id}`;
+             blocked = true;
+           }
++          if(job.created_by==='ks8'){
++            const [allowed]=await sql`SELECT ks_alert_allowed(n) AS ok FROM notification_outbox n WHERE id=${job.id}`;
++            if(process.env.LEARNING_WA_ALERTS!=='true'||!allowed?.ok){
++              await sql`UPDATE notification_outbox SET status='expired',updated_at=now() WHERE id=${job.id}`;
++              blocked=true;
++            }
++          }
+           if (!blocked) {
+             const [session] = await sql`SELECT last_inbound_at,opted_out_at FROM whatsapp_inbound_sessions WHERE phone_e164=${phone}`;
+             if (session?.opted_out_at) {
+diff --git a/src/app/admin/performance-report.tsx b/src/app/admin/performance-report.tsx
+index 2402671..db82a5b 100644
+--- a/src/app/admin/performance-report.tsx
++++ b/src/app/admin/performance-report.tsx
+@@ -1,7 +1,8 @@
++import Trends from './trends';
+ import TargetProgress from './target-progress';
+ import Link from 'next/link';
+ import { getDatabaseClient } from '@/lib/article-store';
+-import { activityQuery, productsQuery, recentQuery, reportPeriods } from '@/lib/dashboard-reports';
++import { signupsQuery, activityQuery, productsQuery, recentQuery, reportPeriods } from '@/lib/dashboard-reports';
+ import { formatRupiah } from '@/lib/catalog-presentation';
+ 
+ const types: Record<string,string> = {receipt:'Pembayaran',refund:'Pengembalian',correction:'Koreksi'};
+@@ -10,7 +11,7 @@ export default async function PerformanceReport({days}:{days:number}) {
+     try { return await getDatabaseClient().unsafe(query,[days]); }
+     catch { return null; }
+   }
+-  const [activity, products, receipts] = await Promise.all([load(activityQuery),load(productsQuery),load(recentQuery)]);
++  const [activity, products, receipts, users] = await Promise.all([load(activityQuery),load(productsQuery),load(recentQuery),load(signupsQuery)]);
+   const peak = Math.max(1,...(activity ?? []).flatMap(row=>[Number(row.leads),Number(row.orders)]));
+   return <section className="portal-card ko-report" aria-labelledby="activity-title">
+     <div className="portal-card-heading"><h2 id="activity-title">Aktivitas bisnis</h2><Link href="/admin/asisten?mode=analyst">Analisis AI 30 hari</Link>
+@@ -20,7 +21,7 @@ export default async function PerformanceReport({days}:{days:number}) {
+         const value=activity.reduce((sum,row)=>sum+Number(row[key]),0);
+         return <div key={key}><small>{title}</small><strong>{key==='amount'?formatRupiah(value):value}</strong></div>;
+       })}</div>
+-      <TargetProgress key={days} days={days} actual={activity.reduce((sum,row)=>sum+Number(row.amount),0)}/><p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
++      <Trends rows={activity} users={users}/><TargetProgress key={days} days={days} actual={activity.reduce((sum,row)=>sum+Number(row.amount),0)}/><p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
+       <div className="ko-legend"><span>Lead masuk</span><span>Pesanan dibuat</span></div>
+       <div className="ko-chart" aria-hidden="true">{activity.map(row=><div key={String(row.label)} title={row.label+' · '+row.leads+' lead · '+row.orders+' pesanan'}>
+         <i style={{height:Number(row.leads)/peak*100+'%'}}/><i style={{height:Number(row.orders)/peak*100+'%'}}/></div>)}</div>
+diff --git a/src/app/admin/trends.tsx b/src/app/admin/trends.tsx
+new file mode 100644
+index 0000000..25e3d82
+--- /dev/null
++++ b/src/app/admin/trends.tsx
+@@ -0,0 +1,20 @@
++import { formatRupiah } from '@/lib/catalog-presentation';
++export default function Trends({rows,users}:{rows:Record<string,unknown>[];users:Record<string,unknown>[]|null}){
++ const signups=new Map(users?.map(r=>[String(r.label),Number(r.users)]));
++ const values=rows.map(r=>({label:String(r.label),amount:Number(r.amount),users:signups.get(String(r.label))??0}));
++ return <div className="ks-trends">{(['amount','users'] as const).map(key=>{
++  const revenue=key==='amount';
++  const title=revenue?'Pembayaran bersih harian':'Akun baru per hari';
++  const format=(n:number)=>revenue?formatRupiah(n):String(n);
++  const max=Math.max(1,...values.map(v=>v[key])),min=Math.min(0,...values.map(v=>v[key]));
++  const scale=(n:number)=>100*n/(max-min);
++  if(!revenue&&!users)return <div key={key}>Data akun belum tersedia.</div>;
++  return <section key={key}><h3>{title}</h3><strong>{format(values.reduce((sum,v)=>sum+v[key],0))}</strong>
++   <div className="ks-bars" aria-hidden="true">{values.map(v=><div key={v.label} title={v.label+' · '+format(v[key])}>
++   <i style={{bottom:scale(Math.min(0,v[key])-min)+'%',height:scale(Math.abs(v[key]))+'%',background:v[key]<0?'#b24621':revenue?'#116d53':'#315b98'}}/></div>)}</div>
++   <div className="ko-axis"><span>{values[0]?.label}</span><span>{values.at(-1)?.label}</span></div>
++   <details><summary>Lihat angka harian</summary><table><thead><tr><th>Tanggal WIB</th><th>{title}</th></tr></thead>
++   <tbody>{values.map(v=><tr key={v.label}><td>{v.label}</td><td>{format(v[key])}</td></tr>)}</tbody></table></details>
++  </section>;
++ })}</div>
++}
+diff --git a/src/app/akun/alternative-login.tsx b/src/app/akun/alternative-login.tsx
+index 2349bdb..3412815 100644
+--- a/src/app/akun/alternative-login.tsx
++++ b/src/app/akun/alternative-login.tsx
+@@ -2,7 +2,7 @@
+ import {useState,useEffect,useRef} from 'react';
+ import Link from 'next/link';
+ import type {Intent} from '@/lib/identity/alternative';
+-export type Options={wa:boolean;google:boolean};
++export type Options={wa:boolean;google:boolean;alerts?:boolean};
+ async function submit(body:object){
+  const result=await fetch('/api/account/alternative',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await result.json();
+@@ -28,7 +28,9 @@ export function GoogleReturn(){
+  {error&&<><Link href="/akun/login">Kembali ke halaman masuk</Link> · <Link href="/akun/daftar">Daftar</Link> · <Link href="/akun/metode-masuk">Metode masuk</Link></>}</main>;
+ }
+ export default function AlternativeLogin({options,intent,next}:{options?:Options;intent:Intent;next:string}){
+- const [open,setOpen]=useState(false),[sent,setSent]=useState(false),[busy,setBusy]=useState(false);
++ const reset=intent==='reset';
++ const [password,setPassword]=useState(''),[alerts,setAlerts]=useState(false);
++ const [open,setOpen]=useState(reset),[sent,setSent]=useState(false),[busy,setBusy]=useState(false);
+  const [phone,setPhone]=useState(''),[email,setEmail]=useState(''),[code,setCode]=useState(''),[error,setError]=useState('');
+  const [wait,setWait]=useState(0);
+  useEffect(()=>{if(!wait)return;const t=setTimeout(()=>setWait(n=>n-1),1000);return()=>clearTimeout(t)},[wait]);
+@@ -38,21 +40,42 @@ export default function AlternativeLogin({options,intent,next}:{options?:Options
+   if(busy)return;
+   setBusy(true);setError('');
+   try{
+-   const data=await submit({action:verify?'finish':'begin',provider,intent,next,...(provider==='wa'?verify?{code}:{phone,email}:{})});
++   const data=await submit({action:verify?'finish':'begin',provider,intent,next,...(provider==='wa'?verify?{code,phone,alerts,...(reset?{password}:{})}:{phone,email}:{})});
+    if(data.sent){setSent(true);setCode('');setWait(60)}
+   }catch(e){setError(message(e))}finally{setBusy(false)}
+  }
+  return <div className="ks-alternative">
+  {options.google&&<button className="ks-google" type="button" disabled={busy} onClick={()=>run('google')}>{label} dengan Google</button>}
+- {options.wa&&<button className="ks-wa" type="button" aria-expanded={open} disabled={busy} onClick={()=>{setOpen(!open);setError('')}}>{label} dengan WhatsApp</button>}
++ {options.wa&&!reset&&<button className="ks-wa" type="button" aria-expanded={open} disabled={busy} onClick={()=>{setOpen(!open);setError('')}}>{label} dengan WhatsApp</button>}
+  {open&&<form onSubmit={e=>{e.preventDefault();void run('wa',sent)}}>
+  {!sent?<><label>Nomor WhatsApp<input type="tel" required autoComplete="tel" value={phone} placeholder="0812 3456 7890" maxLength={22} onChange={e=>setPhone(e.target.value)}/></label>
+  {intent==='register'&&<label>Email kontak untuk pembelian<input type="email" required autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>}</>
+- :<><p role="status">Kode dikirim ke {phone}. Berlaku 5 menit.</p><label>Kode 6 digit<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label></>}
+- <button type="submit" disabled={busy}>{busy?'Memproses…':sent?'Verifikasi kode':'Kirim kode WhatsApp'}</button>
++ :<><p role="status">Kode dikirim ke {phone}. Berlaku 5 menit.</p><label>Kode 6 digit<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label>
++ {reset&&<label>Kata sandi baru<input type="password" autoComplete="new-password" minLength={12} maxLength={1024} required value={password} onChange={e=>setPassword(e.target.value)}/>Minimal 12 karakter</label>}
++ {intent==='register'&&options.alerts&&<label><input type="checkbox" checked={alerts} onChange={e=>setAlerts(e.target.checked)}/> Saya ingin menerima konfirmasi pendaftaran, aktivasi dan pengingat akses kelas lewat WhatsApp.</label>}
++ </>}
++ <button type="submit" disabled={busy}>{busy?'Memproses…':sent?reset?'Ganti kata sandi':'Verifikasi kode':'Kirim kode WhatsApp'}</button>
+  {sent&&<><button disabled={busy||wait>0} type="button" onClick={()=>run('wa')}>{wait?'Kirim ulang dalam '+wait+' detik':'Kirim ulang'}</button><button disabled={busy} type="button" onClick={()=>{setSent(false);setCode('');setError('')}}>Ganti nomor</button></>}
+  </form>}
+  {error&&<p role="alert">{error}</p>}
+- {intent!=='link'&&<><small>Untuk menautkan akun lama, masuk seperti biasa lalu buka <Link href="/akun/metode-masuk">Metode masuk</Link> untuk menghubungkan akun.</small><div className="ks-or">atau gunakan email</div></>}
++ {!reset&&intent!=='link'&&<><small>Untuk menautkan akun lama, masuk seperti biasa lalu buka <Link href="/akun/metode-masuk">Metode masuk</Link> untuk menghubungkan akun.</small><div className="ks-or">atau gunakan email</div></>}
+  </div>;
+ }
++
++export function Disconnect({provider}:{provider:'google'|'wa'}){
++ const [busy,setBusy]=useState(false),[error,setError]=useState('');
++ const label=provider==='wa'?'WhatsApp':'Google';
++ return <details><summary>{label} terhubung · Kelola</summary>
++ <p>Setelah dilepas, semua perangkat akan keluar. Pastikan Anda bisa masuk dengan email dan kata sandi. Jika belum memiliki kata sandi, gunakan pemulihan WhatsApp setelah keluar atau hubungi pengelola.</p>
++ <form className="ks-profile-form" onSubmit={async e=>{
++  e.preventDefault();if(busy)return;
++  const form=e.currentTarget;
++  setBusy(true);
++  try{await submit({action:'unlink',provider,password:new FormData(form).get('password')})}
++  catch(e){setError(message(e))}finally{form.reset();setBusy(false)}
++ }}>
++ <label>Kata sandi akun<input name="password" type="password" required autoComplete="current-password" maxLength={1024}/></label>
++ <button disabled={busy}>Lepas {label} dan keluar</button>
++ {error&&<p role="alert">{error}</p>}
++ </form></details>;
++}
+diff --git a/src/app/akun/cabang/page.tsx b/src/app/akun/cabang/page.tsx
+index c3d049d..2f94715 100644
+--- a/src/app/akun/cabang/page.tsx
++++ b/src/app/akun/cabang/page.tsx
+@@ -41,7 +41,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams:
+   }
+   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
+   return <main className="portal-shell">
+-    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
++    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
+     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
+     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
+       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
+diff --git a/src/app/akun/components/study-hub.tsx b/src/app/akun/components/study-hub.tsx
+index 9b00446..c50033c 100644
+--- a/src/app/akun/components/study-hub.tsx
++++ b/src/app/akun/components/study-hub.tsx
+@@ -1,12 +1,12 @@
+ 'use client';
+ import Link from 'next/link';
+ import { useEffect, useState } from 'react';
+-import { groupLearningGrants, learningAccess } from '@/lib/portal-ui';
++import { purchaseState,statusLabel,groupLearningGrants, learningAccess } from '@/lib/portal-ui';
+ import { lessonSummary } from '@/lib/learning-presentation';
+ import { query, type DataRow } from '../../belajar/ui';
+ 
+ export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
+- const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[]}|null>(null);
++ const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[],purchases?:DataRow[],summary?:DataRow[]}|null>(null);
+  const [filter,setFilter]=useState(-1);
+  const [expanded,setExpanded]=useState(false);
+  const [failed,setFailed]=useState(false);
+@@ -37,6 +37,11 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
+ 
+ 
+    </nav>
++   {!!data?.purchases?.length&&<div className="ks-recent"><strong>Pembelian terbaru</strong>
++    {data.purchases.slice(0,3).map(p=><Link href="/belajar?tab=orders" key={String(p.id)}>{String((p.snapshot as DataRow)?.title||p.number||'Produk')} · {statusLabel(purchaseState(p))}</Link>)}
++    {Number(data.summary?.[0]?.unpaid)>0&&<Link href="/belajar?tab=orders">{String(data.summary?.[0]?.unpaid)} pesanan belum lunas →</Link>}
++   </div>}
++   {data&&<Link className="ks-suggest" href={active.some(g=>g.kind==='course')?'/belajar?tab=catalog&jenis=ebook':'/belajar?tab=catalog&jenis=course'}>{active.some(g=>g.kind==='course')?'Cari e-book pendamping kelas':'Temukan kelas untuk dipelajari'} →</Link>}
+    {rows.length>1 && <div className="ks-filters" role="group" aria-label="Filter progres belajar">
+     {['Semua','Sedang dipelajari','Belum mulai','Selesai'].map((label,i)=>
+       <button type="button" key={label} aria-pressed={filter===i-1}
+diff --git a/src/app/akun/daftar/page.tsx b/src/app/akun/daftar/page.tsx
+index 3125f94..bb5bda8 100644
+--- a/src/app/akun/daftar/page.tsx
++++ b/src/app/akun/daftar/page.tsx
+@@ -1,4 +1,4 @@
+ import { safeReturnPath } from '@/lib/product-links';
+ import {methods} from '@/lib/identity/alternative';
+ import RegisterForm from './register-form';
+-export default async function Page({searchParams}:{searchParams:Promise<{next?:string}>}){return <RegisterForm options={methods()} next={safeReturnPath((await searchParams).next)}/>;}
++export default async function Page({searchParams}:{searchParams:Promise<{next?:string}>}){return <RegisterForm options={{...methods(),alerts:process.env.LEARNING_WA_ALERTS==="true"}} next={safeReturnPath((await searchParams).next)}/>;}
+diff --git a/src/app/akun/login/page.tsx b/src/app/akun/login/page.tsx
+index a6ca49d..a079e5e 100644
+--- a/src/app/akun/login/page.tsx
++++ b/src/app/akun/login/page.tsx
+@@ -3,7 +3,7 @@ import { safeReturnPath } from '@/lib/product-links';
+ import AlternativeLogin from '../alternative-login';
+ import {methods} from '@/lib/identity/alternative';
+ import LoginForm from './login-form';
+-export default async function AccountLoginPage({searchParams}:{searchParams:Promise<{next?:string}>}) {
++export default async function AccountLoginPage({searchParams}:{searchParams:Promise<{next?:string;reset?:string}>}) {
+   const next=safeReturnPath((await searchParams).next);
+-  return <main className="portal-auth portal-auth-refresh"><Link className="portal-brand" href="/">Konsep STIFIn</Link><section className="portal-card"><div className="ks-welcome" aria-hidden="true"/><span className="portal-eyebrow">SATU AKUN KONSEPSTIFIn</span><h1>Masuk ke akun Anda</h1><p>Masuk untuk membuka kelas, memeriksa pembelian, atau mengelola aktivitas promotor.</p><AlternativeLogin options={methods()} intent="login" next={next}/><LoginForm next={next}/><p className="portal-muted"><Link href="/kontak#pemulihan-akun">Lupa kata sandi?</Link> Tim admin akan membantu setelah memverifikasi kepemilikan akun.</p><p className="portal-muted">Akun promotor baru? Minta tautan aktivasi pribadi kepada kepala cabang.</p><p className="portal-muted">Belum punya akun peserta? <Link href={'/akun/daftar?next='+encodeURIComponent(next)}>Daftar di sini</Link>.</p><Link href="/">← Kembali ke website</Link></section></main>;
++  return <main className="portal-auth portal-auth-refresh"><Link className="portal-brand" href="/">Konsep STIFIn</Link><section className="portal-card"><div className="ks-welcome" aria-hidden="true"/><span className="portal-eyebrow">SATU AKUN KONSEPSTIFIn</span><h1>Masuk ke akun Anda</h1><p>Masuk untuk membuka kelas, memeriksa pembelian, atau mengelola aktivitas promotor.</p>{(await searchParams).reset==='1'&&<p role="status">Kata sandi sudah diganti. Silakan masuk kembali.</p>}<AlternativeLogin options={methods()} intent="login" next={next}/><LoginForm next={next}/><p className="portal-muted"><Link href="/akun/pulihkan">Lupa kata sandi?</Link></p><p className="portal-muted">Akun promotor baru? Minta tautan aktivasi pribadi kepada kepala cabang.</p><p className="portal-muted">Belum punya akun peserta? <Link href={'/akun/daftar?next='+encodeURIComponent(next)}>Daftar di sini</Link>.</p><Link href="/">← Kembali ke website</Link></section></main>;
+ }
+diff --git a/src/app/akun/metode-masuk/page.tsx b/src/app/akun/metode-masuk/page.tsx
+index 131c28f..138c2d8 100644
+--- a/src/app/akun/metode-masuk/page.tsx
++++ b/src/app/akun/metode-masuk/page.tsx
+@@ -3,18 +3,18 @@ import {redirect} from 'next/navigation';
+ import {getAccountPrincipal} from '@/lib/identity/server';
+ import {methods} from '@/lib/identity/alternative';
+ import {getDatabaseClient} from '@/lib/article-store';
+-import AlternativeLogin from '../alternative-login';
++import AlternativeLogin,{Disconnect} from '../alternative-login';
+ export default async function Page(){
+  const user=await getAccountPrincipal();
+  if(!user?.active||!user.sessionValid)redirect('/akun/login?next=%2Fakun%2Fmetode-masuk');
+  const config=methods();
+  const allowed=!user.roles.some(r=>['admin','super_admin'].includes(r));
+- const rows=allowed&&(config.google||config.wa)?await getDatabaseClient()`SELECT provider FROM platform_login_providers WHERE user_id=${user.userId}`.catch(()=>null):[];
++ const rows=allowed?await getDatabaseClient()`SELECT provider FROM platform_login_providers WHERE user_id=${user.userId}`.catch(()=>null):[];
+  const available={google:config.google&&!rows?.some(r=>r.provider==='google'),wa:config.wa&&!rows?.some(r=>r.provider==='wa')};
+  return <main className="ks-connect"><Link href="/akun">← Akun saya</Link><h1>Metode masuk</h1>
+  {!allowed?<p>Akun admin tetap menggunakan email dan kata sandi.</p>:!rows?<p>Pengaturan belum tersedia.</p>:<>
+  <p>Hubungkan hanya nomor dan akun Google milik Anda. Email Google harus sama dengan email akun ini.</p>
+- {rows.map(r=><p key={r.provider}>{r.provider==='wa'?'WhatsApp':'Google'} sudah terhubung.</p>)}
++ {rows.map(r=><Disconnect key={r.provider} provider={r.provider}/>)}
+  {!config.wa&&!config.google&&<p>Metode tambahan belum diaktifkan.</p>}
+  <AlternativeLogin intent="link" next="/akun" options={available}/></>}
+  </main>;
+diff --git a/src/app/akun/mitra/growth-center.tsx b/src/app/akun/mitra/growth-center.tsx
+index 5c0dcaf..1beb9d8 100644
+--- a/src/app/akun/mitra/growth-center.tsx
++++ b/src/app/akun/mitra/growth-center.tsx
+@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
+ import Link from 'next/link';
+ 
+ type PortalData = { promoterCode: string; name: string; alias: string; url: string; aliases: string[] };
+-type ActivityData = { counts: Record<string, number> };
++type ActivityData = { available?:number|null; target?:number|null; counts: Record<string, number> };
+ type Channel = 'whatsapp' | 'instagram' | 'facebook' | 'linkedin' | 'offline';
+ 
+ type Campaign = {
+@@ -126,6 +126,12 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
+         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
+       </div>
+       <p className="lr-muted">Pesanan termasuk yang belum dibayar dan kelas gratis. Akun baru bukan membership berbayar. Angka adalah aktivitas referral sendiri, bukan jumlah pelanggan unik.</p>
++      {activity&&<section className="lr-card ks-partner-target"><h2>Pendaftaran referral</h2>
++       <p>{activity.counts.visits>0?((activity.counts.registrations??0)*100/activity.counts.visits).toLocaleString('id-ID',{maximumFractionDigits:1})+' pendaftaran per 100 kunjungan':'Belum ada kunjungan tercatat'}</p>
++       {activity.target&&<><progress aria-label="Target pendaftaran" max={activity.target} value={Math.min(activity.target,activity.counts.registrations??0)}/><p>{activity.counts.registrations??0} dari {activity.target} pendaftaran kumulatif</p></>}
++       {activity.available!=null&&<p>Komisi tersedia <strong>{activity.available.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0})}</strong></p>}
++       <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
++      </section>}
+       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
+         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
+diff --git a/src/app/akun/page.tsx b/src/app/akun/page.tsx
+index b025b85..01051dc 100644
+--- a/src/app/akun/page.tsx
++++ b/src/app/akun/page.tsx
+@@ -26,7 +26,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
+     const isAffiliate = principal.roles.includes('affiliate');
+     if (isAdmin && (await searchParams)?.ruang!=='pribadi') redirect('/admin');
+     if (principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
+-    const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>{!isAdmin&&<nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav>}</>;
++    const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>{!isAdmin&&<nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav>}</>;
+     if (!principal.roles.includes('promoter') && !isAffiliate)
+         return <main className="portal-shell">{header}<h1 className="ks-title">Ruang belajar saya</h1>
+         <StudyHub/>
+diff --git a/src/app/akun/profil/page.tsx b/src/app/akun/profil/page.tsx
+new file mode 100644
+index 0000000..a528375
+--- /dev/null
++++ b/src/app/akun/profil/page.tsx
+@@ -0,0 +1,15 @@
++import {redirect} from 'next/navigation';
++import Link from 'next/link';
++import {getDatabaseClient} from '@/lib/article-store';
++import {getAccountPrincipal} from '@/lib/identity/server';
++import {methods} from '@/lib/identity/alternative';
++import Profile from './profile';
++export default async function Page(){
++ const p=await getAccountPrincipal();
++ if(!p?.sessionValid||!p.active)redirect('/akun/login?next=%2Fakun%2Fprofil');
++ const row=await Promise.resolve().then(async()=>{const [r]=await getDatabaseClient()`SELECT c.display_name,c.whatsapp_phone,c.avatar,c.bio,c.referral_target,a.phone
++ FROM platform_users u LEFT JOIN platform_contact_profiles c ON c.user_id=u.id LEFT JOIN platform_learning_alerts a ON a.user_id=u.id WHERE u.id=${p.userId}`;return r}).catch(()=>null);
++ return <main className="ks-connect ks-profile"><Link href="/akun">← Akun saya</Link><h1>Profil dan preferensi</h1>
++ {row?<Profile key={String(row.avatar?.length)+String(row.phone)} initial={row} email={p.email??''} enabled={methods().wa&&process.env.LEARNING_WA_ALERTS==='true'} partner={p.roles.some(r=>['affiliate','promoter'].includes(r))}/>:<p>Profil belum tersedia. Periksa konfigurasi akun.</p>}
++ <Link href="/akun/metode-masuk">Kelola metode masuk</Link></main>;
++}
+diff --git a/src/app/akun/profil/profile.tsx b/src/app/akun/profil/profile.tsx
+new file mode 100644
+index 0000000..214be6d
+--- /dev/null
++++ b/src/app/akun/profil/profile.tsx
+@@ -0,0 +1,24 @@
++'use client';
++import {useState} from 'react';
++import {useRouter} from 'next/navigation';
++export default function Profile({initial:r,email,enabled,partner}:{initial:Record<string,unknown>;email:string;enabled:boolean;partner:boolean}){
++ const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
++ return <form className="ks-profile-form" onSubmit={async e=>{
++  e.preventDefault();if(busy)return;
++  const form=e.currentTarget,body=new FormData(form);
++  setBusy(true);setMessage('');
++  try{const res=await fetch('/api/account/profile',{method:'POST',body});const data=await res.json();
++   setMessage(data.message);if(res.ok){(form.elements.namedItem('photo') as HTMLInputElement).value='';router.refresh()}
++  }catch{setMessage('Koneksi terputus. Periksa kembali profil Anda.')}finally{setBusy(false)}
++ }}>
++ <div className="ks-identity">{r.avatar?<img src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
++ <label>Foto profil · Maksimal 2 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
++ {!!r.avatar&&<label><input type="checkbox" name="remove"/> Hapus foto</label>}
++ <label>Nama tampilan<input name="name" defaultValue={String(r.display_name??'')} maxLength={120}/></label>
++ <label>Biodata singkat<textarea name="bio" rows={3} maxLength={300} defaultValue={String(r.bio??'')}/></label>
++ <label>WhatsApp untuk kontak<input type="tel" name="phone" defaultValue={String(r.whatsapp_phone||r.phone||'')}/></label>
++ <small>Perubahan kontak tidak mengganti nomor masuk atau pemulihan.</small>
++ {partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
++ {(enabled||!!r.phone)&&<label><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
++ <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p></form>;
++}
+diff --git a/src/app/akun/pulihkan/page.tsx b/src/app/akun/pulihkan/page.tsx
+new file mode 100644
+index 0000000..ba9bbbc
+--- /dev/null
++++ b/src/app/akun/pulihkan/page.tsx
+@@ -0,0 +1,10 @@
++import Link from 'next/link';
++import AlternativeLogin from '../alternative-login';
++import {methods} from '@/lib/identity/alternative';
++export default function Recovery(){
++ return <main className="ks-connect"><Link href="/akun/login">← Kembali ke login</Link>
++ <h1>Pulihkan akun</h1>
++ {methods().wa&&<><p>Gunakan nomor login WhatsApp yang sudah terhubung. Setelah kata sandi diganti, semua sesi lama akan berakhir.</p>
++ <AlternativeLogin options={{wa:true,google:false}} intent="reset" next="/akun/login"/></>}
++ <p>Nomor tidak tersedia atau Anda memakai akun admin? <Link href="/kontak#pemulihan-akun">Minta bantuan verifikasi</Link>.</p></main>;
++}
+diff --git a/src/app/api/account/alternative/route.ts b/src/app/api/account/alternative/route.ts
+index 23c7ac8..a8012a6 100644
+--- a/src/app/api/account/alternative/route.ts
++++ b/src/app/api/account/alternative/route.ts
+@@ -4,9 +4,9 @@ import {getDatabaseClient} from '@/lib/article-store';
+ import {resolveAccountOrigin} from '@/lib/account-origin';
+ import {checkRateLimit} from '@/lib/rate-limit';
+ import {REFERRAL_COOKIE} from '@/lib/referral-service';
+-import {cookie,readBody} from '@/lib/identity/http';
+-import {type Query} from '@/lib/identity/store';
+-import {begin,consume,finish,methods,phoneNumber,LoginIssue,digest} from '@/lib/identity/alternative';
++import {ACCOUNT_COOKIE,cookie,readBody} from '@/lib/identity/http';
++import {IdentityStore,type Query} from '@/lib/identity/store';
++import {begin,consume,finish,unlink,methods,phoneNumber,LoginIssue,digest} from '@/lib/identity/alternative';
+ import {authorize,googleProfile} from '@/lib/identity/google';
+ import {sendStarSenderText} from '@/lib/starsender-client';
+ 
+@@ -20,22 +20,30 @@ export async function POST(request:Request){
+   const provider=data?.provider;
+   if(provider!=='google'&&provider!=='wa')return json({message:'Pilih metode masuk.'},400);
+   const google=provider==='google';
+-  if(!methods()[google?'google':'wa'])return json({message:'Metode ini belum aktif.'},503);
++  if(data.action!=='unlink'&&!methods()[google?'google':'wa'])return json({message:'Metode ini belum aktif.'},503);
+   if(google&&origin!==process.env.PLATFORM_ORIGIN)return json({message:'Gunakan Google di situs utama Konsep STIFIn.'},403);
+   const jar=await cookies(),secure=origin.startsWith('https:'),name='ks_login_'+provider;
+   const principal=await getAccountPrincipal();
+   const current=principal?.active&&principal.sessionValid?principal.userId:null;
+   const sql=getDatabaseClient();
+   const q:Query=async(t,v)=>[...await sql.unsafe(t,v)];
++  if(data.action==='unlink'){
++   if(!current||!principal?.email||typeof data.password!=='string'||await new IdentityStore(q).verifyCredentials(principal.email,data.password)!==current)
++    throw new LoginIssue('Periksa kata sandi akun Anda.');
++   await sql.begin(tx=>unlink(async(t,v)=>[...await tx.unsafe(t,v)],current,provider,jar.get(ACCOUNT_COOKIE)?.value??''));
++   const response=json({next:'/akun/login'});
++   response.headers.set('Set-Cookie',cookie('',secure,0));
++   return response;
++  }
+   if(data.action==='begin'){
+    const intent=data.intent;
+-   if(!['link','login','register'].includes(intent)||Boolean(current)!==(intent==='link'))
++   if((intent==='reset'&&google)||!['link','login','register','reset'].includes(intent)||Boolean(current)!==(intent==='link'))
+     throw new LoginIssue('Periksa sesi Anda. Gunakan menu Metode masuk jika sudah login.');
+    if(current&&principal?.roles.some(r=>['admin','super_admin'].includes(r)))throw new LoginIssue('Gunakan login admin.');
+    const phone=google?'':phoneNumber(String(data.phone??''));
+    const {key,code}=await begin(q,provider,intent,current,data.next,phone,String(data.email??''));
+    if(!google){
+-    const purpose=intent==='link'?'menautkan nomor ke akun':intent==='register'?'pendaftaran':'masuk';
++    const purpose=intent==='reset'?'mengganti kata sandi':intent==='link'?'menautkan nomor ke akun':intent==='register'?'pendaftaran':'masuk';
+     const sent=await sendStarSenderText(phone,'Kode Konsep STIFIn untuk '+purpose+' adalah '+code+'. Berlaku 5 menit. Jangan berikan kode ini kepada siapa pun.').catch(()=>null);
+     if(!sent?.success){
+      await q('DELETE FROM platform_login_challenges WHERE key_hash=$1',[digest(key)]);
+@@ -51,11 +59,12 @@ export async function POST(request:Request){
+   const challenge=await consume(q,provider,key,google?verifier:data.code);
+   const profile=google?await googleProfile(data.code,verifier):undefined;
+   const ref=jar.get(REFERRAL_COOKIE)?.value??null;
+-  const result=await sql.begin(tx=>finish(async(t,v)=>[...await tx.unsafe(t,v)],challenge,current,ref,profile));
++  const result=await sql.begin(tx=>finish(async(t,v)=>[...await tx.unsafe(t,v)],challenge,current,ref,profile,typeof data.password==='string'?data.password:undefined,process.env.LEARNING_WA_ALERTS==='true'&&data.alerts===true?String(data.phone??''):undefined));
+   const response=json({next:result.next});
+   if(result.session)response.headers.set('Set-Cookie',cookie(result.session,secure,28800));
+   return response;
+  }catch(error){
++  if(error instanceof Error&&error.message==='RATE_LIMITED')return json({message:'Coba lagi dalam 15 menit.'},429);
+   if(error instanceof LoginIssue)return json({message:error.message},400);
+   if((error as {code?:string})?.code==='23505')return json({message:'Data sudah digunakan. Masuk dengan metode lama lalu pilih Metode masuk.'},409);
+   return json({message:'Layanan verifikasi belum tersedia. Coba lagi nanti.'},503);
+diff --git a/src/app/api/account/profile/route.test.ts b/src/app/api/account/profile/route.test.ts
+new file mode 100644
+index 0000000..d520f15
+--- /dev/null
++++ b/src/app/api/account/profile/route.test.ts
+@@ -0,0 +1,40 @@
++import {it,expect,vi,afterEach} from 'vitest';
++import sharp from 'sharp';
++import {POST} from './route';
++const {principal,exec}=vi.hoisted(()=>({principal:vi.fn(),exec:vi.fn()}));
++vi.mock('@/lib/identity/server',()=>({getAccountPrincipal:principal}));
++vi.mock('@/lib/article-store',()=>({getDatabaseClient:()=>({begin:(fn:(tx:unknown)=>Promise<unknown>)=>fn(exec)})}));
++vi.mock('@/lib/account-origin',()=>({resolveAccountOrigin:async()=>true}));
++afterEach(()=>{vi.unstubAllEnvs();exec.mockReset();principal.mockReset()});
++function send(image?:Blob,alerts=false){
++ const body=new FormData();
++ body.set('phone','081234567890');
++ body.set('name','Peserta');
++ body.set('userId','other');
++ if(image)body.set('photo',image,'demo.png');
++ if(alerts)body.set('alerts','on');
++ return POST(new Request('https://example.test/api/account/profile',{method:'POST',body,headers:{'Content-Length':'1234'}}));
++}
++it('refuses a missing session',async()=>{
++ expect((await send()).status).toBe(401);
++ expect(exec).not.toHaveBeenCalled();
++});
++it('rejects invalid images and refuses alert activation for an unlinked number',async()=>{
++ principal.mockResolvedValue({userId:'member',sessionValid:true,active:true});
++ expect((await send(new Blob(['invalid']))).status).toBe(400);
++ vi.stubEnv('WA_LOGIN_ENABLED','true');vi.stubEnv('WA_OTP_SECRET','z'.repeat(44));vi.stubEnv('LEARNING_WA_ALERTS','true');
++ exec.mockResolvedValueOnce([{id:'member'}]).mockResolvedValueOnce([]);
++ expect((await send(undefined,true)).status).toBe(400);
++ expect(exec).toHaveBeenCalledTimes(2);
++});
++it('converts images to bounded WebP and uses the current account',async()=>{
++ principal.mockResolvedValue({userId:'member',sessionValid:true,active:true});
++ exec.mockResolvedValue([{id:'member'}]);
++ const png=await sharp({create:{width:320,height:250,channels:3,background:'green'}}).png().toBuffer();
++ expect((await send(new Blob([new Uint8Array(png)]))).status).toBe(200);
++ const args=exec.mock.calls.at(-1)!;
++ expect(args[1]).toBe('member');
++ expect(args[3]).toBe('6281234567890');
++ expect(args[5]).toMatch(/^data:image\/webp;base64,/);
++ expect((await sharp(Buffer.from(args[5].split(',')[1],'base64')).metadata()).width).toBe(192);
++});
+diff --git a/src/app/api/account/profile/route.ts b/src/app/api/account/profile/route.ts
+new file mode 100644
+index 0000000..acd71ab
+--- /dev/null
++++ b/src/app/api/account/profile/route.ts
+@@ -0,0 +1,57 @@
++import sharp from 'sharp';
++import {getDatabaseClient} from '@/lib/article-store';
++import {getAccountPrincipal} from '@/lib/identity/server';
++import {resolveAccountOrigin} from '@/lib/account-origin';
++import {methods,phoneNumber,waSubject} from '@/lib/identity/alternative';
++import {checkRateLimit} from '@/lib/rate-limit';
++import {learningJson as reply} from '@/lib/learning-http';
++
++export async function POST(request:Request){
++ if(!await resolveAccountOrigin(request))return reply({message:'Permintaan ditolak.'},403);
++ const p=await getAccountPrincipal();
++ if(!p?.sessionValid||!p.active)return reply({message:'Silakan masuk kembali.'},401);
++ if(!checkRateLimit(request,'profile:'+p.userId,12,60000).allowed)return reply({message:'Coba lagi sebentar.'},429);
++ const bad=(message:string)=>reply({message},400);
++ if(Number(request.headers.get('content-length')||Infinity)>2200000)return bad('Foto maksimal 2 MB.');
++ const form=await request.formData().catch(()=>null);
++ if(!form)return bad('Formulir tidak valid.');
++ const field=(k:string)=>String(form.get(k)??'').trim();
++ const name=field('name'),bio=field('bio'),goal=field('target'),phone=field('phone').replace(/[ +().-]/g,'').replace(/^0/,'62');
++ if(name.length>120||bio.length>300||phone&&!/^[1-9]\d{7,14}$/.test(phone))return bad('Periksa biodata dan nomor WhatsApp.');
++ if(goal&&(!/^\d+$/.test(goal)||Number(goal)<1||Number(goal)>1000000))return bad('Target harus 1 hingga 1.000.000.');
++ const image=form.get('photo');
++ let avatar:string|null=null;
++ if(image instanceof File&&image.size){
++  if(image.size>2097152)return bad('Foto maksimal 2 MB.');
++  try{
++   const input=sharp(Buffer.from(await image.arrayBuffer()),{limitInputPixels:16000000});
++   const {format}=await input.metadata();
++   if(!['jpeg','png','webp'].includes(format??''))return bad('Gunakan JPG, PNG atau WebP.');
++   avatar='data:image/webp;base64,'+(await input.rotate().resize(192,192).webp({quality:82}).toBuffer()).toString('base64');
++  }catch{return bad('Foto tidak dapat dibaca. Pilih gambar maksimal 16 megapiksel.')}
++ }
++ const alerts=field('alerts')==='on';
++ let subject='';
++ if(alerts){
++  if(!methods().wa||process.env.LEARNING_WA_ALERTS!=='true')return bad('Notifikasi belum aktif.');
++  try{subject=waSubject(phoneNumber(phone))}catch{return bad('Gunakan nomor login WhatsApp Anda.')}
++ }
++ try{
++  const sql=getDatabaseClient();
++  await sql.begin(async tx=>{
++   const [user]=await tx`SELECT id FROM platform_users WHERE id=${p.userId} AND active FOR UPDATE`;
++   if(!user)throw Error('inactive');
++   if(alerts){
++    const [verified]=await tx`SELECT 1 FROM platform_login_providers WHERE user_id=${p.userId} AND provider='wa' AND subject_hash=${subject}`;
++    if(!verified)throw Error('phone');
++    await tx`INSERT INTO platform_learning_alerts(user_id,phone,subject_hash) VALUES(${p.userId},${phoneNumber(phone)},${subject}) ON CONFLICT(user_id) DO NOTHING`;
++   }else await tx`DELETE FROM platform_learning_alerts WHERE user_id=${p.userId}`;
++   await tx`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone,bio,avatar,referral_target)
++     VALUES(${p.userId},${name},${phone},${bio},${avatar},${goal?Number(goal):null})
++     ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,whatsapp_phone=excluded.whatsapp_phone,bio=excluded.bio,
++     avatar=CASE WHEN ${field('remove')==='on'} THEN NULL ELSE coalesce(excluded.avatar,platform_contact_profiles.avatar) END,
++     referral_target=excluded.referral_target,updated_at=now()`;
++  });
++  return reply({message:'Profil tersimpan.'});
++ }catch(e){return e instanceof Error&&e.message==='phone'?bad('Hubungkan nomor yang sama lewat Metode masuk terlebih dahulu.'):reply({message:'Profil belum tersimpan. Coba kembali nanti.'},503)}
++}
+diff --git a/src/app/api/account/referral/activity/route.ts b/src/app/api/account/referral/activity/route.ts
+index 66b7152..7aeac89 100644
+--- a/src/app/api/account/referral/activity/route.ts
++++ b/src/app/api/account/referral/activity/route.ts
+@@ -1,4 +1,6 @@
+ import { learningGuard, learningJson, learningFailure } from '@/lib/learning-http';
++import {getLearningService} from '@/lib/learning-store';
++import {getDatabaseClient} from '@/lib/article-store';
+ import { getReferralService } from '@/lib/referral-store';
+ export const dynamic='force-dynamic';
+ export async function GET(request: Request) {
+@@ -6,6 +8,10 @@ export async function GET(request: Request) {
+   const guard=await learningGuard(request);
+   if(guard.response)return guard.response;
+   if(!guard.principal!.roles.some(r=>r==='promoter'||r==='affiliate'))return learningJson({message:'Akses mitra diperlukan.'},403);
+-  return learningJson(await getReferralService().activity(guard.principal!.userId));
++  const id=guard.principal!.userId;
++  const data=await getReferralService().activity(id);
++  const [profile]=await Promise.resolve().then(()=>getDatabaseClient()`SELECT referral_target FROM platform_contact_profiles WHERE user_id=${id}`).catch(()=>[]);
++  const balance=await Promise.resolve().then(()=>getLearningService().partnerBalance(id)).catch(()=>null);
++  return learningJson({...data,available:balance?.available??null,target:profile?.referral_target??null});
+  } catch(error){return learningFailure(error);}
+ }
+diff --git a/src/app/belajar/portal.tsx b/src/app/belajar/portal.tsx
+index c093795..cd353ae 100644
+--- a/src/app/belajar/portal.tsx
++++ b/src/app/belajar/portal.tsx
+@@ -100,7 +100,7 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
+  {(!signedIn||tab==='catalog')&&<section><div className="lr-section-title"><div><h2>Temukan produk</h2><p role="status" className="lr-muted">{loading?'Memuat katalog…':catalogError?'Katalog belum tersedia':matchingProducts.length+' produk ditemukan'}</p></div></div><div className="lr-catalog-topics" aria-label="Kebutuhan Anda">{topics.map(([id,label])=><button key={id} aria-pressed={topic===id} className={topic===id?'':'lr-secondary'} onClick={()=>{setTopic(id);setCatalogPage(1);}}>{label}</button>)}</div><div className="lr-search"><label><span className="lr-eyebrow">CARI PRODUK</span><input type="search" placeholder="Personal, keluarga, ebook, atau kelas…" value={search} onChange={e => {setSearch(e.target.value);setCatalogPage(1);}}/></label><label>Harga<select value={priceFilter} onChange={e=>{setPriceFilter(e.target.value);setCatalogPage(1);}}><option value="all">Semua harga</option><option value="free">Gratis</option><option value="paid">Berbayar</option></select></label><label>Urutkan<select value={sort} onChange={e=>{setSort(e.target.value);setCatalogPage(1);}}><option value="default">Urutan katalog</option><option value="title">Nama A–Z</option><option value="price">Harga terendah</option><option value="price-desc">Harga tertinggi</option></select></label></div>{productFocus && <p className="lr-inline-notice">Menampilkan produk pilihan. <button className="lr-secondary" onClick={() => {setProductFocus('');setCatalogPage(1);}}>Lihat semua produk</button></p>}
+  {!loading && !catalogError && !visibleProducts.length && <EmptyState title={products.length ? 'Produk tidak ditemukan' : 'Kelas sedang disiapkan'} description={products.length ? 'Coba gunakan kata kunci yang berbeda atau reset filter.' : 'Pengelola akan menerbitkan kelas setelah materi dan pendaftaran siap.'}/>}
+  {!loading&&!catalogError&&<Compare items={comparison} remove={toggleCompare} reset={()=>setCompared([])}/>}
+- <div id="hasil-katalog" className="lr-grid lr-catalog-grid">{!loading&&!catalogError&&visibleProducts.map(p => <article className="lr-card" key={productPath(p)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind} service={Boolean(p.source_product_key)}/><span className="lr-eyebrow">{p.source_product_key?'Layanan':p.kind==='course'?'E-course':p.kind==='ebook'?'Ebook':p.kind==='webinar'?'Webinar':p.kind==='bundle'?'Paket kelas':p.kind==='consultation'?'Konsultasi':'Produk digital'}</span><h3>{String(p.title)}</h3><p className="lr-catalog-description">{String(p.description??'')}</p>{Number(p.compare_at_price) > Number(p.price) && <p className="lr-muted">Total satuan <s>{rupiah(p.compare_at_price)}</s></p>}<div className="lr-price">{catalogPrice(p)===null ? 'Konfirmasi harga' : catalogPrice(p)===0 ? 'Gratis' : rupiah(p.price)}</div><p className="lr-muted">{p.source_product_key ? String(p.price_note || 'Jadwal dikonfirmasi pengelola') : p.access_days ? `${p.access_days} hari akses` : 'Durasi sesuai ketentuan produk'}</p><label className="v4-check"><input type="checkbox" checked={compared.includes(productPath(p))} disabled={compared.length>=3&&!compared.includes(productPath(p))} onChange={()=>toggleCompare(productPath(p))} aria-label={'Bandingkan '+p.title}/>Bandingkan</label><div className="lr-catalog-actions">{!p.source_product_key&&catalogPrice(p)!==null&&<Link className="lr-button" href={productPath(p)+'?checkout=1'}>{catalogPrice(p)===0?'Dapatkan gratis':'Beli sekarang'}</Link>}<Link className="lr-button lr-secondary" href={productPath(p)}>{p.source_product_key?'Lihat layanan':p.kind==='course'?'Lihat materi':p.kind==='ebook'?'Detail e-book':'Lihat rincian'} →</Link></div></article>)}</div>
++ <div id="hasil-katalog" className="lr-grid lr-catalog-grid">{!loading&&!catalogError&&visibleProducts.map(p => <article className="lr-card" key={productPath(p)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind} service={Boolean(p.source_product_key)}/><span className="lr-eyebrow">{p.source_product_key?'Layanan':p.kind==='course'?'E-course':p.kind==='ebook'?'Ebook':p.kind==='webinar'?'Webinar':p.kind==='bundle'?'Paket kelas':p.kind==='consultation'?'Konsultasi':'Produk digital'}</span><h3>{String(p.title)}</h3>{catalogPrice(p)!==null&&Number(p.compare_at_price)>Number(p.price)&&<span className="ks-saving">Hemat {rupiah(Number(p.compare_at_price)-Number(p.price))}</span>}<p className="lr-catalog-description">{String(p.description??'')}</p>{Number(p.compare_at_price) > Number(p.price) && <p className="lr-muted">Total satuan <s>{rupiah(p.compare_at_price)}</s></p>}<div className="lr-price">{catalogPrice(p)===null ? 'Konfirmasi harga' : catalogPrice(p)===0 ? 'Gratis' : rupiah(p.price)}</div><p className="lr-muted">{p.source_product_key ? String(p.price_note || 'Jadwal dikonfirmasi pengelola') : p.access_days ? `${p.access_days} hari akses` : 'Durasi sesuai ketentuan produk'}</p><label className="v4-check"><input type="checkbox" checked={compared.includes(productPath(p))} disabled={compared.length>=3&&!compared.includes(productPath(p))} onChange={()=>toggleCompare(productPath(p))} aria-label={'Bandingkan '+p.title}/>Bandingkan</label><div className="lr-catalog-actions">{!p.source_product_key&&catalogPrice(p)!==null&&<Link className="lr-button" href={productPath(p)+'?checkout=1'}>{catalogPrice(p)===0?'Dapatkan gratis':'Beli sekarang'}</Link>}<Link className="lr-button lr-secondary" href={productPath(p)}>{p.source_product_key?'Lihat layanan':p.kind==='course'?'Lihat materi':p.kind==='ebook'?'Detail e-book':'Lihat rincian'} →</Link></div></article>)}</div>
+  {catalogPages>1&&<nav className="lr-pagination" aria-label="Halaman katalog"><button className="lr-secondary" disabled={page<=1} onClick={()=>{setCatalogPage(page-1);document.getElementById("hasil-katalog")?.scrollIntoView?.()}}>← Sebelumnya</button><span>Halaman {page} dari {catalogPages} · {matchingProducts.length} produk</span><button className="lr-secondary" disabled={page>=catalogPages} onClick={()=>{setCatalogPage(page+1);document.getElementById("hasil-katalog")?.scrollIntoView?.()}}>Berikutnya →</button></nav>}
+ 
+ 
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index be580ba..f9681e0 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -290,3 +290,23 @@ body .promoter-portal :is(.portal-auth-refresh,.lr-auth-card,.ks-connect) :is(.k
+ }
+ body .promoter-portal .ks-alternative button:is(.ks-wa,[type=submit]){background:#095b45!important;color:white!important}
+ body .promoter-portal .ks-alternative button:focus-visible{outline:3px solid #b46100!important;outline-offset:3px}
++
++.ks-profile-form,.ks-recent{display:grid;gap:12px;margin:18px 0}
++.ks-identity{display:flex;gap:15px;align-items:center;overflow-wrap:anywhere}
++.ks-identity :is(img,b){border-radius:50%;flex:none;background:#d9f3e8;width:76px;height:76px;display:grid;place-items:center;font-size:26px}
++.ks-profile-form :is(input:not([type=checkbox]),textarea,button){display:block;width:100%;box-sizing:border-box;background:white;color:#153a30;border:1px solid #89aca0;min-height:44px;border-radius:10px;font-size:16px;padding:10px}
++.ks-profile-form button{background:#10563e;color:white;cursor:pointer}
++body .ks-alternative input[type=checkbox],body .ks-profile-form input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#125940;vertical-align:middle}
++body .study-hub .ks-recent{border-top:1px solid #ffffff73;padding-top:15px;color:white;gap:6px}
++body .study-hub .ks-recent a,body .study-hub a.ks-suggest{color:#fff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
++body .study-hub a.ks-suggest{display:inline-block;margin:12px 0;color:#ffdf94}
++.ks-partner-target progress{width:min(100%,480px);accent-color:#10563e}
++.ks-saving{display:table;color:#13553f;background:#dcf6e8;border-radius:12px;padding:5px 10px;font:650 14px/1.4 system-ui;margin:8px 0}
++.ks-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:16px 0}
++.ks-trends section{min-width:0;padding:18px;border-radius:14px;background:#f4f9f7;overflow-wrap:anywhere}
++.ks-bars{height:118px;display:flex;gap:1px;margin-top:16px;border-bottom:1px solid #b2c9bd;background:repeating-linear-gradient(#dde9e5 0 1px,transparent 1px 25%)}
++.ks-bars div{flex:1;position:relative}
++.ks-bars i{position:absolute;left:0;width:100%;border-radius:3px}
++.ks-trends .ko-axis{display:flex;justify-content:space-between;font-size:13px;color:#3a5b50;margin:5px 0 12px}
++body .promoter-portal .ks-profile-form button{background:#095b45!important;color:white!important}
++body .promoter-portal .ks-profile-form button:focus-visible{outline:3px solid #b55e00;outline-offset:3px}
+diff --git a/src/app/produk/product-checkout.tsx b/src/app/produk/product-checkout.tsx
+index c28cda8..cc27fe6 100644
+--- a/src/app/produk/product-checkout.tsx
++++ b/src/app/produk/product-checkout.tsx
+@@ -34,5 +34,5 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
+     locked.current=true;setBusy(true);setError('');
+     try{if(!request.current)request.current={key:crypto.randomUUID(),payload};const r=await action({action:'checkout',productId:p.id,key:request.current.key,...input});setResult(r);const url=readyPaymentUrl(r);if(payNow&&url)window.location.assign(url);}catch(e){setError(e instanceof Error?e.message:'Pesanan belum berhasil dikonfirmasi.');}finally{locked.current=false;setBusy(false);}
+   }}>{price>0&&<OrderSteps/>}<h2>{price>0?'Pesan produk ini':'Dapatkan akses gratis'}</h2><p className="lr-eyebrow">Ringkasan pesanan</p><h3>{String(p.title)}</h3>
+-  {Number(p.access_days)>0&&<p>Masa akses <strong>{Number(p.access_days)} hari</strong> sejak aktivasi.</p>}{price>0&&<p>Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
++  {Number(p.access_days)>0&&<p>Masa akses <strong>{Number(p.access_days)} hari</strong> sejak aktivasi.</p>}{price>0&&<p>{Number(p.compare_at_price)>price&&<span className="ks-saving">Hemat {rupiah(Number(p.compare_at_price)-price)} dari harga satuan</span>} Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
+ }
+diff --git a/src/lib/dashboard-reports.ts b/src/lib/dashboard-reports.ts
+index d3f143a..c1089fb 100644
+--- a/src/lib/dashboard-reports.ts
++++ b/src/lib/dashboard-reports.ts
+@@ -36,3 +36,6 @@ export const recentQuery = `
+   FROM commerce_ledger l JOIN commerce_orders o ON o.id=l.order_id
+   WHERE NOT o.is_simulation AND l.created_at BETWEEN ${since} AND now()
+   ORDER BY l.created_at DESC,l.id DESC LIMIT 5`;
++
++export const signupsQuery=`SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta','DD/MM') AS label,
++ count(*) AS users FROM platform_users WHERE created_at BETWEEN ${since} AND now() GROUP BY 1`;
+diff --git a/src/lib/identity/alternative.ts b/src/lib/identity/alternative.ts
+index 8aa25f3..b8765e5 100644
+--- a/src/lib/identity/alternative.ts
++++ b/src/lib/identity/alternative.ts
+@@ -6,7 +6,7 @@ import {safeReturnPath} from '../product-links';
+ export const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
+ export const token=()=>randomBytes(32).toString('base64url');
+ export class LoginIssue extends Error{}
+-export type Intent='login'|'register'|'link';
++export type Intent='login'|'register'|'link'|'reset';
+ export type Provider='google'|'wa';
+ export type Challenge={provider:Provider;intent:Intent;actor:string|null;destination:string;subject_hash:string|null;email:string|null};
+ export function methods(){
+@@ -23,6 +23,7 @@ function mac(value:string){
+  if(!secret||secret.length<32)throw Error('Configuration');
+  return createHmac('sha256',secret).update(value).digest('hex');
+ }
++export const waSubject=(phone:string)=>mac('wa:'+phoneNumber(phone));
+ function contact(value:string){
+  const email=value.trim().toLowerCase();
+  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new LoginIssue('Masukkan email kontak yang valid.');
+@@ -30,7 +31,7 @@ function contact(value:string){
+ }
+ export async function begin(q:Query,provider:Provider,intent:Intent,actor:string|null,next:string,phone:string,email:string){
+  const key=token(),code=provider==='wa'?String(randomInt(100000,1000000)):token();
+- const subject=provider==='wa'?mac('wa:'+phoneNumber(phone)):null;
++ const subject=provider==='wa'?waSubject(phone):null;
+  const address=provider==='wa'&&intent==='register'?contact(email):null;
+  if(subject&&!await new IdentityStore(q).consumeLoginAttempt('send:'+subject))throw new LoginIssue('Batas pengiriman tercapai. Coba lagi dalam 15 menit.');
+  await q('DELETE FROM platform_login_challenges WHERE expires_at<=now()',[]);
+@@ -56,7 +57,7 @@ export async function consume(q:Query,provider:Provider,key:string,code:string){
+  return row as Challenge;
+ }
+ // Called only inside one transaction after the challenge was consumed separately.
+-export async function finish(q:Query,c:Challenge,current:string|null,referral:string|null,google?:{sub:string;email:string}){
++export async function finish(q:Query,c:Challenge,current:string|null,referral:string|null,google?:{sub:string;email:string},password?:string,alertsPhone?:string){
+  if(c.actor!==current)throw new LoginIssue('Sesi berubah. Mulai ulang verifikasi.');
+  const subject=c.provider==='google'&&google?digest('google:'+google.sub):c.subject_hash;
+  if(!subject)throw new LoginIssue('Identitas belum terverifikasi.');
+@@ -64,7 +65,7 @@ export async function finish(q:Query,c:Challenge,current:string|null,referral:st
+  let id=binding?String(binding.user_id):null;
+  if(c.intent==='link'&&id&&id!==current)throw new LoginIssue('Metode ini sudah digunakan akun lain.');
+  if(!id){
+-  if(c.intent==='login')throw new LoginIssue('Metode belum terhubung. Daftar sebagai peserta baru atau masuk dengan email untuk menautkan akun lama.');
++  if(c.intent==='login'||c.intent==='reset')throw new LoginIssue('Metode belum terhubung. Daftar sebagai peserta baru atau masuk dengan email untuk menautkan akun lama.');
+   if(c.intent==='register'){
+    const email=contact(google?.email??c.email??'');
+    id=await new IdentityStore(q).createAccount(email,await hashPassword(token()),['member'],null,referral);
+@@ -75,6 +76,18 @@ export async function finish(q:Query,c:Challenge,current:string|null,referral:st
+  const [user]=await q(`SELECT id,email FROM platform_users u WHERE id=$1 AND active AND NOT EXISTS
+   (SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role IN ('admin','super_admin')) FOR UPDATE`,[id]);
+  if(!user)throw new LoginIssue('Metode ini tidak tersedia untuk akun tersebut.');
++ if(c.intent==='reset'){
++  if(c.provider!=='wa'||!password||password.length<12||password.length>1024)throw new LoginIssue('Gunakan kata sandi 12 sampai 1024 karakter.');
++  await q('UPDATE platform_users SET password_hash=$1 WHERE id=$2',[await hashPassword(password),id]);
++  await q('UPDATE platform_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[id]);
++  return {session:null,next:'/akun/login?reset=1'};
++ }
++ if(alertsPhone&&c.intent==='register'&&!binding&&c.provider==='wa'&&waSubject(alertsPhone)===subject){
++  const phone=phoneNumber(alertsPhone);
++  await q('INSERT INTO platform_learning_alerts(user_id,phone,subject_hash) VALUES($1,$2,$3)',[id,phone,subject]);
++  await q(`INSERT INTO notification_outbox(event_type,recipient_phone,message,dedupe_key,created_by,expires_at)
++   VALUES('ks_registration',$1,'Pendaftaran akun Konsep STIFIn berhasil. Anda dapat masuk dengan WhatsApp.',$2,'ks8',now()+interval '24 hours')`,[phone,'ks8:welcome:'+id]);
++ }
+  if(c.intent==='link'){
+   if(google&&contact(google.email)!==user.email)throw new LoginIssue('Pilih Google dengan email yang sama seperti akun Anda.');
+   return {next:'/akun/metode-masuk?linked=1',session:null};
+@@ -83,3 +96,16 @@ export async function finish(q:Query,c:Challenge,current:string|null,referral:st
+  await q("INSERT INTO platform_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",[digest(session),id]);
+  return {session,next:safeReturnPath(c.destination)};
+ }
++
++export async function unlink(q:Query,user:string,provider:Provider,sessionToken:string){
++ const [account]=await q(`SELECT u.id FROM platform_users u JOIN platform_sessions s ON s.user_id=u.id
++ WHERE u.id=$1 AND u.active AND s.token_hash=$2 AND s.expires_at>now() AND s.revoked_at IS NULL
++ AND NOT EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND role IN ('admin','super_admin'))
++ FOR UPDATE OF u`,[user,digest(sessionToken)]);
++ if(!account)throw new LoginIssue('Masuk kembali sebelum melanjutkan.');
++ const [removed]=await q('DELETE FROM platform_login_providers WHERE user_id=$1 AND provider=$2 RETURNING subject_hash',[user,provider]);
++ if(!removed)throw new LoginIssue('Metode belum terhubung.');
++ if(provider==='wa')await q('DELETE FROM platform_learning_alerts WHERE user_id=$1',[user]);
++ await q('DELETE FROM platform_login_challenges WHERE actor=$1 OR subject_hash=$2',[user,String(removed.subject_hash)]);
++ await q('UPDATE platform_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[user]);
++}
+diff --git a/src/lib/identity/preferences.test.ts b/src/lib/identity/preferences.test.ts
+new file mode 100644
+index 0000000..d1d1bbc
+--- /dev/null
++++ b/src/lib/identity/preferences.test.ts
+@@ -0,0 +1,63 @@
++import {it,expect,vi,beforeAll,afterAll} from 'vitest';
++import {PGlite} from '@electric-sql/pglite';
++import {readFileSync} from 'node:fs';
++import {begin,consume,finish,unlink} from './alternative';
++import {IdentityStore,type Query} from './store';
++import {resolveSession} from './session';
++const db=new PGlite();
++const q:Query=async(t,v)=>(await db.query<Record<string,unknown>>(t,v)).rows;
++const store=new IdentityStore(q);
++const commit=(...args:Parameters<typeof finish> extends [Query,...infer A]?A:never)=>db.transaction(tx=>finish(async(t,v)=>(await tx.query<Record<string,unknown>>(t,v)).rows,...args));
++beforeAll(async()=>{
++ vi.stubEnv('WA_OTP_SECRET','x'.repeat(50));
++ await db.exec('CREATE TABLE public_interest_leads(id BIGSERIAL PRIMARY KEY,name TEXT,phone TEXT,email TEXT);');
++ for(const f of ['001-identity','002-commerce','007-learning','011-integrations','014-checkout-moota-mailketing','019-dashboard-chat','045-account-providers','046-account-preferences','046-account-preferences'])
++  await db.exec(readFileSync('scripts/migrations/'+f+'.sql','utf8'));
++},30000);
++afterAll(async()=>{vi.unstubAllEnvs();await db.close()});
++async function challenge(intent:'register'|'reset',phone:string){
++ const a=await begin(q,'wa',intent,null,'/akun',phone,phone+'@example.test');
++ return consume(q,'wa',a.key,a.code);
++}
++it('resets only a linked phone, revokes existing sessions and rejects reuse',async()=>{
++ const phone='081200011111';
++ const original=await commit(await challenge('register',phone),null,null);
++ const verified=await resolveSession(original.session,store);
++ expect(verified?.active).toBe(true);
++ const otp=await begin(q,'wa','reset',null,'/akun',phone,'');
++ const c=await consume(q,'wa',otp.key,otp.code);
++ const password='testing-new-password-8';
++ const reset=await commit(c,null,null,undefined,password);
++ expect(reset.session).toBeNull();
++ expect(await resolveSession(original.session,store)).toBeNull();
++ await expect(consume(q,'wa',otp.key,otp.code)).rejects.toThrow();
++ expect(await store.verifyCredentials(phone+'@example.test',password)).toBe(verified?.userId);
++ await expect(commit(await challenge('reset','081222222222'),null,null,undefined,password)).rejects.toThrow();
++ await q("INSERT INTO platform_user_roles VALUES($1,'admin')",[verified!.userId]);
++ await expect(commit(await challenge('reset',phone),null,null,undefined,password)).rejects.toThrow();
++});
++it('deduplicates notifications, checks refund and opt-out before sending',async()=>{
++ const phone='081233333333';
++ const account=await commit(await challenge('register',phone),null,null,undefined,undefined,phone);
++ const id=(await resolveSession(account.session,store))!.userId;
++ await q("INSERT INTO learning_products(slug,title,kind,price,state) VALUES('demo','Demo','course',10000,'published')",[]);
++ await q("INSERT INTO learning_grants(user_id,product_id,started_at,expires_at,source) VALUES($1,1,now(),now()+interval '10 days','manual')",[id]);
++ await db.exec('SELECT ks_queue_learning_alerts();SELECT ks_queue_learning_alerts();');
++ const jobs=()=>q('SELECT event_type,ks_alert_allowed(n) AS ok FROM notification_outbox n ORDER BY id',[]);
++ expect(await jobs()).toEqual([{event_type:'ks_registration',ok:true},{event_type:'ks_learning_active',ok:true}]);
++ await db.exec("UPDATE learning_grants SET started_at=now()-interval '8 days',expires_at=now()+interval '2 days';SELECT ks_queue_learning_alerts();");
++ expect((await jobs()).at(-1)).toEqual({event_type:'ks_learning_expiry',ok:true});
++ await db.exec("UPDATE learning_grants SET status='suspended'");
++ expect((await jobs()).at(-1)?.ok).toBe(false);
++ await db.exec('DELETE FROM platform_learning_alerts');
++ expect((await jobs()).some(j=>j.ok)).toBe(false);
++});
++it('rejects a mismatched session and revokes sessions on unlink',async()=>{
++ const phone='081244444444';
++ const login=await commit(await challenge('register',phone),null,null);
++ const id=(await resolveSession(login.session,store))!.userId;
++ await expect(unlink(q,id,'wa','other')).rejects.toThrow();
++ await unlink(q,id,'wa',login.session!);
++ expect(await resolveSession(login.session,store)).toBeNull();
++ expect(await q('SELECT 1 FROM platform_login_providers WHERE user_id=$1',[id])).toHaveLength(0);
++});
+diff --git a/src/lib/learning-service.ts b/src/lib/learning-service.ts
+index b98d137..c852405 100644
+--- a/src/lib/learning-service.ts
++++ b/src/lib/learning-service.ts
+@@ -409,10 +409,14 @@ export class LearningService {
+             return result;
+         });
+     }
++    async partnerBalance(user:string,q:CommerceQuery=this.db){
++        const [r] = await q.query("SELECT COALESCE(sum(amount) FILTER(WHERE state='available'),0) AS available,COALESCE(sum(amount) FILTER(WHERE state='reversed' AND amount<0 AND reverses_id IN (SELECT id FROM affiliate_entries WHERE state IN ('paid','reserved'))),0) AS debt FROM affiliate_entries WHERE user_id=$1", [user]);
++        return {available: Math.max(0, Number(r.available) + Number(r.debt)), debt: Number(r.debt)};
++    }
+     async partner(user: string) { return this.db.transaction(async q=>{ const [commissions, payouts] = [await q.query("SELECT e.id,e.purchase_id,e.amount,e.state,e.payout_id,e.reason,e.created_at,p.snapshot->>'title' AS product_title,o.number AS order_number FROM affiliate_entries e LEFT JOIN learning_purchases p ON p.id=e.purchase_id LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE e.user_id=$1 ORDER BY e.id DESC LIMIT 200", [user]),
+-await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC LIMIT 100', [user])]; const [r] = await q.query("SELECT COALESCE(sum(amount) FILTER(WHERE state='available'),0) AS available,COALESCE(sum(amount) FILTER(WHERE state='reversed' AND amount<0 AND reverses_id IN (SELECT id FROM affiliate_entries WHERE state IN ('paid','reserved'))),0) AS debt FROM affiliate_entries WHERE user_id=$1", [user]); return { commissions: commissions.map((r): Row & {
++await q.query('SELECT * FROM affiliate_payouts WHERE user_id=$1 ORDER BY id DESC LIMIT 100', [user])]; const balance=await this.partnerBalance(user,q); return { commissions: commissions.map((r): Row & {
+             amount: number;
+-        } => ({ ...r, amount: Number(r.amount) })), payouts, available: Math.max(0, Number(r.available) + Number(r.debt)), debt: Number(r.debt) }; }); }
++        } => ({ ...r, amount: Number(r.amount) })), payouts, ...balance }; }); }
+     async commissionCommand(entryId: number, state: string, reason: string, actor: string) { if (!['approved', 'available', 'rejected'].includes(state))
+         throw new LearningError('Status komisi tidak valid.'); text(reason, 1000); return this.db.transaction(async (q) => { const e = (await q.query('SELECT * FROM affiliate_entries WHERE id=$1', [positive(entryId)]))[0]; if (!e)
+         throw new LearningError('Komisi tidak ditemukan.'); await q.query('SELECT id FROM platform_users WHERE id=$1 FOR UPDATE', [e.user_id]); const fresh = (await q.query('SELECT * FROM affiliate_entries WHERE id=$1 FOR UPDATE', [entryId]))[0]; const allowed: Record<string, string[]> = { pending: ['approved', 'rejected'], approved: ['available', 'rejected'] }; if (!allowed[String(fresh.state)]?.includes(state))
+diff --git a/src/lib/product-links.ts b/src/lib/product-links.ts
+index fa488e8..ebaeccc 100644
+--- a/src/lib/product-links.ts
++++ b/src/lib/product-links.ts
+@@ -7,7 +7,7 @@ export function oldProductPath(identifier: string, kind?: string) {
+ }
+ export function safeReturnPath(value: unknown) {
+   if(typeof value !== 'string' || value.length > 600 || /[\\\x00-\x1f\x7f]/.test(value)) return '/akun';
+-  if (['/','/akun','/akun/metode-masuk','/akun/cabang','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
++  if (['/','/akun','/akun/metode-masuk','/akun/profil','/akun/cabang','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
+   if(/^\/produk\/(?:layanan\/)?[a-zA-Z0-9-]+(?:\?checkout=1)?$/.test(value)) return value;
+   if(/^\/akun\/mitra(?:\?tab=(?:growth|products|commissions|links|activity))?$/.test(value)) return value;
+   if(/^\/belajar\/kelas\/[1-9][0-9]*(?:\?materi=[1-9][0-9]*)?$/.test(value)) return value;

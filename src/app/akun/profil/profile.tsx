@@ -1,0 +1,24 @@
+'use client';
+import {useState} from 'react';
+import {useRouter} from 'next/navigation';
+export default function Profile({initial:r,email,enabled,partner}:{initial:Record<string,unknown>;email:string;enabled:boolean;partner:boolean}){
+ const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ return <form className="ks-profile-form" onSubmit={async e=>{
+  e.preventDefault();if(busy)return;
+  const form=e.currentTarget,body=new FormData(form);
+  setBusy(true);setMessage('');
+  try{const res=await fetch('/api/account/profile',{method:'POST',body});const data=await res.json();
+   setMessage(data.message);if(res.ok){(form.elements.namedItem('photo') as HTMLInputElement).value='';router.refresh()}
+  }catch{setMessage('Koneksi terputus. Periksa kembali profil Anda.')}finally{setBusy(false)}
+ }}>
+ <div className="ks-identity">{r.avatar?<img src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
+ <label>Foto profil · Maksimal 2 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+ {!!r.avatar&&<label><input type="checkbox" name="remove"/> Hapus foto</label>}
+ <label>Nama tampilan<input name="name" defaultValue={String(r.display_name??'')} maxLength={120}/></label>
+ <label>Biodata singkat<textarea name="bio" rows={3} maxLength={300} defaultValue={String(r.bio??'')}/></label>
+ <label>WhatsApp untuk kontak<input type="tel" name="phone" defaultValue={String(r.whatsapp_phone||r.phone||'')}/></label>
+ <small>Perubahan kontak tidak mengganti nomor masuk atau pemulihan.</small>
+ {partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
+ {(enabled||!!r.phone)&&<label><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
+ <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p></form>;
+}

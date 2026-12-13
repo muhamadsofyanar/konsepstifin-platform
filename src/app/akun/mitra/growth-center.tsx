@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 type PortalData = { promoterCode: string; name: string; alias: string; url: string; aliases: string[] };
-type ActivityData = { counts: Record<string, number> };
+type ActivityData = { available?:number|null; target?:number|null; counts: Record<string, number> };
 type Channel = 'whatsapp' | 'instagram' | 'facebook' | 'linkedin' | 'offline';
 
 type Campaign = {
@@ -126,6 +126,12 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
       </div>
       <p className="lr-muted">Pesanan termasuk yang belum dibayar dan kelas gratis. Akun baru bukan membership berbayar. Angka adalah aktivitas referral sendiri, bukan jumlah pelanggan unik.</p>
+      {activity&&<section className="lr-card ks-partner-target"><h2>Pendaftaran referral</h2>
+       <p>{activity.counts.visits>0?((activity.counts.registrations??0)*100/activity.counts.visits).toLocaleString('id-ID',{maximumFractionDigits:1})+' pendaftaran per 100 kunjungan':'Belum ada kunjungan tercatat'}</p>
+       {activity.target&&<><progress aria-label="Target pendaftaran" max={activity.target} value={Math.min(activity.target,activity.counts.registrations??0)}/><p>{activity.counts.registrations??0} dari {activity.target} pendaftaran kumulatif</p></>}
+       {activity.available!=null&&<p>Komisi tersedia <strong>{activity.available.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0})}</strong></p>}
+       <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
+      </section>}
       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
