@@ -1,0 +1,110 @@
+.ks15 {
+  max-width: 1060px;
+  margin: auto;
+  padding: clamp(12px, 4vw, 48px);
+  color: #143d36;
+  font: 16px/1.55 system-ui;
+  overflow-wrap: anywhere;
+}
+.ks15 header {
+  background: linear-gradient(115deg, #103b34, #116459);
+  color: white;
+  padding: clamp(20px, 5vw, 44px);
+  border-radius: 22px;
+}
+.ks15 header a {
+  color: #bdeed5;
+  display: block;
+  margin-bottom: 22px;
+}
+.ks15 h1 {
+  color: white;
+  font-size: clamp(25px, 4vw, 40px);
+  font-weight: 700;
+}
+.ks15 h2,
+.ks15 h3 {
+  font-size: 1.28rem;
+  font-weight: 700;
+  margin: 10px 0;
+}
+.ks15 small {
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.ks15 section,
+.ks15 fieldset,
+.ks15 details {
+  min-width: 0;
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid #d2e2db;
+  border-radius: 18px;
+  background: white;
+}
+.ks15 summary,
+.ks15 legend {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ks15 button,
+.ks15 input:not([type="checkbox"], [type="radio"]),
+.ks15 select,
+.ks15 textarea {
+  padding: 12px 16px;
+  border-radius: 11px;
+  margin: 7px 5px 7px 0;
+  background: white;
+  color: #133c34;
+  border: 1px solid #acc9bf;
+  width: 100%;
+}
+.ks15 textarea {
+  min-height: 110px;
+}
+.ks15 label {
+  display: block;
+  margin: 10px 0;
+}
+.ks15 input:is([type="checkbox"], [type="radio"]) {
+  accent-color: #146351;
+  margin-right: 10px;
+}
+.ks15 button {
+  cursor: pointer;
+  width: auto;
+  background: #105448;
+  color: white;
+  font-weight: 600;
+}
+.ks15 nav {
+  margin: 18px 0;
+}
+.ks15 button.alt,
+.ks15 button[aria-pressed="false"] {
+  background: #eff6f2;
+  color: #16483d;
+  border-color: transparent;
+}
+.ks15 button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ks15 [role="status"] {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  background: #fff2cf;
+  padding: 12px;
+  border-radius: 12px;
+}
+.ks15 section a {
+  color: #146352;
+  text-decoration: underline;
+}
+.ks15 .grid15 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
