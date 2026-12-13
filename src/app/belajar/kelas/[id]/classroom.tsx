@@ -7,7 +7,7 @@ import { learningAccess } from '@/lib/portal-ui';
 import VideoPlayer from '../../video-player';
 import { query, action, date, EmptyState, Notice, type DataRow } from '../../ui';
 
-export default function Classroom({productId,initialLesson,preview}:{preview?:boolean;productId:number;initialLesson?:number}) {
+export default function Classroom({productId,initialLesson}: {productId:number;initialLesson?:number}) {
  const [grant,setGrant]=useState<DataRow|null>(null),[lessons,setLessons]=useState<DataRow[]>([]),[progress,setProgress]=useState<DataRow[]>([]);
  const [material,setMaterial]=useState<DataRow|null>(null),[loading,setLoading]=useState(true),[reading,setReading]=useState(false),[busy,setBusy]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
@@ -62,7 +62,7 @@ export default function Classroom({productId,initialLesson,preview}:{preview?:bo
   finally{setBusy(false);}
  }
  return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
-  <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link>{preview&&access?.active&&(["course","bundle"].includes(String(grant?.kind))||["wsl1","wsl2","wst"].includes(String(grant?.source_product_key)))&&<Link href={"/belajar/akademi?produk="+productId}>Kelas pra &amp; simulasi ujian</Link>}</header>
+  <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link></header>
   <div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
    {!!(grant.access_heading || grant.access_instructions)&&<section className="lr-card lr-access-copy"><h2>{String(grant.access_heading || "Petunjuk peserta")}</h2><p>{String(grant.access_instructions || "")}</p></section>}

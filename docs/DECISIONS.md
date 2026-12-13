@@ -54,3 +54,6 @@ Pencarian hanya mencocokkan commerce_orders.number dan doit.id. Query berparamet
 
 ## 13 Desember 2026 · P05/P07/P08/P09
 Akademi menggunakan akun dan akses LMS lama. Ruang latihan BM terpisah dari penjualan. Simulasi tidak mengubah status profesi. Pertahankan jumlah sesi sesuai CW, tujuh materi untuk templat umum. Detail di docs/dashboard-12/AKTIVASI.md.
+
+## 13 Desember 2026 • P05 • Koreksi Dashboard 12
+Gantikan pratinjau Akademi dengan learning_lessons pada wsl1, wsl2 dan wst. Tiga tema mengikuti satu hak WST. Admin mengelola materi dan akses manual di LMS lama. Pertahankan aturan checkout layanan dan riwayat migrasi 048.

@@ -166,3 +166,8 @@ Basis Dashboard 10. Pencarian kode dan navigasi daftar admin. Berkas tercatat di
 
 ## Dashboard 12 • P05/P07/P08/P09/P12 • 13 Desember 2026
 Pratinjau lokal berdasarkan Dashboard 11. Berkas di docs/dashboard-12/source.sha256. Build Webpack bersih dengan dependensi lokal berhasil, 130 tes LMS lulus. JSDOM memeriksa 50 pilihan, skor WSL, pengacakan ulang dan formulir video. PGlite menguji SQL dua kali. Chromium lokal tidak memiliki executable sehingga pengujian perangkat dan pemutaran tertunda. Verifikasi akun cabang, pembatasan akses dan undangan di staging masih diperlukan. Belum ada migrasi atau deployment server. Petunjuk dan rollback di docs/dashboard-12/AKTIVASI.md.
+
+## 13 Desember 2026 • P05 • Dashboard 12 revisi
+Basis da94b360083ffd5902ff2f486df379e81aef616e. Hapus src/app/belajar/akademi dan demo docs/dashboard-12, lepas tautan akun/cabang dan belajar/kelas. Perbarui admin/kelas/learning-admin.tsx, lib/learning-service.ts dan lib/workshop.ts agar workshop dapat memakai akses LMS. Migrasi 049-workshop-lms.sql. Uji lokal PGlite skema terbatas lulus untuk impor ulang, materi lama, akses manual, silabus aktif dan dicabut serta penolakan layanan lain. Sintaks TSX lulus. Belum build penuh atau staging. Lihat docs/dashboard-12/AKTIVASI.md untuk uji lanjutan dan pemulihan.
+
+13 Desember 2026 • P05 • Koreksi Coolify. Dockerfile menyertakan workshop.ts untuk runner. Typecheck, build Next.js, impor modul runner dengan Node 24 dan 15 tes LMS lokal lulus. Belum diuji pada Docker atau Coolify. Pemulihan mengikuti AKTIVASI.md.

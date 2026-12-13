@@ -1,5 +1,5 @@
-# Dashboard 12 · 13 Desember 2026
-Lihat docs/dashboard-12/AKTIVASI.md. Pratinjau internal Akademi, jangan publikasikan HTML berisi bank soal.
+# Dashboard 12 revisi • P05 • 13 Desember 2026
+Gunakan docs/dashboard-12/AKTIVASI.md untuk integrasi workshop ke LMS utama.
 
 # Dashboard tahap 11 | 13 Desember 2026
 Baca docs/dashboard-11/AKTIVASI.md. Paket kumulatif untuk staging. Pencarian memerlukan migrasi 047 yang sudah ada sejak tahap 9.

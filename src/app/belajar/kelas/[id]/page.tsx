@@ -11,5 +11,5 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
  const initialLesson=lesson&&/^[1-9][0-9]*$/.test(lesson)&&Number.isSafeInteger(Number(lesson))?Number(lesson):undefined;
  const p=await getAccountPrincipal();
  if(!p?.active||!p.sessionValid)redirect('/akun/login?next='+encodeURIComponent('/belajar/kelas/'+id+(initialLesson?'?materi='+initialLesson:'')));
- return <Classroom preview={process.env.AKADEMI_PREVIEW==="1"} key={id+':'+(initialLesson??'resume')} productId={Number(id)} initialLesson={initialLesson}/>;
+ return <Classroom key={id+':'+(initialLesson??'resume')} productId={Number(id)} initialLesson={initialLesson}/>;
 }
