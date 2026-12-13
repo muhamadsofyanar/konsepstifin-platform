@@ -272,3 +272,15 @@ body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap
 .lr-video-block .lr-resume button{background:#106459;color:white;border:1px solid #106459;padding:10px 15px;border-radius:10px;min-height:44px;cursor:pointer}
 .lr-video-block .lr-resume button:last-child{background:#ecfaf6;color:#114b40}
 .lr-resume button:focus-visible{outline:3px solid #df9021;outline-offset:3px}
+
+.learning-app .lr-class-outline button.ks-required{width:100%;border:1px solid #5c887a;background:#eef8f3;color:#124b3a;min-height:44px;border-radius:10px;margin:10px 0 4px}
+.learning-app .lr-class-outline button.ks-required[aria-pressed=true]{background:#12573f;color:white;border-color:#7edcb6}
+.lr-lesson-content .ks-lesson-type{display:table;padding:6px 12px;margin-bottom:12px;border-radius:16px;font:650 13px/1.4 system-ui;color:#144939;background:#def4e9}
+.ks-order-steps{display:flex;gap:6px;padding:0;margin:0 0 18px;list-style:none;flex-wrap:wrap}
+.ks-order-steps li{flex:1 1 80px;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;color:#405569;font:600 13px/1.45 system-ui;border-top:3px solid #d7e3df;padding:10px 0 5px;overflow-wrap:anywhere}
+.ks-order-steps li span{display:grid;place-items:center;background:#e6eeeb;width:26px;height:26px;border-radius:50%}
+.ks-order-steps li[aria-current]{color:#10543e;border-color:#107555}
+.ks-order-steps li[aria-current] span{color:white;background:#10543e}
+.learning-app .ks-partner-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));background:#e6f0ec;border-radius:16px;padding:8px;gap:6px}
+.learning-app .ks-partner-menu>a{display:grid;place-items:center;min-height:44px;padding:10px;border:0;border-radius:10px;background:transparent;color:#174739;font:650 14px/1.4 system-ui;text-align:center}
+.learning-app .ks-partner-menu>a:is([aria-current],:hover){background:#104e3d;color:white}

@@ -1,0 +1,304 @@
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index 825a279..85acc2e 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 6 | 13 Desember 2026
++Paket lengkap dari tahap 5. Gunakan salinan staging tanpa pemasangan patch ulang. Jalankan sha256sum -c docs/dashboard-06/source.sha256 dari akar proyek. Baca entri terbaru docs/DEVELOPMENT-STATUS.md. Catatan tahap sebelumnya dipertahankan sebagai arsip.
++
+ # Dashboard tahap 5 | 13 Desember 2026
+ Paket lengkap kumulatif. Gunakan salinan staging. Jangan terapkan patch ulang. Jalankan sha256sum -c docs/dashboard-05/source.sha256 dari akar proyek. Lihat entri terakhir docs/DEVELOPMENT-STATUS.md untuk hasil dan batas uji. Catatan di bawah merupakan riwayat.
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index fb68f49..7eee2a1 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -31,3 +31,7 @@ Main_file.zip (Eduspace, CoursesDetailsTwoArea.tsx) memberi acuan pengelompokan
+ ## 13 Desember 2026 | Dashboard 5 | P03 P04 P05 P07 P09 P12 P13
+ Panel admin menggunakan tautan server tanpa prefetch. Halaman awal tidak menjalankan getNetworkOverview atau merender PerformanceReport. Parameter hari tetap membuka laporan, panel=jaringan membuka jaringan. Uji komponen mengukur pemanggilan fungsi dengan data simulasi, tanpa klaim latensi produksi. Pemilihan panel memuat ulang ringkasan. Pola navigasi mengikuti pengelompokan Admina. Katalog mengikuti pengelompokan Eduspace. Angka jenis mengikuti pencarian, topik dan harga sebelum pilihan jenis. Memilih jenis menghapus fokus satu produk. Pintasan akun memakai target lokal dan memanfaatkan izin yang ada.
+ Uji pembayaran menjalankan CommerceService, processMootaWebhookPayload, dan SQL migrasi 002 serta 011 pada PGlite sementara. Input simulasi masuk setelah tahap verifikasi tanda tangan. Layanan voucher dan rekonsiliasi belajar diganti dengan fungsi uji. Tidak mengubah aturan pembayaran, tidak menghubungi penyedia, tidak mengirim notifikasi.
++
++## 13 Desember 2026 | Dashboard 6 | P03 P04 P05 P06 P07 P12
++Gunakan required_lessons dari hak akses untuk penanda, filter dan prioritas materi wajib. Progres dan izin tetap berasal dari layanan belajar. Filter berlaku untuk daftar, sementara tombol Sebelumnya dan Berikutnya tetap mengikuti urutan silabus. Checkout berbayar menandai data peserta dan pembayaran, sedangkan halaman akses hanya dapat dibuka sesuai hak yang tersedia. Indikator tidak menetapkan status lunas. Navigasi mitra memakai tautan lama dan kartu admin memakai kembali MenuIcon.
++Uji alur gabungan memakai PGlite dengan migrasi proyek, CommerceService, LearningService serta processMootaWebhookPayload. Pengujian memasukkan callback simulasi setelah tahap verifikasi tanda tangan. Adapter SQL dan layanan voucher menggunakan pengganti lokal. Tidak ada panggilan Moota, pengiriman notifikasi atau transaksi nyata. Pengujian menilai akses setelah rekonsiliasi refund selesai. Tidak mencakup jangka waktu sebelum worker berjalan.
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index 20ae9b9..bd9abfb 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -139,3 +139,8 @@ Tanpa migrasi atau deployment. Belum ada akses staging dan database terkonfigura
+ ## 13 Desember 2026 | Dashboard 5 | P03 P04 P05 P07 P09 P12 P13
+ Basis Dashboard 04, semua checksum tahap 4 cocok. ZIP sumber awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Perubahan di docs/dashboard-05/update.patch dan source.sha256, alasan di DECISIONS.md. Panel admin memuat laporan dan jaringan hanya jika dipilih. Jumlah jenis katalog serta pintasan promotor dan cabang. Tanpa migrasi baru. Node 24.24, npm test -- --maxWorkers=5 menghasilkan 477 lulus dan 6 dilewati. Typecheck dan build webpack lulus. Chromium pada HTML admin simulasi 390, 1024 dan 1360 px, fokus tombol Tab dan lebar panel sesuai. Health 200, kelas tanpa sesi 401, kedua panel admin tanpa sesi mengarahkan ke login melalui HTML streaming. Admin dan super admin dapat membuka ringkasan simulasi, empat peran lain ditolak. PGlite mencatat satu pembayaran, satu permintaan rekonsiliasi, saldo nol setelah refund dan pengulangan callback. Log di docs/dashboard-05.
+ Staging dan produksi belum diakses. Periksa sesi aktual, isolasi antar cabang dan siklus pembayaran bertanda tangan sampai aktivasi lalu pencabutan akses pada refund. Ukur waktu respons dengan data staging. Rilis hanya setelah verifikasi dan backup. Rollback dengan membangun ulang paket 04 dengan konfigurasi yang sama.
++
++## 13 Desember 2026 | Dashboard 6 | P03 P04 P05 P06 P07 P12
++Dasar Dashboard 05, checksum 13 berkas cocok. ZIP awal 4e6d56e5eff9c950b9a63753e980cb6254da5a8d. Daftar berkas dan perubahan di docs/dashboard-06/update.patch, alasan di DECISIONS.md. Kartu admin berikon, panduan tab mitra, label dan filter materi wajib, prioritas materi wajib yang terbuka, tahapan checkout berbayar dan keterangan durasi akses. Tidak ada migrasi baru.
++Node 24.24.0 lokal, npm test -- --maxWorkers=5 menghasilkan 481 lulus dan 6 dilewati. Build Webpack dan typecheck lulus. Chromium dengan data simulasi pada komponen kelas dan checkout lebar 390, 1024 dan 1360 piksel, tanpa overflow horizontal. Filter menyisakan dua dari tiga pelajaran. PGlite memastikan satu hak akses setelah callback ganda, akun lain ditolak, saldo nol dan materi tertutup setelah refund penuh diproses serta callback dikirim ulang. Log tersedia di docs/dashboard-06.
++Staging dan produksi belum diakses. Berikutnya periksa visual admin dan mitra dengan sesi nyata, isolasi cabang, callback bertanda tangan, waktu antrean rekonsiliasi, akses setelah refund dan pengiriman notifikasi dalam sandbox. Rollback dengan membangun ulang paket 05 memakai konfigurasi semula.
+diff --git a/src/app/admin/page.tsx b/src/app/admin/page.tsx
+index fc0f47a..f536a9d 100644
+--- a/src/app/admin/page.tsx
++++ b/src/app/admin/page.tsx
+@@ -1,4 +1,5 @@
+ 
++import MenuIcon from './menu-icon';
+ import PerformanceReport from './performance-report';
+ import {reportPeriod} from '@/lib/dashboard-reports';
+ import Link from 'next/link';
+@@ -35,7 +36,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
+  <section className="ks-totals" aria-label="Total tercatat">{[
+  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],
+  ['Menunggu pembayaran',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih',commerce?money(commerce.received):undefined,'/admin/pesanan']
+- ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
++ ].map(([label,value,href])=><Link key={label} href={String(href)}><span><MenuIcon href={String(href).split("?")[0]}/> {label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
+  <section className="portal-card ks-queue"><h2>Prioritas tindak lanjut</h2>
+  <table><thead><tr><th scope="col">Antrean</th><th scope="col">Calon klien</th><th scope="col">Calon promotor</th></tr></thead>
+  <tbody>{queues.map(([name,filter,key])=><tr key={key}><th scope="row">{name}</th>
+diff --git a/src/app/akun/mitra/hub.tsx b/src/app/akun/mitra/hub.tsx
+index d5df641..9fe1752 100644
+--- a/src/app/akun/mitra/hub.tsx
++++ b/src/app/akun/mitra/hub.tsx
+@@ -15,6 +15,14 @@ import { Notice } from '../../belajar/ui';
+ type ReferralPortal = { alias: string; url: string; aliases: string[] };
+ const TAB_IDS = ['growth', 'products', 'activity', 'commissions', 'links'];
+ 
++const instructions:Record<string,string>={
++ growth:'Pilih produk, bagikan tautan pribadi, lalu pantau hasil referral Anda.',
++ products:'Pilih produk yang sesuai dengan kebutuhan calon peserta dan salin tautan promosinya.',
++ activity:'Periksa pendaftaran dan transaksi yang tercatat melalui referral Anda.',
++ commissions:'Periksa komisi yang tersedia dan riwayat pencairan sebelum mengajukan pembayaran.',
++ links:'Gunakan tautan pribadi agar sistem dapat mengaitkan pendaftaran dengan akun Anda.'
++};
++
+ function ReferralPanel() {
+   const [data, setData] = useState<ReferralPortal | null>(null);
+   const [error, setError] = useState('');
+@@ -52,9 +60,9 @@ export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: re
+   return <main className="learning-app">
+     <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/akun">Akun saya</Link></header>
+ 
+-    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
++    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1><p>{instructions[tab]}</p></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
+     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/jadi-promotor">Pelajari persyaratan promotor →</Link></section>}
+-    <nav className="partner-nav" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
++    <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
+     {tab === 'growth' ? <><GrowthCenter roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
+   </main>;
+ }
+diff --git a/src/app/belajar/kelas/[id]/classroom.tsx b/src/app/belajar/kelas/[id]/classroom.tsx
+index 95fba11..b8c5aeb 100644
+--- a/src/app/belajar/kelas/[id]/classroom.tsx
++++ b/src/app/belajar/kelas/[id]/classroom.tsx
+@@ -13,6 +13,7 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
+  const [focus,setFocus]=useState(false), [large,toggleLarge]=useReadingOption('large');
+  const [night,toggleNight]=useReadingOption('night');
++ const [requiredOnly,setRequiredOnly]=useState(false);
+  const [pendingOnly,setPendingOnly]=useState(false);
+  const [search,setSearch]=useState('');
+  const [collapsed,setCollapsed]=useState<string[]>([]);
+@@ -45,12 +46,14 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+  const {total,done,percent,finished}=lessonSummary(grant?.required_lessons,progress);
+  const presentation=accessPresentation(grant?.kind);
+  const completed=(id:unknown)=>progress.some(p=>Number(p.lesson_id)===Number(id));
+- const visible=lessons.filter(l=>(!pendingOnly||!completed(l.id))&&`${l.title??''} ${l.module??''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
++ const required=new Set(Array.isArray(grant?.required_lessons)?grant.required_lessons.map(Number):[]);
++ const visible=lessons.filter(l=>(!requiredOnly||required.has(Number(l.id)))&&(!pendingOnly||!completed(l.id))&&`${l.title??''} ${l.module??''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const modules=Array.from(new Set(visible.map(l=>String(l.module||'Materi umum'))));
+  const index=lessons.findIndex(l=>Number(l.id)===Number(material?.id));
+  const isEbook=grant?.kind==='ebook', access=grant?learningAccess(grant):null;
+  const unlocked=(l:DataRow)=>!!grant&&(l.preview===true||!learningAccess(grant,Number(l.unlock_days)).locked);
+- const nextOpen=[...lessons.slice(index+1),...lessons.slice(0,Math.max(0,index))].find(l=>!completed(l.id)&&unlocked(l));
++ const pending=[...lessons.slice(index+1),...lessons.slice(0,Math.max(0,index))].filter(l=>!completed(l.id)&&unlocked(l));
++ const nextOpen=pending.find(l=>required.has(Number(l.id)))??(requiredOnly?undefined:pending[0]);
+  async function complete() {
+   if(!material||busy)return;
+   const id=Number(material.id);setBusy(true);setError('');
+@@ -72,8 +75,10 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+     <Link href="/akun">Dashboard</Link>
+    </div>
+    <div className="lr-classroom-layout">
+-    <aside className={'lr-class-outline'+(outline?' is-open':'')} aria-label="Daftar materi"><button className="lr-outline-toggle lr-secondary" aria-expanded={outline} onClick={()=>setOutline(v=>!v)}>Daftar {presentation.noun} · {lessons.length}<span>{outline?'−':'+'}</span></button><div className="lr-outline-items"><h2>{isEbook?'Ebook Anda':'Daftar materi'}</h2><label>Cari {presentation.noun}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Judul atau modul"/></label>{!isEbook&&<button className="v4-unfinished" aria-pressed={pendingOnly} onClick={()=>{setPendingOnly(v=>!v);setCollapsed([])}}>{pendingOnly?'Tampilkan semua':'Hanya yang belum selesai'}</button>}{search&&<button className="lr-secondary" onClick={()=>setSearch('')}>Hapus pencarian</button>}{!visible.length&&lessons.length>0&&<p role="status">Tidak ada materi yang cocok.</p>}{modules.map(module=><section key={module}><h3><button type="button" className="lr-module-toggle" aria-expanded={!collapsed.includes(module)||!!search.trim()} onClick={()=>setCollapsed(old=>old.includes(module)?old.filter(m=>m!==module):[...old,module])} disabled={!!search.trim()}>{module} <small>· {lessons.filter(l=>String(l.module||'Materi umum')===module&&completed(l.id)).length}/{lessons.filter(l=>String(l.module||'Materi umum')===module).length}</small><span aria-hidden="true">{collapsed.includes(module)&&!search.trim()?'+':'−'}</span></button></h3>{(!collapsed.includes(module)||!!search.trim())&&visible.filter(l=>String(l.module||'Materi umum')===module).map(l=>{const i=lessons.indexOf(l);const allowed=unlocked(l),unlock=learningAccess(grant,Number(l.unlock_days));return <button className="lr-lesson" key={String(l.id)} aria-current={Number(material?.id)===Number(l.id)?'step':undefined} disabled={!allowed||busy} onClick={()=>read(l)}><span className="lr-lesson-number" aria-hidden="true">{completed(l.id)?'✓':i+1}</span><span>{String(l.title)}<small>{String(l.module)}{!allowed?' · Buka '+date(unlock.unlockAt):completed(l.id)?' · Selesai':''}</small></span></button>;})}</section>)}{!lessons.length&&<p className="lr-muted">Materi belum diterbitkan. Hubungi pengelola jika kelas seharusnya sudah dimulai.</p>}</div></aside>
++    <aside className={'lr-class-outline'+(outline?' is-open':'')} aria-label="Daftar materi"><button className="lr-outline-toggle lr-secondary" aria-expanded={outline} onClick={()=>setOutline(v=>!v)}>Daftar {presentation.noun} · {lessons.length}<span>{outline?'−':'+'}</span></button><div className="lr-outline-items"><h2>{isEbook?'Ebook Anda':'Daftar materi'}</h2><label>Cari {presentation.noun}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Judul atau modul"/></label>{!isEbook&&total>0&&<button type="button" className="ks-required" aria-pressed={requiredOnly} onClick={()=>{setRequiredOnly(v=>!v);setCollapsed([])}}>Materi wajib saja</button>}
++    {!isEbook&&<button className="v4-unfinished" aria-pressed={pendingOnly} onClick={()=>{setPendingOnly(v=>!v);setCollapsed([])}}>{pendingOnly?'Tampilkan semua':'Hanya yang belum selesai'}</button>}{search&&<button className="lr-secondary" onClick={()=>setSearch('')}>Hapus pencarian</button>}{!visible.length&&lessons.length>0&&<div role="status"><p>{pendingOnly&&requiredOnly&&finished?'Semua materi wajib sudah selesai.':'Tidak ada materi yang cocok.'}</p><button className="lr-secondary" onClick={()=>{setSearch('');setRequiredOnly(false);setPendingOnly(false);setCollapsed([])}}>Atur ulang filter</button></div>}{modules.map(module=><section key={module}><h3><button type="button" className="lr-module-toggle" aria-expanded={!collapsed.includes(module)||!!search.trim()} onClick={()=>setCollapsed(old=>old.includes(module)?old.filter(m=>m!==module):[...old,module])} disabled={!!search.trim()}>{module} <small>· {lessons.filter(l=>String(l.module||'Materi umum')===module&&completed(l.id)).length}/{lessons.filter(l=>String(l.module||'Materi umum')===module).length}</small><span aria-hidden="true">{collapsed.includes(module)&&!search.trim()?'+':'−'}</span></button></h3>{(!collapsed.includes(module)||!!search.trim())&&visible.filter(l=>String(l.module||'Materi umum')===module).map(l=>{const i=lessons.indexOf(l);const allowed=unlocked(l),unlock=learningAccess(grant,Number(l.unlock_days));return <button className="lr-lesson" key={String(l.id)} aria-current={Number(material?.id)===Number(l.id)?'step':undefined} disabled={!allowed||busy} onClick={()=>read(l)}><span className="lr-lesson-number" aria-hidden="true">{completed(l.id)?'✓':i+1}</span><span>{String(l.title)}<small>{String(l.module)}{!isEbook&&total>0&&(required.has(Number(l.id))?' · Wajib':' · Pilihan')}{!allowed?' · Buka '+date(unlock.unlockAt):completed(l.id)?' · Selesai':''}</small></span></button>;})}</section>)}{!lessons.length&&<p className="lr-muted">Materi belum diterbitkan. Hubungi pengelola jika kelas seharusnya sudah dimulai.</p>}</div></aside>
+     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
++     {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
+      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
+      {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
+      {!!material.body&&<article className="lr-material-body">{String(material.body)}</article>}
+diff --git a/src/app/belajar/learning.css b/src/app/belajar/learning.css
+index 72f4b91..0a8eb17 100644
+--- a/src/app/belajar/learning.css
++++ b/src/app/belajar/learning.css
+@@ -272,3 +272,15 @@ body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap
+ .lr-video-block .lr-resume button{background:#106459;color:white;border:1px solid #106459;padding:10px 15px;border-radius:10px;min-height:44px;cursor:pointer}
+ .lr-video-block .lr-resume button:last-child{background:#ecfaf6;color:#114b40}
+ .lr-resume button:focus-visible{outline:3px solid #df9021;outline-offset:3px}
++
++.learning-app .lr-class-outline button.ks-required{width:100%;border:1px solid #5c887a;background:#eef8f3;color:#124b3a;min-height:44px;border-radius:10px;margin:10px 0 4px}
++.learning-app .lr-class-outline button.ks-required[aria-pressed=true]{background:#12573f;color:white;border-color:#7edcb6}
++.lr-lesson-content .ks-lesson-type{display:table;padding:6px 12px;margin-bottom:12px;border-radius:16px;font:650 13px/1.4 system-ui;color:#144939;background:#def4e9}
++.ks-order-steps{display:flex;gap:6px;padding:0;margin:0 0 18px;list-style:none;flex-wrap:wrap}
++.ks-order-steps li{flex:1 1 80px;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;color:#405569;font:600 13px/1.45 system-ui;border-top:3px solid #d7e3df;padding:10px 0 5px;overflow-wrap:anywhere}
++.ks-order-steps li span{display:grid;place-items:center;background:#e6eeeb;width:26px;height:26px;border-radius:50%}
++.ks-order-steps li[aria-current]{color:#10543e;border-color:#107555}
++.ks-order-steps li[aria-current] span{color:white;background:#10543e}
++.learning-app .ks-partner-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));background:#e6f0ec;border-radius:16px;padding:8px;gap:6px}
++.learning-app .ks-partner-menu>a{display:grid;place-items:center;min-height:44px;padding:10px;border:0;border-radius:10px;background:transparent;color:#174739;font:650 14px/1.4 system-ui;text-align:center}
++.learning-app .ks-partner-menu>a:is([aria-current],:hover){background:#104e3d;color:white}
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index 1988621..5f33694 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -257,3 +257,12 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
+ .portal-shell .ks-jump a{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid #bfdacf;color:#144b3c;padding:8px 14px;border-radius:12px;font:650 14px/1.4 system-ui;text-decoration:none}
+ .portal-shell .ks-jump a:is(:focus-visible,:hover){background:#124d3e;color:white}
+ .portal-shell :is(.portal-card,.study-hub)[id]{scroll-margin-top:100px}
++
++.ks-overview .ks-totals a{align-content:space-between;box-shadow:0 3px 12px #163e3008}
++.ks-overview .ks-totals span{display:flex;gap:9px;align-items:center;line-height:1.45;overflow-wrap:anywhere}
++.ks-overview .ks-totals svg{box-sizing:content-box;padding:8px;border-radius:11px;background:#e1f4ec;color:#0b6347;flex:none}
++.ks-overview .ks-totals a:nth-child(3) svg{color:#75430e;background:#ffe8b4}
++.ks-overview .ks-totals a:last-child{background:#114c3b}
++.ks-overview .ks-totals a:last-child :is(span,strong){color:white}
++.ks-overview .ks-totals a:focus-visible{outline:3px solid #b06000;outline-offset:3px}
++@media(max-width:520px){.ks-overview .ks-totals span{flex-direction:column;align-items:start;gap:6px}}
+diff --git a/src/app/produk/product-checkout.test.tsx b/src/app/produk/product-checkout.test.tsx
+new file mode 100644
+index 0000000..e841692
+--- /dev/null
++++ b/src/app/produk/product-checkout.test.tsx
+@@ -0,0 +1,26 @@
++// @vitest-environment jsdom
++import {afterEach,it,expect,vi} from 'vitest';
++import {cleanup,render,screen} from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import ProductCheckout from './product-checkout';
++const action=vi.hoisted(()=>vi.fn());
++vi.mock('../belajar/ui',async()=>({...await vi.importActual<typeof import('../belajar/ui')>('../belajar/ui'),action}));
++afterEach(()=>{cleanup();action.mockReset()});
++const props={product:{id:1,title:'Kelas demo',price:100000,access_days:30},signedIn:true,path:'/produk/demo',owned:false};
++it('shows server total and payment step only after creating the order',async()=>{
++ action.mockResolvedValue({free:false,number:'ABC',total:75000,paymentSetupStatus:'needs_attention'});
++ render(<ProductCheckout {...props}/>);
++ expect(screen.getByText('30 hari')).toBeVisible();
++ expect(screen.getByText('Data peserta')).toHaveAttribute('aria-current','step');
++ await userEvent.type(screen.getByLabelText(/Nama peserta/),'Demo');
++ await userEvent.type(screen.getByLabelText(/Nomor WhatsApp/),'081234567890');
++ await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
++ expect(await screen.findByText('Pembayaran')).toHaveAttribute('aria-current','step');
++ expect(screen.getByText(/75.000/)).toBeVisible();
++ expect(screen.queryByText('Bayar sekarang →')).toBeNull();
++});
++it('omits payment steps for free enrollment',()=>{
++ render(<ProductCheckout {...props} product={{...props.product,price:0}}/>);
++ expect(screen.queryByLabelText('Tahap pembelian')).toBeNull();
++ expect(screen.getByText('Aktifkan akses gratis')).toBeVisible();
++});
+diff --git a/src/app/produk/product-checkout.tsx b/src/app/produk/product-checkout.tsx
+index 6c5c326..c28cda8 100644
+--- a/src/app/produk/product-checkout.tsx
++++ b/src/app/produk/product-checkout.tsx
+@@ -5,6 +5,13 @@ import { action, Input, Notice, rupiah, type DataRow } from '../belajar/ui';
+ import { readyPaymentUrl } from '@/lib/checkout-payment';
+ import { catalogPrice } from '@/lib/public-catalog';
+ 
++function OrderSteps({ordered=false}:{ordered?:boolean}){
++  return <ol className="ks-order-steps" aria-label="Tahap pembelian">
++    {['Data peserta','Pembayaran','Akses belajar'].map((label,i)=>
++      <li key={label} aria-current={i===Number(ordered)?'step':undefined}><span>{i+1}</span>{label}</li>)}
++  </ol>;
++}
++
+ export default function ProductCheckout({product:p,signedIn,path,owned}:{product:DataRow;signedIn:boolean;path:string;owned:boolean}){
+   const request=useRef<{key:string;payload:string}|null>(null), locked=useRef(false);
+   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<DataRow|null>(null);
+@@ -12,7 +19,7 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
+   const mode=String(p.checkout_mode ?? "choice");
+   const paymentUrl = readyPaymentUrl(result);
+   if(owned)return <div id="checkout" className="lr-purchase-box"><h2>Produk sudah Anda miliki</h2><p>Lanjutkan materi atau unduh ebook melalui Akses saya.</p><Link className="lr-button" href="/belajar?tab=classes">Buka akses saya →</Link></div>;
+-  if(result)return <div id="checkout" className="lr-purchase-box" role="status"><h2>{result.free===true?'Pendaftaran berhasil':'Pesanan berhasil dibuat'}</h2>{result.free===true?<><p>Silakan buka Akses saya untuk melihat produk dan mulai belajar.</p><Link className="lr-button" href="/belajar?tab=classes">Buka akses saya →</Link></>:<><p>Nomor pesanan: <strong>{String(result.number??'—')}</strong></p><p>Total pesanan: <strong>{rupiah(result.total)}</strong></p><p>{result.paymentSetupStatus==='needs_attention'?'Link pembayaran belum tersedia. Buka Pembelian saya untuk mencoba kembali. Jangan transfer manual.':'Jika tautan pembayaran tersedia, Anda dapat membayar sekarang atau kembali melalui Pembelian saya.'}</p>{paymentUrl && <a className="lr-button" href={paymentUrl} rel="noopener noreferrer">Bayar sekarang →</a>}<Link className={paymentUrl?"lr-button lr-secondary":"lr-button"} href="/belajar?tab=orders">{paymentUrl?"Bayar nanti / lihat pesanan":"Lihat status dan pembayaran"}</Link></>}<p><Link href="/belajar?tab=catalog">Jelajahi produk lainnya</Link></p></div>;
++  if(result)return <div id="checkout" className="lr-purchase-box" role="status">{result.free!==true&&<OrderSteps ordered/>}<h2>{result.free===true?'Pendaftaran berhasil':'Pesanan berhasil dibuat'}</h2>{result.free===true?<><p>Silakan buka Akses saya untuk melihat produk dan mulai belajar.</p><Link className="lr-button" href="/belajar?tab=classes">Buka akses saya →</Link></>:<><p>{String(p.title)}</p><p>Nomor pesanan: <strong>{String(result.number??'—')}</strong></p><p>Total pesanan: <strong>{rupiah(result.total)}</strong></p><p>{result.paymentSetupStatus==='needs_attention'?'Link pembayaran belum tersedia. Buka Pembelian saya untuk mencoba kembali. Jangan transfer manual.':'Jika tautan pembayaran tersedia, Anda dapat membayar sekarang atau kembali melalui Pembelian saya.'}</p>{paymentUrl && <a className="lr-button" href={paymentUrl} rel="noopener noreferrer">Bayar sekarang →</a>}<Link className={paymentUrl?"lr-button lr-secondary":"lr-button"} href="/belajar?tab=orders">{paymentUrl?"Bayar nanti / lihat pesanan":"Lihat status dan pembayaran"}</Link></>}<p><Link href="/belajar?tab=catalog">Jelajahi produk lainnya</Link></p></div>;
+   if(price===null)return <div id="checkout" className="lr-purchase-box"><h2>Konfirmasi harga</h2><p>Harga produk belum tersedia. Hubungi pengelola sebelum membuat pesanan.</p><Link className="lr-button" href="/kontak">Hubungi pengelola</Link></div>;
+   if(!signedIn)return <div id="checkout" className="lr-purchase-box"><h2>Mulai dengan satu akun</h2><p>Sudah punya akun member, affiliate atau promotor? Gunakan akun tersebut. Setelah masuk, Anda kembali ke produk ini.</p><div className="lr-actions"><Link className="lr-button" href={'/akun/login?next='+encodeURIComponent(path)}>Masuk untuk melanjutkan</Link><Link className="lr-button lr-secondary" href={'/akun/daftar?next='+encodeURIComponent(path)}>Daftar jika belum punya akun</Link></div></div>;
+   return <form id="checkout" className="lr-purchase-box" onSubmit={async e=>{
+@@ -26,5 +33,6 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
+     if(request.current&&request.current.payload!==payload){setError('Data berbeda dari percobaan sebelumnya. Untuk mencegah pesanan ganda, periksa Pembelian saya sebelum memulai pesanan baru.');return;}
+     locked.current=true;setBusy(true);setError('');
+     try{if(!request.current)request.current={key:crypto.randomUUID(),payload};const r=await action({action:'checkout',productId:p.id,key:request.current.key,...input});setResult(r);const url=readyPaymentUrl(r);if(payNow&&url)window.location.assign(url);}catch(e){setError(e instanceof Error?e.message:'Pesanan belum berhasil dikonfirmasi.');}finally{locked.current=false;setBusy(false);}
+-  }}><h2>{price>0?'Pesan produk ini':'Dapatkan akses gratis'}</h2><p className="lr-eyebrow">Ringkasan pesanan</p><h3>{String(p.title)}</h3>{price>0&&<p>Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
++  }}>{price>0&&<OrderSteps/>}<h2>{price>0?'Pesan produk ini':'Dapatkan akses gratis'}</h2><p className="lr-eyebrow">Ringkasan pesanan</p><h3>{String(p.title)}</h3>
++  {Number(p.access_days)>0&&<p>Masa akses <strong>{Number(p.access_days)} hari</strong> sejak aktivasi.</p>}{price>0&&<p>Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
+ }
+diff --git a/tests/learning/classroom.test.tsx b/tests/learning/classroom.test.tsx
+index ef73684..aaf3ab0 100644
+--- a/tests/learning/classroom.test.tsx
++++ b/tests/learning/classroom.test.tsx
+@@ -34,3 +34,17 @@ it('renders failed registration as an error and replaces a successful form with
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce({ok:false,json:async()=>({message:'Email sudah terdaftar'})}).mockResolvedValueOnce({ok:true,json:async()=>({message:'Akun peserta dibuat. Silakan masuk.'})}));
+  render(<RegisterForm next="/belajar/kelas/7"/>);await userEvent.type(screen.getByLabelText('Email aktif'),'person@example.test');await userEvent.type(screen.getByLabelText(/Kata sandi/),'Long-password-123');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('alert')).toHaveTextContent('Email sudah terdaftar');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('link',{name:'Masuk dan lanjutkan →'})).toHaveAttribute('href','/akun/login?next=%2Fbelajar%2Fkelas%2F7');expect(screen.queryByRole('button',{name:'Buat akun peserta'})).not.toBeInTheDocument();
+ });
++
++it('combines required and unfinished filters and restores optional lessons',async()=>{
++ render(<Classroom productId={7}/>);
++ await screen.findByTitle('Pendahuluan');
++ await userEvent.click(screen.getByRole('button',{name:'Materi wajib saja'}));
++ expect(screen.queryByRole('button',{name:/^Hari berikutnya/})).toBeNull();
++ await userEvent.click(screen.getByRole('button',{name:'Tandai materi selesai'}));
++ await userEvent.click(screen.getByRole('button',{name:'Hanya yang belum selesai'}));
++ expect(screen.queryByRole('button',{name:/^Pendahuluan/})).toBeNull();
++ expect(screen.getByRole('button',{name:/^Latihan/})).toBeEnabled();
++ await userEvent.type(screen.getByPlaceholderText('Judul atau modul'),'XYZ');
++ await userEvent.click(screen.getByRole('button',{name:'Atur ulang filter'}));
++ expect(screen.getByRole('button',{name:/^Hari berikutnya/})).toBeDisabled();
++});
+diff --git a/tests/learning/service.test.ts b/tests/learning/service.test.ts
+index 1248d01..ed0e976 100644
+--- a/tests/learning/service.test.ts
++++ b/tests/learning/service.test.ts
+@@ -1,6 +1,6 @@
+ import { readFileSync } from 'node:fs';
+ import { PGlite } from '@electric-sql/pglite';
+-import { beforeEach, afterEach, it, expect } from 'vitest';
++import { beforeEach, afterEach, it, expect, vi } from 'vitest';
+ import { LearningService } from '../../src/lib/learning-service';
+ import { CommerceService, type CommerceDatabase } from '../../src/lib/commerce-service';
+ let db: PGlite, s: LearningService, c: CommerceService;
+@@ -126,3 +126,38 @@ it('hides test videos, blocks checkout and completion without revoking earlier a
+  await expect(checkout(p.id,'after-preview')).rejects.toThrow('disiapkan');
+  expect(await s.hasProductAccess(buyer,p.id)).toBe(true);
+ });
++
++it('Moota replay grants one class and a full refund closes it even after another replay',async()=>{
++ for(const name of ['011-integrations','014-checkout-moota-mailketing'])
++  await db.exec(readFileSync('scripts/migrations/'+name+'.sql','utf8'));
++ const p=await product(),l=await lesson(p.id),order=await checkout(p.id);
++ const id=order.id!;
++ await db.query("UPDATE commerce_orders SET moota_invoice_id='inv-test' WHERE id=$1",[id]);
++ const client={begin:(fn:(query:unknown)=>Promise<void>)=>db.transaction(tx=>fn(async(parts:TemplateStringsArray,...values:unknown[])=>{
++  const sql=parts.reduce((s,part,i)=>s+'$'+i+part);
++  return (await tx.query(sql,values)).rows;
++ }))};
++ vi.doMock('@/lib/article-store',()=>({getDatabaseClient:()=>client}));
++ vi.doMock('@/lib/learning-store',()=>({getLearningService:()=>s}));
++ vi.doMock('@/lib/voucher-store',()=>({processVoucherOrder:vi.fn()}));
++ try{
++  const {processMootaWebhookPayload:receive}=await import('@/lib/moota-store');
++  const event={event_id:'event-test',invoice_id:'inv-test',amount:100000,status:'paid'};
++  await expect(s.material(buyer,l.id)).rejects.toThrow();
++  expect((await receive([event,event])).results.map(r=>r.state)).toEqual(['processed','duplicate']);
++  expect((await s.material(buyer,l.id)).body).toBe('Isi aman');
++  await expect(s.material(other,l.id)).rejects.toThrow();
++  expect((await db.query('SELECT * FROM learning_grants')).rows).toHaveLength(1);
++  await c.command(id,{action:'refund',key:'refund',amount:100000,reference:'demo-refund',reason:'Pembatalan'},'admin');
++  await s.processPending();
++  expect((await receive(event)).results[0].state).toBe('duplicate');
++  await s.processPending();
++  await expect(s.material(buyer,l.id)).rejects.toThrow();
++  expect((await s.classroom(buyer,p.id)).material).toBeNull();
++  expect((await c.get(id))?.balance).toBe(0);
++ }finally{
++  vi.doUnmock('@/lib/article-store');
++  vi.doUnmock('@/lib/learning-store');
++  vi.doUnmock('@/lib/voucher-store');
++ }
++});

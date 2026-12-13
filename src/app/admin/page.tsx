@@ -1,4 +1,5 @@
 
+import MenuIcon from './menu-icon';
 import PerformanceReport from './performance-report';
 import {reportPeriod} from '@/lib/dashboard-reports';
 import Link from 'next/link';
@@ -35,7 +36,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  <section className="ks-totals" aria-label="Total tercatat">{[
  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],
  ['Menunggu pembayaran',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih',commerce?money(commerce.received):undefined,'/admin/pesanan']
- ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
+ ].map(([label,value,href])=><Link key={label} href={String(href)}><span><MenuIcon href={String(href).split("?")[0]}/> {label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
  <section className="portal-card ks-queue"><h2>Prioritas tindak lanjut</h2>
  <table><thead><tr><th scope="col">Antrean</th><th scope="col">Calon klien</th><th scope="col">Calon promotor</th></tr></thead>
  <tbody>{queues.map(([name,filter,key])=><tr key={key}><th scope="row">{name}</th>

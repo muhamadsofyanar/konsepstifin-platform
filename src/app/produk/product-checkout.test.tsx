@@ -1,0 +1,26 @@
+// @vitest-environment jsdom
+import {afterEach,it,expect,vi} from 'vitest';
+import {cleanup,render,screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import ProductCheckout from './product-checkout';
+const action=vi.hoisted(()=>vi.fn());
+vi.mock('../belajar/ui',async()=>({...await vi.importActual<typeof import('../belajar/ui')>('../belajar/ui'),action}));
+afterEach(()=>{cleanup();action.mockReset()});
+const props={product:{id:1,title:'Kelas demo',price:100000,access_days:30},signedIn:true,path:'/produk/demo',owned:false};
+it('shows server total and payment step only after creating the order',async()=>{
+ action.mockResolvedValue({free:false,number:'ABC',total:75000,paymentSetupStatus:'needs_attention'});
+ render(<ProductCheckout {...props}/>);
+ expect(screen.getByText('30 hari')).toBeVisible();
+ expect(screen.getByText('Data peserta')).toHaveAttribute('aria-current','step');
+ await userEvent.type(screen.getByLabelText(/Nama peserta/),'Demo');
+ await userEvent.type(screen.getByLabelText(/Nomor WhatsApp/),'081234567890');
+ await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
+ expect(await screen.findByText('Pembayaran')).toHaveAttribute('aria-current','step');
+ expect(screen.getByText(/75.000/)).toBeVisible();
+ expect(screen.queryByText('Bayar sekarang →')).toBeNull();
+});
+it('omits payment steps for free enrollment',()=>{
+ render(<ProductCheckout {...props} product={{...props.product,price:0}}/>);
+ expect(screen.queryByLabelText('Tahap pembelian')).toBeNull();
+ expect(screen.getByText('Aktifkan akses gratis')).toBeVisible();
+});

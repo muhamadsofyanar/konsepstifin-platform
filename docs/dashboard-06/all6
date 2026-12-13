@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> konsepstifin-platform@0.12.0-beta.3 test
+> vitest run --config vitest.config.mts --maxWorkers=5
+
+
+ RUN  v4.1.11 /workspace/scratch/454f06b7b20b/konsepstifin-platform-main
+
+
+ Test Files  114 passed | 3 skipped (117)
+      Tests  481 passed | 6 skipped (487)
+   Start at  18:06:47
+   Duration  66.77s (transform 7.61s, setup 16.47s, import 16.65s, tests 215.35s, environment 24.61s)
+

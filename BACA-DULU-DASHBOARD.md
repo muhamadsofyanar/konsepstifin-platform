@@ -1,3 +1,6 @@
+# Dashboard tahap 6 | 13 Desember 2026
+Paket lengkap dari tahap 5. Gunakan salinan staging tanpa pemasangan patch ulang. Jalankan sha256sum -c docs/dashboard-06/source.sha256 dari akar proyek. Baca entri terbaru docs/DEVELOPMENT-STATUS.md. Catatan tahap sebelumnya dipertahankan sebagai arsip.
+
 # Dashboard tahap 5 | 13 Desember 2026
 Paket lengkap kumulatif. Gunakan salinan staging. Jangan terapkan patch ulang. Jalankan sha256sum -c docs/dashboard-05/source.sha256 dari akar proyek. Lihat entri terakhir docs/DEVELOPMENT-STATUS.md untuk hasil dan batas uji. Catatan di bawah merupakan riwayat.
 

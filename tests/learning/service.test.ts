@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { beforeEach, afterEach, it, expect } from 'vitest';
+import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { LearningService } from '../../src/lib/learning-service';
 import { CommerceService, type CommerceDatabase } from '../../src/lib/commerce-service';
 let db: PGlite, s: LearningService, c: CommerceService;
@@ -125,4 +125,39 @@ it('hides test videos, blocks checkout and completion without revoking earlier a
  await expect(s.complete(buyer,l.id)).rejects.toThrow('disiapkan');
  await expect(checkout(p.id,'after-preview')).rejects.toThrow('disiapkan');
  expect(await s.hasProductAccess(buyer,p.id)).toBe(true);
+});
+
+it('Moota replay grants one class and a full refund closes it even after another replay',async()=>{
+ for(const name of ['011-integrations','014-checkout-moota-mailketing'])
+  await db.exec(readFileSync('scripts/migrations/'+name+'.sql','utf8'));
+ const p=await product(),l=await lesson(p.id),order=await checkout(p.id);
+ const id=order.id!;
+ await db.query("UPDATE commerce_orders SET moota_invoice_id='inv-test' WHERE id=$1",[id]);
+ const client={begin:(fn:(query:unknown)=>Promise<void>)=>db.transaction(tx=>fn(async(parts:TemplateStringsArray,...values:unknown[])=>{
+  const sql=parts.reduce((s,part,i)=>s+'$'+i+part);
+  return (await tx.query(sql,values)).rows;
+ }))};
+ vi.doMock('@/lib/article-store',()=>({getDatabaseClient:()=>client}));
+ vi.doMock('@/lib/learning-store',()=>({getLearningService:()=>s}));
+ vi.doMock('@/lib/voucher-store',()=>({processVoucherOrder:vi.fn()}));
+ try{
+  const {processMootaWebhookPayload:receive}=await import('@/lib/moota-store');
+  const event={event_id:'event-test',invoice_id:'inv-test',amount:100000,status:'paid'};
+  await expect(s.material(buyer,l.id)).rejects.toThrow();
+  expect((await receive([event,event])).results.map(r=>r.state)).toEqual(['processed','duplicate']);
+  expect((await s.material(buyer,l.id)).body).toBe('Isi aman');
+  await expect(s.material(other,l.id)).rejects.toThrow();
+  expect((await db.query('SELECT * FROM learning_grants')).rows).toHaveLength(1);
+  await c.command(id,{action:'refund',key:'refund',amount:100000,reference:'demo-refund',reason:'Pembatalan'},'admin');
+  await s.processPending();
+  expect((await receive(event)).results[0].state).toBe('duplicate');
+  await s.processPending();
+  await expect(s.material(buyer,l.id)).rejects.toThrow();
+  expect((await s.classroom(buyer,p.id)).material).toBeNull();
+  expect((await c.get(id))?.balance).toBe(0);
+ }finally{
+  vi.doUnmock('@/lib/article-store');
+  vi.doUnmock('@/lib/learning-store');
+  vi.doUnmock('@/lib/voucher-store');
+ }
 });

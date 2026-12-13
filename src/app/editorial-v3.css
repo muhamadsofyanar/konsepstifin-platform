@@ -257,3 +257,12 @@ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
 .portal-shell .ks-jump a{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid #bfdacf;color:#144b3c;padding:8px 14px;border-radius:12px;font:650 14px/1.4 system-ui;text-decoration:none}
 .portal-shell .ks-jump a:is(:focus-visible,:hover){background:#124d3e;color:white}
 .portal-shell :is(.portal-card,.study-hub)[id]{scroll-margin-top:100px}
+
+.ks-overview .ks-totals a{align-content:space-between;box-shadow:0 3px 12px #163e3008}
+.ks-overview .ks-totals span{display:flex;gap:9px;align-items:center;line-height:1.45;overflow-wrap:anywhere}
+.ks-overview .ks-totals svg{box-sizing:content-box;padding:8px;border-radius:11px;background:#e1f4ec;color:#0b6347;flex:none}
+.ks-overview .ks-totals a:nth-child(3) svg{color:#75430e;background:#ffe8b4}
+.ks-overview .ks-totals a:last-child{background:#114c3b}
+.ks-overview .ks-totals a:last-child :is(span,strong){color:white}
+.ks-overview .ks-totals a:focus-visible{outline:3px solid #b06000;outline-offset:3px}
+@media(max-width:520px){.ks-overview .ks-totals span{flex-direction:column;align-items:start;gap:6px}}

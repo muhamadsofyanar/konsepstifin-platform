@@ -1,0 +1,178 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> konsepstifin-platform@0.12.0-beta.3 build
+> next build --webpack
+
+▲ Next.js 16.2.10 (webpack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 13.2s
+  Running TypeScript ...
+  Finished TypeScript in 22.5s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/51) ...
+  Generating static pages using 8 workers (12/51) 
+  Generating static pages using 8 workers (25/51) 
+  Generating static pages using 8 workers (38/51) 
+✓ Generating static pages using 8 workers (51/51) in 784ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/artikel
+├ ƒ /admin/asisten
+├ ƒ /admin/intelligence
+├ ƒ /admin/jaringan
+├ ƒ /admin/kelas
+├ ƒ /admin/konten
+├ ƒ /admin/leads
+├ ƒ /admin/login
+├ ƒ /admin/marketing
+├ ƒ /admin/pengaturan
+├ ƒ /admin/pesan
+├ ƒ /admin/pesanan
+├ ƒ /admin/pesanan/[id]
+├ ƒ /admin/produk
+├ ƒ /admin/promotor
+├ ƒ /admin/promotor/cabang
+├ ƒ /admin/promotor/cabang/[branch]
+├ ƒ /admin/promotor/profil/[code]
+├ ƒ /admin/pustaka
+├ ƒ /admin/stifin-sync
+├ ƒ /admin/voucher
+├ ƒ /admin/whatsapp
+├ ƒ /affiliate
+├ ƒ /akun
+├ ƒ /akun/aktivasi
+├ ƒ /akun/cabang
+├ ƒ /akun/daftar
+├ ƒ /akun/kelas
+├ ƒ /akun/komisi
+├ ƒ /akun/login
+├ ƒ /akun/mitra
+├ ƒ /akun/pesan
+├ ƒ /akun/produk
+├ ƒ /akun/tautan
+├ ƒ /akun/voucher
+├ ƒ /api/account/activate
+├ ƒ /api/account/chat
+├ ƒ /api/account/contact
+├ ƒ /api/account/development-plan
+├ ƒ /api/account/leads
+├ ƒ /api/account/leads/[id]
+├ ƒ /api/account/login
+├ ƒ /api/account/logout
+├ ƒ /api/account/me
+├ ƒ /api/account/referral
+├ ƒ /api/account/referral/activity
+├ ƒ /api/account/register
+├ ƒ /api/account/vouchers
+├ ƒ /api/account/vouchers/[id]
+├ ƒ /api/account/vouchers/balance
+├ ƒ /api/admin/accounts
+├ ƒ /api/admin/accounts/affiliate
+├ ƒ /api/admin/ai/article
+├ ƒ /api/admin/ai/assistant
+├ ƒ /api/admin/articles
+├ ƒ /api/admin/articles/[id]
+├ ƒ /api/admin/comments/[id]
+├ ƒ /api/admin/engagement
+├ ƒ /api/admin/integrations/article-ai
+├ ƒ /api/admin/integrations/mailketing/test
+├ ƒ /api/admin/integrations/moota/events
+├ ƒ /api/admin/integrations/moota/events/reconcile
+├ ƒ /api/admin/integrations/moota/test
+├ ƒ /api/admin/integrations/settings
+├ ƒ /api/admin/intelligence/optimize
+├ ƒ /api/admin/knowledge
+├ ƒ /api/admin/knowledge/[id]
+├ ƒ /api/admin/knowledge/[id]/file
+├ ƒ /api/admin/leads
+├ ƒ /api/admin/leads/[id]
+├ ƒ /api/admin/login
+├ ƒ /api/admin/logout
+├ ƒ /api/admin/marketing
+├ ƒ /api/admin/network
+├ ƒ /api/admin/orders
+├ ƒ /api/admin/orders/[id]
+├ ƒ /api/admin/orders/[id]/moota-payment
+├ ƒ /api/admin/orders/lead
+├ ƒ /api/admin/products
+├ ƒ /api/admin/products/[id]
+├ ƒ /api/admin/promotions
+├ ƒ /api/admin/promotor
+├ ƒ /api/admin/promotor/coverage
+├ ƒ /api/admin/promotor/export
+├ ƒ /api/admin/promotor/import
+├ ƒ /api/admin/promotor/report-options
+├ ƒ /api/admin/report-target
+├ ƒ /api/admin/settings
+├ ƒ /api/admin/vouchers
+├ ƒ /api/admin/vouchers/[id]
+├ ƒ /api/admin/whatsapp/attachments
+├ ƒ /api/admin/whatsapp/drip
+├ ƒ /api/admin/whatsapp/groups
+├ ƒ /api/admin/whatsapp/inbox
+├ ƒ /api/admin/whatsapp/settings
+├ ƒ /api/admin/whatsapp/templates
+├ ƒ /api/articles
+├ ƒ /api/articles/[slug]/engagement
+├ ƒ /api/health
+├ ƒ /api/interests
+├ ƒ /api/learning
+├ ƒ /api/learning/covers
+├ ƒ /api/learning/covers/[name]
+├ ƒ /api/learning/files/[id]
+├ ƒ /api/learning/payment
+├ ƒ /api/learning/upload
+├ ƒ /api/promotor
+├ ƒ /api/ready
+├ ƒ /api/webhooks/moota
+├ ƒ /api/webhooks/starsender
+├ ƒ /api/webhooks/starsender/group
+├ ƒ /api/whatsapp/attachments/[id]
+├ ƒ /api/wilayah/[level]
+├ ƒ /belajar
+├ ƒ /belajar/kelas/[id]
+├ ƒ /certificate/[code]
+├ ƒ /edukasi
+├ ƒ /edukasi/[slug]
+├ ƒ /edukasi/-/opengraph-image
+├ ○ /edukasi/riset/pustaka
+├ ƒ /etalase-mitra
+├ ƒ /jadi-promotor
+├ ○ /jadi-promotor/opengraph-image
+├ ○ /ketentuan
+├ ○ /kontak
+├ ○ /opengraph-image
+├ ○ /privasi
+├ ƒ /produk/[...identifier]
+├ ƒ /promotor
+├ ƒ /promotor-stifin/[city]
+├ ƒ /promotor/[slug-promotor]
+├ ƒ /r/[alias]
+├ ○ /robots.txt
+├ ƒ /sertifikat/[code]
+├ ƒ /sitemap-index.xml
+├ ƒ /sitemap.xml
+├ ƒ /sitemaps/articles.xml
+├ ƒ /sitemaps/promoters.xml
+├ ƒ /sitemaps/regions.xml
+├ ƒ /sitemaps/static.xml
+├ ƒ /sudah-tes
+├ ○ /tentang
+├ ƒ /tes-stifin
+├ ƒ /tes-stifin/[city]
+├ ○ /tes-stifin/opengraph-image
+├ ƒ /wilayah
+└ ƒ /wilayah/[...segments]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
