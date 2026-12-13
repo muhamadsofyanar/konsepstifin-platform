@@ -20,3 +20,6 @@ Satu menu Produk & Mitra, pertahankan alias /admin/produk. Metrik kedua grup mem
 
 ## 13 Desember 2026 • P02 P04 P05 • Adaptasi template
 Paket Admina yang diterima berisi HTML Bootstrap LTR/RTL. Eduspace berisi Vite, React 18 dan Bootstrap 5.3.3. Pertahankan App Router, React 19, TypeScript dan sistem CSS proyek. Adaptasi konsep navigasi berikon dan katalog tanpa memasang runtime template atau mengimpor contoh akun, gambar, transaksi dan router demo. Pilihan membaca lokal hanya menyimpan dua nilai on/off. Hak akses dan kemajuan wajib tetap berasal dari server. Gerak beranda mengikuti preferensi pengguna. Tidak ada migrasi DB.
+
+## 13 Desember 2026 | P04/P05
+Simpan detik pemutaran MP4, WebM dan OGV per ID hak akses dan materi pada browser yang sama. Tidak menyimpan URL, token atau nama. Simpan berkala sekitar lima detik, saat jeda dan setelah geser. Abaikan lima detik pertama dan hapus posisi di tiga detik terakhir. Pilihan lanjut memindahkan posisi tanpa autoplay. Sumber harus mendukung pencarian posisi. Penggantian video pada ID materi sama dapat memakai posisi lama. YouTube dan Vimeo mengikuti pemutar penyedia. Progres selesai dan otorisasi tetap di server. Referensi desain mengikuti catatan tahap 2 karena kedua ZIP tema tidak tersedia.

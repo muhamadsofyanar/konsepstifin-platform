@@ -1,0 +1,180 @@
+diff --git a/BACA-DULU-DASHBOARD.md b/BACA-DULU-DASHBOARD.md
+index 5c652bd..197d7aa 100644
+--- a/BACA-DULU-DASHBOARD.md
++++ b/BACA-DULU-DASHBOARD.md
+@@ -1,3 +1,6 @@
++# Dashboard tahap 3 | 13 Desember 2026
++Gunakan source lengkap ini di staging tanpa menerapkan patch tambahan. Versi tetap beta.3. Perubahan dan batas validasi ada di docs/DEVELOPMENT-STATUS.md dan docs/DECISIONS.md. Jalankan sha256sum -c docs/dashboard-03/source.sha256 dari akar proyek. Catatan tahap 2 berikut merupakan arsip.
++
+ # KonsepSTIFIn • Dashboard tahap 2
+ 13 Desember 2026 • Dasar 0.12.0-beta.3 + perbaikan dashboard tahap 1 • Kandidat staging, belum rilis produksi
+ 
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 8a1f967..603414b 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -20,3 +20,6 @@ Satu menu Produk & Mitra, pertahankan alias /admin/produk. Metrik kedua grup mem
+ 
+ ## 13 Desember 2026 • P02 P04 P05 • Adaptasi template
+ Paket Admina yang diterima berisi HTML Bootstrap LTR/RTL. Eduspace berisi Vite, React 18 dan Bootstrap 5.3.3. Pertahankan App Router, React 19, TypeScript dan sistem CSS proyek. Adaptasi konsep navigasi berikon dan katalog tanpa memasang runtime template atau mengimpor contoh akun, gambar, transaksi dan router demo. Pilihan membaca lokal hanya menyimpan dua nilai on/off. Hak akses dan kemajuan wajib tetap berasal dari server. Gerak beranda mengikuti preferensi pengguna. Tidak ada migrasi DB.
++
++## 13 Desember 2026 | P04/P05
++Simpan detik pemutaran MP4, WebM dan OGV per ID hak akses dan materi pada browser yang sama. Tidak menyimpan URL, token atau nama. Simpan berkala sekitar lima detik, saat jeda dan setelah geser. Abaikan lima detik pertama dan hapus posisi di tiga detik terakhir. Pilihan lanjut memindahkan posisi tanpa autoplay. Sumber harus mendukung pencarian posisi. Penggantian video pada ID materi sama dapat memakai posisi lama. YouTube dan Vimeo mengikuti pemutar penyedia. Progres selesai dan otorisasi tetap di server. Referensi desain mengikuti catatan tahap 2 karena kedua ZIP tema tidak tersedia.
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index 1612607..3581603 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -127,3 +127,7 @@ Vitest 446 lulus, 6 dilewati. Build webpack berhasil setelah penyesuaian props /
+ 
+ ## 13 Desember 2026 • P02 P04 P05 P12 • Dashboard tahap 2
+ Baseline lokal 13a19e7 sampai 5f6c481. Navigasi, progres, kelas, beranda dan preferensi. Build webpack berhasil. Vitest 448 lulus, 6 dilewati. Chromium 12 kombinasi lokal dengan data simulasi untuk panel. Rekonstruksi dari tahap 1 sesuai 13 checksum. Tidak ada deployment. Lanjutkan P12 staging lalu P04/P05 dan P03 sesuai BACA-DULU-DASHBOARD.md. Gunakan tahap 1 untuk rollback. Rekaman terperinci ada di docs/dashboard-02.
++
++## 13 Desember 2026 | Dashboard 3 | P04/P05 lokal, P12 parsial
++Basis ZIP 4e6d56e5eff9c950b9a63753e980cb6254da5a8d, 13 checksum tahap 2 cocok. Berkas dan perubahan tercantum di docs/dashboard-03/update.patch. Tujuan dan batas fitur ada di DECISIONS.md. Node 24.24, npm ci --ignore-scripts, npm run typecheck, npm run build -- --webpack lulus. Vitest 456 lulus, 6 dilewati. Komponen Chromium terisolasi dengan WebM simulasi HTTP 206, muat ulang lalu pilih detik 17 berhasil, tanpa overflow pada 390/1024/1360. Health standalone 200, halaman kelas 200 tanpa bukti login, API kelas 503 pada lingkungan lokal tanpa konfigurasi produksi. Log di docs/dashboard-03. Tidak ada migrasi atau deploy. Pulihkan ZIP tahap 2 lalu build ulang untuk rollback.
++Berikutnya cocokkan commit dan skema staging, periksa konfigurasi DB dan sesi, pastikan API kelas berfungsi untuk peserta aktif, tolak akses dicabut dan lintas cabang, periksa enam peran serta alur selesai dan lanjut dari akun sesuai BACA-DULU-DASHBOARD.md. P03 rekonsiliasi masih tertunda.
+diff --git a/src/app/belajar/kelas/[id]/classroom.tsx b/src/app/belajar/kelas/[id]/classroom.tsx
+index 1d95037..95fba11 100644
+--- a/src/app/belajar/kelas/[id]/classroom.tsx
++++ b/src/app/belajar/kelas/[id]/classroom.tsx
+@@ -75,7 +75,7 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+     <aside className={'lr-class-outline'+(outline?' is-open':'')} aria-label="Daftar materi"><button className="lr-outline-toggle lr-secondary" aria-expanded={outline} onClick={()=>setOutline(v=>!v)}>Daftar {presentation.noun} · {lessons.length}<span>{outline?'−':'+'}</span></button><div className="lr-outline-items"><h2>{isEbook?'Ebook Anda':'Daftar materi'}</h2><label>Cari {presentation.noun}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Judul atau modul"/></label>{!isEbook&&<button className="v4-unfinished" aria-pressed={pendingOnly} onClick={()=>{setPendingOnly(v=>!v);setCollapsed([])}}>{pendingOnly?'Tampilkan semua':'Hanya yang belum selesai'}</button>}{search&&<button className="lr-secondary" onClick={()=>setSearch('')}>Hapus pencarian</button>}{!visible.length&&lessons.length>0&&<p role="status">Tidak ada materi yang cocok.</p>}{modules.map(module=><section key={module}><h3><button type="button" className="lr-module-toggle" aria-expanded={!collapsed.includes(module)||!!search.trim()} onClick={()=>setCollapsed(old=>old.includes(module)?old.filter(m=>m!==module):[...old,module])} disabled={!!search.trim()}>{module} <small>· {lessons.filter(l=>String(l.module||'Materi umum')===module&&completed(l.id)).length}/{lessons.filter(l=>String(l.module||'Materi umum')===module).length}</small><span aria-hidden="true">{collapsed.includes(module)&&!search.trim()?'+':'−'}</span></button></h3>{(!collapsed.includes(module)||!!search.trim())&&visible.filter(l=>String(l.module||'Materi umum')===module).map(l=>{const i=lessons.indexOf(l);const allowed=unlocked(l),unlock=learningAccess(grant,Number(l.unlock_days));return <button className="lr-lesson" key={String(l.id)} aria-current={Number(material?.id)===Number(l.id)?'step':undefined} disabled={!allowed||busy} onClick={()=>read(l)}><span className="lr-lesson-number" aria-hidden="true">{completed(l.id)?'✓':i+1}</span><span>{String(l.title)}<small>{String(l.module)}{!allowed?' · Buka '+date(unlock.unlockAt):completed(l.id)?' · Selesai':''}</small></span></button>;})}</section>)}{!lessons.length&&<p className="lr-muted">Materi belum diterbitkan. Hubungi pengelola jika kelas seharusnya sudah dimulai.</p>}</div></aside>
+     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
+      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
+-     {material.kind==='video'&&!!material.url&&<VideoPlayer key={String(material.id)} url={String(material.url)} title={String(material.title)}/>}
++     {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
+      {!!material.body&&<article className="lr-material-body">{String(material.body)}</article>}
+      {!!material.url&&material.kind!=='video'&&<p><a className="lr-button lr-secondary" href={String(material.url)} target="_blank" rel="noopener noreferrer">Buka tautan pendukung ↗</a></p>}
+      {!!material.isPdf&&<section className="lr-ebook-reader"><h3>{isEbook?'Baca ebook online':'Baca PDF materi'}</h3><iframe title={String(material.title)} src={'/api/learning/files/'+material.id+'?view=inline'}/><a href={'/api/learning/files/'+material.id+'?view=inline'} target="_blank" rel="noopener noreferrer">Buka PDF di tab baru ↗</a></section>}
+diff --git a/src/app/belajar/learning.css b/src/app/belajar/learning.css
+index 2ad6333..72f4b91 100644
+--- a/src/app/belajar/learning.css
++++ b/src/app/belajar/learning.css
+@@ -266,3 +266,9 @@ body main.learning-app.lr-classroom.ks-night :is(a,input,button,summary):focus-v
+ }
+ body main.lr-classroom.ks-night input::placeholder{color:#c5d5dc}
+ body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap}
++
++.lr-video-block .lr-resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-block:12px}
++.lr-resume span{margin-inline-end:auto}
++.lr-video-block .lr-resume button{background:#106459;color:white;border:1px solid #106459;padding:10px 15px;border-radius:10px;min-height:44px;cursor:pointer}
++.lr-video-block .lr-resume button:last-child{background:#ecfaf6;color:#114b40}
++.lr-resume button:focus-visible{outline:3px solid #df9021;outline-offset:3px}
+diff --git a/src/app/belajar/video-player.test.tsx b/src/app/belajar/video-player.test.tsx
+new file mode 100644
+index 0000000..71c6aec
+--- /dev/null
++++ b/src/app/belajar/video-player.test.tsx
+@@ -0,0 +1,54 @@
++// @vitest-environment jsdom
++import {cleanup,fireEvent,render,screen} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import VideoPlayer from './video-player';
++
++afterEach(()=>{cleanup();vi.restoreAllMocks();localStorage.clear()});
++const key='ks:video:21:7';
++function openVideo(bookmark=key){
++  const view=render(<VideoPlayer url="https://example.org/file.mp4" title="Materi" bookmark={bookmark}/>);
++  const el=view.container.querySelector('video')!;
++  Object.defineProperty(el,'duration',{value:120});
++  fireEvent.loadedMetadata(el);
++  return {el,...view};
++}
++it('saves on pause, restores only for the same grant and clears on finish',()=>{
++  const first=openVideo();
++  first.el.currentTime=65.5;
++  fireEvent.pause(first.el);
++  first.unmount();
++  const other=openVideo('ks:video:22:7');
++  expect(screen.queryByText(/Lanjut dari/)).toBeNull();
++  other.unmount();
++  const {el}=openVideo();
++  fireEvent.click(screen.getByText('Lanjut dari 1:05'));
++  expect(el.currentTime).toBe(65);
++  el.currentTime=120;
++  fireEvent.ended(el);
++  expect(localStorage.getItem(key)).toBeNull();
++});
++it('allows starting again',()=>{
++  localStorage.setItem(key,'32');
++  openVideo();
++  fireEvent.click(screen.getByText('Dari awal'));
++  expect(localStorage.getItem(key)).toBeNull();
++});
++it.each(['NaN','-1','119','300'])('ignores invalid or finished position %s',value=>{
++  localStorage.setItem(key,value);
++  openVideo();
++  expect(screen.queryByText(/Lanjut dari/)).toBeNull();
++});
++it('keeps native controls when storage is blocked',()=>{
++  vi.spyOn(Storage.prototype,'getItem').mockImplementation(()=>{throw Error()});
++  vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error()});
++  const {el}=openVideo();
++  el.currentTime=20;
++  fireEvent.timeUpdate(el);
++  expect(el.controls).toBe(true);
++});
++it('leaves embedded playback to the provider',()=>{
++  localStorage.setItem(key,'32');
++  const {container}=render(<VideoPlayer url="https://youtu.be/12345678901" title="Video" bookmark={key}/>);
++  expect(container.querySelector('iframe')).toBeTruthy();
++  expect(screen.queryByText(/Lanjut dari/)).toBeNull();
++});
+diff --git a/src/app/belajar/video-player.tsx b/src/app/belajar/video-player.tsx
+index 45efe7e..530497b 100644
+--- a/src/app/belajar/video-player.tsx
++++ b/src/app/belajar/video-player.tsx
+@@ -1,8 +1,51 @@
+ 'use client';
+-import { useState } from 'react';
++import { useRef, useState } from 'react';
+ import { learningVideo } from '@/lib/learning-video';
+-export default function VideoPlayer({url,title}:{url:string;title:string}){
++export default function VideoPlayer({url,title,bookmark}:{bookmark?:string;url:string;title:string}){
+   const video=learningVideo(url),[failed,setFailed]=useState(false);
++  const player=useRef<HTMLVideoElement>(null);
++  const [resume,setResume]=useState(0);
++  const last=useRef(-1);
++  function restore(el:HTMLVideoElement){
++    if(!bookmark || !Number.isFinite(el.duration))return;
++    try {
++      const seconds=Number(localStorage.getItem(bookmark));
++      if(Number.isSafeInteger(seconds) && seconds>=5 && seconds<el.duration-3){
++        setResume(seconds);
++      } else localStorage.removeItem(bookmark);
++    } catch { /* Playback works without browser storage. */ }
++  }
++  function save(el:HTMLVideoElement,force=false){
++    if(!bookmark || !Number.isFinite(el.duration) || !Number.isFinite(el.currentTime))return;
++    const seconds=Math.floor(el.currentTime);
++    if(!force && Math.abs(seconds-last.current)<5)return;
++    last.current=seconds;
++    try {
++      if(el.ended || seconds>=el.duration-3 || seconds<5){
++        localStorage.removeItem(bookmark);
++      } else localStorage.setItem(bookmark,String(seconds));
++    } catch { /* Storage may be unavailable in private mode. */ }
++  }
++  function seek(seconds:number){
++    const el=player.current;
++    if(!el)return;
++    el.currentTime=seconds;
++    save(el,true);
++    setResume(0);
++  }
+   if(!video)return <div className="lr-inline-notice"><p>Alamat video ini belum mendukung pemutar langsung. Pengelola dapat menggantinya dengan tautan YouTube, Vimeo, MP4, atau WebM.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></div>;
+-  return <section className="lr-video-block" aria-label={'Video '+title}><div className="lr-video-frame">{video.type==='embed'?<iframe key={video.src} title={title} src={video.src} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<video key={video.src} src={video.src} controls playsInline preload="metadata" onError={()=>setFailed(true)}>Browser Anda tidak mendukung pemutar video ini.</video>}</div>{failed&&<p role="alert">Video belum dapat diputar. Periksa izin file atau hubungi pengelola.</p>}<details className="lr-video-help"><summary>Video tidak tampil?</summary><p>Pastikan koneksi tersedia. Pemilik video harus mengizinkan penyematan pada situs ini.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></details></section>;
++  return <section className="lr-video-block" aria-label={'Video '+title}><div className="lr-video-frame">{video.type==='embed'?<iframe key={video.src} title={title} src={video.src} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<video ref={player}
++    onLoadedMetadata={e=>restore(e.currentTarget)}
++    onPlay={()=>setResume(0)}
++    onTimeUpdate={e=>save(e.currentTarget)}
++    onPause={e=>save(e.currentTarget,true)}
++    onSeeked={e=>save(e.currentTarget,true)}
++    onEnded={e=>save(e.currentTarget,true)}
++    key={video.src} src={video.src} controls playsInline preload="metadata" onError={()=>setFailed(true)}>Browser Anda tidak mendukung pemutar video ini.</video>}</div>
++    {resume>0 && !failed && <div className="lr-resume">
++      <span>Posisi terakhir di perangkat ini</span>
++      <button type="button" onClick={()=>seek(resume)}>Lanjut dari {Math.floor(resume/60)}:{String(resume%60).padStart(2,'0')}</button>
++      <button type="button" onClick={()=>seek(0)}>Dari awal</button>
++    </div>}
++    {failed&&<p role="alert">Video belum dapat diputar. Periksa izin file atau hubungi pengelola.</p>}<details className="lr-video-help"><summary>Video tidak tampil?</summary><p>Pastikan koneksi tersedia. Pemilik video harus mengizinkan penyematan pada situs ini.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></details></section>;
+ }

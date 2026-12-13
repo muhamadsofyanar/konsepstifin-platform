@@ -1,0 +1,7 @@
+f31a5c89025f9b9324a645b98d1d0c43e2a91e49cbee914865e6d68fbca577f3  BACA-DULU-DASHBOARD.md
+d0742d44298e95aa1a0b3227dde7ff47b1c5a8a90e4929b122b49aa64ce37772  docs/DECISIONS.md
+7787ca0b3d11640c38bef6c7d2b3abbe9eac54c37c91994ce0556412d440995f  docs/DEVELOPMENT-STATUS.md
+8ba22b18f51e1eebf2349b27ca7f305154a003247fa1e2b8511fb1ef5addb50d  src/app/belajar/kelas/[id]/classroom.tsx
+d5844b7cb345f3de1dd60ca1b54f53432e859e2b7cd45d590a1e0079f66f2537  src/app/belajar/learning.css
+8c58f7e3a90656037662a20d9cc16e763bf1af882bcc79e3c6273b55e497b9cb  src/app/belajar/video-player.test.tsx
+f7b7edcc8281bf7ed4f5658b73a72cdbf720cbe62e3963f6cca953db04c00a23  src/app/belajar/video-player.tsx

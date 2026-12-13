@@ -266,3 +266,9 @@ body main.learning-app.lr-classroom.ks-night :is(a,input,button,summary):focus-v
 }
 body main.lr-classroom.ks-night input::placeholder{color:#c5d5dc}
 body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap}
+
+.lr-video-block .lr-resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-block:12px}
+.lr-resume span{margin-inline-end:auto}
+.lr-video-block .lr-resume button{background:#106459;color:white;border:1px solid #106459;padding:10px 15px;border-radius:10px;min-height:44px;cursor:pointer}
+.lr-video-block .lr-resume button:last-child{background:#ecfaf6;color:#114b40}
+.lr-resume button:focus-visible{outline:3px solid #df9021;outline-offset:3px}

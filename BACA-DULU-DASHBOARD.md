@@ -1,3 +1,6 @@
+# Dashboard tahap 3 | 13 Desember 2026
+Gunakan source lengkap ini di staging tanpa menerapkan patch tambahan. Versi tetap beta.3. Perubahan dan batas validasi ada di docs/DEVELOPMENT-STATUS.md dan docs/DECISIONS.md. Jalankan sha256sum -c docs/dashboard-03/source.sha256 dari akar proyek. Catatan tahap 2 berikut merupakan arsip.
+
 # KonsepSTIFIn • Dashboard tahap 2
 13 Desember 2026 • Dasar 0.12.0-beta.3 + perbaikan dashboard tahap 1 • Kandidat staging, belum rilis produksi
 
