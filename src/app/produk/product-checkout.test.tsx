@@ -24,3 +24,14 @@ it('omits payment steps for free enrollment',()=>{
  expect(screen.queryByLabelText('Tahap pembelian')).toBeNull();
  expect(screen.getByText('Aktifkan akses gratis')).toBeVisible();
 });
+it('offers Doit on configured paid checkout with Moota selected first',async()=>{
+ action.mockResolvedValue({free:false,total:100000});
+ render(<ProductCheckout {...props} doit="sandbox"/>);
+ const gateway=screen.getByRole('combobox');
+ expect(gateway).toHaveValue('moota');
+ await userEvent.selectOptions(gateway,'doit');
+ await userEvent.type(screen.getByLabelText(/Nama peserta/),'Demo');
+ await userEvent.type(screen.getByLabelText(/Nomor WhatsApp/),'081234567890');
+ await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
+ expect(action).toHaveBeenCalledWith(expect.objectContaining({gateway:'doit'}));
+});

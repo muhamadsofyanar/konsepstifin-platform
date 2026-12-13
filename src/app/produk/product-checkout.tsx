@@ -12,7 +12,7 @@ function OrderSteps({ordered=false}:{ordered?:boolean}){
   </ol>;
 }
 
-export default function ProductCheckout({product:p,signedIn,path,owned}:{product:DataRow;signedIn:boolean;path:string;owned:boolean}){
+export default function ProductCheckout({product:p,signedIn,path,owned,doit}:{doit?:'sandbox'|'live'|null;product:DataRow;signedIn:boolean;path:string;owned:boolean}){
   const request=useRef<{key:string;payload:string}|null>(null), locked=useRef(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<DataRow|null>(null);
   const price=catalogPrice(p);
@@ -34,5 +34,11 @@ export default function ProductCheckout({product:p,signedIn,path,owned}:{product
     locked.current=true;setBusy(true);setError('');
     try{if(!request.current)request.current={key:crypto.randomUUID(),payload};const r=await action({action:'checkout',productId:p.id,key:request.current.key,...input});setResult(r);const url=readyPaymentUrl(r);if(payNow&&url)window.location.assign(url);}catch(e){setError(e instanceof Error?e.message:'Pesanan belum berhasil dikonfirmasi.');}finally{locked.current=false;setBusy(false);}
   }}>{price>0&&<OrderSteps/>}<h2>{price>0?'Pesan produk ini':'Dapatkan akses gratis'}</h2><p className="lr-eyebrow">Ringkasan pesanan</p><h3>{String(p.title)}</h3>
-  {Number(p.access_days)>0&&<p>Masa akses <strong>{Number(p.access_days)} hari</strong> sejak aktivasi.</p>}{price>0&&<p>{Number(p.compare_at_price)>price&&<span className="ks-saving">Hemat {rupiah(Number(p.compare_at_price)-price)} dari harga satuan</span>} Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
+  {Number(p.access_days)>0&&<p>Masa akses <strong>{Number(p.access_days)} hari</strong> sejak aktivasi.</p>}{price>0&&<p>{Number(p.compare_at_price)>price&&<span className="ks-saving">Hemat {rupiah(Number(p.compare_at_price)-price)} dari harga satuan</span>} Harga katalog <strong>{rupiah(price)}</strong>. Harga akhir dihitung oleh server saat pesanan dibuat.</p>}<p>{price>0?'Isi data peserta, buat pesanan, lalu ikuti instruksi pembayaran resmi.':'Isi data peserta untuk mengaktifkan akses.'}</p><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}><div className="lr-fields"><Input name="name" label="Nama peserta"/><Input name="phone" label="Nomor WhatsApp" type="tel" maxLength={40}/></div>{price>0&&<Input name="coupon" label="Kode kupon (opsional)" required={false} maxLength={40}/>}{price>0&&doit&&<label>Penyedia pembayaran
+    <select name="gateway" defaultValue="moota" style={{width:'100%',padding:12,borderRadius:10,border:'1px solid #abc9bc'}}>
+      <option value="moota">Moota</option>
+      <option value="doit">Doit.id{doit==='sandbox'?' (simulasi)':''}</option>
+    </select>
+    <small>Metode yang tersedia dapat dipilih di halaman pembayaran penyedia.</small>
+  </label>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
 }

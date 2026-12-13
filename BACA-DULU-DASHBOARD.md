@@ -1,3 +1,6 @@
+# Dashboard tahap 9 | 13 Desember 2026
+Paket kumulatif KonsepSTIFIn. Baca docs/dashboard-09/AKTIVASI.md dan gunakan migrasi 047-doit.sql. Doit nonaktif secara bawaan. Riwayat tahap sebelumnya ada di bawah.
+
 # Dashboard tahap 8 | 13 Desember 2026
 Baca docs/dashboard-08/AKTIVASI.md dahulu. Paket kumulatif dengan migrasi 046. Jangan terapkan patch lama. Periksa sha256sum -c docs/dashboard-08/source.sha256 dari akar proyek. Bagian berikut memuat riwayat.
 

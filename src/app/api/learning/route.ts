@@ -1,3 +1,5 @@
+import { checkoutDoitMode } from '@/lib/doit';
+import { createDoitPayment } from '@/lib/doit-store';
 import { familyTestPrice } from '@/lib/family-test-price';
 import { getManagedProducts } from '@/lib/product-store';
 import { cookies } from 'next/headers';
@@ -95,10 +97,13 @@ export async function POST(request: Request) {
         let result;
         switch (input.action) {
             case 'checkout': {
-                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null);
+                const mode = input.gateway === 'doit' ? checkoutDoitMode() : null;
+                if (input.gateway !== undefined && input.gateway !== 'moota' && !mode)
+                    throw new LearningError('Penyedia pembayaran tidak tersedia.');
+                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode);
                 if (!purchase.free && purchase.id) {
                     try {
-                        const payment = await createMootaPaymentForOrder(Number(purchase.id), user);
+                        const payment = await (mode ? createDoitPayment : createMootaPaymentForOrder)(Number(purchase.id), user);
                         result = { ...purchase, paymentUrl: payment.invoice.paymentUrl, paymentExpiresAt: payment.invoice.expiresAt, paymentStatus: payment.order.paymentStatus, paymentSetupStatus: 'ready' };
                     } catch {
                         // The order is durable. The customer can retry from the purchases page without duplicating the order.

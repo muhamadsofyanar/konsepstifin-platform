@@ -1,0 +1,6 @@
+{"status":"ok","service":"konsepstifin-platform","version":"0.12.0-beta.3"}
+webhook.test false 403
+webhook.test true 200
+payment.paid false 403
+payment.paid true 400
+Guest payment 401
