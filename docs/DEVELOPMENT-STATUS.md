@@ -124,3 +124,6 @@ Build Next.js berhasil dan healthcheck standalone lokal mengembalikan 0.12.0-bet
 
 ## P00 P03 P04 P05 P12 • Revisi dashboard
 Vitest 446 lulus, 6 dilewati. Build webpack berhasil setelah penyesuaian props /akun. Belum diuji dengan sesi produksi, data lintas cabang atau transaksi nyata. Tidak ada deployment. Lihat Audit-KonsepSTIFIn.md.
+
+## 13 Desember 2026 • P02 P04 P05 P12 • Dashboard tahap 2
+Baseline lokal 13a19e7 sampai 5f6c481. Navigasi, progres, kelas, beranda dan preferensi. Build webpack berhasil. Vitest 448 lulus, 6 dilewati. Chromium 12 kombinasi lokal dengan data simulasi untuk panel. Rekonstruksi dari tahap 1 sesuai 13 checksum. Tidak ada deployment. Lanjutkan P12 staging lalu P04/P05 dan P03 sesuai BACA-DULU-DASHBOARD.md. Gunakan tahap 1 untuk rollback. Rekaman terperinci ada di docs/dashboard-02.

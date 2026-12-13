@@ -42,9 +42,9 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
    : rows.slice(0,3).map(({g,stats,started,finished})=>
     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
-     <b>{String(g.title)}</b>
+     <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>
      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
-     {g.kind!=='ebook'&&stats.total>0&&<div><progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
+     {g.kind!=='ebook'&&stats.total>0&&<div><strong>{Math.round(100*stats.done/stats.total)}%</strong> <progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
     </Link>)}
 
    </div>

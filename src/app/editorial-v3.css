@@ -203,3 +203,41 @@ body .portal-shell .study-list>a{background:white;border-radius:12px}
  .ks-queue :is(td,th){padding:5px 2px;overflow-wrap:anywhere}.ks-queue th:first-child{width:40%}
  body .promoter-portal .portal-shell .study-hub{grid-template-columns:minmax(0,1fr)}
 }
+
+/* P04 • shared navigation */
+body header.unified-portal-bar.ks-rail{
+ background:#103c34!important;padding:16px 12px;scrollbar-width:thin
+}
+body header.ks-rail .portal-brand{display:block;padding:6px 10px 15px;letter-spacing:-.04em}
+body header.ks-rail .portal-brand small{font:600 10px/1.8 system-ui;letter-spacing:.14em;opacity:.76}
+body .ks-rail #admin-primary-menu{gap:4px}
+body .ks-rail #admin-primary-menu :is(summary,a){display:flex;align-items:center;gap:10px;min-height:44px;padding:10px;font:550 13px/1.45 system-ui;white-space:normal;border-radius:9px}
+body .ks-rail #admin-primary-menu svg{flex:none}
+body .ks-rail .ks-group summary::-webkit-details-marker{display:none}
+body .ks-rail .ks-group summary:after{content:'';width:7px;height:7px;flex:none;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-left:auto}
+body .ks-rail .ks-group[open] summary:after{transform:rotate(225deg)}
+body .ks-rail #admin-primary-menu .ks-group a{margin:0 4px 2px 19px;padding-left:18px;font-weight:450}
+body .ks-rail #admin-primary-menu .workspace-search{margin-bottom:10px;font-size:14px;min-height:42px}
+body .ks-rail .portal-account{border-top:1px solid #ffffff38;padding:14px 8px 0;align-items:center;font-size:12px}
+body .ks-rail :is(a,input,button,summary):focus-visible{outline:3px solid #f4ce79;outline-offset:-2px}
+body .ks-overview .ks-totals a{box-shadow:0 4px 16px #16362c06;border-top:3px solid #71bba5}
+body .ks-overview .ks-totals a:nth-child(3){border-top-color:#dfa33c}
+body .ks-overview .ks-queue thead{background:#f2f7f5;color:#36584f}
+body .ks-overview .ks-queue th{padding:12px 8px}
+@media(max-width:999px){
+ body header.ks-rail.unified-portal-bar .crm-portal-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:0}
+ body header.ks-rail .portal-brand{padding:0 6px}
+ body header.ks-rail #admin-primary-menu,body header.ks-rail .portal-account{grid-column:1/-1}
+ body header.ks-rail #admin-primary-menu:not(.is-open),body header.ks-rail #admin-primary-menu:not(.is-open)+.portal-account{display:none!important}
+ body .ks-overview .ks-queue th{padding:10px 2px}
+}
+body .portal-shell .study-list>a b .ks-format{display:block;font:650 11px/1.8 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#486959}
+body .portal-shell .study-list>a b{color:#123f34}
+body .portal-shell .study-list>a div{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#415951}
+body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
+@media(min-width:1000px){
+ body header.ks-rail.unified-portal-bar .crm-portal-nav,body header.ks-rail.unified-portal-bar #admin-primary-menu{width:100%;padding:0;margin:0;box-sizing:border-box}
+}
+@media(max-width:999px){
+ body header.ks-rail.unified-portal-bar .crm-portal-nav{min-height:44px}
+}

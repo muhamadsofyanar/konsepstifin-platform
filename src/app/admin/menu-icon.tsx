@@ -1,0 +1,20 @@
+const paths = {
+  home:'M3 10 12 3l9 7v11H3z M9 21v-7h6v7',
+  people:'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2',
+  order:'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h5',
+  chat:'M3 4h18v13H9l-6 4z M8 9h8 M8 13h4',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  bag:'M4 8h16l1 13H3z M8 10V6a4 4 0 1 1 8 0v4',
+  tune:'M3 7h4m4 0h10M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z',
+  award:'M18 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M8 14l-1 8 5-3 5 3-1-8',
+  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'
+};
+const icons:Record<string,keyof typeof paths>={
+ '/admin':'home','/akun':'home','/akun?ruang=pribadi':'home','/admin/leads':'people',
+ '/admin/pesanan':'order','/admin/pesan':'chat','/admin/konten':'book','/admin/kelas':'bag',
+ '/admin/pengaturan':'tune','/akun/pesan':'chat','/belajar?tab=classes':'book',
+ '/belajar?tab=orders':'order','/belajar?tab=certificates':'award','/belajar?tab=catalog':'bag'
+};
+export default function MenuIcon({href}:{href:string}){
+ return <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={paths[icons[href]??'grid']}/></svg>
+}

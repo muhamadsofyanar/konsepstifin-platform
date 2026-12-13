@@ -31,3 +31,26 @@
 @media(max-width:1000px){.km-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.commerce-home .km-intro{grid-template-columns:100%;gap:34px;padding-bottom:58px}.commerce-home .km-intro h1{font-size:clamp(44px,10vw,66px)}.km-intro figcaption{left:4px;font-size:16px}.km-actions{gap:16px;font-size:14px}.commerce-home .km-request{padding:15px 17px}.commerce-home .km-intro p{font-size:16px}}
 @media(max-width:530px){.km-grid{grid-template-columns:1fr}.km-grid article strong{margin-top:10px;font-size:30px}}
+
+body .commerce-home #main-content .km-intro{background:linear-gradient(118deg,#f8f7eb,#e3f5ee);padding-block:clamp(36px,4vw,68px)}
+body .commerce-home #main-content .km-intro h1{color:#153d35;font-size:clamp(40px,5.2vw,76px)}
+body .commerce-home #main-content .km-intro h1 em{color:#08725a}
+body .commerce-home #main-content .km-intro figure img{border-radius:30% 24px 24px 24px;aspect-ratio:1.45}
+body .commerce-home #main-content .km-intro figcaption{transform:none;background:#fff;color:#164737;border-radius:12px;font:650 15px/1.4 system-ui}
+body .commerce-home #main-content .ks-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(88%,1184px);margin:28px auto}
+body .commerce-home .ks-paths a{padding:20px;display:grid;align-content:start;gap:7px;color:#143f33;border:1px solid #d9e6e2;border-radius:16px;text-decoration:none;font:500 14px/1.5 system-ui}
+body .commerce-home .ks-paths a:nth-child(3){background:#def3e9;border-color:#badcce}
+body .commerce-home .ks-paths small{font:700 11px/1.6 system-ui;color:#236752;letter-spacing:.08em;text-transform:uppercase}
+body .commerce-home .ks-paths strong{font-size:17px}
+body .commerce-home .ks-paths span{color:#476055}
+body .commerce-home .ks-paths a:is(:hover,:focus-visible){border-color:#08654d;box-shadow:0 5px 24px #13372912}
+body #kelas.home-catalog{scroll-margin-top:95px}
+body #kelas .ks-kind{align-self:start;background:#e3f4eb;color:#155a46;padding:4px 10px;border-radius:8px;font:650 12px/1.5 system-ui;width:fit-content}
+body #kelas .lr-section-title p a{color:#075b48;text-decoration:underline}
+@media(max-width:1024px){body .commerce-home #main-content .ks-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ body .commerce-home #main-content .ks-paths{width:92%;gap:8px}
+ body .commerce-home .ks-paths a{padding:13px;overflow-wrap:anywhere}
+ body .commerce-home .ks-paths strong{font-size:15px}
+ body .commerce-home .ks-paths span{font-size:13px}
+}

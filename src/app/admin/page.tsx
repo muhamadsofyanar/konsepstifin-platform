@@ -13,7 +13,8 @@ export const metadata={title:'Ringkasan Admin | Konsep STIFIn'};
 const money=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 export default async function Overview({searchParams}:{searchParams:Promise<{hari?:string|string[]}>}){
  const actor=await getAdminPrincipal();if(!actor)redirect('/admin/login');
- const days=reportPeriod((await searchParams)?.hari);
+ const period=(await searchParams)?.hari;
+ const days=reportPeriod(period);
  const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),getNetworkOverview()]);
  const crm=crmResult.status==='fulfilled'?crmResult.value:null,commerce=commerceResult.status==='fulfilled'?commerceResult.value:null;
  const network=networkResult.status==='fulfilled'?networkResult.value:null;
@@ -22,17 +23,17 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  const queues = [
    ['Respons pertama terlambat', 'overdue=1', 'terlambat'],
    ['Tindak lanjut jatuh tempo', 'overdue=due', 'due'],
-   ['Jadwal hari ini (WIB)', 'overdue=today', 'today'],
+   ['Tindak lanjut hari ini (WIB)', 'overdue=today', 'today'],
    ['Kontak baru', 'status=baru', 'baru'],
  ] as const;
  return <main className="portal-page ks-overview">
- <header className="portal-heading"><div><span className="portal-eyebrow">OPERASIONAL</span><h1>Ringkasan hari ini</h1></div>
+ <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1></div>
  <Link className="portal-primary" href="/admin/leads">Buka CRM →</Link></header>
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <section className="ks-totals" aria-label="Total tercatat">{[
  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],
  ['Menunggu pembayaran',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih',commerce?money(commerce.received):undefined,'/admin/pesanan']
- ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} ↗</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
+ ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
  <section className="portal-card ks-queue"><h2>Prioritas tindak lanjut</h2>
  <table><thead><tr><th scope="col">Antrean</th><th scope="col">Calon klien</th><th scope="col">Calon promotor</th></tr></thead>
  <tbody>{queues.map(([name,filter,key])=><tr key={key}><th scope="row">{name}</th>
@@ -42,7 +43,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  })}</tr>)}</tbody></table><small>Satu kontak bisa muncul di beberapa antrean. Tanda — berarti data belum tersedia.</small></section>
  <div className="portal-columns"><section className="portal-card"><div className="portal-card-heading"><h2>Calon klien terbaru</h2><Link href="/admin/leads">Semua lead →</Link></div>{crm?.items.length?<ul className="portal-records">{crm.items.map(lead=><li key={lead.id}><div><b>{lead.name}</b><span>{lead.service} · {lead.city}</span></div><Link href={`/admin/leads?leadId=${lead.id}`}>Tindak lanjuti →</Link></li>)}</ul>:<p className="portal-empty">{crm?'Belum ada calon klien. Formulir website akan masuk ke CRM.':'Data belum dapat dimuat.'}</p>}</section>
  <section className="portal-card"><div className="portal-card-heading"><h2>Jadwal layanan mendatang</h2><Link href="/admin/leads">Kelola →</Link></div>{schedules.length?<ul className="portal-records">{schedules.map(row=><li key={String(row.id)}><div><b>{String(row.name)}</b><span>{String(row.service)}</span><time>{new Date(row.scheduled_at as string).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</time></div></li>)}</ul>:<p className="portal-empty">{scheduleError||!crm?'Jadwal belum dapat dimuat.':'Belum ada jadwal untuk hari ini atau setelahnya.'}</p>}</section></div>
- <details className="portal-card ks-more" open={Boolean((await searchParams)?.hari)}><summary>Laporan kinerja dan transaksi</summary><PerformanceReport days={days}/></details>
+ <details className="portal-card ks-more" open={Boolean(period)}><summary>Laporan kinerja dan transaksi</summary><PerformanceReport days={days}/></details>
  <details className="portal-card ks-more"><summary>Klien, jaringan dan tagihan</summary>
  <div className="portal-shortcuts"><Link href="/admin/leads?group=client">Klien selesai tes · {crm?.groups.client??'—'}</Link>
  <Link href="/admin/jaringan">Jaringan termasuk kepala · {network?.members.length??'—'}</Link>

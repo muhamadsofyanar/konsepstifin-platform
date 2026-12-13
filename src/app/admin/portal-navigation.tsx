@@ -1,8 +1,9 @@
 'use client';
 
+import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { memberLinks } from '@/lib/portal-ui';
 import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
 
@@ -54,6 +55,25 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     const motion = panel?.animate?.([{transform:'translateY(5px)'},{transform:'translateY(0)'}], {duration:180,easing:'ease-out'});
     return () => motion?.cancel();
   }, [path]);
+  const search = useRef<HTMLInputElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    function shortcut(e:KeyboardEvent){
+      if(!search.current) return;
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+        e.preventDefault();
+        setOpenedPath(path);
+        requestAnimationFrame(()=>search.current?.focus());
+      } else if(e.key==='Escape' && search.current.closest('header')?.contains(document.activeElement)){
+        setQuery('');
+        setOpenedPath(null);
+        if(toggle.current?.offsetWidth) toggle.current.focus();
+        else search.current.focus();
+      }
+    }
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
+  },[path]);
   const admin = roles.some(role => role === 'admin' || role === 'super_admin');
   const promoterOnly = !admin && roles.includes('promoter');
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
@@ -90,24 +110,24 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     }
   }
 
-  return <header className="portal-bar unified-portal-bar">
+  return <header className="portal-bar unified-portal-bar ks-rail">
     <div className="crm-portal-nav">
       <Link href={admin ? '/admin' : '/akun'} onClick={closeMenu} className="portal-brand">
         Konsep<span>STIFIn</span><small>{accountMode?'RUANG PRIBADI':'RUANG KERJA'}</small>
       </Link>
-      <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
+      <button ref={toggle} type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
         onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
       <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu utama">
-        <input className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu…" value={query} onChange={e => setQuery(e.target.value)} />
+        <input ref={search} aria-keyshortcuts="Control+k Meta+k" className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu  ·  Ctrl K" value={query} onChange={e => setQuery(e.target.value)} />
         {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
         {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => item.items ?
           <details className="ks-group" key={item.href} open={current===item}>
-            <summary>{item.label}{item.unread && <ChatUnreadBadge />}</summary>
+            <summary><MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}</summary>
             {item.items.map(child=><Link key={child.href} href={child.href} onClick={closeMenu}
               aria-current={currentItem===child?'page':undefined}>{child.label}</Link>)}
           </details> :
           <Link key={item.href} href={item.href} onClick={closeMenu} aria-current={current===item?'page':undefined}>
-            {item.label}{item.unread && <ChatUnreadBadge />}
+            <MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}
           </Link>)}
       </nav>
       <div className="portal-account">{email&&<span title={email}>{email}</span>}

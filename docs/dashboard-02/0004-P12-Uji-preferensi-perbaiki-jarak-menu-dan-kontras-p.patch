@@ -1,0 +1,102 @@
+From 5f6c48167dc9e04da9223f6a5b9350b12c8a9085 Mon Sep 17 00:00:00 2001
+From: KonsepSTIFIn Workspace <workspace@localhost>
+Date: Sun, 13 Dec 2026 17:38:22 +0700
+Subject: [PATCH 4/4] =?UTF-8?q?P12=20=E2=80=A2=20Uji=20preferensi,=20perba?=
+ =?UTF-8?q?iki=20jarak=20menu=20dan=20kontras=20pencarian?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/admin/page.tsx                      |  2 +-
+ src/app/belajar/learning.css                |  2 ++
+ src/app/belajar/use-reading-option.test.tsx | 23 +++++++++++++++++++++
+ src/app/editorial-v3.css                    |  6 ++++++
+ src/app/page.tsx                            |  6 +++---
+ 5 files changed, 35 insertions(+), 4 deletions(-)
+ create mode 100644 src/app/belajar/use-reading-option.test.tsx
+
+diff --git a/src/app/admin/page.tsx b/src/app/admin/page.tsx
+index 43bb66e..e0f2863 100644
+--- a/src/app/admin/page.tsx
++++ b/src/app/admin/page.tsx
+@@ -33,7 +33,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
+  <section className="ks-totals" aria-label="Total tercatat">{[
+  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],
+  ['Menunggu pembayaran',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih',commerce?money(commerce.received):undefined,'/admin/pesanan']
+- ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} ↗</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
++ ].map(([label,value,href])=><Link key={label} href={String(href)}><span>{label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
+  <section className="portal-card ks-queue"><h2>Prioritas tindak lanjut</h2>
+  <table><thead><tr><th scope="col">Antrean</th><th scope="col">Calon klien</th><th scope="col">Calon promotor</th></tr></thead>
+  <tbody>{queues.map(([name,filter,key])=><tr key={key}><th scope="row">{name}</th>
+diff --git a/src/app/belajar/learning.css b/src/app/belajar/learning.css
+index 2032604..2ad6333 100644
+--- a/src/app/belajar/learning.css
++++ b/src/app/belajar/learning.css
+@@ -264,3 +264,5 @@ body main.learning-app.lr-classroom.ks-night :is(a,input,button,summary):focus-v
+  body main.lr-classroom .study-tabs :is(a,button){flex:1 1 130px;text-align:center}
+  body main.lr-classroom .lr-learning-summary progress{width:100%;flex-basis:100%}
+ }
++body main.lr-classroom.ks-night input::placeholder{color:#c5d5dc}
++body main.lr-classroom .lr-module-toggle{padding:10px 6px;gap:6px;flex-wrap:wrap}
+diff --git a/src/app/belajar/use-reading-option.test.tsx b/src/app/belajar/use-reading-option.test.tsx
+new file mode 100644
+index 0000000..649f80e
+--- /dev/null
++++ b/src/app/belajar/use-reading-option.test.tsx
+@@ -0,0 +1,23 @@
++// @vitest-environment jsdom
++import {act,cleanup,renderHook} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import {useReadingOption} from './use-reading-option';
++
++afterEach(()=>{cleanup();vi.restoreAllMocks();localStorage.clear()});
++
++it('keeps text and color preferences independent across visits',()=>{
++ const first=renderHook(()=>useReadingOption('night'));
++ expect(first.result.current[0]).toBe(false);
++ act(()=>first.result.current[1]());
++ first.unmount();
++ expect(renderHook(()=>useReadingOption('night')).result.current[0]).toBe(true);
++ expect(renderHook(()=>useReadingOption('large')).result.current[0]).toBe(false);
++});
++it('keeps the toggle functional if storage is blocked',()=>{
++ const blocked=()=>{throw new Error('Storage blocked')};
++ vi.spyOn(Storage.prototype,'getItem').mockImplementation(blocked);
++ vi.spyOn(Storage.prototype,'setItem').mockImplementation(blocked);
++ const view=renderHook(()=>useReadingOption('large'));
++ act(()=>view.result.current[1]());
++ expect(view.result.current[0]).toBe(true);
++});
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index 6dfcc76..99c7ca4 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -235,3 +235,9 @@ body .portal-shell .study-list>a b .ks-format{display:block;font:650 11px/1.8 sy
+ body .portal-shell .study-list>a b{color:#123f34}
+ body .portal-shell .study-list>a div{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#415951}
+ body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}
++@media(min-width:1000px){
++ body header.ks-rail.unified-portal-bar .crm-portal-nav,body header.ks-rail.unified-portal-bar #admin-primary-menu{width:100%;padding:0;margin:0;box-sizing:border-box}
++}
++@media(max-width:999px){
++ body header.ks-rail.unified-portal-bar .crm-portal-nav{min-height:44px}
++}
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7f9ea73..c2151a6 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -68,10 +68,10 @@ export default async function Home() {
+         </figure>
+       </section>
+       <nav className="ks-paths" aria-label="Pilih kebutuhan Anda">
+-        <Link href="/tes-stifin#layanan"><small>01 · Layanan</small><strong>Bandingkan paket tes ↗</strong><span>Personal, pasangan atau keluarga</span></Link>
+-        <Link href="/sudah-tes"><small>02 · Hasil tes</small><strong>Saya sudah tes ↗</strong><span>Temukan langkah setelah tes</span></Link>
++        <Link href="/tes-stifin#layanan"><small>01 · Layanan</small><strong>Bandingkan paket tes →</strong><span>Personal, pasangan atau keluarga</span></Link>
++        <Link href="/sudah-tes"><small>02 · Hasil tes</small><strong>Saya sudah tes →</strong><span>Temukan langkah setelah tes</span></Link>
+         <Link href="#kelas"><small>03 · Ruang belajar</small><strong>Kelas dan e-book ↓</strong><span>Jelajahi materi pengembangan diri</span></Link>
+-        <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor ↗</strong><span>Kenali program dan cara bergabung</span></Link>
++        <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor →</strong><span>Kenali program dan cara bergabung</span></Link>
+       </nav>
+       <HomeCatalog />
+       <section className="km-pricing"  id="paket">

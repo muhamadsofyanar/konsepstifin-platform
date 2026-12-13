@@ -1,0 +1,135 @@
+From 42a049e79670acf00d1863f1cba73608d39d4470 Mon Sep 17 00:00:00 2001
+From: KonsepSTIFIn Workspace <workspace@localhost>
+Date: Sun, 13 Dec 2026 17:36:30 +0700
+Subject: [PATCH 3/4] =?UTF-8?q?P02=20=E2=80=A2=20Jalur=20layanan=20dan=20k?=
+ =?UTF-8?q?atalog=20belajar=20berbasis=20data=20terbit?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/components/home-catalog.tsx |  6 +++---
+ src/app/components/home-motion.tsx  | 20 ++++++++++++++++++++
+ src/app/home-editorial.css          | 23 +++++++++++++++++++++++
+ src/app/page.tsx                    | 15 +++++++++------
+ 4 files changed, 55 insertions(+), 9 deletions(-)
+ create mode 100644 src/app/components/home-motion.tsx
+
+diff --git a/src/app/components/home-catalog.tsx b/src/app/components/home-catalog.tsx
+index dba6842..0612c7e 100644
+--- a/src/app/components/home-catalog.tsx
++++ b/src/app/components/home-catalog.tsx
+@@ -10,8 +10,8 @@ import './home-catalog.css';
+ export default async function HomeCatalog() {
+   const rows = await Promise.resolve().then(() => getLearningService().catalog()).catch(() => null);
+   const products = homeDigitalProducts(rows ?? []);
+-  return <section className="learning-app home-catalog" aria-labelledby="home-catalog-title">
+-    <div className="lr-section-title"><div><span className="lr-eyebrow">RUANG BELAJAR</span><h2 id="home-catalog-title">Kembangkan potensi dengan kelas dan ebook</h2><p>Temukan program sesuai kebutuhan Anda.</p></div><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat semua produk →</Link></div>
+-    {products.length ? <div className="lr-grid lr-catalog-grid">{products.map(p => <article className="lr-card" key={String(p.id)}><Link href={productPath(p)} aria-label={`Lihat ${String(p.title)}`}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind}/></Link><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div> : <p className="lr-empty">{rows === null ? 'Produk belum dapat ditampilkan saat ini.' : 'Jelajahi katalog untuk melihat pilihan program yang tersedia.'}</p>}
++  return <section id="kelas" className="learning-app home-catalog" aria-labelledby="home-catalog-title">
++    <div className="lr-section-title"><div><span className="lr-eyebrow">RUANG BELAJAR</span><h2 id="home-catalog-title">Kembangkan potensi dengan kelas dan ebook</h2><p>Pilih materi sesuai kebutuhan Anda. <Link href="/edukasi">Belajar dari contoh sehari-hari →</Link></p></div><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat semua produk →</Link></div>
++    {products.length ? <div className="lr-grid lr-catalog-grid">{products.map(p => <article className="lr-card" key={String(p.id)}><Link href={productPath(p)} aria-label={`Lihat ${String(p.title)}`}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind}/></Link><span className="ks-kind">{p.kind==='course'?'Kelas':p.kind==='ebook'?'E-book':p.kind==='webinar'?'Webinar':'Program'}</span><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div> : <p className="lr-empty">{rows === null ? 'Produk belum dapat ditampilkan saat ini.' : 'Jelajahi katalog untuk melihat pilihan program yang tersedia.'}</p>}
+   </section>;
+ }
+diff --git a/src/app/components/home-motion.tsx b/src/app/components/home-motion.tsx
+new file mode 100644
+index 0000000..20dcb89
+--- /dev/null
++++ b/src/app/components/home-motion.tsx
+@@ -0,0 +1,20 @@
++'use client';
++import {useEffect} from 'react';
++export default function HomeMotion(){
++ useEffect(()=>{
++  if(!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches || !window.IntersectionObserver) return;
++  const motions:Animation[]=[];
++  const observer=new IntersectionObserver(entries=>{
++    for(const entry of entries) if(entry.isIntersecting){
++      observer.unobserve(entry.target);
++      if(entry.target.animate) motions.push(entry.target.animate(
++        [{opacity:.75,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
++        {duration:300,easing:'ease-out'}
++      ));
++    }
++  });
++  document.querySelectorAll('#main-content .km-intro figure,#main-content .ks-paths a,#main-content .home-catalog article').forEach(el=>observer.observe(el));
++  return ()=>{observer.disconnect();motions.forEach(m=>m.cancel())};
++ },[]);
++ return null;
++}
+diff --git a/src/app/home-editorial.css b/src/app/home-editorial.css
+index c7c622d..af80625 100644
+--- a/src/app/home-editorial.css
++++ b/src/app/home-editorial.css
+@@ -31,3 +31,26 @@
+ @media(max-width:1000px){.km-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:800px){.commerce-home .km-intro{grid-template-columns:100%;gap:34px;padding-bottom:58px}.commerce-home .km-intro h1{font-size:clamp(44px,10vw,66px)}.km-intro figcaption{left:4px;font-size:16px}.km-actions{gap:16px;font-size:14px}.commerce-home .km-request{padding:15px 17px}.commerce-home .km-intro p{font-size:16px}}
+ @media(max-width:530px){.km-grid{grid-template-columns:1fr}.km-grid article strong{margin-top:10px;font-size:30px}}
++
++body .commerce-home #main-content .km-intro{background:linear-gradient(118deg,#f8f7eb,#e3f5ee);padding-block:clamp(36px,4vw,68px)}
++body .commerce-home #main-content .km-intro h1{color:#153d35;font-size:clamp(40px,5.2vw,76px)}
++body .commerce-home #main-content .km-intro h1 em{color:#08725a}
++body .commerce-home #main-content .km-intro figure img{border-radius:30% 24px 24px 24px;aspect-ratio:1.45}
++body .commerce-home #main-content .km-intro figcaption{transform:none;background:#fff;color:#164737;border-radius:12px;font:650 15px/1.4 system-ui}
++body .commerce-home #main-content .ks-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(88%,1184px);margin:28px auto}
++body .commerce-home .ks-paths a{padding:20px;display:grid;align-content:start;gap:7px;color:#143f33;border:1px solid #d9e6e2;border-radius:16px;text-decoration:none;font:500 14px/1.5 system-ui}
++body .commerce-home .ks-paths a:nth-child(3){background:#def3e9;border-color:#badcce}
++body .commerce-home .ks-paths small{font:700 11px/1.6 system-ui;color:#236752;letter-spacing:.08em;text-transform:uppercase}
++body .commerce-home .ks-paths strong{font-size:17px}
++body .commerce-home .ks-paths span{color:#476055}
++body .commerce-home .ks-paths a:is(:hover,:focus-visible){border-color:#08654d;box-shadow:0 5px 24px #13372912}
++body #kelas.home-catalog{scroll-margin-top:95px}
++body #kelas .ks-kind{align-self:start;background:#e3f4eb;color:#155a46;padding:4px 10px;border-radius:8px;font:650 12px/1.5 system-ui;width:fit-content}
++body #kelas .lr-section-title p a{color:#075b48;text-decoration:underline}
++@media(max-width:1024px){body .commerce-home #main-content .ks-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
++@media(max-width:560px){
++ body .commerce-home #main-content .ks-paths{width:92%;gap:8px}
++ body .commerce-home .ks-paths a{padding:13px;overflow-wrap:anywhere}
++ body .commerce-home .ks-paths strong{font-size:15px}
++ body .commerce-home .ks-paths span{font-size:13px}
++}
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 3674e60..7f9ea73 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -1,3 +1,4 @@
++import HomeMotion from './components/home-motion';
+ import PackagePicker from './components/package-picker';
+ import type { Metadata } from 'next';
+ import Image from 'next/image';
+@@ -50,6 +51,7 @@ export default async function Home() {
+   return <div className="public-site journey-site commerce-home">
+     <PublicHeader active="home" announcement="Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim" />
+     <main id="main-content">
++      <HomeMotion/>
+       <section className="km-intro">
+         <div>
+           <small>{schemes.length ? 'Promo Tes STIFIn' : 'Tes STIFIn untuk keluarga'}</small>
+@@ -65,12 +67,13 @@ export default async function Home() {
+           <figcaption>{bonus ? 'Hingga '+bonus+' tes gratis' : 'Tes tatap muka'}</figcaption>
+         </figure>
+       </section>
+-      <nav className="v3-journey" aria-label="Pilih kebutuhan Anda">
+-        <Link href="/tes-stifin#layanan">Bandingkan paket tes →</Link>
+-        <Link href="/sudah-tes">Saya sudah tes →</Link>
+-        <Link href="/edukasi">Belajar dari contoh sehari-hari →</Link>
+-        <Link href="/jadi-promotor">Menjadi promotor →</Link>
++      <nav className="ks-paths" aria-label="Pilih kebutuhan Anda">
++        <Link href="/tes-stifin#layanan"><small>01 · Layanan</small><strong>Bandingkan paket tes ↗</strong><span>Personal, pasangan atau keluarga</span></Link>
++        <Link href="/sudah-tes"><small>02 · Hasil tes</small><strong>Saya sudah tes ↗</strong><span>Temukan langkah setelah tes</span></Link>
++        <Link href="#kelas"><small>03 · Ruang belajar</small><strong>Kelas dan e-book ↓</strong><span>Jelajahi materi pengembangan diri</span></Link>
++        <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor ↗</strong><span>Kenali program dan cara bergabung</span></Link>
+       </nav>
++      <HomeCatalog />
+       <section className="km-pricing"  id="paket">
+         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
+         <h2>Pilih paket Tes STIFIn</h2>
+@@ -94,7 +97,7 @@ export default async function Home() {
+         <Link href="/belajar?tab=classes">Kelas saya →</Link>
+         <Link href="/affiliate">Program affiliate →</Link>
+       </nav>
+-      <HomeCatalog />
++
+       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
+       <ActivityGallery />
+       {latestArticles.length > 0 && <section className="section home-education hub-education">

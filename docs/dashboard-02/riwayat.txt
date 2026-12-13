@@ -1,0 +1,30 @@
+c79e8d2 P04 • Navigasi peran, ikon, pintasan pencarian dan periode laporan
+
+ src/app/admin/menu-icon.tsx         | 20 ++++++++++++++++++++
+ src/app/admin/page.tsx              |  9 +++++----
+ src/app/admin/portal-navigation.tsx | 32 ++++++++++++++++++++++++++------
+ src/app/editorial-v3.css            | 28 ++++++++++++++++++++++++++++
+ 4 files changed, 79 insertions(+), 10 deletions(-)
+45e3467 P04 P05 • Progres peserta dan ruang baca adaptif
+
+ src/app/akun/components/study-hub.tsx    |  4 ++--
+ src/app/belajar/kelas/[id]/classroom.tsx | 13 ++++++++-----
+ src/app/belajar/learning.css             | 32 ++++++++++++++++++++++++++++++++
+ src/app/belajar/use-reading-option.ts    | 19 +++++++++++++++++++
+ src/app/editorial-v3.css                 |  4 ++++
+ 5 files changed, 65 insertions(+), 7 deletions(-)
+42a049e P02 • Jalur layanan dan katalog belajar berbasis data terbit
+
+ src/app/components/home-catalog.tsx |  6 +++---
+ src/app/components/home-motion.tsx  | 20 ++++++++++++++++++++
+ src/app/home-editorial.css          | 23 +++++++++++++++++++++++
+ src/app/page.tsx                    | 15 +++++++++------
+ 4 files changed, 55 insertions(+), 9 deletions(-)
+5f6c481 P12 • Uji preferensi, perbaiki jarak menu dan kontras pencarian
+
+ src/app/admin/page.tsx                      |  2 +-
+ src/app/belajar/learning.css                |  2 ++
+ src/app/belajar/use-reading-option.test.tsx | 23 +++++++++++++++++++++++
+ src/app/editorial-v3.css                    |  6 ++++++
+ src/app/page.tsx                            |  6 +++---
+ 5 files changed, 35 insertions(+), 4 deletions(-)

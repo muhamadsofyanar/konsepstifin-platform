@@ -1,0 +1,167 @@
+From 45e346781cc9033dcb54b09b6da275ed64aa0bbd Mon Sep 17 00:00:00 2001
+From: KonsepSTIFIn Workspace <workspace@localhost>
+Date: Sun, 13 Dec 2026 17:35:57 +0700
+Subject: [PATCH 2/4] =?UTF-8?q?P04=20P05=20=E2=80=A2=20Progres=20peserta?=
+ =?UTF-8?q?=20dan=20ruang=20baca=20adaptif?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/akun/components/study-hub.tsx    |  4 +--
+ src/app/belajar/kelas/[id]/classroom.tsx | 13 ++++++----
+ src/app/belajar/learning.css             | 32 ++++++++++++++++++++++++
+ src/app/belajar/use-reading-option.ts    | 19 ++++++++++++++
+ src/app/editorial-v3.css                 |  4 +++
+ 5 files changed, 65 insertions(+), 7 deletions(-)
+ create mode 100644 src/app/belajar/use-reading-option.ts
+
+diff --git a/src/app/akun/components/study-hub.tsx b/src/app/akun/components/study-hub.tsx
+index e96d885..bab5065 100644
+--- a/src/app/akun/components/study-hub.tsx
++++ b/src/app/akun/components/study-hub.tsx
+@@ -42,9 +42,9 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
+    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
+    : rows.slice(0,3).map(({g,stats,started,finished})=>
+     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
+-     <b>{String(g.title)}</b>
++     <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>
+      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
+-     {g.kind!=='ebook'&&stats.total>0&&<div><progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
++     {g.kind!=='ebook'&&stats.total>0&&<div><strong>{Math.round(100*stats.done/stats.total)}%</strong> <progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
+     </Link>)}
+ 
+    </div>
+diff --git a/src/app/belajar/kelas/[id]/classroom.tsx b/src/app/belajar/kelas/[id]/classroom.tsx
+index aad6515..1d95037 100644
+--- a/src/app/belajar/kelas/[id]/classroom.tsx
++++ b/src/app/belajar/kelas/[id]/classroom.tsx
+@@ -1,4 +1,5 @@
+ 'use client';
++import {useReadingOption} from '../../use-reading-option';
+ import Link from 'next/link';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { lessonSummary, accessPresentation } from '@/lib/learning-presentation';
+@@ -10,7 +11,8 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+  const [grant,setGrant]=useState<DataRow|null>(null),[lessons,setLessons]=useState<DataRow[]>([]),[progress,setProgress]=useState<DataRow[]>([]);
+  const [material,setMaterial]=useState<DataRow|null>(null),[loading,setLoading]=useState(true),[reading,setReading]=useState(false),[busy,setBusy]=useState(false);
+  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
+- const [focus,setFocus]=useState(false), [large,setLarge]=useState(false);
++ const [focus,setFocus]=useState(false), [large,toggleLarge]=useReadingOption('large');
++ const [night,toggleNight]=useReadingOption('night');
+  const [pendingOnly,setPendingOnly]=useState(false);
+  const [search,setSearch]=useState('');
+  const [collapsed,setCollapsed]=useState<string[]>([]);
+@@ -32,14 +34,14 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+  const read=useCallback(async (lesson:DataRow,updateHistory=true) => {
+   const request=++version.current;setReading(true);setError('');setMessage('');setMaterial(null);setOutline(false);
+   try {const data=await query('view=material&id='+lesson.id);if(request!==version.current)return;setMaterial(data.material);setCollapsed(old=>old.filter(m=>m!==String(lesson.module||'Materi umum')));
+-   if(updateHistory){const u=new URL(window.location.href);u.searchParams.set('materi',String(lesson.id));window.history.pushState(null,'',u);}
++   if(updateHistory){requestAnimationFrame(()=>heading.current?.scrollIntoView?.({block:'start'}));const u=new URL(window.location.href);u.searchParams.set('materi',String(lesson.id));window.history.pushState(null,'',u);}
+    
+   }catch(e){if(request===version.current)setError(e instanceof Error?e.message:'Materi belum dapat dibuka.');}
+   finally{if(request===version.current)setReading(false);}
+  },[]);
+  useEffect(()=>{const restore=()=>{const id=Number(new URL(window.location.href).searchParams.get('materi'));const lesson=lessons.find(l=>Number(l.id)===id);if(lesson)void read(lesson,false);};window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);},[lessons,read]);
+ 
+- useEffect(()=>{if(material&&!reading)heading.current?.focus();},[material,reading]);
++ useEffect(()=>{if(material&&!reading)heading.current?.focus({preventScroll:true});},[material,reading]);
+  const {total,done,percent,finished}=lessonSummary(grant?.required_lessons,progress);
+  const presentation=accessPresentation(grant?.kind);
+  const completed=(id:unknown)=>progress.some(p=>Number(p.lesson_id)===Number(id));
+@@ -56,15 +58,16 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
+   catch(e){setError(e instanceof Error?e.message:'Progres belum tersimpan. Coba kembali.');}
+   finally{setBusy(false);}
+  }
+- return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')}>
++ return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
+   <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link></header>
+   <div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
+   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
+    {!!(grant.access_heading || grant.access_instructions)&&<section className="lr-card lr-access-copy"><h2>{String(grant.access_heading || "Petunjuk peserta")}</h2><p>{String(grant.access_instructions || "")}</p></section>}
+    <section className="lr-learning-summary" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':total?`${done} dari ${total} materi wajib selesai`:'Materi pilihan'}</span>{!isEbook&&total>0&&<progress aria-label="Progres kelas" value={done} max={total}/>}{!isEbook&&total>0&&<span>{percent}%{finished?' · Semua materi wajib selesai':''}</span>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
+    <div className="study-tabs" role="group" aria-label="Tampilan materi">
++    <button aria-pressed={night} onClick={toggleNight}>{night?'Mode terang':'Mode gelap'}</button>
+     <button aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?'Tampilkan daftar materi':'Mode fokus'}</button>
+-    {!!material?.body&&<button aria-pressed={large} onClick={()=>setLarge(v=>!v)}>{large?'Ukuran normal':'Perbesar teks'}</button>}
++    {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}
+     {!isEbook&&nextOpen&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
+     <Link href="/akun">Dashboard</Link>
+    </div>
+diff --git a/src/app/belajar/learning.css b/src/app/belajar/learning.css
+index e677d91..2032604 100644
+--- a/src/app/belajar/learning.css
++++ b/src/app/belajar/learning.css
+@@ -232,3 +232,35 @@
+ }
+ .learning-app .lr-catalog-grid .lr-catalog-actions .lr-button{white-space:normal;min-height:46px;text-align:center}
+ .learning-app .lr-catalog-grid>.lr-card h3{overflow-wrap:anywhere;line-height:1.25}
++
++/* P05 · reading workspace */
++body main.learning-app.lr-classroom{width:100%;max-width:100%;min-height:100dvh;margin:0 auto;padding:16px max(4vw,calc((100vw - 1460px)/2)) 48px;box-sizing:border-box;background:#f4f7f6;color:#173a32}
++body main.lr-classroom .lr-classroom-title{margin:18px 0;gap:12px;flex-wrap:wrap}
++body main.learning-app.lr-classroom .lr-classroom-title h1{font:700 clamp(22px,2vw,30px)/1.22 system-ui;letter-spacing:-.035em;margin:5px 0;overflow-wrap:anywhere}
++body main.lr-classroom .lr-learning-summary{background:#e0f1e9;color:#154b3d;padding:14px 18px;border-radius:12px;flex-wrap:wrap}
++body main.lr-classroom .lr-learning-summary progress{accent-color:#06775c;max-width:100%}
++body main.lr-classroom .study-tabs{margin:16px 0;gap:8px}
++body main.lr-classroom .study-tabs :is(a,button){font:600 14px/1.45 system-ui;min-height:42px;border-radius:9px}
++body main.lr-classroom .lr-lesson-content{min-width:0;padding:clamp(16px,2.1vw,32px);overflow-wrap:anywhere}
++body main.lr-classroom .lr-lesson-content h2{font:700 clamp(20px,2vw,26px)/1.35 system-ui;letter-spacing:-.02em;scroll-margin-top:72px}
++body main.lr-classroom .lr-material-body{max-width:70ch;font:400 17px/1.85 system-ui;white-space:pre-wrap}
++body main.lr-classroom.v3-large .lr-material-body{font-size:21px;line-height:1.9}
++body main.lr-classroom .lr-class-outline{min-width:0;padding:14px;border:1px solid #d7e4df;border-radius:14px;background:white;box-sizing:border-box}
++body main.lr-classroom .lr-class-outline .lr-lesson[aria-current=step]{background:#dcf3ea;color:#054c39;border-left:4px solid #08785b}
++body main.lr-classroom .lr-lesson-footer{flex-wrap:wrap;gap:12px}
++@media(min-width:901px){
++ body main.lr-classroom:not(.v3-focus) .lr-classroom-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,25vw,365px);gap:22px;align-items:start}
++ body main.lr-classroom:not(.v3-focus) .lr-class-outline{grid-column:2;grid-row:1;position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}
++ body main.lr-classroom:not(.v3-focus) .lr-lesson-content{grid-column:1;grid-row:1}
++}
++body main.learning-app.lr-classroom.ks-night{color-scheme:dark;background:#101c22;--lr-line:#39505b;--lr-paper:#16262f;--lr-muted:#bad2d5;--lr-green:#81dec3}
++body main.lr-classroom.ks-night :is(.lr-card,.lr-topbar,.lr-class-outline,.lr-learning-summary,.lr-outline-items,.lr-lesson-footer,.lr-download-box,.lr-video-help,.lr-material-body){background:#192b34;border-color:#37505a}
++body main.learning-app.lr-classroom.ks-night :is(h1,h2,h3,p,span,small,label,summary,article,a,button,input,div){color:#e3f2f1}
++body main.learning-app.lr-classroom.ks-night :is(button,input,.lr-button,.study-tabs a,.lr-lesson-number){background:#263f49;border-color:#506974}
++body main.learning-app.lr-classroom.ks-night :is(.lr-lesson[aria-current=step],button[aria-pressed=true],button:hover,a.lr-button:hover){background:#126450;color:white}
++body main.learning-app.lr-classroom.ks-night :is(a,input,button,summary):focus-visible{outline-color:#f6cc70}
++@media(max-width:700px){
++ body main.lr-classroom .lr-lesson-content{width:100%;box-sizing:border-box}
++ body main.lr-classroom .study-tabs :is(a,button){flex:1 1 130px;text-align:center}
++ body main.lr-classroom .lr-learning-summary progress{width:100%;flex-basis:100%}
++}
+diff --git a/src/app/belajar/use-reading-option.ts b/src/app/belajar/use-reading-option.ts
+new file mode 100644
+index 0000000..fce92ec
+--- /dev/null
++++ b/src/app/belajar/use-reading-option.ts
+@@ -0,0 +1,19 @@
++'use client';
++import {useEffect,useState} from 'react';
++
++// Only presentation preferences, never lesson or account data.
++export function useReadingOption(name:'night'|'large'){
++ const key='ks.reading.'+name;
++ const [enabled,setEnabled]=useState(false);
++ useEffect(()=>{
++   try {
++     const value=localStorage.getItem(key);
++     if(value==='on') setEnabled(true);
++   } catch { /* Storage can be disabled. */ }
++ },[key]);
++ function toggle(){
++   setEnabled(!enabled);
++   try { localStorage.setItem(key,enabled?'off':'on'); } catch { /* Session only. */ }
++ }
++ return [enabled,toggle] as const;
++}
+diff --git a/src/app/editorial-v3.css b/src/app/editorial-v3.css
+index aa14778..6dfcc76 100644
+--- a/src/app/editorial-v3.css
++++ b/src/app/editorial-v3.css
+@@ -231,3 +231,7 @@ body .ks-overview .ks-queue th{padding:12px 8px}
+  body header.ks-rail #admin-primary-menu:not(.is-open),body header.ks-rail #admin-primary-menu:not(.is-open)+.portal-account{display:none!important}
+  body .ks-overview .ks-queue th{padding:10px 2px}
+ }
++body .portal-shell .study-list>a b .ks-format{display:block;font:650 11px/1.8 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#486959}
++body .portal-shell .study-list>a b{color:#123f34}
++body .portal-shell .study-list>a div{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#415951}
++body .portal-shell .study-list>a progress{flex:1;min-width:64px;margin:0}

@@ -1,4 +1,5 @@
 'use client';
+import {useReadingOption} from '../../use-reading-option';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lessonSummary, accessPresentation } from '@/lib/learning-presentation';
@@ -10,7 +11,8 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
  const [grant,setGrant]=useState<DataRow|null>(null),[lessons,setLessons]=useState<DataRow[]>([]),[progress,setProgress]=useState<DataRow[]>([]);
  const [material,setMaterial]=useState<DataRow|null>(null),[loading,setLoading]=useState(true),[reading,setReading]=useState(false),[busy,setBusy]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
- const [focus,setFocus]=useState(false), [large,setLarge]=useState(false);
+ const [focus,setFocus]=useState(false), [large,toggleLarge]=useReadingOption('large');
+ const [night,toggleNight]=useReadingOption('night');
  const [pendingOnly,setPendingOnly]=useState(false);
  const [search,setSearch]=useState('');
  const [collapsed,setCollapsed]=useState<string[]>([]);
@@ -32,14 +34,14 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
  const read=useCallback(async (lesson:DataRow,updateHistory=true) => {
   const request=++version.current;setReading(true);setError('');setMessage('');setMaterial(null);setOutline(false);
   try {const data=await query('view=material&id='+lesson.id);if(request!==version.current)return;setMaterial(data.material);setCollapsed(old=>old.filter(m=>m!==String(lesson.module||'Materi umum')));
-   if(updateHistory){const u=new URL(window.location.href);u.searchParams.set('materi',String(lesson.id));window.history.pushState(null,'',u);}
+   if(updateHistory){requestAnimationFrame(()=>heading.current?.scrollIntoView?.({block:'start'}));const u=new URL(window.location.href);u.searchParams.set('materi',String(lesson.id));window.history.pushState(null,'',u);}
    
   }catch(e){if(request===version.current)setError(e instanceof Error?e.message:'Materi belum dapat dibuka.');}
   finally{if(request===version.current)setReading(false);}
  },[]);
  useEffect(()=>{const restore=()=>{const id=Number(new URL(window.location.href).searchParams.get('materi'));const lesson=lessons.find(l=>Number(l.id)===id);if(lesson)void read(lesson,false);};window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);},[lessons,read]);
 
- useEffect(()=>{if(material&&!reading)heading.current?.focus();},[material,reading]);
+ useEffect(()=>{if(material&&!reading)heading.current?.focus({preventScroll:true});},[material,reading]);
  const {total,done,percent,finished}=lessonSummary(grant?.required_lessons,progress);
  const presentation=accessPresentation(grant?.kind);
  const completed=(id:unknown)=>progress.some(p=>Number(p.lesson_id)===Number(id));
@@ -56,15 +58,16 @@ export default function Classroom({productId,initialLesson}:{productId:number;in
   catch(e){setError(e instanceof Error?e.message:'Progres belum tersimpan. Coba kembali.');}
   finally{setBusy(false);}
  }
- return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')}>
+ return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
   <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link></header>
   <div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
    {!!(grant.access_heading || grant.access_instructions)&&<section className="lr-card lr-access-copy"><h2>{String(grant.access_heading || "Petunjuk peserta")}</h2><p>{String(grant.access_instructions || "")}</p></section>}
    <section className="lr-learning-summary" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':total?`${done} dari ${total} materi wajib selesai`:'Materi pilihan'}</span>{!isEbook&&total>0&&<progress aria-label="Progres kelas" value={done} max={total}/>}{!isEbook&&total>0&&<span>{percent}%{finished?' · Semua materi wajib selesai':''}</span>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
    <div className="study-tabs" role="group" aria-label="Tampilan materi">
+    <button aria-pressed={night} onClick={toggleNight}>{night?'Mode terang':'Mode gelap'}</button>
     <button aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?'Tampilkan daftar materi':'Mode fokus'}</button>
-    {!!material?.body&&<button aria-pressed={large} onClick={()=>setLarge(v=>!v)}>{large?'Ukuran normal':'Perbesar teks'}</button>}
+    {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}
     {!isEbook&&nextOpen&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
     <Link href="/akun">Dashboard</Link>
    </div>

@@ -1,0 +1,12 @@
+admin 1360 1360
+admin 1024 1024
+admin 390 390
+class 1360 1360
+class 1024 1024
+class 390 390
+member 1360 1360
+member 1024 1024
+member 390 390
+home 1360 1360
+home 1024 1024
+home 390 390

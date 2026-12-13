@@ -17,3 +17,6 @@ Hasil komunikasi, penjualan dan pertemuan dipisah dari status utama dan pembayar
 
 ## P00/P03/P04/P05 • Dashboard 13 Desember 2026
 Satu menu Produk & Mitra, pertahankan alias /admin/produk. Metrik kedua grup memakai definisi yang sama. Jalur pembayaran tetap terpisah menurut otorisasi. Lihat Audit-KonsepSTIFIn.md.
+
+## 13 Desember 2026 • P02 P04 P05 • Adaptasi template
+Paket Admina yang diterima berisi HTML Bootstrap LTR/RTL. Eduspace berisi Vite, React 18 dan Bootstrap 5.3.3. Pertahankan App Router, React 19, TypeScript dan sistem CSS proyek. Adaptasi konsep navigasi berikon dan katalog tanpa memasang runtime template atau mengimpor contoh akun, gambar, transaksi dan router demo. Pilihan membaca lokal hanya menyimpan dua nilai on/off. Hak akses dan kemajuan wajib tetap berasal dari server. Gerak beranda mengikuti preferensi pengguna. Tidak ada migrasi DB.
