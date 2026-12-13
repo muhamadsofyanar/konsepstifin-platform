@@ -366,11 +366,10 @@ export class LearningService {
     async classroom(user: string, productId: number, requestedLesson?: number) {
         positive(productId);if(requestedLesson!==undefined)positive(requestedLesson);
         return this.db.transaction(async q=>{
-            const grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 AND g.product_id=$2 ORDER BY g.id DESC',[user,productId]);
+            const grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url,p.access_heading,p.access_instructions FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 AND g.product_id=$2 ORDER BY g.id DESC',[user,productId]);
             const grant=groupLearningGrants(grants)[0]??null;
             if(!grant||!learningAccess(grant).active)return {grant,lessons:[],progress:[],material:null,materialError:''};
-            const [accessCopy]=await q.query("SELECT access_heading,access_instructions FROM learning_products WHERE id=$1",[productId]);
-            Object.assign(grant,accessCopy);
+
             const lessons=await this.syllabusQuery(q,user,productId);
             const progress=await q.query('SELECT pr.lesson_id,l.product_id FROM learning_progress pr JOIN learning_lessons l ON l.id=pr.lesson_id WHERE pr.user_id=$1 AND l.product_id=$2',[user,productId]);
             const allowed=(l:Row)=>l.preview===true||!learningAccess(grant,Number(l.unlock_days)).locked;

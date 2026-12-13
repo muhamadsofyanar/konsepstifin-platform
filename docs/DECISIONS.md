@@ -8,3 +8,6 @@ Harga diambil dari data produk dan skema aktif. Tidak menyisipkan bonus 4+2 atau
 V3 mempertahankan skema harga dan autentikasi yang sudah ada. Parameter paket dicocokkan dengan skema aktif. Pintasan dashboard menggunakan data overview milik sesi pengguna. Hak akses materi tetap ditentukan oleh server.
 
 V4 — Pilihan pembanding sementara di browser, tanpa penyimpanan kontak baru. Status dan akses materi tetap dari server. WhatsApp dibuka atas klik pengguna.
+
+## Beta.2 | 13 Desember 2026
+P09 dan P10-07 menggunakan target bersama per cabang dan bulan dengan versi tambahan, terpisah dari target pribadi periode 7/30/90 hari. Kode pengelola resmi dicocokkan di server, tanpa penetapan otomatis atas akun lain. Angka akuisisi dan edukasi memiliki cakupan referral promotor. Semua keputusan dan batasan di MULAI-BETA-2.md.

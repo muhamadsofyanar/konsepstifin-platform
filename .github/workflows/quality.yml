@@ -13,8 +13,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit:node
+      - run: npm run test:identity
+      - run: npm run test:network
       - run: node --test scripts/audit-stifin-api.test.mjs scripts/stifin-sync.test.mjs
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
+      - run: echo "SMOKE_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+      - run: node scripts/test-integration.mjs
       - run: npm run test:smoke

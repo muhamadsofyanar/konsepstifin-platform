@@ -171,8 +171,8 @@ it('menampilkan skema Family Test setelah layanan dipilih pada formulir bantuan'
   expect(screen.getByText(/Rp1\.650\.000/i)).toBeInTheDocument();
 });
 
-it('always offers a WhatsApp confirmation link with prefilled service, contact and reference', async () => {
-  mockSubmissionResponse({ ok: true, reference: 'KSF-207', status: 'baru', match: null });
+it.each([['','6281333362649'],['0812 3456 7890','6281234567890'],['invalid','6281333362649']])('offers a WhatsApp confirmation with service and reference for configuration %s', async (whatsappContact,expected) => {
+  mockSubmissionResponse({ ok: true, reference: 'KSF-207', whatsappContact, status: 'baru', match: null });
   render(<PublicInterestAction leadType="promoter_candidate" linkKey="paketPromotor" label="Daftar paket promotor" service="Paket Promotor" />);
   await userEvent.click(screen.getByRole('button', { name: 'Daftar paket promotor' }));
   fireEvent.change(screen.getByLabelText('Nama lengkap'), { target: { value: 'Sofyan Ar' } });
@@ -184,7 +184,7 @@ it('always offers a WhatsApp confirmation link with prefilled service, contact a
 
   const whatsapp = await screen.findByRole('link', { name: /buka whatsapp/i });
   const href = new URL(whatsapp.getAttribute('href')!);
-  expect(href.origin + href.pathname).toBe('https://wa.me/6281333362649');
+  expect(href.origin + href.pathname).toBe('https://wa.me/'+expected);
   expect(href.searchParams.get('text')).toContain('Paket Promotor');
   expect(href.searchParams.get('text')).toContain('Sofyan Ar');
   expect(href.searchParams.get('text')).toContain('081333362649');

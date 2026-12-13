@@ -1,0 +1,12 @@
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;margin:18px 0}
+.metric{background:#eff7f4;color:#153e39;border:1px solid #d4e8e1;border-radius:16px;padding:16px;display:grid;gap:6px}
+.metric strong{font-size:1.8rem;line-height:1.25}
+.metric progress{width:100%;accent-color:#087564;height:10px}
+.form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}
+.form label{display:grid;gap:4px;flex:1 1 150px}
+.form input,.form button{min-height:44px;max-width:100%;min-width:0;padding:8px 12px;border:1px solid #9ab5b1;border-radius:10px;background:white;color:#143f39}
+.form button{cursor:pointer;background:#12564d;color:white;border-color:#12564d;font-weight:600}
+.table{overflow:auto}
+.table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.table :is(th,td){padding:12px;text-align:right;border-bottom:1px solid #dae5e1;white-space:nowrap}
+.table :is(th,td):first-child{text-align:left}

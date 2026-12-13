@@ -65,7 +65,13 @@ export default async function Home() {
           <figcaption>{bonus ? 'Hingga '+bonus+' tes gratis' : 'Tes tatap muka'}</figcaption>
         </figure>
       </section>
-      <section className="km-pricing" id="paket">
+      <nav className="v3-journey" aria-label="Pilih kebutuhan Anda">
+        <Link href="/tes-stifin#layanan">Bandingkan paket tes →</Link>
+        <Link href="/sudah-tes">Saya sudah tes →</Link>
+        <Link href="/edukasi">Belajar dari contoh sehari-hari →</Link>
+        <Link href="/jadi-promotor">Menjadi promotor →</Link>
+      </nav>
+      <section className="km-pricing"  id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
         <h2>Pilih paket Tes STIFIn</h2>
         <PackagePicker items={packages}/>
@@ -86,7 +92,7 @@ export default async function Home() {
         <Link href="/belajar?tab=catalog&jenis=course">Jelajahi e-course →</Link>
         <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link>
         <Link href="/belajar?tab=classes">Kelas saya →</Link>
-        <Link href="/jadi-promotor">Jadi promotor →</Link>
+        <Link href="/affiliate">Program affiliate →</Link>
       </nav>
       <HomeCatalog />
       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>

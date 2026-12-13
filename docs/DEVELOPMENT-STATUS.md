@@ -115,3 +115,6 @@ P03 — Revisi beranda. Hero krem, tipografi serif, foto keluarga, harga dari ka
 Build produksi lulus. 34 pengujian terarah lulus. Delapan rute publik diuji lokal dengan Chromium. Katalog tanpa koneksi database memperlihatkan keadaan gagal memuat. Komponen belajar dashboard diuji terpisah memakai data contoh. Belum deploy atau menguji transaksi produksi.
 
 P03 V4 — 13 Desember 2026. Pemilihan paket, perbandingan, navigasi materi dan kontak promotor. Build produksi dan 39 tes terarah lulus. Belum deploy. Lihat BACA-V4.md.
+
+## 0.12.0-beta.2 | 13 Desember 2026
+P02, P04–P07, P09, P10-07 dan P12 diuji secara lokal pada cakupan perubahan. Migrasi 043. P13 build berhasil, deployment belum dilakukan. Commit Git dan skema produksi tidak tersedia dalam ZIP. P10-12 tetap menunggu validasi akses. Lihat BETA2-VERIFIKASI.md dan MULAI-BETA-2.md.

@@ -13,6 +13,80 @@ export class IdentityStore implements SessionReader {
   private query: Query;
   constructor(query: Query) { this.query = query; }
 
+  /** Only the existing branch's registered manager can be enabled. */
+  async officialManagers(actor:string, edit?:{code:string,manager:string,enable:boolean}) {
+    const eligible=`SELECT b.code,b.name,b.manager_code,p.user_id,u.active,
+        COALESCE(a.active,false) assigned,EXISTS(SELECT 1 FROM platform_user_roles x
+        WHERE x.user_id=p.user_id AND x.role='branch_manager') has_role
+      FROM platform_branches b
+      JOIN platform_promoter_accounts p ON p.promoter_code=b.manager_code
+      JOIN platform_promoter_profiles pr ON pr.user_id=p.user_id AND pr.branch_code=b.code
+      JOIN platform_users u ON u.id=p.user_id
+      LEFT JOIN platform_branch_manager_assignments a ON a.user_id=p.user_id AND a.branch_code=b.code
+      WHERE EXISTS(SELECT 1 FROM platform_user_roles r JOIN platform_users admin ON admin.id=r.user_id
+        WHERE r.user_id=$1 AND admin.active AND r.role='super_admin')`;
+    if(!edit)return this.query(eligible+' ORDER BY b.name',[actor]);
+    return this.query(`WITH official AS (${eligible} AND b.code=$2 AND b.manager_code=$3 AND (u.active OR NOT $4::text::boolean)),
+      grant_role AS (
+        INSERT INTO platform_user_roles(user_id,role)
+        SELECT user_id,'branch_manager' FROM official WHERE $4::text::boolean ON CONFLICT DO NOTHING
+      ), changed AS (
+        INSERT INTO platform_branch_manager_assignments(user_id,branch_code,active)
+        SELECT user_id,code,$4::text::boolean FROM official
+        ON CONFLICT(user_id,branch_code) DO UPDATE SET active=excluded.active RETURNING user_id,branch_code,active
+      ) INSERT INTO platform_admin_audit(actor_id,action,target,details)
+        SELECT $1,CASE WHEN active THEN 'branch.enabled' ELSE 'branch.disabled' END,branch_code,
+        jsonb_build_object('user_id',user_id) FROM changed RETURNING id`,
+        [actor,edit.code,edit.manager,String(edit.enable)]);
+  }
+
+  async branchGoals(user:string, month:string, change?:{code:string,tests:number,promoters:number,learners:number}) {
+    const scope = `SELECT a.branch_code FROM platform_branch_manager_assignments a
+      JOIN platform_users u ON u.id=a.user_id AND u.active
+      JOIN platform_user_roles r ON r.user_id=u.id AND r.role='branch_manager'
+      WHERE a.user_id=$1 AND a.active`;
+    if(change) return this.query(`INSERT INTO platform_branch_goals(branch_code,period,tests,promoters,learners,author)
+      SELECT branch_code,$2,$4,$5,$6,$1 FROM (${scope}) s WHERE branch_code=$3 RETURNING id`,
+      [user,month,change.code,change.tests,change.promoters,change.learners]);
+    return this.query(`SELECT DISTINCT ON (branch_code) branch_code,tests,promoters,learners,created_at
+      FROM platform_branch_goals WHERE period=$2 AND branch_code IN (${scope}) ORDER BY branch_code,id DESC`,[user,month]);
+  }
+
+  async branchGrowth(user:string,month:string) {
+    return this.query(`WITH period AS (
+      SELECT ($2||'-01')::date::timestamp AT TIME ZONE 'Asia/Jakarta' AS lo,
+        (($2||'-01')::date+interval '1 month') AT TIME ZONE 'Asia/Jakarta' AS hi
+    ), scope AS (
+      SELECT a.branch_code FROM platform_branch_manager_assignments a
+      JOIN platform_users u ON u.id=a.user_id AND u.active
+      JOIN platform_user_roles r ON r.user_id=u.id AND r.role='branch_manager'
+      WHERE a.user_id=$1 AND a.active
+    ), partners AS (
+      SELECT p.* FROM platform_promoter_profiles p JOIN scope USING(branch_code)
+    )
+    SELECT s.branch_code,c.total,c.updated_at,
+      (SELECT count(*) FROM partners p WHERE p.branch_code=s.branch_code AND p.created_at>=lo AND p.created_at<hi)::int AS promoters,
+      (SELECT count(DISTINCT rr.user_id) FROM partners p JOIN platform_referral_registrations rr ON rr.partner_user_id=p.user_id
+       JOIN learning_progress lp ON lp.user_id=rr.user_id
+       WHERE p.branch_code=s.branch_code AND lp.completed_at>=lo AND lp.completed_at<hi AND lp.completed_at>=rr.created_at)::int AS learners
+    FROM scope s CROSS JOIN period LEFT JOIN platform_stifin_monthly_counts c ON c.branch=s.branch_code AND c.month=$2`,[user,month]);
+  }
+
+  async branchInterests(user:string,start:string,end:string) {
+    return this.query(`SELECT a.branch_code,
+      count(*) FILTER(WHERE l.lead_type='test_service')::int AS requests,
+      count(*) FILTER(WHERE l.lead_type='promoter_candidate')::int AS candidates,
+      count(*) FILTER(WHERE l.status='baru')::int AS fresh
+      FROM platform_branch_manager_assignments a
+      JOIN platform_users u ON u.id=a.user_id AND u.active
+      JOIN platform_user_roles r ON r.user_id=u.id AND r.role='branch_manager'
+      LEFT JOIN platform_promoter_profiles p ON p.branch_code=a.branch_code
+      LEFT JOIN public_interest_leads l ON l.source_partner_user_id=p.user_id
+        AND l.created_at>=($2::date::timestamp AT TIME ZONE 'Asia/Jakarta')
+        AND l.created_at<(($3::date+1)::timestamp AT TIME ZONE 'Asia/Jakarta')
+      WHERE a.user_id=$1 AND a.active GROUP BY a.branch_code`,[user,start,end]);
+  }
+
   /** Read only branches explicitly assigned to the active manager. */
   async branchDashboard(userId: string) {
     return this.query(`SELECT b.code,b.name,b.regency_name,

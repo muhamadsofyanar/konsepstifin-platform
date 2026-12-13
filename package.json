@@ -1,6 +1,6 @@
 {
   "name": "konsepstifin-platform",
-  "version": "0.12.0-beta.1",
+  "version": "0.12.0-beta.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run --config vitest.config.mts",
     "test:watch": "vitest --config vitest.config.mts",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "test:identity": "node --test --test-concurrency=2 tests/identity/*.test.mjs",
     "identity:migrate": "node scripts/identity-admin.mjs migrate",
     "identity:provision": "node scripts/identity-admin.mjs provision",
