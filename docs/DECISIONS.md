@@ -48,3 +48,6 @@ Pilihan Doit disimpan saat transaksi checkout berbayar pada commerce_orders.doit
 
 ## 13 Desember 2026 | Dashboard 10 | P03 P12
 Daftar pesanan admin memakai filter server yang sama untuk hitungan dan halaman. Filter lead tetap digabung dengan AND. Status tagihan Doit.id dan saldo ledger bisa berbeda setelah refund. Tampilan review hanya membaca selisih tanpa menulis transaksi, mengubah akses, atau menghubungi penyedia. Instruksi Moota disembunyikan pada pesanan Doit agar petugas tidak mengarahkan pembayaran kedua.
+
+## 13 Desember 2026 | Dashboard 11 | P03 P12
+Pencarian hanya mencocokkan commerce_orders.number dan doit.id. Query berparameter dengan strpos memperlakukan garis bawah sebagai karakter literal. Predikat gabungan diberlakukan sebelum hitungan dan paginasi serta tetap dibatasi filter lead dan status. Tautan kembali disusun dari parameter daftar yang divalidasi, tanpa menerima URL tujuan bebas. Tidak ada perubahan transaksi atau integrasi eksternal.

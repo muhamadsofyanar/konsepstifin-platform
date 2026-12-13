@@ -54,7 +54,7 @@ export class CommerceService {
    await tx.query('INSERT INTO commerce_audit(order_id,action,operation_key,payload,actor) VALUES($1,$2,$3,$4,$5)',[orderId,input.action,key,payload,actor]);
   });return this.get(orderId);
  }
- async list(options:{page?:number;leadId?:number;filter?:import('./order-filter').OrderFilter}={}){
+ async list(options:{page?:number;leadId?:number;q?:string;filter?:import('./order-filter').OrderFilter}={}){
   const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];const conditions:string[]=[];
   if(options.leadId!==undefined){conditions.push('lead_id=$1');params.push(id(options.leadId));}
   if(options.filter==='doit') conditions.push('doit IS NOT NULL');
@@ -63,6 +63,11 @@ export class CommerceService {
   else if(options.filter && options.filter!=='all'){
     params.push(options.filter);
     conditions.push("doit->>'status'=$"+params.length);
+  }
+  if(options.q){
+    params.push(options.q);
+    const param='$'+params.length;
+    conditions.push(`(strpos(lower(number),lower(${param}::text))>0 OR strpos(lower(doit->>'id'),lower(${param}::text))>0)`);
   }
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   const total=Number((await this.db.query('SELECT count(*) AS count FROM commerce_orders'+where,params))[0].count);

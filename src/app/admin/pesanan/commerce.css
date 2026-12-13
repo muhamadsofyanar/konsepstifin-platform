@@ -4,3 +4,9 @@
 .commerce-shell .order-filters a{padding:10px 14px;border:1px solid #729386;border-radius:12px;color:#164b3a;font-size:14px;overflow-wrap:anywhere}
 .commerce-shell .order-filters a[aria-current]{background:#164b3a;color:white;font-weight:700}
 .commerce-shell .order-filters a:focus-visible{outline:3px solid #996000;outline-offset:2px}
+.commerce-shell .order-search{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.commerce-shell .order-search label{flex:1 1 320px;min-width:0}
+.commerce-shell .order-search input[type=search]{width:100%;min-width:0;min-height:44px}
+.commerce-shell .order-search button{min-height:44px}
+.commerce-shell .order-search a{padding:10px;color:#164b3a;text-decoration:underline}
+.commerce-shell .order-search+p{overflow-wrap:anywhere}

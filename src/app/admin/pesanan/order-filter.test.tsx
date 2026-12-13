@@ -20,3 +20,14 @@ it('hides Moota instructions on a Doit invoice',()=>{
   expect(screen.getByText('Doit.id')).toBeTruthy();
   expect(screen.queryByText(/Moota|Link pembayaran belum tersedia/)).toBeNull();
 });
+import {parseOrderList,orderListUrl} from '@/lib/order-filter';
+it('restores the filtered page from a detail query and ignores external destinations',()=>{
+ const state=parseOrderList({page:'3',leadId:'12',doit:'pending',q:' PAY_1 ',back:'https://example.com'});
+ expect(orderListUrl(state.filter,state.leadId,state.page,state.q)).toBe('/admin/pesanan?page=3&leadId=12&doit=pending&q=PAY_1');
+});
+it('retains the search on pagination and clears only the search on reset',()=>{
+ render(<CommerceWorkspace filter="paid" initialLeadId="42" search="KS-7" page={2} total={55}/>);
+ expect(screen.getByText(/Berikutnya/).getAttribute('href')).toBe('/admin/pesanan?page=3&leadId=42&doit=paid&q=KS-7');
+ expect(screen.getByText('Hapus pencarian').getAttribute('href')).toBe('/admin/pesanan?page=1&leadId=42&doit=paid');
+ expect(screen.getByText('Kedaluwarsa').getAttribute('href')).toContain('doit=expired&q=KS-7');
+});

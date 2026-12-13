@@ -52,6 +52,12 @@ it('uses one invoice and one grant, verifies signature, owner, amount, expiratio
     await expect(createDoitPayment(id,randomUUID())).rejects.toThrow();
     await createDoitPayment(id,user);await createDoitPayment(id,user);
     expect(api).toHaveBeenCalledTimes(1);
+    expect((await listOrders({q:reference.toLowerCase()})).total).toBe(1);
+    expect((await listOrders({q:'PAY_DE',filter:'pending'})).orders[0]?.id).toBe(id);
+    expect((await listOrders({q:'pay_demo',filter:'expired'})).total).toBe(0);
+    expect((await listOrders({q:'pay_demo',filter:'pending',leadId:99})).total).toBe(0);
+    expect((await listOrders({q:'pay_demo',page:2})).orders).toHaveLength(0);
+    expect((await listOrders({q:'%'})).total).toBe(0);
     async function send(status:string,amount=75000,secret='fixture',pid='pay_demo'){
       const body=JSON.stringify({id:randomUUID(),type:'payment.'+status,data:{reference,status,amount,id:pid}});
       const signature=createHmac('sha256',secret).update('123.'+body).digest('hex');

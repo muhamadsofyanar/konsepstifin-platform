@@ -160,3 +160,6 @@ Belum ada transaksi eksternal, migrasi server, verifikasi staging/produksi atau 
 
 ## 13 Desember 2026 | Dashboard 10 | P03 P12 | Tested lokal
 ZIP 12e9d456ec9c3c4e0ca51272c4bff3c39d8bc7bb. Filter dan pemeriksaan saldo Doit.id di admin, pemisahan instruksi pembayaran. Daftar berkas di docs/dashboard-10/source.sha256. Tanpa migrasi baru. Cache tsconfig.tsbuildinfo dikeluarkan dari paket. Node 24, build Webpack dengan TypeScript lulus. Vitest 500 lulus dan 6 dilewati setelah memperbaiki pesan daftar kosong. Enam uji cabang lulus. Health lokal OK, tamu diarahkan ke login melalui HTML. Belum diuji dengan sesi admin staging, merchant eksternal atau produksi. Uji penerimaan dan rollback ke tahap 9 di docs/dashboard-10/AKTIVASI.md.
+
+## 13 Desember 2026 | Dashboard 11 | P03 P12 | Tested lokal
+Basis Dashboard 10. Pencarian kode dan navigasi daftar admin. Berkas tercatat di docs/dashboard-11/source.sha256, keputusan di DECISIONS.md. Migrasi tetap 047. Node 24, tsc --noEmit dan build Webpack lulus. Vitest 506 lulus, 6 dilewati. Uji tambahan navigasi dengan data simulasi lulus, 6 uji cabang lulus. Health OK dan tamu dialihkan ke login dari daftar maupun rincian. Belum diuji di staging atau produksi. Langkah berikutnya uji sesi admin, volume data dan layar ponsel sesuai docs/dashboard-11/AKTIVASI.md. Rollback ke image tahap 10.
