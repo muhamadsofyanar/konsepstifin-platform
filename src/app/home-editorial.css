@@ -1,0 +1,33 @@
+.commerce-home #main-content{background:white;max-width:none;margin:0;padding:0}
+.commerce-home :is(.km-intro,.km-pricing){padding:clamp(44px,5vw,74px) max(6vw,calc((100vw - 1184px)/2));color:#122f44;font:16px/1.55 Arial,sans-serif;margin:0;max-width:none}
+.commerce-home .km-intro{display:grid;grid-template-columns:45% 50%;align-items:center;gap:5%;background:#fff9ed}
+.commerce-home :is(.km-intro,.km-pricing)>small,.commerce-home .km-intro div>small{font:bold 12px Arial;color:#a34619;text-transform:uppercase;letter-spacing:.13em}
+.commerce-home .km-intro h1{font:bold clamp(52px,5.65vw,82px)/.99 Georgia,serif;letter-spacing:-.052em;margin:20px 0;color:#122f44}
+.km-intro h1 em{color:#bb501e}
+.commerce-home .km-intro p{font:18px/1.6 Arial,sans-serif;max-width:470px;color:#425363;margin:22px 0 30px}
+.km-intro figure{margin:0;position:relative}
+.km-intro figure img{width:100%;aspect-ratio:1.22;height:auto;object-fit:cover;border-radius:44% 44% 24px 24px;display:block}
+.km-intro figcaption{position:absolute;bottom:-14px;left:-12px;transform:rotate(-4deg);font:bold 19px Georgia;color:#123049;background:#ffce67;border-radius:13px;padding:13px 22px;box-shadow:0 6px 15px #53300615}
+.km-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font:bold 15px Arial}
+.commerce-home .km-request{padding:16px 23px;border-radius:40px;background:#08765a;color:white;font:inherit;cursor:pointer;border:0}
+.km-request:hover{filter:brightness(.87)}
+.km-pricing{text-align:center;scroll-margin-top:80px}
+.commerce-home :is(.km-pricing,.home-faq,.home-catalog) h2{color:#122f44;font:bold clamp(36px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:20px 0 36px}
+.km-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,203px),1fr));gap:16px}
+.km-grid article{display:flex;flex-direction:column;text-align:left;border-radius:20px;padding:24px 18px;border:1px solid #dde0df;overflow-wrap:anywhere}
+.commerce-home .km-grid article h3{font:bold 22px Arial;color:inherit;margin:0 0 7px}
+.km-grid article strong{font:bold clamp(23px,2.05vw,32px) Arial;letter-spacing:-.045em;margin:26px 0 8px}
+.km-grid article span{font-size:15px;padding-bottom:6px}
+.km-grid article span:last-of-type{margin-bottom:15px}
+.km-grid article a{margin-top:auto;display:block;padding:12px 6px;border:1px solid;border-radius:32px;text-align:center;color:inherit;font:bold 14px Arial}
+.km-grid article:last-child{background:#122f44;color:white}
+.km-grid article:last-child a,.km-grid article a:hover{background:#ffce67;color:#122f44;border-color:#ffce67}
+.km-pricing p{margin:22px 0 0}
+.km-pricing p a,.km-actions a{color:#122f44;font-weight:bold}
+.commerce-home #main-content .home-faq{background:#fff9ed;max-width:none;margin:0;padding:64px 6vw;border-radius:0;color:#122f44}
+.commerce-home .home-faq .section-heading{text-align:center;margin:auto}
+.commerce-home .home-faq .faq-list{max-width:790px;margin:auto}
+.commerce-home .home-faq details{background:transparent;border:0;border-bottom:1px solid #dedbd1;border-radius:0;box-shadow:none}
+@media(max-width:1000px){.km-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.commerce-home .km-intro{grid-template-columns:100%;gap:34px;padding-bottom:58px}.commerce-home .km-intro h1{font-size:clamp(44px,10vw,66px)}.km-intro figcaption{left:4px;font-size:16px}.km-actions{gap:16px;font-size:14px}.commerce-home .km-request{padding:15px 17px}.commerce-home .km-intro p{font-size:16px}}
+@media(max-width:530px){.km-grid{grid-template-columns:1fr}.km-grid article strong{margin-top:10px;font-size:30px}}

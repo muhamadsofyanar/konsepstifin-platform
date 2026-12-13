@@ -108,3 +108,5 @@ P04 / langkah 14 dan 46 (PARTIAL): audit learning-service.ts menunjukkan layanan
 ## P03 — Landing page, 13 Desember 2026
 Implemented pada salinan ZIP, belum deployed. Templat detail layanan dan produk digital menampilkan harga, syarat akses dan aksi utama di awal. Katalog, beranda, tes, promotor, affiliate dan halaman setelah tes disesuaikan. Tidak ada perubahan skema, autentikasi, checkout, pelacakan, atau pengaturan promo.
 Build Next.js dan 15 pengujian terarah lulus. Pada pemeriksaan awal seluruh suite terdapat 44 kegagalan dan 6 tes dilewati. Uji navigasi katalog telah diperbarui dan lulus saat dijalankan ulang. Belum semua kegagalan di luar cakupan diselesaikan, termasuk skema PGlite tanpa cover_url, pengujian akun dan admin. Belum ada verifikasi produksi atau transaksi riil.
+
+P03 — Revisi beranda. Hero krem, tipografi serif, foto keluarga, harga dari katalog, FAQ dan penghapusan kartu berulang. Build lulus, uji lokal 360, 390, 768 dan 1440 piksel. Formulir berhasil dibuka tanpa pengiriman data. Belum deploy.
