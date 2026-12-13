@@ -163,3 +163,6 @@ ZIP 12e9d456ec9c3c4e0ca51272c4bff3c39d8bc7bb. Filter dan pemeriksaan saldo Doit.
 
 ## 13 Desember 2026 | Dashboard 11 | P03 P12 | Tested lokal
 Basis Dashboard 10. Pencarian kode dan navigasi daftar admin. Berkas tercatat di docs/dashboard-11/source.sha256, keputusan di DECISIONS.md. Migrasi tetap 047. Node 24, tsc --noEmit dan build Webpack lulus. Vitest 506 lulus, 6 dilewati. Uji tambahan navigasi dengan data simulasi lulus, 6 uji cabang lulus. Health OK dan tamu dialihkan ke login dari daftar maupun rincian. Belum diuji di staging atau produksi. Langkah berikutnya uji sesi admin, volume data dan layar ponsel sesuai docs/dashboard-11/AKTIVASI.md. Rollback ke image tahap 10.
+
+## Dashboard 12 • P05/P07/P08/P09/P12 • 13 Desember 2026
+Pratinjau lokal berdasarkan Dashboard 11. Berkas di docs/dashboard-12/source.sha256. Build Webpack bersih dengan dependensi lokal berhasil, 130 tes LMS lulus. JSDOM memeriksa 50 pilihan, skor WSL, pengacakan ulang dan formulir video. PGlite menguji SQL dua kali. Chromium lokal tidak memiliki executable sehingga pengujian perangkat dan pemutaran tertunda. Verifikasi akun cabang, pembatasan akses dan undangan di staging masih diperlukan. Belum ada migrasi atau deployment server. Petunjuk dan rollback di docs/dashboard-12/AKTIVASI.md.

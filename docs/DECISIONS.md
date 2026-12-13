@@ -51,3 +51,6 @@ Daftar pesanan admin memakai filter server yang sama untuk hitungan dan halaman.
 
 ## 13 Desember 2026 | Dashboard 11 | P03 P12
 Pencarian hanya mencocokkan commerce_orders.number dan doit.id. Query berparameter dengan strpos memperlakukan garis bawah sebagai karakter literal. Predikat gabungan diberlakukan sebelum hitungan dan paginasi serta tetap dibatasi filter lead dan status. Tautan kembali disusun dari parameter daftar yang divalidasi, tanpa menerima URL tujuan bebas. Tidak ada perubahan transaksi atau integrasi eksternal.
+
+## 13 Desember 2026 · P05/P07/P08/P09
+Akademi menggunakan akun dan akses LMS lama. Ruang latihan BM terpisah dari penjualan. Simulasi tidak mengubah status profesi. Pertahankan jumlah sesi sesuai CW, tujuh materi untuk templat umum. Detail di docs/dashboard-12/AKTIVASI.md.
