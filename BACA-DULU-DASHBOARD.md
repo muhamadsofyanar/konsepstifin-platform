@@ -1,3 +1,6 @@
+# Dashboard tahap 11 | 13 Desember 2026
+Baca docs/dashboard-11/AKTIVASI.md. Paket kumulatif untuk staging. Pencarian memerlukan migrasi 047 yang sudah ada sejak tahap 9.
+
 # Dashboard tahap 10 | 13 Desember 2026
 Baca docs/dashboard-10/AKTIVASI.md. Paket kumulatif. Tidak ada migrasi tambahan setelah 047.
 
