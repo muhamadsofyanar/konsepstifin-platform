@@ -51,11 +51,12 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     const { profile, leads } = portal;
     return <main className="portal-shell">{header}
 
-    <section className="portal-welcome"><span className="portal-eyebrow">{profile.isManager ? "RUANG BRANCH MANAGER" : "RUANG PROMOTOR"}</span><h1>Halo, {profile.name}.</h1><p>Promotor dan mitra referral KonsepSTIFIn. Kelola tautan, voucher, dan calon klien Anda.</p></section>
+    <section className="portal-welcome"><span className="portal-eyebrow">{profile.isManager ? "RUANG BRANCH MANAGER" : "RUANG PROMOTOR"}</span><h1>Halo, {profile.name}.</h1><p>{profile.isManager?'Pantau kegiatan cabang, dampingi promotor, dan periksa kebutuhan layanan.':'Tinjau kontak yang ditugaskan, siapkan sesi, atau lanjutkan kelas.'}</p></section>
     <nav className="ks-jump" aria-label="Pintasan promotor">
       <a href="#my-leads">Kontak saya ({portal.total})</a>
       <a href="#voucher-cabang">Voucher cabang</a>
-      <a href="#ruang-belajar">Ruang belajar</a>
+      <Link href="/belajar?tab=classes">Ruang belajar</Link>
+      <Link href="/belajar?tab=certificates">Sertifikat saya</Link>
       {principal.roles.includes('branch_manager')&&<Link href="/akun/cabang">Laporan cabang</Link>}
     </nav>
     {profile.isManager&&<section className="portal-card"><h2>Rekrut dan bina promotor</h2><p>Bagikan tautan rekrutmen pribadi dan pantau pendaftaran melalui aktivitas referral.</p><div className="lr-actions"><Link href="/akun/tautan">Tautan rekrutmen</Link><Link href="/akun/mitra?tab=activity">Aktivitas referral</Link><Link href="/jadi-promotor">Tahapan promotor</Link></div></section>}<NextActions promoter total={portal.total}/><section className="portal-task-grid" aria-label="Akses cepat promotor"><a href="#my-leads"><strong>{portal.total} kontak ditugaskan</strong><span>Tindak lanjuti klien yang menjadi tanggung jawab Anda.</span><small>Lihat kontak →</small></a><Link href="/akun/voucher"><strong>Voucher tes</strong><span>Cek saldo dan buat pembelian voucher.</span><small>Kelola voucher →</small></Link><Link href="/admin/whatsapp"><strong>WhatsApp Inbox</strong><span>Baca dan balas pesan calon klien yang ditugaskan kepada Anda.</span><small>Buka percakapan →</small></Link><Link href="/akun/mitra"><strong>Pusat bisnis promotor</strong><span>Dapatkan klien, Rekrut promotor, Undang member dan Jual produk digital.</span><small>Pilih layanan →</small></Link><Link href="/belajar?tab=classes"><strong>Kelas saya</strong><span>Belajar melalui akun promotor yang sama.</span><small>Lanjutkan belajar →</small></Link></section>

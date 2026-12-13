@@ -60,3 +60,7 @@ Gantikan pratinjau Akademi dengan learning_lessons pada wsl1, wsl2 dan wst. Tiga
 
 ## 13 Desember 2026 · P05 Dashboard 13
 Gunakan learning_grants, learning_progress dan learning_certificates yang tersedia. Pisahkan pengakuan promotor lama dari kelulusan digital. Aktivasi katalog melalui transaksi eksplisit agar deploy berikutnya tidak menerbitkan draf tanpa sengaja. Detail dan rollback di P05-AKTIVASI.md.
+
+## 2026-12-13 • P05 V14
+
+Pertahankan ID agar progres, akses dan sertifikat tetap terhubung. scripts/v14 memakai transaksi terpisah dan memeriksa isi awal sebelum mengganti materi standar. scripts/academy/run.mjs mendeteksi penanda V14 untuk mengurangi risiko aktivasi lama. src/app memisahkan alur layanan, bacaan dan belajar. Video bersifat opsional. Draf e-book menunggu pemeriksaan file. Uji ulang lokal tidak menambah sesi. Pemulihan kode dan cadangan data dijelaskan di P14-AKTIVASI.md.

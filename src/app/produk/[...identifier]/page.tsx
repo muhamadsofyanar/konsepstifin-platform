@@ -223,6 +223,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <span className="ks-kind">{service ? legacy?.eyebrow || 'Layanan STIFIn' : digital[0]}</span>
           <h1 id="offer-title">{String(product.title)}</h1>
           <p>{summary}</p>
+          <p className="ks-step14">{service?'Ajukan kebutuhan → Konfirmasi dengan tim → Ikuti layanan':product.kind==='ebook'?'Periksa detail → Dapatkan akses → Buka e-book di Akses Saya':product.kind==='course'?'Pelajari silabus → Daftar → Lanjutkan di Akses Saya':product.kind==='bundle'?'Tinjau isi paket → Daftar → Buka kelas dari Akses Saya':''}</p>
           {period && <b className="ks-period">Promo · {period}</b>}
           {familyPromo ? <div className="ks-options">
             {familyPromo.schemes.map(item => <div key={item.key} data-selected={selectedScheme?.key===item.key}>

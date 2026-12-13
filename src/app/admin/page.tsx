@@ -30,7 +30,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
    ['Kontak baru', 'status=baru', 'baru'],
  ] as const;
  return <main className="portal-page ks-overview">
- <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1></div>
+ <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1><p>Periksa antrean, jadwal, dan hasil layanan cabang.</p></div>
  <Link className="portal-primary" href="/admin/leads">Buka CRM →</Link></header>
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <section className="ks-totals" aria-label="Total tercatat">{[

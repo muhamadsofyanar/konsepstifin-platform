@@ -174,3 +174,7 @@ Basis da94b360083ffd5902ff2f486df379e81aef616e. Hapus src/app/belajar/akademi da
 
 ## 13 Desember 2026 · P05 Dashboard 13
 Implementasi lokal dan hasil uji di P05-AKTIVASI.md. Perubahan pada scripts/academy, learning-service, workshop, API learning, kelas admin, portal, classroom, CSS dan verifikasi sertifikat. Staging, validasi nama, materi dan produksi masih menunggu. Rollback melalui commit dan snapshot terkait.
+
+## 2026-12-13 • P05 V14
+
+Katalog, akun, kelas, produk dan admin diperbarui di src/app. scripts/v14 memperbarui materi V13 tanpa menambah produk. Build Next.js dan 46 tes antarmuka lulus. Uji PGlite lokal untuk 12 akun mencakup pembatalan, penerapan dan pengulangan dengan 50 produk berisi bab, 631 sesi dan 52 ujian. Katalog diuji dengan data simulasi pada lebar 380 dan 1280 px. Produksi belum diuji. Aktivasi dan pemulihan mengikuti P14-AKTIVASI.md.

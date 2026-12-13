@@ -310,3 +310,36 @@ body .study-hub a.ks-suggest{display:inline-block;margin:12px 0;color:#ffdf94}
 .ks-trends .ko-axis{display:flex;justify-content:space-between;font-size:13px;color:#3a5b50;margin:5px 0 12px}
 body .promoter-portal .ks-profile-form button{background:#095b45!important;color:white!important}
 body .promoter-portal .ks-profile-form button:focus-visible{outline:3px solid #b55e00;outline-offset:3px}
+
+/* Dashboard 14 */
+body header.unified-portal-bar.ks-rail{background:linear-gradient(167deg,#093e35,#092e2c 75%)!important;scrollbar-color:#577a72 #103c34}
+body .ks-rail #admin-primary-menu :is(summary,a){padding:11px 12px;gap:12px;border-radius:12px;font-size:14px}
+body .ks-rail #admin-primary-menu :is(a,summary):hover{background:#21584e;color:white}
+body .ks-rail #admin-primary-menu a[aria-current=page]{background:#c9f2da;color:#093c32;box-shadow:inset 4px 0 #79d7ac}
+body .ks-rail #admin-primary-menu .workspace-search{border-radius:12px;background:#f0f8f4;color:#13372e}
+body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main.lr-commerce-portal .v3-study-title,main.lr-admin>.lr-heading){
+ background:radial-gradient(circle at 96% 120%,#70cca52b 0 17%,transparent 17.1% 24%,#75c29718 24.1% 32%,transparent 32.1%),linear-gradient(115deg,#103d38,#0b574c)!important;
+ color:white;border:none;border-radius:24px;padding:clamp(22px,3.2vw,48px);overflow-wrap:anywhere}
+body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main.lr-commerce-portal .v3-study-title,main.lr-admin>.lr-heading) h1{font:650 clamp(26px,3vw,43px)/1.15 system-ui;letter-spacing:-.04em;color:white;margin:10px 0}
+body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main.lr-commerce-portal .v3-study-title,main.lr-admin>.lr-heading) :is(p,.lr-eyebrow,.portal-eyebrow){color:#d6f6e9}
+body .ks-overview .portal-heading a.portal-primary{color:#133e34;background:#e7f8c7}
+body main.ks-overview .ks-totals a,body main.portal-shell .portal-card{border-radius:18px;box-shadow:0 5px 18px #12383108}
+body main.ks-overview .ks-totals a strong{font-variant-numeric:tabular-nums}
+body main.portal-shell nav.ks-jump{gap:10px;flex-wrap:wrap}
+body main.portal-shell nav.ks-jump a{border-radius:12px;min-height:44px}
+@media(max-width:700px){
+ body main.ks-overview .portal-heading{flex-wrap:wrap;gap:15px}
+ body main.portal-shell nav.ks-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body main.portal-shell nav.ks-jump a{white-space:normal;overflow-wrap:anywhere}
+}
+body main.learning-app.lr-commerce-portal header.v3-study-title :is(h1,p,.lr-eyebrow),
+body main.portal-shell section.portal-welcome :is(h1,p,.portal-eyebrow),
+body main.ks-overview .portal-heading :is(h1,p,.portal-eyebrow),
+body main.lr-admin>.lr-heading :is(h1,p,.lr-eyebrow){color:#f1fff8!important;-webkit-text-fill-color:currentColor}
+body main.learning-app.lr-commerce-portal header.v3-study-title h1{font:660 clamp(27px,3.3vw,44px)/1.16 system-ui!important;letter-spacing:-.035em}
+body main.learning-app.lr-commerce-portal header.v3-study-title{display:flex!important;flex-wrap:wrap!important;gap:16px}
+body main.learning-app.lr-commerce-portal header.v3-study-title :is(a,button){background:#ddf6ce;color:#123b31;border:0}
+@media(max-width:700px){
+ body main.learning-app.lr-commerce-portal header.v3-study-title>div{flex:1 0 100%!important}
+ body main.learning-app.lr-commerce-portal header.v3-study-title>div p{font-size:15px;line-height:1.45}
+}
