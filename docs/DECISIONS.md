@@ -14,3 +14,6 @@ P09 dan P10-07 menggunakan target bersama per cabang dan bulan dengan versi tamb
 
 ## Beta.3 | P03 P04 P05 P07 P09 P11 P12
 Hasil komunikasi, penjualan dan pertemuan dipisah dari status utama dan pembayaran. Migrasi 044 eksplisit sebelum rollout. Laporan promotor dibatasi penugasan dan persetujuan. Materi uji 040/041 ditahan tanpa menghapus pembelajaran. Akses kepala cabang tetap bergantung peran dan penugasan.
+
+## P00/P03/P04/P05 • Dashboard 13 Desember 2026
+Satu menu Produk & Mitra, pertahankan alias /admin/produk. Metrik kedua grup memakai definisi yang sama. Jalur pembayaran tetap terpisah menurut otorisasi. Lihat Audit-KonsepSTIFIn.md.

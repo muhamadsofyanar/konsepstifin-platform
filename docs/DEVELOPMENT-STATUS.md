@@ -121,3 +121,6 @@ P02, P04–P07, P09, P10-07 dan P12 diuji secara lokal pada cakupan perubahan. M
 
 ## Beta.3 | P03 P04 P05 P07 P09 P11 P12 | Kandidat lokal
 Build Next.js berhasil dan healthcheck standalone lokal mengembalikan 0.12.0-beta.3. Vitest 444 lulus, 6 dilewati. Uji tambahan penahanan materi contoh lulus, pengujian ulang 9 kasus akun dan pemasaran lulus, 5 uji jaringan core lulus. Migrasi 044 diuji pada PGlite. Belum menjalankan migrasi di VPS, build Docker produksi, uji visual lintas perangkat, transaksi nyata atau pemeriksaan sesi pengguna. Lihat MULAI-BETA-3.md sebelum merilis. Manifest lama hanya berlaku untuk rilis asal.
+
+## P00 P03 P04 P05 P12 • Revisi dashboard
+Vitest 446 lulus, 6 dilewati. Build webpack berhasil setelah penyesuaian props /akun. Belum diuji dengan sesi produksi, data lintas cabang atau transaksi nyata. Tidak ada deployment. Lihat Audit-KonsepSTIFIn.md.
