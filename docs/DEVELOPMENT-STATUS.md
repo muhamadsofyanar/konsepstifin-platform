@@ -110,3 +110,6 @@ Implemented pada salinan ZIP, belum deployed. Templat detail layanan dan produk 
 Build Next.js dan 15 pengujian terarah lulus. Pada pemeriksaan awal seluruh suite terdapat 44 kegagalan dan 6 tes dilewati. Uji navigasi katalog telah diperbarui dan lulus saat dijalankan ulang. Belum semua kegagalan di luar cakupan diselesaikan, termasuk skema PGlite tanpa cover_url, pengujian akun dan admin. Belum ada verifikasi produksi atau transaksi riil.
 
 P03 — Revisi beranda. Hero krem, tipografi serif, foto keluarga, harga dari katalog, FAQ dan penghapusan kartu berulang. Build lulus, uji lokal 360, 390, 768 dan 1440 piksel. Formulir berhasil dibuka tanpa pengiriman data. Belum deploy.
+
+## P03 V3 · 13 Desember 2026
+Build produksi lulus. 34 pengujian terarah lulus. Delapan rute publik diuji lokal dengan Chromium. Katalog tanpa koneksi database memperlihatkan keadaan gagal memuat. Komponen belajar dashboard diuji terpisah memakai data contoh. Belum deploy atau menguji transaksi produksi.

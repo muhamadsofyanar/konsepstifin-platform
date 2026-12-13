@@ -1,3 +1,4 @@
+import StudyHub from '../components/study-hub';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAccountPrincipal, getIdentityStore } from '@/lib/identity/server';
@@ -31,7 +32,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
     }
   }
   return <main className="portal-shell"><header className="portal-header"><Link href="/akun">Akun saya</Link></header>
-    <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Ringkasan akun promotor pada cabang yang ditugaskan kepada Anda. Laporan tes resmi dapat dimuat per bulan. Penerimaan digital dipisahkan dari laporan tes resmi.</p></section>
+    <StudyHub branch/><section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Ringkasan akun promotor pada cabang yang ditugaskan kepada Anda. Laporan tes resmi dapat dimuat per bulan. Penerimaan digital dipisahkan dari laporan tes resmi.</p></section>
     {!branches.length && <section className="portal-card"><p>Belum ada penugasan cabang aktif. Hubungi admin.</p></section>}
     {branches.length > 0 && <section className="portal-card"><h2>Laporan tes bulanan</h2><form action="/akun/cabang"><label>Periode <input type="month" name="bulan" defaultValue={month} required /></label> <label>Target tes per cabang (opsional, simulasi) <input type="number" name="target" min={1} max={999999} defaultValue={planningTarget ?? undefined}/></label> <button type="submit">Tampilkan laporan</button></form>{bulan !== undefined && !selected && <p role="alert">Periode tidak valid.</p>}</section>}
     {branches.map(branch => <section className="portal-card" key={String(branch.code)}><h2>{String(branch.name)}</h2><p>{String(branch.code)} · {String(branch.regency_name)}</p><dl className="portal-details"><dt>Akun promotor terpetakan</dt><dd>{String(branch.promoter_count)}</dd><dt>Akun aktif</dt><dd>{String(branch.active_count)}</dd></dl>{selected && (reports.get(String(branch.code)) ? <p>Jumlah tes tercatat: <strong>{reports.get(String(branch.code))?.total}</strong>{Boolean(reports.get(String(branch.code))?.skippedRows) && <span> · {reports.get(String(branch.code))?.skippedRows} baris tidak valid, jumlah mungkin belum lengkap.</span>}</p> : <p role="status">Laporan tes belum tersedia. Bukan berarti nol tes.</p>)}</section>)}

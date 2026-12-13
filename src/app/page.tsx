@@ -43,7 +43,7 @@ export default async function Home() {
     packages.push({title:'Family '+item.paidTests+'+'+item.freeTests,
       participants:'Untuk '+(item.paidTests+item.freeTests)+' peserta',price:formatRupiah(total),
       detail:item.paidTests+' × '+formatRupiah(total/item.paidTests)+' + '+item.freeTests+' gratis',
-      href:'/produk/layanan/'+family.productKey+'#offer-title'});
+      href:'/produk/layanan/'+family.productKey+'?paket='+encodeURIComponent(item.key)});
   }
   const bonus = Math.max(0,...schemes.map(s=>s.freeTests));
   return <div className="public-site journey-site commerce-home">
@@ -71,13 +71,13 @@ export default async function Home() {
           {packages.map(pkg=><article key={pkg.title+pkg.href}>
             <h3>{pkg.title}</h3><span>{pkg.participants}</span>
             <strong>{pkg.price}</strong><span>{pkg.detail}</span>
-            <Link href={pkg.href}>{pkg.title.startsWith('Family')?'Lihat paket keluarga':'Pilih '+pkg.title} →</Link>
+            <Link href={pkg.href}>{'Pilih '+pkg.title} →</Link>
           </article>)}
         </div>
         <p>Tim akan mengonfirmasi jadwal dan lokasi sebelum pembayaran. <Link href="/tes-stifin#layanan">Lihat semua layanan →</Link></p>
       </section>
       <section className="home-faq section" aria-labelledby="home-faq-title">
-        <div className="section-heading"><span>PERTANYAAN SEBELUM MEMULAI</span><h2 id="home-faq-title">Hal yang perlu Anda ketahui.</h2></div>
+        <div className="section-heading"><span>PERTANYAAN SEBELUM MEMULAI</span><h2 id="home-faq-title">Seputar Tes STIFIn</h2></div>
         <div className="faq-list">
           <details><summary>Apakah saya harus membuat akun untuk mengajukan tes?<span>＋</span></summary><p>Tidak. Pengunjung dapat mengirim permintaan layanan tanpa akun. Akun berguna untuk akses kelas, ebook, pembelian, dan aktivitas mitra.</p></details>
           <details><summary>Apa yang terjadi setelah saya mengirim formulir?<span>＋</span></summary><p>Anda menerima nomor referensi. Tim akan meninjau kebutuhan dan mengonfirmasi cakupan promotor, jadwal, harga, serta instruksi pembayaran. Formulir bukan bukti pembayaran atau kepastian jadwal.</p></details>
@@ -87,6 +87,12 @@ export default async function Home() {
         </div>
       </section>
 
+      <nav className="v3-journey" aria-label="Belajar dan kemitraan">
+        <Link href="/belajar?tab=catalog&jenis=course">Jelajahi e-course →</Link>
+        <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link>
+        <Link href="/belajar?tab=classes">Kelas saya →</Link>
+        <Link href="/jadi-promotor">Jadi promotor →</Link>
+      </nav>
       <HomeCatalog />
       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
       <ActivityGallery />

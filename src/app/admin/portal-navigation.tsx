@@ -42,7 +42,7 @@ const groups: MenuGroup[] = [
 
 const match = (path: string, href: string) => path === href || (!['/admin','/akun'].includes(href) && path.startsWith(href + '/'));
 
-export default function PortalNavigation({ email, roles, accountMode = false }: { email: string; roles: readonly string[]; accountMode?: boolean }) {
+export default function PortalNavigation({ email, roles, accountMode = false, activeHref }: { activeHref?:string; email: string; roles: readonly string[]; accountMode?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function PortalNavigation({ email, roles, accountMode = false }: 
   accountLinks.splice(2, 0, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   const menu = [...(admin ? groups : []), ...accountLinks.filter(l => admin || accountMode || promoterOnly)];
-  const current = menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
+  const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;

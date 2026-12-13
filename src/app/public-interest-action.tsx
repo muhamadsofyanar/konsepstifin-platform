@@ -90,7 +90,9 @@ export default function PublicInterestAction({
   regencyCode = '',
   regencyName = '',
   familyPromo,
+  initialScheme,
 }: {
+  initialScheme?: string;
   linkKey: ProductKey;
   label: string;
   service: string;
@@ -148,7 +150,8 @@ export default function PublicInterestAction({
   const effectiveLeadType = leadType ?? inferredLeadType(linkKey);
   const selectedDefault = defaultProductKey(effectiveLeadType, linkKey, service);
   const [selectedProductKey, setSelectedProductKey] = useState<string>(selectedDefault);
-  const [selectedPromoKey, setSelectedPromoKey] = useState(familyPromo?.schemes[0]?.key || '');
+  const initialPromo = familyPromo?.schemes.find(item=>item.key===initialScheme)?.key ?? familyPromo?.schemes[0]?.key ?? "";
+  const [selectedPromoKey, setSelectedPromoKey] = useState(initialPromo);
   const canSubmitForClient = accountInfo?.accountType === 'promoter' || accountInfo?.accountType === 'branch_manager' || accountInfo?.accountType === 'affiliate';
 
   async function start() {
@@ -173,7 +176,7 @@ export default function PublicInterestAction({
     setResult(null);
     setWhatsappMessage('');
     setSelectedProductKey(selectedDefault);
-    setSelectedPromoKey(familyPromo?.schemes[0]?.key || '');
+    setSelectedPromoKey(initialPromo);
     setOpen(true);
     setCheckingAccount(false);
   }

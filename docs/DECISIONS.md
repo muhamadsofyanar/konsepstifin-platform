@@ -4,3 +4,5 @@ Usulan menunggu persetujuan: struktur fase, ID master data, scope staff/trainer,
 
 ## P03 — Desain penawaran
 Harga diambil dari data produk dan skema aktif. Tidak menyisipkan bonus 4+2 atau nomor cabang ke layanan nasional. Pengajuan layanan tetap memakai formulir yang ada agar alur promotor dan sumber lead dipertahankan. Ringkasan dan tombol ditempatkan sebelum isi panjang pada perangkat kecil.
+
+V3 mempertahankan skema harga dan autentikasi yang sudah ada. Parameter paket dicocokkan dengan skema aktif. Pintasan dashboard menggunakan data overview milik sesi pengguna. Hak akses materi tetap ditentukan oleh server.
