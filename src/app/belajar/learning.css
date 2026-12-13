@@ -303,3 +303,10 @@ body main.learning-app.lr-classroom.ks-night .lr-notice.lr-error{background:#502
 .academy-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0}
 .academy-metrics span{background:#e0f3eb;color:#143d34;border-radius:12px;padding:12px 16px}
 .academy-metrics b{margin-left:10px}
+
+/* Dashboard 13.1 — satu area gulir di daftar materi desktop */
+@media(min-width:901px){
+ body main.lr-classroom .lr-class-outline .lr-outline-items{max-height:none;overflow:visible;padding:4px}
+}
+body main.lr-classroom .lr-lesson-content .lr-material-body{margin-inline:0}
+body main.lr-classroom .ks-sample-video>p{font-size:14px;margin:0 0 12px;line-height:1.6}

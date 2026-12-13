@@ -86,7 +86,10 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
      {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
      {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
-     {!isEbook&&material.kind!=='video'&&!Boolean(material.questions)&&<a className="academy-example" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=wp97rjNjuNg">▷ Video contoh YouTube · video sesi ini masih diproduksi ↗</a>}
+     {!isEbook&&material.kind==='text'&&!Boolean(material.questions)&&<section className="ks-sample-video">
+      <p><strong>Video contoh</strong> · Video khusus sesi ini masih diproduksi.</p>
+      <VideoPlayer key={'example-'+String(material.id)} title={'Contoh pemutar · '+String(material.title)} url="https://www.youtube.com/watch?v=wp97rjNjuNg"/>
+     </section>}
      {!!material.body&&<article className="lr-material-body">{String(material.body)}</article>}
      {!!material.url&&material.kind!=='video'&&<p><a className="lr-button lr-secondary" href={String(material.url)} target="_blank" rel="noopener noreferrer">Buka tautan pendukung ↗</a></p>}
      {!!material.isPdf&&<section className="lr-ebook-reader"><h3>{isEbook?'Baca ebook online':'Baca PDF materi'}</h3><iframe title={String(material.title)} src={'/api/learning/files/'+material.id+'?view=inline'}/><a href={'/api/learning/files/'+material.id+'?view=inline'} target="_blank" rel="noopener noreferrer">Buka PDF di tab baru ↗</a></section>}
