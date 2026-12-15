@@ -348,3 +348,6 @@ body main.lr-classroom.ks-night .lr-lesson[aria-current=step] span{color:white}
 .ks-review14 summary{cursor:pointer;font-weight:650}
 .ks-review14>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #d4e1df}
 .ks-review14 strong{flex:1 1 200px}
+.learning-app .nav17{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:8px 0}
+.learning-app .nav17 a{font-weight:650;font-size:14px;border:1px solid #c6ded6;border-radius:12px;padding:11px 15px;min-height:44px;background:#fff;color:#085c48}
+@media(max-width:600px){.learning-app .nav17 a{flex:1;text-align:center}.learning-app .study-tabs{max-width:100%;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}.learning-app .study-tabs button{min-height:44px;white-space:nowrap}}

@@ -17,6 +17,7 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
  <label>Nama tampilan<input name="name" defaultValue={String(r.display_name??'')} maxLength={120}/></label>
  <label>Biodata singkat<textarea name="bio" rows={3} maxLength={300} defaultValue={String(r.bio??'')}/></label>
  <label>WhatsApp untuk kontak<input type="tel" name="phone" defaultValue={String(r.whatsapp_phone||r.phone||'')}/></label>
+ {r.region_ready===true&&<><label>Provinsi<input name="province" maxLength={100} autoComplete="address-level1" defaultValue={String(r.province??'')}/></label><label>Kabupaten atau kota<input name="city" autoComplete="address-level2" maxLength={100} defaultValue={String(r.city??'')}/></label></>}
  <small>Perubahan kontak tidak mengganti nomor masuk atau pemulihan.</small>
  {partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
  {(enabled||!!r.phone)&&<label><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}

@@ -20,6 +20,7 @@ const groups: MenuGroup[] = [
   ] },
   { href: '/admin/pesanan', label: 'Pesanan & Pembayaran', items: [
     { href: '/admin/pesanan', label: 'Pesanan' },
+    { href: '/admin/pengaturan#payment-gateway', label: 'Atur pembayaran' },
     { href: '/admin/voucher', label: 'Voucher Mitra' },
   ] },
   { href: '/admin/pesan', label: 'Komunikasi', unread: true, items: [
@@ -34,7 +35,14 @@ const groups: MenuGroup[] = [
     { href: '/admin/pustaka', label: 'Pustaka' },
     { href: '/admin/intelligence', label: 'Pemeriksaan SEO' },
   ] },
-  { href: '/admin/kelas', label: 'Produk & Mitra' },
+  { href: '/admin/kelas', label: 'Produk & Mitra', items:[
+    {href:'/admin/kelas',label:'Ringkasan produk'},
+    {href:'/admin/kelas?section=products',label:'Produk digital'},
+    {href:'/admin/produk',label:'Layanan dan harga'},
+    {href:'/admin/kelas?section=lessons',label:'Modul dan materi'},
+    {href:'/admin/kelas?section=students',label:'Peserta dan akses'},
+    {href:'/admin/kelas?section=support',label:'Tiket bantuan'},
+  ] },
   { href: '/admin/pengaturan', label: 'Pengaturan' },
 ];
 
@@ -79,7 +87,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
 
   const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
-  accountLinks.splice(2, 0, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
+  accountLinks.splice(2, 0, {href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
   const menu: MenuGroup[] = admin && !accountMode

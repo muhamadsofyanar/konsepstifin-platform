@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Formulir dikirim terlalu cepat. Silakan coba kembali.' }, { status: 400 });
     }
 
+    const names=body.familyNames;
+    if(names!==undefined&&(!Array.isArray(names)||names.length>20||names.some(n=>typeof n!=='string'||n.length>30||!/^[- .’'\p{L}\p{M}]+$/u.test(n)||!n.trim())))throw new Error('Periksa nama peserta, maksimal 30 karakter per nama. Gunakan nama yang valid.');
     const promoKey = String(body.familyPromoKey ?? '').trim();
     if (promoKey) {
       const productKey = String(body.productKey ?? '').trim();
@@ -38,6 +40,7 @@ export async function POST(request: NextRequest) {
       if (!promo.familyActive) throw new Error('Promo Family Test tidak sedang aktif. Silakan muat ulang halaman atau hubungi tim.');
       const scheme = familyScheme(promo.settings, promoKey);
       if (!scheme) throw new Error('Skema promo tidak tersedia. Pilih skema yang aktif pada halaman layanan.');
+      if(Array.isArray(names)&&names.length>scheme.paidTests+scheme.freeTests)throw new Error('Jumlah peserta tidak sesuai skema.');
       const packagePrice = familyTestPrice(scheme, promo.settings.minimumPaidTestPrice);
       const currentNotes = String(body.notes ?? '').replace(/PROMO PUSAT (?:FAMILY TEST|YEAR-END WORKSHOP):[^|]*/gi, '').trim().slice(0, 400);
       const verifiedPromoNote = `PROMO PUSAT FAMILY TEST: ${scheme.label}; ${scheme.paidTests} tes berbayar + ${scheme.freeTests} tes gratis; total ${scheme.paidTests + scheme.freeTests} peserta; harga paket Rp${packagePrice.toLocaleString('id-ID')}; periode ${promo.settings.startDate} s.d. ${promo.settings.endDate}. `;
@@ -55,13 +58,21 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if(Array.isArray(names)&&names.length){
+      if(!['paketKeluarga','paketKeluargaPlus'].includes(String(body.productKey))||body.familyConsent!==true)throw new Error('Perlu persetujuan untuk mencatat nama peserta keluarga.');
+      const combined=['Peserta keluarga: '+names.map(n=>n.trim()).join(', '),String(body.notes||'')].filter(Boolean).join(' | ');
+      if(combined.length>600)throw new Error('Nama dan catatan terlalu panjang. Perlu mempersingkat catatan.');
+      body.notes=combined;
+    }
     const principal = request.cookies.has(ACCOUNT_COOKIE) ? await getAccountPrincipal() : null;
+    const owner=principal?.active&&principal.sessionValid?principal.userId:undefined;
+    if(owner&&principal?.roles.includes('promoter')&&body.productKey==='idDanAlat')return NextResponse.json({error:'Gunakan bantuan promotor di menu Aktivitas saya.'},{status:409});
     const registeredSource = principal?.active && principal.sessionValid ? await getReferralService().resolveRegistered(principal.userId) : null;
     const referralSource = registeredSource ?? (request.cookies.get(REFERRAL_COOKIE)?.value ? await getReferralService().resolveToken(request.cookies.get(REFERRAL_COOKIE)?.value) : null);
     const result = await submitInterest(body, {
       referralSource,
       findPromoters: getPromotersForRegion,
-      createLead: createInterestLead,
+      createLead: command=>createInterestLead({...command,requestOwner:owner}),
     });
     const isTestLead = result.lead.leadType === 'test_service';
     // Queue onboarding instructions for promoter candidates. The notification worker

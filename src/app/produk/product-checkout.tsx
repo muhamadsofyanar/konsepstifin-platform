@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import CartButton from '../akun/keranjang/cart-button';
 import { useRef, useState } from 'react';
 import { action, Input, Notice, rupiah, type DataRow } from '../belajar/ui';
 import { readyPaymentUrl } from '@/lib/checkout-payment';
@@ -42,5 +43,5 @@ export default function ProductCheckout({product:p,signedIn,path,owned,doit,moot
       <option value="doit">Doit.id{doit==='sandbox'?' (simulasi)':''}</option>
     </select>
     <small>Metode yang tersedia dapat dipilih di halaman pembayaran penyedia.</small>
-  </label>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(!moota&&!doit?'Gunakan kupon gratis':mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&(moota||doit)&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
+  </label>}<div className="lr-actions"><button type="submit" value="pay-now" disabled={busy}>{busy?'Membuat pesanan…':price>0?(!moota&&!doit?'Gunakan kupon gratis':mode==='later'?'Buat pesanan':'Pesan dan bayar sekarang'):'Aktifkan akses gratis'}</button>{price>0&&(moota||doit)&&mode==='choice'&&<button type="submit" value="pay-later" className="lr-secondary" disabled={busy}>Buat pesanan, bayar nanti</button>}{price>0&&<CartButton id={p.id}/>}</div></fieldset><Notice message={error} error/>{error&&<p><Link href="/belajar?tab=orders">Periksa Pembelian saya</Link> sebelum mencoba kembali.</p>}</form>;
 }

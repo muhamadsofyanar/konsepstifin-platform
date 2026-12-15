@@ -139,6 +139,8 @@ export default function PublicInterestAction({
       triggerRef.current?.focus();
     };
   }, [open]);
+  const [familyDraft,setFamilyDraft]=useState<string[]>([]);
+  const [familyOpen,setFamilyOpen]=useState(false);
   const [saveMessage,setSaveMessage]=useState('');
   const [checkingAccount, setCheckingAccount] = useState(false);
   const [accountInfo, setAccountInfo] = useState<AccountInfo | null>(null);
@@ -170,6 +172,7 @@ export default function PublicInterestAction({
     } catch {
       checkUnavailable = true;
     }
+    setFamilyDraft([]);setFamilyOpen(false);
     setSaveMessage('');
     setAccountInfo(detectedAccount);
     setAccountCheckUnavailable(checkUnavailable);
@@ -193,6 +196,8 @@ export default function PublicInterestAction({
     setState('sending');
     setError('');
     const form = new FormData(event.currentTarget);
+    const familyNames=selectedIsFamily&&familyOpen?familyDraft.map(n=>n.trim()).filter(Boolean):[];
+    if(familyNames.length>capacity){setError('Jumlah nama melebihi paket. Hapus nama berlebih atau pilih paket lebih besar.');setState('idle');sendingRef.current=false;return;}
     const productKey = String(form.get('productKey') || selectedProductKey || selectedDefault);
     const options = effectiveLeadType === 'test_service' ? testServices : promoterServices;
     const selectedService = options.find((item) => item.key === productKey)?.label || service;
@@ -216,6 +221,7 @@ export default function PublicInterestAction({
           city: form.get('city'),
           service: selectedService,
           notes,
+          ...(familyNames.length?{familyNames,familyConsent:form.get('familyConsent')==='on'}:{}),
           familyPromoKey: form.get('familyPromoKey'),
           website: form.get('website'),
           provinceCode,
@@ -287,6 +293,8 @@ export default function PublicInterestAction({
   const city=regencyName||(own?accountInfo?.contact?.city:'')||'';
   const complete=own&&!!accountInfo?.displayName&&accountInfo.displayName.length>=3&&!!accountInfo.contact?.phone&&!!city;
   const selectedPromo = familyPromo?.schemes.find(item => item.key === selectedPromoKey);
+  const supportOnly=selectedProductKey==='idDanAlat'&&accountInfo?.roles?.includes('promoter');
+  const capacity=selectedPromo?selectedPromo.paidTests+selectedPromo.freeTests:20;
   const selectedIsFamily = selectedProductKey === 'paketKeluarga' || selectedProductKey === 'paketKeluargaPlus';
 
 
@@ -297,9 +305,14 @@ export default function PublicInterestAction({
     {open ? createPortal(<div className="public-site interest-overlay modal-backdrop" onMouseDown={() => { if (!sendingRef.current) setOpen(false); }}>
       <div ref={dialogRef} tabIndex={-1} className="modal interest-modal ks-request" role="dialog" aria-modal="true" aria-labelledby={titleId} onMouseDown={(event) => event.stopPropagation()}>
         <button className="modal-close" type="button" aria-label="Tutup formulir" disabled={state === 'sending'} onClick={() => setOpen(false)}>×</button>
-        {state === 'sent' ? <div className="interest-success">
+        {supportOnly?<section className="interest-success">
+          <h2 id={titleId}>Bantuan ID dan alat promotor</h2>
+          <p>Anda sudah terdaftar sebagai promotor. Kirim pertanyaan tentang ID, scanner, atau aktivasi langsung ke admin.</p>
+          <Link className="public-cta big" href="/akun/aktivitas?bantuan=alat#bantuan">Buka bantuan promotor →</Link>
+        </section>:state === 'sent' ? <div className="interest-success">
           <span>✓</span>
           <h2 id={titleId}>Permintaan berhasil dikirim</h2>
+          {accountInfo&&<Link href="/akun/aktivitas#permintaan">Lihat status permintaan →</Link>}
           {saveMessage&&<p role="status">{saveMessage}</p>}
           <p>Simpan nomor referensi <b>{result?.reference}</b>. Tim akan menggunakan nomor ini untuk mengonfirmasi permintaan dan menjelaskan langkah selanjutnya.</p>
           <div className="interest-whatsapp-next"><b>Konfirmasi melalui WhatsApp</b><p>Permintaan sudah masuk ke sistem. Untuk memulai percakapan dengan tim, buka WhatsApp, periksa pesan yang telah disiapkan, lalu tekan <b>Kirim</b>.</p><a className="public-cta" href={`https://wa.me/${destination}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">Buka WhatsApp ↗</a><small>Nomor resmi KonsepSTIFIn: +{destination}</small></div>
@@ -320,8 +333,8 @@ export default function PublicInterestAction({
             <b>{accountInfo.accountLabel}</b>
             <span>{accountInfo.email}</span>
             {canSubmitForClient && effectiveLeadType === 'test_service' ? <fieldset className="interest-request-mode"><legend>Permintaan ini untuk siapa?</legend>
-              <label><input type="radio" name="requestMode" checked={requestMode === 'self'} onChange={() => setRequestMode('self')} /> Untuk saya sendiri</label>
-              <label><input type="radio" name="requestMode" checked={requestMode === 'client'} onChange={() => setRequestMode('client')} /> Atas nama calon peserta</label>
+              <label><input type="radio" name="requestMode" checked={requestMode === 'self'} onChange={() => {setRequestMode('self');setFamilyDraft([]);setFamilyOpen(false)}} /> Untuk saya sendiri</label>
+              <label><input type="radio" name="requestMode" checked={requestMode === 'client'} onChange={() => {setRequestMode('client');setFamilyDraft([]);setFamilyOpen(false)}} /> Atas nama calon peserta</label>
             </fieldset> : null}
           </div> : accountCheckUnavailable ? <div className="interest-account-context guest">
             <b>Status akun belum dapat diperiksa.</b>
@@ -343,8 +356,18 @@ export default function PublicInterestAction({
             </div>
             {own&&accountInfo?.userId&&<label className="interest-consent"><input type="checkbox" name="saveContact"/> Simpan nama, WhatsApp, dan kota ke profil saya</label>}
             </details>
-            {showServicePicker ? <label>Pilih kebutuhan<select name="productKey" value={selectedProductKey} onChange={(event) => { setSelectedProductKey(event.target.value); if (familyPromo?.schemes[0]) setSelectedPromoKey(familyPromo.schemes[0].key); }} required>{serviceOptions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : <><input type="hidden" name="productKey" value={selectedProductKey} /></>}
-            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => setSelectedPromoKey(event.target.value)}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>{selectedPromo && <p>Total {selectedPromo.paidTests + selectedPromo.freeTests} peserta · <b>Rp{(familyTestPrice(selectedPromo, familyPromo.minimumPaidTestPrice)).toLocaleString('id-ID')}</b>.</p>}</div> : null}
+            {showServicePicker ? <label>Pilih kebutuhan<select name="productKey" value={selectedProductKey} onChange={(event) => { setFamilyDraft([]);setFamilyOpen(false);setSelectedProductKey(event.target.value); if (familyPromo?.schemes[0]) setSelectedPromoKey(familyPromo.schemes[0].key); }} required>{serviceOptions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : <><input type="hidden" name="productKey" value={selectedProductKey} /></>}
+            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => {setSelectedPromoKey(event.target.value)}}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>{selectedPromo && <p>Total {selectedPromo.paidTests + selectedPromo.freeTests} peserta · <b>Rp{(familyTestPrice(selectedPromo, familyPromo.minimumPaidTestPrice)).toLocaleString('id-ID')}</b>.</p>}</div> : null}
+            {selectedIsFamily&&<div className="family17">
+              <button type="button" aria-expanded={familyOpen} onClick={()=>{setFamilyOpen(!familyOpen);if(!familyOpen&&!familyDraft.length)setFamilyDraft([''])}}>{familyOpen?'Lewati data keluarga':'+ Tambah nama peserta keluarga (opsional)'}</button>
+              {familyOpen&&<>
+                <p>Gunakan nama panggilan saja. Jangan isi nomor identitas atau data sidik jari.</p>
+                <p role="status">{familyDraft.filter(n=>n.trim()).length} dari {capacity} nama terisi</p>
+                {familyDraft.map((n,i)=><div className="person17" key={i}><input aria-label={'Peserta '+(i+1)} placeholder={'Nama peserta '+(i+1)} value={n} maxLength={30} onChange={e=>setFamilyDraft(old=>old.map((v,j)=>i===j?e.target.value:v))}/><button type="button" aria-label={'Hapus peserta '+(i+1)} onClick={()=>setFamilyDraft(old=>old.filter((_,j)=>j!==i))}>Hapus</button></div>)}
+                {familyDraft.length<capacity&&<button type="button" onClick={()=>setFamilyDraft([...familyDraft,''])}>+ Peserta berikutnya</button>}
+                {familyDraft.some(n=>n.trim())&&<label className="interest-consent"><input name="familyConsent" type="checkbox" required/>Saya mendapat izin peserta atau walinya untuk memberikan nama kepada tim layanan.</label>}
+              </>}
+            </div>}
             <details className="interest-optional-fields"><summary>Tambah email atau catatan jadwal</summary><label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
             <label className="interest-consent"><input type="checkbox" name="consentToContact" required /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar nomor WhatsApp-nya digunakan tim untuk menindaklanjuti permintaan.' : 'Saya setuju nomor WhatsApp saya digunakan tim untuk menindaklanjuti permintaan ini.'}</label>
             <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar kontaknya dibagikan secara terbatas kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor saya dibagikan kepada promotor yang ditugaskan.' : 'Opsional: Saya setuju data kontak dibagikan kepada mitra pengundang untuk mendampingi pendaftaran ini.'}</label>

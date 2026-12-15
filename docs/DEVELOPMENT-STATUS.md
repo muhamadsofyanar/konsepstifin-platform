@@ -187,3 +187,6 @@ Diuji lokal. Baca BACA-V16.md untuk bukti, risiko tersisa, pemeriksaan rilis dan
 
 ## 15 Desember 2026 • P01/P02/P03 • 0.16.1-rc.1
 Formulir layanan, public-refresh.css, API account/me dan contact, dashboard-chat-service serta tes terkait. Lihat BACA-V16.1.md untuk temuan, alasan perubahan, hasil uji lokal, pemasangan, pembatalan dan pekerjaan tersisa. Belum deployed.
+
+## 2026-12-15 • V17 • P01–P05
+P01 profil dan kontak, P02 permintaan keluarga dan tiket, P03 keranjang dan transaksi, P04 akses belajar, P05 navigasi admin. Perubahan di src/app/{akun,api,produk,belajar,admin}, public-interest-action dan src/lib/{interest-store,member-cart}. Build dan health lokal berhasil, 237 lulus dan 3 dilewati pada rangkaian utama. Uji tambahan keranjang, izin dan pemilik KSF berhasil. Berikutnya periksa 053 dan webhook hingga hak akses. Panduan dan pemulihan di BACA-V17.md.

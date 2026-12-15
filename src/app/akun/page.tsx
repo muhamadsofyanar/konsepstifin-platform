@@ -1,3 +1,4 @@
+import AccountShortcuts from './components/shortcuts';
 import Practice from './components/practice';
 import StudyHub from './components/study-hub';
 import FirstClientPlan from './components/first-client-plan';
@@ -26,7 +27,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     const isAffiliate = principal.roles.includes('affiliate');
     if (isAdmin && (await searchParams)?.ruang!=='pribadi') redirect('/admin');
     if (principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
-    const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>{!isAdmin&&<nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav>}</>;
+    const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/><AccountShortcuts roles={principal.roles}/>{!isAdmin&&<nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav>}</>;
     if (!principal.roles.includes('promoter') && !isAffiliate)
         return <main className="portal-shell">{header}<h1 className="ks-title">Ruang belajar saya</h1>
         <StudyHub/>

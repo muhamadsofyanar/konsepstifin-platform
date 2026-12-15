@@ -73,3 +73,6 @@ Kolom domisili aktif berdasarkan keberadaan skema 053. Pengaturan Doit dan pemil
 
 ## 15 Desember 2026 • P01/P02/P03
 Baca kontak sendiri atas permintaan. Simpan setelah pengajuan berhasil jika diminta pemilik akun. Pisahkan mode peserta dan pertahankan persetujuan yang ada. Dukung basis data sebelum dan setelah 053.
+
+## 2026-12-15 • V17 • P01–P05
+Gunakan identitas sesi pada riwayat pembuatan lead agar kontak peserta tidak menjadi bukti kepemilikan. Simpan ID keranjang per akun di browser dan hitung ulang dari katalog. Checkout per produk mempertahankan aturan kupon dan pemenuhan. Gunakan tiket LMS yang ada untuk bantuan promotor. Tidak menambah skema setelah 053. Pemulihan dengan commit V16 sehat tanpa menghapus data. Lihat BACA-V17.md untuk pengujian dan tindak lanjut.

@@ -1,3 +1,4 @@
+import {removePurchased} from '@/lib/member-cart';
 import { checkoutOptions } from '@/lib/doit';
 import { createDoitPayment } from '@/lib/doit-store';
 import { familyTestPrice } from '@/lib/family-test-price';
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
                 if (selected!=='moota'&&selected!=='doit')
                     throw new LearningError('Penyedia pembayaran tidak tersedia.');
                 const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode, selected==="doit"?!!mode:options.moota);
+                await removePurchased(user,Number(input.productId)).catch(()=>undefined);
                 if (!purchase.free && purchase.id) {
                     try {
                         const payment = await (mode ? createDoitPayment : createMootaPaymentForOrder)(Number(purchase.id), user);

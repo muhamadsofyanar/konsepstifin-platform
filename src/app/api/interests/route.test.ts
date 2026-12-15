@@ -123,3 +123,9 @@ it('uses the authenticated registration referral when a buyer submits a service 
  const req=new NextRequest('http://localhost/api/interests',{method:'POST',headers:{'content-type':'application/json',cookie:'konsepstifin_account='+ 'b'.repeat(64),'x-forwarded-for':'198.51.100.210'},body:JSON.stringify({startedAt:Date.now()-2000,sourcePartnerCode:'FORGED'})});
  expect((await POST(req)).status).toBe(201);expect(referral.resolveRegistered).toHaveBeenCalledWith('buyer');expect(vi.mocked(submitInterest).mock.calls.at(-1)?.[1].referralSource).toEqual(source);
 });
+
+it('requires permission for family names and rejects names outside family requests',async()=>{
+ const send=(productKey:string,familyConsent:boolean)=>POST(request({leadType:'test_service',productKey,familyNames:['Budi'],familyConsent}));
+ expect((await send('paketKeluarga',false)).status).toBe(400);
+ expect((await send('idDanAlat',true)).status).toBe(400);
+});

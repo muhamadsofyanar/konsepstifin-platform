@@ -19,6 +19,8 @@ export async function POST(request:Request){
  const name=field('name'),bio=field('bio'),goal=field('target'),phone=field('phone').replace(/[ +().-]/g,'').replace(/^0/,'62');
  if(name.length>120||bio.length>300||phone&&!/^[1-9]\d{7,14}$/.test(phone))return bad('Periksa biodata dan nomor WhatsApp.');
  if(goal&&(!/^\d+$/.test(goal)||Number(goal)<1||Number(goal)>1000000))return bad('Target harus 1 hingga 1.000.000.');
+ const city=field('city'),province=field('province');
+ if([city,province].some(s=>s.length===1||s.length>100))return bad('Periksa kabupaten/kota dan provinsi.');
  const image=form.get('photo');
  let avatar:string|null=null;
  if(image instanceof File&&image.size){
@@ -51,6 +53,7 @@ export async function POST(request:Request){
      ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,whatsapp_phone=excluded.whatsapp_phone,bio=excluded.bio,
      avatar=CASE WHEN ${field('remove')==='on'} THEN NULL ELSE coalesce(excluded.avatar,platform_contact_profiles.avatar) END,
      referral_target=excluded.referral_target,updated_at=now()`;
+   if(form.has('city')&&form.has('province'))await tx`UPDATE platform_contact_profiles SET city=${city},province=${province} WHERE user_id=${p.userId}`;
   });
   return reply({message:'Profil tersimpan.'});
  }catch(e){return e instanceof Error&&e.message==='phone'?bad('Hubungkan nomor yang sama lewat Metode masuk terlebih dahulu.'):reply({message:'Profil belum tersimpan. Coba kembali nanti.'},503)}
