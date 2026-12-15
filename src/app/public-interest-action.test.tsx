@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { configure, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicInterestAction from './public-interest-action';
+configure({asyncUtilTimeout:3500});
 
 
 function mockSubmissionResponse(payload: unknown, status = 201) {
@@ -130,7 +131,7 @@ it('shows the stored referral on an ID Alat request while keeping sharing option
  mockSubmissionResponse({reference:'KSF-104',referralRecorded:true,referralAlias:'khu-abu-10'});
  render(<PublicInterestAction linkKey="idDanAlat" service="ID Aplikasi & Scanner Promotor" label="Ajukan layanan ini →"/>);
  await userEvent.click(screen.getByRole('button',{name:'Ajukan layanan ini →'}));
- expect(screen.getByText('LAYANAN YANG DIPILIH')).toBeVisible();
+ expect(screen.getByRole('heading',{name:'Informasi ID & Alat'})).toBeVisible();
  fireEvent.change(screen.getByLabelText('Nama lengkap'),{target:{value:'Klien ID Alat'}});fireEvent.change(screen.getByLabelText('Nomor WhatsApp'),{target:{value:'081234567890'}});fireEvent.change(screen.getByLabelText('Kota domisili'),{target:{value:'Bandung'}});await userEvent.click(screen.getByLabelText(/digunakan tim/));
  const share=screen.getByLabelText(/Opsional:/);expect(share).not.toBeRequired();expect(share).not.toBeChecked();
  await userEvent.click(screen.getByRole('button',{name:'Kirim permintaan →'}));expect(await screen.findByText(/Tautan undangan tercatat/)).toBeVisible();
@@ -145,7 +146,7 @@ it('does not announce a successful save when the response has no stored referenc
 it('membedakan akun promotor dan menyediakan mode pengajuan atas nama calon klien', async () => {
   const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input).includes('/api/account/me')) return new Response(JSON.stringify({
-      registered: true, email: 'promotor@example.test', displayName: 'Promotor Uji', roles: ['promoter'],
+      registered: true, userId:'mock', contact:{phone:'628123456789',city:'Bandung'}, email: 'promotor@example.test', displayName: 'Promotor Uji', roles: ['promoter'],
       promoterCode: 'P-01', accountType: 'promoter', accountLabel: 'Promotor', isBranchManager: false,
     }), { status: 200 });
     return new Response(JSON.stringify({ reference: 'KSF-121' }), { status: 201 });
@@ -154,7 +155,12 @@ it('membedakan akun promotor dan menyediakan mode pengajuan atas nama calon klie
   render(<PublicInterestAction leadType="test_service" linkKey="tesPersonal" label="Ajukan tes" service="Tes STIFIn Personal" />);
   await userEvent.click(screen.getByRole('button', { name: 'Ajukan tes' }));
   expect(await screen.findByText('Promotor')).toBeInTheDocument();
+  expect(screen.getByLabelText('Nomor WhatsApp')).toHaveValue('628123456789');
+  expect(screen.getByLabelText('Kota domisili')).toHaveValue('Bandung');
   await userEvent.click(screen.getByLabelText('Atas nama calon peserta'));
+  expect(screen.getByLabelText('WhatsApp calon peserta')).toHaveValue('');
+  expect(screen.getByLabelText('Kota calon peserta')).toHaveValue('');
+  expect(screen.queryByText(/Simpan nama, WhatsApp/)).toBeNull();
   expect(screen.getByLabelText('Nama calon peserta')).toBeInTheDocument();
   expect(screen.getByLabelText('WhatsApp calon peserta')).toBeInTheDocument();
   expect(screen.getByLabelText(/Saya telah memperoleh persetujuan calon peserta agar nomor WhatsApp-nya digunakan tim/i)).toBeInTheDocument();

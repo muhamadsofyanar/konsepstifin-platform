@@ -184,3 +184,6 @@ Lokasi src/app/evaluasi, src/app/api/v15, src/lib/v15, private/v15, migrasi 051�
 
 ## 2026-12-15 • V16 RC1 • P01, P03, P04, P05
 Diuji lokal. Baca BACA-V16.md untuk bukti, risiko tersisa, pemeriksaan rilis dan pembatalan. Perubahan meliputi registrasi dan identity/store, 053-member-region, product-checkout dan learning-service, integration-settings, doit, moota-store, API checkout dan voucher, member portal, pengelolaan produk, pesanan dan notification-worker. Target mengurangi input berulang dan perubahan ENV, memantau pembayaran tanpa akses, mempertahankan dependency V15. Belum diuji di staging atau produksi.
+
+## 15 Desember 2026 • P01/P02/P03 • 0.16.1-rc.1
+Formulir layanan, public-refresh.css, API account/me dan contact, dashboard-chat-service serta tes terkait. Lihat BACA-V16.1.md untuk temuan, alasan perubahan, hasil uji lokal, pemasangan, pembatalan dan pekerjaan tersisa. Belum deployed.

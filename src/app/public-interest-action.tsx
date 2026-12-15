@@ -29,6 +29,8 @@ const promoterServices = [
 ] as const;
 
 type AccountInfo = {
+  userId?:string;
+  contact?:{phone:string;city:string};
   email: string;
   displayName: string | null;
   roles: string[];
@@ -137,6 +139,7 @@ export default function PublicInterestAction({
       triggerRef.current?.focus();
     };
   }, [open]);
+  const [saveMessage,setSaveMessage]=useState('');
   const [checkingAccount, setCheckingAccount] = useState(false);
   const [accountInfo, setAccountInfo] = useState<AccountInfo | null>(null);
   const [accountCheckUnavailable, setAccountCheckUnavailable] = useState(false);
@@ -156,20 +159,22 @@ export default function PublicInterestAction({
 
   async function start() {
     if (checkingAccount) return;
+    const began=Date.now();
     setCheckingAccount(true);
     let detectedAccount: AccountInfo | null = null;
     let checkUnavailable = false;
     try {
-      const response = await fetch('/api/account/me', { cache: 'no-store' });
+      const response = await fetch('/api/account/me?contact=1', { cache: 'no-store',signal:AbortSignal.timeout(5000) });
       if (response.ok) detectedAccount = await response.json() as AccountInfo;
       else if (response.status !== 401) checkUnavailable = true;
     } catch {
       checkUnavailable = true;
     }
+    setSaveMessage('');
     setAccountInfo(detectedAccount);
     setAccountCheckUnavailable(checkUnavailable);
     setRequestMode('self');
-    setStartedAt(Date.now());
+    setStartedAt(began);
     setIdempotencyKey(crypto.randomUUID());
     setState('idle');
     setError('');
@@ -197,6 +202,8 @@ export default function PublicInterestAction({
       extraNotes,
     ].filter(Boolean).join(' ').slice(0, 600);
     try {
+      const remaining=1550-(Date.now()-startedAt);
+      if(remaining>0&&remaining<=1550)await new Promise(resolve=>setTimeout(resolve,remaining));
       const response = await fetch('/api/interests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -251,6 +258,16 @@ export default function PublicInterestAction({
         'Terima kasih.'
       ];
       setWhatsappMessage(whatsappLines.join('\n'));
+      if(accountInfo?.userId&&requestMode==='self'&&form.get('saveContact')==='on'){
+        try{
+          const saved=await fetch('/api/account/contact',{method:'POST',signal:AbortSignal.timeout(4500),
+            headers:{'Content-Type':'application/json'},body:JSON.stringify({forUser:accountInfo.userId,displayName:submittedName,whatsappPhone:submittedPhone,city:submittedCity})});
+          if(!saved.ok)throw Error();
+          const {profile}=await saved.json();
+          setSaveMessage(profile?.city?'Kontak dan kota tersimpan di profil Anda.':'Nama dan WhatsApp tersimpan. Penyimpanan kota belum aktif.');
+        }catch{setSaveMessage('Permintaan sudah masuk. Kontak belum terkonfirmasi tersimpan di profil.');}
+      }
+      if(dialogRef.current)dialogRef.current.scrollTop=0;
       setResult(responseResult);
       setState('sent');
     } catch {
@@ -265,6 +282,10 @@ export default function PublicInterestAction({
   const destination = /^62\d{8,13}$/.test(configured) ? configured : OFFICIAL_WHATSAPP_NUMBER;
   const serviceOptions = effectiveLeadType === 'test_service' ? testServices : promoterServices;
   const showServicePicker = selectedDefault === 'bantuanTes' || selectedDefault === 'bantuanPromotor';
+  const title=serviceOptions.find(item=>item.key===selectedProductKey)?.label||service;
+  const own=requestMode==='self';
+  const city=regencyName||(own?accountInfo?.contact?.city:'')||'';
+  const complete=own&&!!accountInfo?.displayName&&accountInfo.displayName.length>=3&&!!accountInfo.contact?.phone&&!!city;
   const selectedPromo = familyPromo?.schemes.find(item => item.key === selectedPromoKey);
   const selectedIsFamily = selectedProductKey === 'paketKeluarga' || selectedProductKey === 'paketKeluargaPlus';
 
@@ -274,11 +295,12 @@ export default function PublicInterestAction({
       {checkingAccount ? 'Memeriksa akun…' : label}
     </button>
     {open ? createPortal(<div className="public-site interest-overlay modal-backdrop" onMouseDown={() => { if (!sendingRef.current) setOpen(false); }}>
-      <div ref={dialogRef} tabIndex={-1} className="modal interest-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} onMouseDown={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} className="modal interest-modal ks-request" role="dialog" aria-modal="true" aria-labelledby={titleId} onMouseDown={(event) => event.stopPropagation()}>
         <button className="modal-close" type="button" aria-label="Tutup formulir" disabled={state === 'sending'} onClick={() => setOpen(false)}>×</button>
         {state === 'sent' ? <div className="interest-success">
           <span>✓</span>
           <h2 id={titleId}>Permintaan berhasil dikirim</h2>
+          {saveMessage&&<p role="status">{saveMessage}</p>}
           <p>Simpan nomor referensi <b>{result?.reference}</b>. Tim akan menggunakan nomor ini untuk mengonfirmasi permintaan dan menjelaskan langkah selanjutnya.</p>
           <div className="interest-whatsapp-next"><b>Konfirmasi melalui WhatsApp</b><p>Permintaan sudah masuk ke sistem. Untuk memulai percakapan dengan tim, buka WhatsApp, periksa pesan yang telah disiapkan, lalu tekan <b>Kirim</b>.</p><a className="public-cta" href={`https://wa.me/${destination}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">Buka WhatsApp ↗</a><small>Nomor resmi KonsepSTIFIn: +{destination}</small></div>
           {result?.referralRecorded && <p className="interest-referral-status">Tautan undangan tercatat. Mitra dapat melihat pengajuan di menu Aktivitas Referral.</p>}
@@ -287,14 +309,15 @@ export default function PublicInterestAction({
           </article> : null}
           <button className="interest-secondary-action" type="button" onClick={() => setOpen(false)}>Selesai</button>
         </div> : <>
+          <div className="ks-scroll">
           <div className="modal-head">
             <span>{effectiveLeadType === 'test_service' ? 'PERMINTAAN LAYANAN STIFIN' : 'JALUR CALON PROMOTOR'}</span>
-            <h2 id={titleId}>{requestMode === 'client' ? 'Ajukan tes untuk calon peserta' : 'Isi permintaan Anda'}</h2>
-            <p>{effectiveLeadType === 'test_service' ? 'Isi nama, nomor WhatsApp, dan kota. Tim akan mengonfirmasi lokasi, jadwal, dan rincian pembayaran.' : 'Tim akan menjelaskan tahapan, persyaratan, biaya, dan jadwal sebelum Anda memutuskan.'}</p>
+            <h2 id={titleId}>{showServicePicker?'Pilih layanan':title}</h2>
+            <p>{effectiveLeadType === 'test_service' ? 'Jadwal dan lokasi dikonfirmasi via WhatsApp.' : 'Tanyakan syarat dan biaya melalui WhatsApp.'}</p>
           </div>
 
           {accountInfo ? <div className="interest-account-context">
-            <div><small>STATUS AKUN</small><b>{accountInfo.accountLabel}</b></div>
+            <b>{accountInfo.accountLabel}</b>
             <span>{accountInfo.email}</span>
             {canSubmitForClient && effectiveLeadType === 'test_service' ? <fieldset className="interest-request-mode"><legend>Permintaan ini untuk siapa?</legend>
               <label><input type="radio" name="requestMode" checked={requestMode === 'self'} onChange={() => setRequestMode('self')} /> Untuk saya sendiri</label>
@@ -310,22 +333,28 @@ export default function PublicInterestAction({
             <div><Link href={'/akun/login?next=' + encodeURIComponent(window.location.pathname)}>Masuk</Link><Link href={'/akun/daftar?next=' + encodeURIComponent(window.location.pathname)}>Daftar akun</Link></div>
           </div>}
 
-          <form key={`${accountInfo?.email || 'guest-form'}-${requestMode}`} onSubmit={submit}>
+          <form id={titleId+"-form"} key={`${accountInfo?.email || 'guest-form'}-${requestMode}`} onSubmit={submit}>
+            <details className="ks-contact" open={!complete}>
+              <summary>{complete?'Kontak saya · Lihat atau ubah':own?'Data pemohon':'Data calon peserta'}</summary>
             <div className="interest-core-fields">
-              <label>{requestMode === 'client' ? 'Nama calon peserta' : 'Nama lengkap'}<input key={requestMode} name="name" required minLength={3} maxLength={120} defaultValue={requestMode === 'self' ? accountInfo?.displayName || '' : ''} placeholder={requestMode === 'client' ? 'Nama calon peserta' : 'Nama Anda'} autoComplete="name" /></label>
-              <label>{requestMode === 'client' ? 'WhatsApp calon peserta' : 'Nomor WhatsApp'}<input name="phone" type="tel" required inputMode="tel" maxLength={32} placeholder="08xx xxxx xxxx" autoComplete="tel" /></label>
-              <label>{requestMode === 'client' ? 'Kota calon peserta' : 'Kota domisili'}<input name="city" required minLength={2} maxLength={100} defaultValue={regencyName} placeholder="Contoh: Bandung" autoComplete="address-level2" /></label>
+              <label>{requestMode === 'client' ? 'Nama calon peserta' : 'Nama lengkap'}<input key={requestMode} name="name" required minLength={3} maxLength={120} defaultValue={requestMode === 'self' ? accountInfo?.displayName || '' : ''} placeholder={requestMode === 'client' ? 'Nama calon peserta' : 'Nama Anda'} autoComplete={own?'name':'off'} /></label>
+              <label>{requestMode === 'client' ? 'WhatsApp calon peserta' : 'Nomor WhatsApp'}<input name="phone" type="tel" required inputMode="tel" defaultValue={own?accountInfo?.contact?.phone||'':''} maxLength={32} placeholder="08xx xxxx xxxx" autoComplete={own?'tel':'off'} /></label>
+              <label>{requestMode === 'client' ? 'Kota calon peserta' : 'Kota domisili'}<input name="city" required minLength={2} maxLength={100} defaultValue={city} placeholder="Contoh: Bandung" autoComplete={own?'address-level2':'off'} /></label>
             </div>
-            {showServicePicker ? <label>Pilih kebutuhan<select name="productKey" value={selectedProductKey} onChange={(event) => { setSelectedProductKey(event.target.value); if (familyPromo?.schemes[0]) setSelectedPromoKey(familyPromo.schemes[0].key); }} required>{serviceOptions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : <><input type="hidden" name="productKey" value={selectedProductKey} /><div className="interest-fixed-service"><small>LAYANAN YANG DIPILIH</small><b>{serviceOptions.find(item => item.key === selectedProductKey)?.label || service}</b></div></>}
-            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => setSelectedPromoKey(event.target.value)}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>{selectedPromo && <p>{selectedPromo.paidTests} tes berbayar + {selectedPromo.freeTests} tes gratis, untuk {selectedPromo.paidTests + selectedPromo.freeTests} peserta. Total paket <b>Rp{(familyTestPrice(selectedPromo, familyPromo.minimumPaidTestPrice)).toLocaleString('id-ID')}</b>.</p>}</div> : null}
-            <details className="interest-optional-fields"><summary>Tambah email atau catatan jadwal</summary><label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete="email" /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
+            {own&&accountInfo?.userId&&<label className="interest-consent"><input type="checkbox" name="saveContact"/> Simpan nama, WhatsApp, dan kota ke profil saya</label>}
+            </details>
+            {showServicePicker ? <label>Pilih kebutuhan<select name="productKey" value={selectedProductKey} onChange={(event) => { setSelectedProductKey(event.target.value); if (familyPromo?.schemes[0]) setSelectedPromoKey(familyPromo.schemes[0].key); }} required>{serviceOptions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : <><input type="hidden" name="productKey" value={selectedProductKey} /></>}
+            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => setSelectedPromoKey(event.target.value)}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>{selectedPromo && <p>Total {selectedPromo.paidTests + selectedPromo.freeTests} peserta · <b>Rp{(familyTestPrice(selectedPromo, familyPromo.minimumPaidTestPrice)).toLocaleString('id-ID')}</b>.</p>}</div> : null}
+            <details className="interest-optional-fields"><summary>Tambah email atau catatan jadwal</summary><label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
             <label className="interest-consent"><input type="checkbox" name="consentToContact" required /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar nomor WhatsApp-nya digunakan tim untuk menindaklanjuti permintaan.' : 'Saya setuju nomor WhatsApp saya digunakan tim untuk menindaklanjuti permintaan ini.'}</label>
-            <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar kontaknya dibagikan secara terbatas kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor WhatsApp dibagikan kepada promotor yang ditugaskan untuk melayani permintaan ini.' : 'Opsional: Saya setuju data kontak dibagikan kepada mitra pengundang untuk mendampingi pendaftaran ini.'}</label>
+            <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar kontaknya dibagikan secara terbatas kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor saya dibagikan kepada promotor yang ditugaskan.' : 'Opsional: Saya setuju data kontak dibagikan kepada mitra pengundang untuk mendampingi pendaftaran ini.'}</label>
             <label className="interest-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-            <div className="privacy-note">Data digunakan hanya untuk menindaklanjuti permintaan sesuai persetujuan. Harga, jadwal, cakupan layanan, dan instruksi pembayaran dikonfirmasi sebelum transaksi. Jangan kirim data sidik jari, kata sandi, atau dokumen identitas. <Link href="/privasi">Baca kebijakan privasi</Link>.</div>
+            <details className="ks-privacy"><summary>Penggunaan data dan privasi</summary><div className="privacy-note">Data digunakan hanya untuk menindaklanjuti permintaan sesuai persetujuan. Harga, jadwal, cakupan layanan, dan instruksi pembayaran dikonfirmasi sebelum transaksi. Jangan kirim data sidik jari, kata sandi, atau dokumen identitas. <Link href="/privasi">Baca kebijakan privasi</Link>.</div></details>
+          </form></div>
+          <div className="ks-submit">
             {error ? <p className="interest-error" role="alert">{error}</p> : null}
-            <button className="public-cta big" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Mengirim permintaan…' : 'Kirim permintaan →'}</button>
-          </form>
+            <button className="public-cta big" form={titleId+"-form"} type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Mengirim permintaan…' : 'Kirim permintaan →'}</button>
+          </div>
         </>}
       </div>
     </div>, document.body) : null}

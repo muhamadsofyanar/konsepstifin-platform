@@ -387,3 +387,45 @@
 .public-site .family-promo-options article strong{display:block;color:#ffda74;font-size:clamp(25px,2.3vw,34px);margin:12px 0;overflow-wrap:anywhere}
 .public-site :is(.product-card,.family-promo-options article){min-width:0;overflow-wrap:anywhere}
 .public-site :is(.product-action,.public-cta.big){min-height:46px;white-space:normal}
+
+/* V16.1 — keep the action outside the scrolling request fields. */
+.public-site.interest-overlay .interest-modal.ks-request:has(.ks-scroll){
+ display:flex;flex-direction:column;padding:0;max-height:calc(100dvh - 24px);overflow:hidden;scrollbar-gutter:auto
+}
+.public-site.interest-overlay .ks-request .ks-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 12px;scroll-padding:12px}
+.public-site.interest-overlay .ks-request .modal-head{margin:0 0 12px;padding-right:42px}
+.public-site.interest-overlay .ks-request .modal-head h2{font-size:clamp(21px,4vw,26px);line-height:1.2;margin:5px 0}
+.public-site.interest-overlay .ks-request .modal-head p{font-size:14px;line-height:1.45;margin:0}
+.public-site.interest-overlay .ks-request .interest-account-context{padding:10px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;background:#f1f8f4}
+.public-site.interest-overlay .ks-request .interest-account-context span{font-size:13px;overflow-wrap:anywhere}
+.public-site.interest-overlay .ks-request .interest-request-mode{width:100%;padding:0;margin:4px 0 0;border:0}
+.public-site.interest-overlay .ks-request .interest-request-mode label{padding:9px;background:white}
+.public-site.interest-overlay .ks-request .interest-request-mode label:has(:checked){border-color:#087b60;background:#e5f5eb}
+.public-site.interest-overlay .ks-request form{display:grid;gap:11px;margin:0}
+.public-site.interest-overlay .ks-request form>*{margin-block:0}
+.public-site.interest-overlay .ks-request summary{font-size:14px;line-height:1.4;color:#155947;cursor:pointer;font-weight:650}
+.public-site.interest-overlay .ks-contact[open]>summary{margin-bottom:8px}
+.public-site.interest-overlay .ks-request .interest-core-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.public-site.interest-overlay .ks-request .interest-core-fields label{grid-column:auto;font-size:13px;line-height:1.4}
+.public-site.interest-overlay .ks-request .interest-core-fields input{padding:10px;min-height:44px;font-weight:500}
+.public-site.interest-overlay .ks-request .interest-consent{font-size:14px;line-height:1.4}
+.public-site.interest-overlay .ks-contact>.interest-consent{margin-top:10px}
+.public-site.interest-overlay .ks-request .interest-promo-choice{padding:10px 12px}
+.public-site.interest-overlay .ks-request .interest-promo-choice p{margin:6px 0 0;font-size:14px}
+.public-site.interest-overlay .ks-request .ks-submit{background:white;flex:none;padding:12px 22px max(14px,env(safe-area-inset-bottom));border-top:1px solid #d6e6df}
+.public-site.interest-overlay .ks-request .ks-submit button{width:100%;min-height:48px;margin:0;font-size:16px}
+.public-site.interest-overlay .ks-request .ks-submit p{margin:0 0 8px;max-height:15dvh;overflow:auto}
+@media(max-width:600px){
+.public-site.interest-overlay .ks-request .ks-scroll{padding:18px 14px 12px}
+.public-site.interest-overlay .ks-request .ks-submit{padding-inline:14px}
+.public-site.interest-overlay .ks-request .interest-core-fields{grid-template-columns:1fr}
+.public-site.interest-overlay .ks-request .interest-request-mode{grid-template-columns:1fr 1fr}
+.public-site.interest-overlay .ks-request .interest-request-mode label{padding:7px;font-size:13px}
+}
+.public-site.interest-overlay .ks-request .interest-promo-choice label,
+.public-site.interest-overlay .ks-request .interest-request-mode legend,
+.public-site.interest-overlay .ks-request .interest-optional-fields label{font-size:13px;line-height:1.35}
+.public-site.interest-overlay .ks-request .interest-promo-choice p{line-height:1.4}
+.public-site.interest-overlay .ks-request .interest-promo-choice select{min-height:42px;padding-block:8px}
+.public-site.interest-overlay .ks-request .interest-optional-fields{padding:8px 10px}
+.public-site.interest-overlay .ks-request .ks-privacy summary{font-size:13px;font-weight:500}

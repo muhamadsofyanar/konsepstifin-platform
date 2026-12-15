@@ -102,7 +102,7 @@ export class DashboardChatService {
   const [row]=await this.db.query(`SELECT u.email,COALESCE(p.display_name,'') AS display_name,COALESCE(p.whatsapp_phone,'') AS whatsapp_phone FROM platform_users u LEFT JOIN platform_contact_profiles p ON p.user_id=u.id WHERE u.id=$1`,[principal.userId]);
   return row;
  }
- async saveContact(principal:Principal,input:{displayName:unknown;whatsappPhone:unknown}){
+ async saveContact(principal:Principal,input:{displayName:unknown;whatsappPhone:unknown;city?:unknown}){
   await this.authorize(principal);
   if(typeof input.displayName!=='string'||input.displayName.length>120)throw new ChatError('Nama maksimal 120 karakter.');
   if(typeof input.whatsappPhone!=='string'||input.whatsappPhone.length>40)throw new ChatError('Nomor WhatsApp tidak valid.');
@@ -110,6 +110,15 @@ export class DashboardChatService {
   if(raw&&!/^\+?[\d\s().-]+$/.test(raw))throw new ChatError('Nomor WhatsApp tidak valid.');
   let phone=raw.replace(/\D/g,''); if(phone.startsWith('0'))phone='62'+phone.slice(1);
   if(raw&&!/^[1-9]\d{7,14}$/.test(phone))throw new ChatError('Nomor WhatsApp tidak valid.');
+  if(input.city!==undefined){
+    if(typeof input.city!=='string'||input.city.trim().length<2||input.city.length>100)throw new ChatError('Periksa kota domisili.');
+    const [schema]=await this.db.query("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='platform_contact_profiles' AND column_name='city') AS ready",[]);
+    if(schema?.ready){
+      await this.db.query(`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone,city) VALUES($1,$2,$3,$4)
+        ON CONFLICT(user_id) DO UPDATE SET display_name=$2,whatsapp_phone=$3,city=$4,updated_at=now()`,[principal.userId,input.displayName.trim(),phone,input.city.trim()]);
+      return {...await this.contact(principal),city:input.city.trim()};
+    }
+  }
   await this.db.query(`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET display_name=$2,whatsapp_phone=$3,updated_at=now()`,[principal.userId,input.displayName.trim(),phone]);
   return this.contact(principal);
  }

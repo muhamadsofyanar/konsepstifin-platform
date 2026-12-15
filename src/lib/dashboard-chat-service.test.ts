@@ -90,3 +90,13 @@ it('allows one active admin to handle a thread at a time', async () => {
  await service.assignment(admin,m,true);
  expect(await service.assignment(other,m,false)).toEqual({assignedAdminId:backup});
 });
+
+it('keeps old deployments usable and saves the city after migration 053',async()=>{
+ const who=actor('10000000-0000-4000-8000-000000000002');
+ await db.query('UPDATE platform_users SET active=true WHERE id=$1',[who.userId]);
+ const data={displayName:'Pengguna Contoh',whatsappPhone:'081234567890',city:'Bandung'};
+ await service.saveContact(who,data);
+ await db.exec(readFileSync('scripts/migrations/053-member-region.sql','utf8'));
+ await service.saveContact(who,data);
+ expect((await db.query('select whatsapp_phone,city from platform_contact_profiles where user_id=$1',[who.userId])).rows[0]).toEqual({whatsapp_phone:'6281234567890',city:'Bandung'});
+});
