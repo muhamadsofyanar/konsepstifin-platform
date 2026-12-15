@@ -80,3 +80,4 @@
 .promoter-portal .hub17 :is(select,textarea){padding:12px;border:1px solid #b9cec6;border-radius:10px;max-width:100%;font:inherit}
 .promoter-portal .hub17 form button{background:#086a52;color:white;cursor:pointer}
 @media(max-width:620px){.promoter-portal .quick17{display:grid;grid-template-columns:1fr 1fr}.promoter-portal .quick17 a{padding-inline:6px}.promoter-portal .hub17 article strong{flex-basis:100%}}
+.batch18{display:grid;gap:14px;padding:18px;border:1px solid #bcd8cd;background:#f3faf6;border-radius:16px;margin:18px 0}.batch18 label{display:grid;gap:6px;font-weight:600}.batch18 :is(input,select,button){font:inherit;min-width:0;width:100%;border:1px solid #afcfc4;border-radius:10px;padding:12px;background:white;color:#173d34;box-sizing:border-box}.batch18 button{background:#006956;color:white;font-weight:700;cursor:pointer}

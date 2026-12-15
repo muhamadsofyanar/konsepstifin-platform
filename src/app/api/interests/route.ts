@@ -30,6 +30,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Formulir dikirim terlalu cepat. Silakan coba kembali.' }, { status: 400 });
     }
 
+    if(body.preferredDate||body.preferredTime){
+      const date=String(body.preferredDate||''),time=String(body.preferredTime||'');
+      if((date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<new Date(Date.now()+25200000).toISOString().slice(0,10)))||!['','Pagi','Siang','Sore'].includes(time))throw new Error('Pilih tanggal dan waktu yang valid.');
+      body.notes=['Usulan tes: '+[date,time].filter(Boolean).join(' '),body.notes].filter(Boolean).join(' | ');
+    }
     const names=body.familyNames;
     if(names!==undefined&&(!Array.isArray(names)||names.length>20||names.some(n=>typeof n!=='string'||n.length>30||!/^[- .’'\p{L}\p{M}]+$/u.test(n)||!n.trim())))throw new Error('Periksa nama peserta, maksimal 30 karakter per nama. Gunakan nama yang valid.');
     const promoKey = String(body.familyPromoKey ?? '').trim();

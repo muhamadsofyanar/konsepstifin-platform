@@ -4,13 +4,13 @@ import InlineMaterials from "./inline-materials";
 import Link from "next/link";
 import CourseCover from "../../belajar/course-cover";
 import { productPath } from "@/lib/product-links";
-import { useState } from "react";
+import { useState,useEffect,useRef } from "react";
 import { countReadyCourseLessons } from "@/lib/product-readiness";
 import { productSlug } from "@/lib/slug";
 import { Form, Input, Notice, rupiah, type DataRow } from "../../belajar/ui";
 
 export default function ProductEditor({
-  product: p,
+  owner,product: p,
   lessons,
   products,
   bundleItems,
@@ -19,7 +19,7 @@ export default function ProductEditor({
   onLessons,
   onRefresh,
 }: {
-  product: DataRow | null;
+  owner?:string;product: DataRow | null;
   lessons: DataRow[];
   products: DataRow[];
   bundleItems: DataRow[];
@@ -44,7 +44,7 @@ export default function ProductEditor({
   const [description, setDescription] = useState(String(p?.description ?? ""));
   const [title, setTitle] = useState(String(p?.title ?? ""));
   const [slug, setSlug] = useState(String(p?.slug ?? ""));
-  const [manual, setManual] = useState(Boolean(p));
+  const [manual, setManual] = useState(Boolean(p?.id));
   const [kind, setKind] = useState(String(p?.kind ?? "course"));
   const [state, setState] = useState(String(p?.state ?? "draft"));
   const [file, setFile] = useState(
@@ -103,6 +103,25 @@ export default function ProductEditor({
   const [previewMobile, setPreviewMobile] = useState(false);
   const [pricePreview, setPricePreview] = useState(Number(p?.price ?? 0));
   const [copyStatus, setCopyStatus] = useState("");
+  const key18=owner?'product18:'+owner+':'+(p?.id??(p?.copyOf?'copy'+p.copyOf:'new')):'';
+  const [saved,setSaved]=useState(''),[restore,offer]=useState(false);
+  const skip=useRef(true);
+  useEffect(()=>{try{offer(Boolean(key18&&sessionStorage.getItem(key18)))}catch{}},[key18]);
+  useEffect(()=>{
+   if(skip.current){skip.current=false;return}
+   if(!key18||restore)return;
+   try{sessionStorage.setItem(key18,JSON.stringify({title,slug,description,pricePreview,coverUrl,accessHeading,accessInstructions,kind}));setSaved('Draf teks dan harga tersimpan di tab ini.')}catch{setSaved('Penyimpanan lokal tidak tersedia.')}
+  },[title,slug,description,pricePreview,coverUrl,accessHeading,accessInstructions,kind,key18,restore]);
+  function forget(){try{sessionStorage.removeItem(key18)}catch{}}
+  function recover(){
+   try{
+    const d=JSON.parse(sessionStorage.getItem(key18)||'{}');
+    if(typeof d.title!=='string')throw Error();
+    setTitle(d.title);setSlug(d.slug);setManual(!!d.slug);setDescription(d.description);setPricePreview(d.pricePreview);setCoverUrl(d.coverUrl);setAccessHeading(d.accessHeading);setAccessInstructions(d.accessInstructions);
+    if(!service)setKind(d.kind);
+    offer(false)
+   }catch{setSaved('Draf tidak dapat dipulihkan.')}
+  }
   const publicPath = p?.state === "published" ? productPath(p) : "";
   const marketingText = [
     title,
@@ -137,14 +156,16 @@ export default function ProductEditor({
   const index = steps.findIndex(([id]) => id === panel);
   return (
     <div className="lr-product-builder">
+      {!!p?.copyOf&&<p>Salinan dari #{String(p.copyOf)}. Simpan sebagai draf lalu tambahkan materi atau berkas sendiri. Data peserta tidak disalin.</p>}
+      {restore?<aside><strong>Ada draf lokal. Pulihkan sebelum mengedit?</strong> <button type="button" onClick={recover}>Pulihkan teks dan harga</button> <button type="button" onClick={()=>{forget();offer(false)}}>Abaikan</button></aside>:<small>{saved}</small>}
       <Form
-        title={p ? "Edit produk #" + p.id : "Tambah produk"}
+        title={p?.id ? "Edit produk #" + p.id : "Tambah produk"}
         actionName="product.save"
         disabled={uploading || coverUploading}
-        onDone={onDone}
+        onDone={()=>{forget();onDone()}}
         transform={(d) => ({
           ...d,
-          ...(p ? { id: p.id } : {}),
+          ...(p?.id ? { id: p.id } : {}), ...(p?.copyOf?{state:"draft"}:{}),
           coverUrl,
           ...(kind === "bundle" ? { bundleCourseIds: bundleIds } : {}),
           slug: manual ? slug : "",
@@ -161,7 +182,7 @@ export default function ProductEditor({
               ? "Layanan ini terhubung dengan halaman publik, CRM, pesanan, dan komisi."
               : "Sesuaikan jenis produk. Setiap jenis mempunyai cara akses tersendiri."}
           </p>
-          {p && kind === "course" && onLessons && (
+          {!!p?.id && kind === "course" && onLessons && (
             <button type="button" className="lr-secondary" onClick={onLessons}>
               Buka materi tersimpan ({lessons.length})
             </button>
@@ -299,7 +320,7 @@ export default function ProductEditor({
             <label>
               Status
               <select
-                name="state"
+                name="state" disabled={!!p?.copyOf}
                 value={state}
                 onChange={(e) => setState(e.target.value)}
               >
@@ -670,7 +691,7 @@ export default function ProductEditor({
         </section>
         <section hidden={panel !== "materials"}>
           <p className="lr-muted">
-            {p && kind === "course"
+            {!!p?.id && kind === "course"
               ? "Materi disimpan secara terpisah dari informasi produk melalui API yang sama. Editor materi tersedia di bawah."
               : "Simpan produk e-course terlebih dahulu untuk mengelola materi."}
           </p>
@@ -749,7 +770,7 @@ export default function ProductEditor({
           </p>
         </section>
       </Form>
-      {p && kind === "course" && (
+      {!!p?.id && kind === "course" && (
         <div hidden={panel !== "materials"}>
           <InlineMaterials
             product={p}

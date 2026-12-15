@@ -12,7 +12,7 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  if(!p?.active||!p.sessionValid)redirect('/akun/login?next=%2Fakun%2Faktivitas');
  const sql=getDatabaseClient(),user=p.userId,partner=p.roles.includes('promoter')||p.roles.includes('branch_manager');
  const [requests,alerts,tickets,orders]=await Promise.all([
- sql`SELECT l.id,l.service,l.status,l.created_at FROM public_interest_leads l
+ sql`SELECT l.id,l.service,l.status,l.created_at,l.scheduled_at FROM public_interest_leads l
  WHERE EXISTS(SELECT 1 FROM lead_status_history h WHERE h.lead_id=l.id AND h.event_type='created' AND h.details->>'requestOwner'=${user})
  ORDER BY l.id DESC LIMIT 50`.catch(()=>null),
  sql`SELECT id,message,created_at FROM learning_notifications WHERE user_id=${user} ORDER BY id DESC LIMIT 30`.catch(()=>null),
@@ -30,7 +30,7 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  {!orders?<p>Tagihan belum dapat dimuat.</p>:!orders.length?<p>Tidak ada sisa tagihan produk digital.</p>:orders.map(o=><article key={o.number}><strong>{o.title} · {o.number}</strong><span>Sisa Rp{Number(o.remaining).toLocaleString('id-ID')}</span><Link href="/belajar?tab=orders">Periksa tagihan →</Link></article>)}
  <Link href="/belajar?tab=orders">Semua transaksi →</Link>
  <h2 id="permintaan">Permintaan layanan</h2>
- {!requests?<p>Riwayat belum dapat dimuat. Hubungi admin dengan nomor KSF Anda.</p>:!requests.length?<p>Pengajuan baru saat masuk akan muncul di sini. Untuk pengajuan lama, gunakan nomor KSF saat menghubungi admin.</p>:requests.map(r=><article key={r.id}><strong>{r.service} · KSF-{r.id}</strong><span>{labels[r.status]||'Dalam proses'}</span><small>{date(r.created_at)}</small></article>)}
+ {!requests?<p>Riwayat belum dapat dimuat. Hubungi admin dengan nomor KSF Anda.</p>:!requests.length?<p>Pengajuan baru saat masuk akan muncul di sini. Untuk pengajuan lama, gunakan nomor KSF saat menghubungi admin.</p>:requests.map(r=><article key={r.id}><strong>{r.service} · KSF-{r.id}</strong>{r.scheduled_at&&r.status==='dijadwalkan'&&<b>Jadwal · {date(r.scheduled_at)}</b>}<span>{labels[r.status]||'Dalam proses'}</span><small>{date(r.created_at)}</small></article>)}
  <Link href="/tes-stifin">Ajukan tes →</Link>
  <h2 id="notifikasi">Notifikasi belajar</h2>
  {!alerts?<p>Notifikasi belum dapat dimuat.</p>:!alerts.length?<p>Belum ada notifikasi belajar.</p>:alerts.map(n=><article key={n.id}><strong>{n.message}</strong><small>{date(n.created_at)}</small></article>)}

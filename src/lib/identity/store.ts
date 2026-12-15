@@ -76,6 +76,8 @@ export class IdentityStore implements SessionReader {
     return this.query(`SELECT a.branch_code,
       count(*) FILTER(WHERE l.lead_type='test_service')::int AS requests,
       count(*) FILTER(WHERE l.lead_type='promoter_candidate')::int AS candidates,
+      count(DISTINCT p.user_id)::int AS profiles,
+      count(DISTINCT p.user_id) FILTER(WHERE l.id IS NOT NULL)::int AS productive,
       count(*) FILTER(WHERE l.status='baru')::int AS fresh
       FROM platform_branch_manager_assignments a
       JOIN platform_users u ON u.id=a.user_id AND u.active

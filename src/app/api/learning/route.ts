@@ -1,4 +1,4 @@
-import {removePurchased} from '@/lib/member-cart';
+import {syncedCart,clearOrderedItem} from '@/lib/member-cart';
 import { checkoutOptions } from '@/lib/doit';
 import { createDoitPayment } from '@/lib/doit-store';
 import { familyTestPrice } from '@/lib/family-test-price';
@@ -105,13 +105,14 @@ export async function POST(request: Request) {
         let result;
         switch (input.action) {
             case 'checkout': {
+                if(input.cartOwner!==undefined&&(input.cartOwner!==user||!(await syncedCart(user)).ids.includes(Number(input.productId))))throw new LearningError('Keranjang berubah. Muat ulang sebelum melanjutkan.');
                 const options=await checkoutOptions();
                 const selected=input.gateway??options.primary;
                 const mode=selected==='doit'?options.doit:null;
                 if (selected!=='moota'&&selected!=='doit')
                     throw new LearningError('Penyedia pembayaran tidak tersedia.');
                 const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode, selected==="doit"?!!mode:options.moota);
-                await removePurchased(user,Number(input.productId)).catch(()=>undefined);
+                await clearOrderedItem(user,Number(input.productId)).catch(()=>undefined);
                 if (!purchase.free && purchase.id) {
                     try {
                         const payment = await (mode ? createDoitPayment : createMootaPaymentForOrder)(Number(purchase.id), user);

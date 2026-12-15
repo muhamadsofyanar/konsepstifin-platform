@@ -17,6 +17,7 @@ type Campaign = {
 };
 
 const campaigns: Campaign[] = [
+  {id:'tes-biaya',title:'Cek biaya dan jadwal tes',audience:'Calon peserta tes',destination:'/cek-biaya-tes',message:'Ingin tahu biaya Tes STIFIn untuk sendiri atau bersama keluarga? Pilih jumlah peserta dan usulkan waktu yang nyaman. Tim akan mengonfirmasi jadwal.',tip:'Gunakan tautan ini di iklan atau status WhatsApp.'},
   {id:'edukasi',title:'Edukasi kehidupan sehari-hari',audience:'Pembaca yang ingin belajar',destination:'/edukasi',message:'Pilih satu bacaan tentang keluarga, belajar, atau kerja sama tim. Apa yang ingin Anda coba minggu ini?',tip:'Ajak pembaca berdiskusi tanpa menyimpulkan kemampuan seseorang dari hasil tes.'},
   {id:'member', title:'Daftar member KonsepSTIFIn', audience:'Calon peserta pembelajaran', destination:'/akun/daftar', message:'Mari bergabung dengan KonsepSTIFIn untuk menjelajahi kelas dan materi pengembangan diri.', tip:'Bagikan kepada orang yang berminat belajar; pendaftaran tidak otomatis menghasilkan komisi.'},
   {id:'customer', title:'Katalog ebook dan e-course', audience:'Calon pembeli produk digital', destination:'/belajar?tab=catalog', message:'Temukan kelas dan produk digital sesuai kebutuhan Anda di katalog KonsepSTIFIn.', tip:'Untuk penawaran produk tertentu, gunakan tautan per produk pada tab Produk promosi.'},
@@ -79,6 +80,7 @@ function campaignMessage(campaign: Campaign, link: string) {
 export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
+  const [tone,setTone]=useState('info');
   const [selected,setSelected] = useState('tes-personal');
   const [label,setLabel]=useState('');
   const [channel, setChannel] = useState<Channel>('whatsapp');
@@ -120,7 +122,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
       <div className="lr-grid" aria-label="Empat peluang bisnis">
-        {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
+        {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'});}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
       </div>
       <div className="lr-stats" aria-label="Hasil referral tercatat">
         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
@@ -133,6 +135,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
        <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
       </section>}
       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
+        <label id="kit18">Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
@@ -140,7 +143,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
       <div>
         {campaigns.filter(item=>item.id===selected).map(campaign => {
           const link = links[campaign.id];
-          const message = campaignMessage(campaign, link);
+          const message = tone==='info'?campaignMessage(campaign,link):campaignMessage({...campaign,message:tone==='ask'?'Apa yang ingin Anda ketahui tentang '+campaign.title+'? Saya siap menjawab pertanyaan Anda.':'Halo, apakah informasi tentang '+campaign.title+' sudah cukup jelas? Jika masih ada pertanyaan, silakan balas pesan ini.'},link);
           const followUpText = followUp === 'first' ? `Halo, apakah sudah sempat melihat informasi ${campaign.title}? Jika ada pertanyaan, saya siap membantu. ${link}` : followUp === 'decision' ? `Halo, apakah ada informasi tentang ${campaign.title} yang masih diperlukan sebelum mengambil keputusan? Tidak perlu terburu-buru. ${link}` : `Terima kasih sudah tertarik dengan ${campaign.title}. Jika saat ini belum sesuai kebutuhan, tidak apa-apa. Silakan hubungi saya bila membutuhkan bantuan.`;
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>

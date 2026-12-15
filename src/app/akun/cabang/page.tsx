@@ -85,6 +85,8 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
           </form><small>Perubahan berlaku untuk semua pengelola cabang ini dan dicatat dalam riwayat.</small>
         </details>:<p>Target belum dapat dimuat. Minta admin memeriksa migrasi 043.</p>}
         <h3>Pengajuan dari tautan promotor</h3>
+        {lead&&lead.profiles!=null&&<div><b>{String(lead.productive)} dari {String(lead.profiles)} promotor menghasilkan pengajuan referral pada periode ini.</b>
+        <p>{Number(lead.profiles)-Number(lead.productive)} profil belum menghasilkan pengajuan lewat tautan. Periksa aktivitas mitra sebelum menentukan kebutuhan pendampingan.</p><a href="#aktivitas-mitra">Lihat aktivitas mitra →</a></div>}
         {lead?<p>{String(lead.requests)} permintaan tes · {String(lead.candidates)} pengajuan calon promotor · {String(lead.fresh)} pengajuan berstatus baru.</p>:<p>Data pengajuan belum tersedia.</p>}
         {Number(lead?.fresh)>0&&<p>Koordinasikan tindak lanjut pengajuan baru dengan admin CRM.</p>}
         {goal&&g&&Number(g.promoters)<Number(goal.promoters)&&<p><Link href="/jadi-promotor">Tinjau tahapan rekrutmen untuk sesi pengenalan →</Link></p>}

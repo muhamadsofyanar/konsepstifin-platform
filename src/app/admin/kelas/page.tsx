@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Kelas dan Komisi | Admin KonsepSTIFIn' };
 export default async function Page({ searchParams }: {
     searchParams: Promise<Record<string, string | undefined>>;
-}) { if (!await getAdminPrincipal())
-    redirect('/admin/login'); const section=(await searchParams).section; return <LearningAdmin key={section??'overview'} initialSection={section}/>; }
+}) { const admin=await getAdminPrincipal();if (!admin)
+    redirect('/admin/login'); const section=(await searchParams).section; return <LearningAdmin owner={admin.userId} key={section??'overview'} initialSection={section}/>; }

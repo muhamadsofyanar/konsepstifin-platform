@@ -32,9 +32,10 @@ export async function POST(request:Request){
    avatar='data:image/webp;base64,'+(await input.rotate().resize(192,192).webp({quality:82}).toBuffer()).toString('base64');
   }catch{return bad('Foto tidak dapat dibaca. Pilih gambar maksimal 16 megapiksel.')}
  }
+ const serviceAlerts=field('serviceAlerts')==='on';
  const alerts=field('alerts')==='on';
  let subject='';
- if(alerts){
+ if(alerts||serviceAlerts){
   if(!methods().wa||process.env.LEARNING_WA_ALERTS!=='true')return bad('Notifikasi belum aktif.');
   try{subject=waSubject(phoneNumber(phone))}catch{return bad('Gunakan nomor login WhatsApp Anda.')}
  }
@@ -43,9 +44,15 @@ export async function POST(request:Request){
   await sql.begin(async tx=>{
    const [user]=await tx`SELECT id FROM platform_users WHERE id=${p.userId} AND active FOR UPDATE`;
    if(!user)throw Error('inactive');
-   if(alerts){
+   if(alerts||serviceAlerts){
     const [verified]=await tx`SELECT 1 FROM platform_login_providers WHERE user_id=${p.userId} AND provider='wa' AND subject_hash=${subject}`;
     if(!verified)throw Error('phone');
+   }
+   if(field('serviceOption')==='1'){
+    if(serviceAlerts)await tx`INSERT INTO member_service_alerts(user_id,phone,subject_hash) VALUES(${p.userId},${phoneNumber(phone)},${subject}) ON CONFLICT(user_id) DO UPDATE SET phone=excluded.phone,subject_hash=excluded.subject_hash,since=now() WHERE member_service_alerts.subject_hash<>excluded.subject_hash`;
+    else await tx`DELETE FROM member_service_alerts WHERE user_id=${p.userId}`;
+   }
+   if(alerts){
     await tx`INSERT INTO platform_learning_alerts(user_id,phone,subject_hash) VALUES(${p.userId},${phoneNumber(phone)},${subject}) ON CONFLICT(user_id) DO NOTHING`;
    }else await tx`DELETE FROM platform_learning_alerts WHERE user_id=${p.userId}`;
    await tx`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone,bio,avatar,referral_target)

@@ -25,7 +25,7 @@ export function referralDestination(value: string | null) {
  try { url = new URL(value, 'https://konsepstifin.com'); } catch { return fallback; }
  if (url.origin !== 'https://konsepstifin.com' || url.username || url.password) return fallback;
  const path = url.pathname;
- const allowed = new Set(['/tes-stifin', '/jadi-promotor', '/belajar', '/akun/daftar', '/affiliate', '/promotor', '/kontak', '/edukasi']);
+ const allowed = new Set(['/cek-biaya-tes','/tes-stifin', '/jadi-promotor', '/belajar', '/akun/daftar', '/affiliate', '/promotor', '/kontak', '/edukasi']);
  const isServiceProduct = path.startsWith('/produk/layanan/') && referralServiceKeys.has(path.slice('/produk/layanan/'.length));
  const isDigitalProduct = /^\/produk\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
  if (!allowed.has(path) && !isServiceProduct && !isDigitalProduct) return fallback;

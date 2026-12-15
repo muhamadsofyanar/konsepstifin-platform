@@ -15,6 +15,11 @@ async function tick() {
       if (!schema?.session_table) throw new Error('Migration 013 belum diterapkan.');
       if(process.env.LEARNING_WA_ALERTS==='true'&&Date.now()>=nextLearningCheck){
         nextLearningCheck=Date.now()+300000;
+        if((await sql`SELECT to_regprocedure('ks18_alerts()') IS NOT NULL AS ready`)[0].ready){
+          try{await sql`INSERT INTO notification_outbox(event_type,recipient_phone,message,dedupe_key,created_by,expires_at)
+            SELECT 'service_'||kind,recipient,body,token,'ks18',deadline FROM ks18_alerts() ON CONFLICT(dedupe_key) DO NOTHING`;}
+          catch{console.error('Periksa skema notifikasi layanan 054.')}
+        }
         try{await sql`SELECT ks_queue_learning_alerts()`;}catch{console.error('Periksa migrasi 046 untuk notifikasi belajar.');}
       }
       // Expire stale payment instructions before checking inbound sessions.
@@ -37,6 +42,10 @@ async function tick() {
           catch {
             await sql`UPDATE notification_outbox SET status='failed',last_error='Nomor WhatsApp tidak valid.',updated_at=now() WHERE id=${job.id}`;
             blocked = true;
+          }
+          if(job.created_by==='ks18'){
+            const ok=process.env.LEARNING_WA_ALERTS==='true'&&(await sql`SELECT 1 FROM ks18_alerts() WHERE recipient=${job.recipient_phone} AND token=${job.dedupe_key} LIMIT 1`).length;
+            if(!ok){await sql`UPDATE notification_outbox SET status='expired',updated_at=now() WHERE id=${job.id}`;blocked=true}
           }
           if(job.created_by==='ks8'){
             const [allowed]=await sql`SELECT ks_alert_allowed(n) AS ok FROM notification_outbox n WHERE id=${job.id}`;

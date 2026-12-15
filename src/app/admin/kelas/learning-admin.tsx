@@ -26,9 +26,9 @@ const num = (d: DataRow, fields: string[]) =>
     Object.entries(d).map(([k, v]) => [k, fields.includes(k) ? Number(v) : v]),
   );
 export default function LearningAdmin({
-  initialSection = "overview",
+  owner,initialSection = "overview",
 }: {
-  initialSection?: string;
+  owner?:string; initialSection?: string;
 }) {
   const sections = [
     ["overview", "Ringkasan"],
@@ -1033,7 +1033,7 @@ export default function LearningAdmin({
       )
     )
       return;
-    if (!row) setDraftKey((n) => n + 1);
+    if (!row?.id) setDraftKey((n) => n + 1);
     if (!row || editing !== row) setProductChanged(false);
     setEditing(row);
     navigate("products");
@@ -1059,7 +1059,7 @@ export default function LearningAdmin({
   }
   function productForm(p: DataRow | null) {
     return (
-      <ProductEditor
+      <ProductEditor owner={owner}
         key={String(p?.id ?? "new" + draftKey)}
         product={p}
         products={products}
@@ -1441,6 +1441,7 @@ export default function LearningAdmin({
                       >
                         Edit produk
                       </button>
+                      {!p.source_product_key&&['course','ebook'].includes(String(p.kind))&&<button className="lr-secondary" onClick={()=>openProduct({...p,id:undefined,copyOf:p.id,title:'Salinan '+p.title,slug:'',state:'draft'})}>Duplikat sebagai draf</button>}
                       {p.state === "published" && (
                         <Link href={productPath(p)} target="_blank">
                           Lihat produk ↗

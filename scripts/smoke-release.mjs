@@ -16,7 +16,7 @@ const db=native?.db??await PGlite.create();
 const socket=native?null:new PGLiteSocketServer({db,port:0,host:'127.0.0.1',maxConnections:48});
 await socket?.start();
 const origin='http://127.0.0.1:'+freePort;
-const env={...process.env,LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:native?.url??'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
+const env={...process.env,MOOTA_API_BASE_URL:origin,MOOTA_API_TOKEN:'synthetic',MOOTA_BANK_ACCOUNT_ID:'test',MOOTA_WEBHOOK_SECRET:'synthetic-token',DOIT_MODE:'off',LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:native?.url??'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
 const logs=createWriteStream(path.join(image,'smoke.log'));
 function command(args,input){return new Promise((resolve,reject)=>{const child=spawn(process.execPath,args,{cwd:image,env,stdio:['pipe','pipe','pipe']});let output='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>logs.write(d));child.on('exit',code=>code===0?resolve(output):reject(new Error('Operator command failed: '+args.join(' '))));child.stdin.end(input||'');});}
 let server;
@@ -32,7 +32,7 @@ try{
  await cp(app+'/.next/standalone',image,{recursive:true});await cp(app+'/public',image+'/public',{recursive:true});await mkdir(image+'/.next',{recursive:true});await cp(app+'/.next/static',image+'/.next/static',{recursive:true});await cp(app+'/scripts',image+'/scripts',{recursive:true});await mkdir(image+'/src/lib',{recursive:true});await cp(app+'/src/lib/identity',image+'/src/lib/identity',{recursive:true});await cp(app+'/node_modules/postgres',image+'/node_modules/postgres',{recursive:true});
  await cp(app+'/src/lib/network-domain.ts',image+'/src/lib/network-domain.ts');
  await command(['scripts/identity-admin.mjs','migrate']);
- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));
@@ -78,7 +78,7 @@ try{
  const login=await fetch(origin+'/api/admin/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(credentials)});check(login.ok,'Synthetic login failed: '+login.status+' '+await login.text());const cookie=login.headers.get('set-cookie')?.split(';')[0];check(Boolean(cookie),'Missing session cookie');
  const api=async(endpoint,method,body)=>{const result=await fetch(origin+endpoint,{method,headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const json=await result.json();if(!result.ok)throw new Error(endpoint+' HTTP '+result.status);return json;};
  const privatePage=async(endpoint,heading)=>{const response=await fetch(origin+endpoint,{headers:{Cookie:cookie},redirect:'manual'});const html=await response.text();check(response.status===200&&html.includes(heading),endpoint+' SSR failed');return html;};
- await privatePage('/admin','Ringkasan hari ini');
+ await privatePage('/admin','Ringkasan operasional');
  await privatePage('/admin/jaringan','Akun promotor cabang');
  const overview=await api('/api/admin/network','GET');check(overview.members.length===11&&overview.members.filter(m=>m.isManager).length===1,'Incorrect branch membership');
  const invite=network.invitations[0],token=new URLSearchParams(new URL(invite.activationUrl).hash.slice(1)).get('token');
@@ -140,7 +140,7 @@ try{
  await mkdir(image+'/storage/learning',{recursive:true});await writeFile(image+'/storage/learning/worksheet.txt','SYNTHETIC WORKSHEET');
  const ll=(await api('/api/learning','POST',{action:'lesson.save',productId:lp.id,title:'Worksheet Uji',module:'Modul 1',kind:'file',filePath:'worksheet.txt',body:'Materi uji aman',required:true,position:1,unlockDays:0,state:'published'})).result;
  const memberCredentials={email:'learner@example.test',password:'Learner-'+randomUUID()};
- const register=await fetch(origin+'/api/account/register',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(memberCredentials)});check(register.ok,'Learner registration failed '+register.status);
+ const register=await fetch(origin+'/api/account/register',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...memberCredentials,name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung'})});check(register.ok,'Learner registration failed '+register.status);
  const referralActivity=await partnerApi('/api/account/referral/activity');check(referralActivity.counts.registrations===1&&referralActivity.registrations.length===1,'Registration missing from affiliate activity');check(!JSON.stringify(referralActivity).includes(memberCredentials.email),'Partner can read participant email');
  const brokenReferral=await fetch(origin+'/r/no-such-affiliate',{redirect:'manual'});check(brokenReferral.status===404,'Invalid affiliate silently loses attribution');
  const signupLink=await fetch(origin+'/r/synthetic-partner?to=/akun/daftar',{redirect:'manual'});check(signupLink.headers.get('location')==='/akun/daftar','Signup referral destination is not available');
@@ -149,9 +149,10 @@ try{
  const learningReady=await api('/api/learning?view=setup','GET');check(learningReady.ready===true,'Learning readiness reports missing schema after migration');
  const users=await api('/api/learning?view=users&q=learner','GET');check(users.users.some(u=>u.email==='learner@example.test'),'Admin account search failed');
  check((await fetch(origin+'/api/learning?view=users&q=learner',{headers:{Cookie:memberCookie}})).status===403,'Member can search account directory');
- const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes dan program lainnya')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
+ const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
  const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');
+ await memberApi("/api/account/cart","POST",{operation:"add",id:lp.id});const basket=await fetch(origin+"/akun/keranjang",{headers:{Cookie:memberCookie}});check(basket.ok&&(await basket.text()).includes("Kelas Uji"),"Cart missing saved course");
  const checkoutInput={action:'checkout',productId:lp.id,key:randomUUID(),name:'Peserta Sintetis',phone:'0812345678'};
  const crossDevice=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:memberCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...checkoutInput,key:randomUUID()})});check(crossDevice.ok,'Cross-device checkout failed');const deviceOrder=(await crossDevice.json()).result;const deviceAttribution=(await db.query('SELECT partner_user_id FROM learning_purchases WHERE order_id=$1',[deviceOrder.id])).rows[0];check(Boolean(deviceAttribution?.partner_user_id),'Registered affiliate attribution lost without browser cookie');
  const classroomAnonymous=await fetch(origin+'/belajar/kelas/'+lp.id+'?materi='+ll.id,{redirect:'manual'});check(await pageRedirects(classroomAnonymous,'/akun/login?next=',true),'Classroom does not redirect to login');check((await fetch(origin+'/api/learning?view=classroom&id='+lp.id)).status===401,'Classroom API allows unauthenticated access');

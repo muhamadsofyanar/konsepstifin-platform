@@ -26,7 +26,7 @@ test('BM targets are versioned, isolated, month scoped, and revoked with assignm
  assert.equal((await store.branchGoals(id,'2026-11')).length,0);
  assert.equal((await db.query('select * from platform_branch_goals')).rows.length,2);
  const g=await store.branchGrowth(id,month);assert.equal(g.length,1);assert.equal(g[0].total,20);assert.equal(g[0].promoters,1);
- assert.deepEqual(await store.branchInterests(id,'2026-12-01','2026-12-31'),[{branch_code:'A',requests:0,candidates:1,fresh:1}]);
+ assert.deepEqual(await store.branchInterests(id,'2026-12-01','2026-12-31'),[{branch_code:'A',requests:0,candidates:1,profiles:1,productive:1,fresh:1}]);
  const edit={code:'A',manager:'M1',enable:false};
  assert.deepEqual(await store.officialManagers(id,edit),[]);
  await db.exec(`INSERT INTO platform_user_roles VALUES ('${id}','super_admin')`);

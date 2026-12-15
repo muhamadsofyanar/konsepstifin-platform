@@ -220,6 +220,7 @@ export default function PublicInterestAction({
           email: form.get('email'),
           city: form.get('city'),
           service: selectedService,
+          preferredDate:form.get('preferredDate'),preferredTime:form.get('preferredTime'),
           notes,
           ...(familyNames.length?{familyNames,familyConsent:form.get('familyConsent')==='on'}:{}),
           familyPromoKey: form.get('familyPromoKey'),
@@ -326,7 +327,7 @@ export default function PublicInterestAction({
           <div className="modal-head">
             <span>{effectiveLeadType === 'test_service' ? 'PERMINTAAN LAYANAN STIFIN' : 'JALUR CALON PROMOTOR'}</span>
             <h2 id={titleId}>{showServicePicker?'Pilih layanan':title}</h2>
-            <p>{effectiveLeadType === 'test_service' ? 'Jadwal dan lokasi dikonfirmasi via WhatsApp.' : 'Tanyakan syarat dan biaya melalui WhatsApp.'}</p>
+            <p>{effectiveLeadType === 'test_service' ? 'Jadwal dan lokasi dikonfirmasi via WhatsApp.' : 'Tim akan menjelaskan tahapan, syarat, dan biaya via WhatsApp.'}</p>
           </div>
 
           {accountInfo ? <div className="interest-account-context">
@@ -368,7 +369,8 @@ export default function PublicInterestAction({
                 {familyDraft.some(n=>n.trim())&&<label className="interest-consent"><input name="familyConsent" type="checkbox" required/>Saya mendapat izin peserta atau walinya untuk memberikan nama kepada tim layanan.</label>}
               </>}
             </div>}
-            <details className="interest-optional-fields"><summary>Tambah email atau catatan jadwal</summary><label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
+            <details className="interest-optional-fields"><summary>Pilih tanggal, waktu, atau tambahkan catatan</summary>
+ {effectiveLeadType==='test_service'&&<div key={requestMode}><label>Usulan tanggal tes<input name="preferredDate" type="date" min={new Date(Date.now()+7*3600000).toISOString().slice(0,10)}/></label><label>Waktu setempat<select name="preferredTime"><option value="">Fleksibel</option><option>Pagi</option><option>Siang</option><option>Sore</option></select></label><p>Jadwal berlaku setelah konfirmasi tim.</p></div>}<label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
             <label className="interest-consent"><input type="checkbox" name="consentToContact" required /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar nomor WhatsApp-nya digunakan tim untuk menindaklanjuti permintaan.' : 'Saya setuju nomor WhatsApp saya digunakan tim untuk menindaklanjuti permintaan ini.'}</label>
             <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Saya telah memperoleh persetujuan calon peserta agar kontaknya dibagikan secara terbatas kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor saya dibagikan kepada promotor yang ditugaskan.' : 'Opsional: Saya setuju data kontak dibagikan kepada mitra pengundang untuk mendampingi pendaftaran ini.'}</label>
             <label className="interest-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>

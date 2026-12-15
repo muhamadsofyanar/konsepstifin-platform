@@ -20,6 +20,7 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
  {r.region_ready===true&&<><label>Provinsi<input name="province" maxLength={100} autoComplete="address-level1" defaultValue={String(r.province??'')}/></label><label>Kabupaten atau kota<input name="city" autoComplete="address-level2" maxLength={100} defaultValue={String(r.city??'')}/></label></>}
  <small>Perubahan kontak tidak mengganti nomor masuk atau pemulihan.</small>
  {partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
+ {!!r.serviceReady&&(enabled||!!r.servicePhone)&&<label><input type="hidden" name="serviceOption" value="1"/><input type="checkbox" name="serviceAlerts" defaultChecked={!!r.servicePhone}/> Kirim konfirmasi akun baru, pengingat tagihan dan jadwal, serta pemberitahuan prospek promotor melalui WhatsApp tertaut. Dapat dinonaktifkan kapan saja.</label>}
  {(enabled||!!r.phone)&&<label><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
  <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p></form>;
 }

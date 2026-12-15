@@ -76,3 +76,8 @@ Baca kontak sendiri atas permintaan. Simpan setelah pengajuan berhasil jika dimi
 
 ## 2026-12-15 • V17 • P01–P05
 Gunakan identitas sesi pada riwayat pembuatan lead agar kontak peserta tidak menjadi bukti kepemilikan. Simpan ID keranjang per akun di browser dan hitung ulang dari katalog. Checkout per produk mempertahankan aturan kupon dan pemenuhan. Gunakan tiket LMS yang ada untuk bantuan promotor. Tidak menambah skema setelah 053. Pemulihan dengan commit V16 sehat tanpa menghapus data. Lihat BACA-V17.md untuk pengujian dan tindak lanjut.
+
+## 2026-12-15 • V18 • P01–P05
+- P01–P02. Pertahankan pilihan jadwal sebagai usulan. Waktu resmi berasal dari CRM. Gunakan izin WhatsApp layanan terpisah dengan nomor tertaut. Worker menilai ulang status dan kelayakan sebelum mengirim.
+- P03. Gunakan member_carts per akun dan update bersyarat untuk mencegah perangkat kedua menghapus perubahan pertama. Satu formulir mengirim pesanan terpisah berurutan, berhenti bila ada kegagalan. Pertahankan ledger, webhook, kupon satuan dan grant yang ada. Tidak memindahkan data rekening ke klien.
+- P04–P05. Deteksi ketidaklengkapan grant berdasarkan snapshot. Draf lokal terpisah menurut admin dan produk. Salinan kursus dan ebook hanya metadata agar akses lama tidak ikut pindah. Metrik BM dibatasi cabang yang ditugaskan. Lihat BACA-V18.md untuk pemulihan, uji dan batasan.
