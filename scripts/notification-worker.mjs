@@ -4,6 +4,7 @@ import { sendStarSenderText, starsenderStatus, normalizeWhatsAppNumber } from '.
 
 let stopping = false;
 let timer;
+let nextLearningCheck=0;
 const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 2, connect_timeout: 10, idle_timeout: 20 }) : null;
 
 async function tick() {
@@ -12,6 +13,10 @@ async function tick() {
     try {
       const [schema] = await sql`SELECT to_regclass('public.whatsapp_inbound_sessions') AS session_table`;
       if (!schema?.session_table) throw new Error('Migration 013 belum diterapkan.');
+      if(process.env.LEARNING_WA_ALERTS==='true'&&Date.now()>=nextLearningCheck){
+        nextLearningCheck=Date.now()+300000;
+        try{await sql`SELECT ks_queue_learning_alerts()`;}catch{console.error('Periksa migrasi 046 untuk notifikasi belajar.');}
+      }
       // Expire stale payment instructions before checking inbound sessions.
       await sql`UPDATE notification_outbox SET status='expired',last_error='Link pembayaran kedaluwarsa sebelum pesan dikirim.',updated_at=now() WHERE status IN ('pending','awaiting_inbound') AND expires_at IS NOT NULL AND expires_at<=now()`;
       // A worker crash after claiming a message is treated as an unknown outcome, not auto-resend.
@@ -32,6 +37,13 @@ async function tick() {
           catch {
             await sql`UPDATE notification_outbox SET status='failed',last_error='Nomor WhatsApp tidak valid.',updated_at=now() WHERE id=${job.id}`;
             blocked = true;
+          }
+          if(job.created_by==='ks8'){
+            const [allowed]=await sql`SELECT ks_alert_allowed(n) AS ok FROM notification_outbox n WHERE id=${job.id}`;
+            if(process.env.LEARNING_WA_ALERTS!=='true'||!allowed?.ok){
+              await sql`UPDATE notification_outbox SET status='expired',updated_at=now() WHERE id=${job.id}`;
+              blocked=true;
+            }
           }
           if (!blocked) {
             const [session] = await sql`SELECT last_inbound_at,opted_out_at FROM whatsapp_inbound_sessions WHERE phone_e164=${phone}`;
@@ -62,7 +74,14 @@ async function tick() {
             }
           }
           if (!blocked) {
-            const result = await sendStarSenderText(String(job.recipient_phone), String(job.message), String(job.media_url || ''));
+            let message=String(job.message);
+            if(job.event_type==='ks_learning_active'&&process.env.PLATFORM_ORIGIN){
+              try{
+                const access=new URL('/belajar?tab=classes',process.env.PLATFORM_ORIGIN);
+                if(access.protocol==='https:')message+='\n'+access.href;
+              }catch{ /* Keep the original message if no public URL is configured. */ }
+            }
+            const result = await sendStarSenderText(String(job.recipient_phone), message, String(job.media_url || ''));
             if (result.success) {
               await sql`UPDATE notification_outbox SET status='sent',provider_response=${JSON.stringify(result.response)}::jsonb,last_error='',sent_at=now(),updated_at=now() WHERE id=${job.id}`;
               if (job.conversation_id) {
@@ -72,8 +91,8 @@ async function tick() {
                     delivery_status='sent',raw_payload=${JSON.stringify(result.response)}::jsonb,provider_timestamp=now()
                   WHERE outbox_id=${job.id} RETURNING id`;
                 if (!stored) await sql`INSERT INTO whatsapp_messages(conversation_id,outbox_id,provider_message_id,direction,sender_type,sender_user_id,content,delivery_status,raw_payload,provider_timestamp)
-                  VALUES (${job.conversation_id}::uuid,${job.id},${providerId},'outgoing',${String(job.sender_type || (String(job.event_type)==='whatsapp_agent_reply'?'agent':'system'))},${job.sender_user_id || null},${String(job.message)},'sent',${JSON.stringify(result.response)}::jsonb,now()) ON CONFLICT DO NOTHING`;
-                await sql`UPDATE whatsapp_conversations SET last_message_text=${String(job.message).slice(0,1000)},last_message_at=now(),status=CASE WHEN ${String(job.event_type)==='whatsapp_bot_reply'} AND status='waiting' THEN 'waiting' ELSE 'open' END,updated_at=now() WHERE id=${job.conversation_id}::uuid`;
+                  VALUES (${job.conversation_id}::uuid,${job.id},${providerId},'outgoing',${String(job.sender_type || (String(job.event_type)==='whatsapp_agent_reply'?'agent':'system'))},${job.sender_user_id || null},${message},'sent',${JSON.stringify(result.response)}::jsonb,now()) ON CONFLICT DO NOTHING`;
+                await sql`UPDATE whatsapp_conversations SET last_message_text=${message.slice(0,1000)},last_message_at=now(),status=CASE WHEN ${String(job.event_type)==='whatsapp_bot_reply'} AND status='waiting' THEN 'waiting' ELSE 'open' END,updated_at=now() WHERE id=${job.conversation_id}::uuid`;
               }
               if (String(job.event_type)==='whatsapp_bot_reply') await sql`UPDATE whatsapp_bot_jobs SET status='sent',last_error='',updated_at=now() WHERE outbox_id=${job.id}`;
               if (job.drip_enrollment_id && job.drip_step_id) {

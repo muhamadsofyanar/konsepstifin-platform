@@ -1,0 +1,304 @@
+diff --git a/.env.example b/.env.example
+index 7b4f594..6aff213 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,6 +1,8 @@
+ DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+ # Origin persis situs (tanpa slash akhir), untuk pemeriksaan CSRF login/mutasi.
+ PLATFORM_ORIGIN=http://localhost:3000
++# Optional HTTPS base domain for active partner aliases, without *. or a scheme.
++PLATFORM_PARTNER_DOMAIN=
+ # Admin awal disiapkan lewat scripts/identity-admin.mjs; kredensial JSON dari stdin.
+ # Tidak ada login admin berbasis environment atau reset password saat redeploy.
+ # IDENTITY_ADMIN_CONFIRM=yes hanya pada command operator migrasi/provision/verify.
+diff --git a/src/app/api/account/activate/route.ts b/src/app/api/account/activate/route.ts
+index 5c74d81..2a36d95 100644
+--- a/src/app/api/account/activate/route.ts
++++ b/src/app/api/account/activate/route.ts
+@@ -1,10 +1,10 @@
+-import { isSameOriginMutation } from '@/lib/admin-request';
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { readAdminJson } from '@/lib/admin-json';
+ import { activatePromoter } from '@/lib/network-store';
+ export const runtime = 'nodejs';
+ const reply = (body: object, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
+ export async function POST(request: Request) {
+-  if (!isSameOriginMutation(request)) return reply({ message: 'Permintaan ditolak.' }, 403);
++  if (!(await resolveAccountOrigin(request))) return reply({ message: 'Permintaan ditolak.' }, 403);
+   let data;
+   try {
+     data = await readAdminJson(request);
+diff --git a/src/app/api/account/chat/route.ts b/src/app/api/account/chat/route.ts
+index 6e36dca..be75a5f 100644
+--- a/src/app/api/account/chat/route.ts
++++ b/src/app/api/account/chat/route.ts
+@@ -1,4 +1,4 @@
+-import { isSameOriginMutation } from '@/lib/admin-request';
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { getDashboardChatService } from '@/lib/dashboard-chat-store';
+ import { chatBody,chatFailure,chatJson,chatPrincipal } from '@/lib/dashboard-chat-http';
+ import { ChatError } from '@/lib/dashboard-chat-service';
+@@ -11,7 +11,7 @@ export async function GET(request:Request){try{
+  return chatJson({messages:await s.messages(p,u.searchParams.get('memberId')||p.userId,{after:u.searchParams.get('after')??undefined,before:u.searchParams.get('before')??undefined})});
+ }catch(e){return chatFailure(e);}}
+ export async function POST(request:Request){
+- if(!isSameOriginMutation(request))return chatJson({message:'Origin permintaan tidak valid.'},403);
++ if(!(await resolveAccountOrigin(request)))return chatJson({message:'Origin permintaan tidak valid.'},403);
+  try{
+   const p=await chatPrincipal();
+   if(!checkRateLimit(request,'dashboard-chat:'+p.userId,60,60000).allowed)return chatJson({message:'Terlalu banyak permintaan. Tunggu sebentar.'},429);
+diff --git a/src/app/api/account/contact/route.ts b/src/app/api/account/contact/route.ts
+index 284b324..5ffff00 100644
+--- a/src/app/api/account/contact/route.ts
++++ b/src/app/api/account/contact/route.ts
+@@ -1,11 +1,11 @@
+-import { isSameOriginMutation } from '@/lib/admin-request';
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { getDashboardChatService } from '@/lib/dashboard-chat-store';
+ import { chatBody,chatFailure,chatJson,chatPrincipal } from '@/lib/dashboard-chat-http';
+ import { checkRateLimit } from '@/lib/rate-limit';
+ export const dynamic='force-dynamic';
+ export async function GET(){try{const p=await chatPrincipal();return chatJson({profile:await getDashboardChatService().contact(p)});}catch(e){return chatFailure(e);}}
+ export async function POST(request:Request){
+- if(!isSameOriginMutation(request))return chatJson({message:'Origin permintaan tidak valid.'},403);
++ if(!(await resolveAccountOrigin(request)))return chatJson({message:'Origin permintaan tidak valid.'},403);
+  try{const p=await chatPrincipal();if(!checkRateLimit(request,'contact-profile:'+p.userId,15,60000).allowed)return chatJson({message:'Tunggu sebentar sebelum menyimpan lagi.'},429);
+  const d=await chatBody(request);return chatJson({profile:await getDashboardChatService().saveContact(p,{displayName:d.displayName,whatsappPhone:d.whatsappPhone})});
+  }catch(e){return chatFailure(e);}
+diff --git a/src/app/api/account/login/route.ts b/src/app/api/account/login/route.ts
+index 67e3320..2825712 100644
+--- a/src/app/api/account/login/route.ts
++++ b/src/app/api/account/login/route.ts
+@@ -1,7 +1,10 @@
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { getIdentityStore } from '@/lib/identity/server';
+ import { handleLogin } from '@/lib/identity/http';
+ export const runtime = 'nodejs';
+ export async function POST(request: Request) {
+-  try { return await handleLogin(request, getIdentityStore(), process.env.PLATFORM_ORIGIN!, process.env.NODE_ENV === 'production'); }
++  const origin = await resolveAccountOrigin(request);
++  if (!origin) return Response.json({ message: 'Permintaan ditolak.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
++  try { return await handleLogin(request, getIdentityStore(), origin, process.env.NODE_ENV === 'production'); }
+   catch { return Response.json({ message: 'Layanan akun belum tersedia.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+ }
+diff --git a/src/app/api/account/logout/route.ts b/src/app/api/account/logout/route.ts
+index fc9a9b4..adfe327 100644
+--- a/src/app/api/account/logout/route.ts
++++ b/src/app/api/account/logout/route.ts
+@@ -1,8 +1,11 @@
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { cookies } from 'next/headers';
+ import { getIdentityStore } from '@/lib/identity/server';
+ import { handleLogout, ACCOUNT_COOKIE } from '@/lib/identity/http';
+ export const runtime = 'nodejs';
+ export async function POST(request: Request) {
+-  try { return await handleLogout(request, getIdentityStore(), process.env.PLATFORM_ORIGIN!, process.env.NODE_ENV === 'production', (await cookies()).get(ACCOUNT_COOKIE)?.value ?? ''); }
++  const origin = await resolveAccountOrigin(request);
++  if (!origin) return Response.json({ message: 'Permintaan ditolak.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
++  try { return await handleLogout(request, getIdentityStore(), origin, process.env.NODE_ENV === 'production', (await cookies()).get(ACCOUNT_COOKIE)?.value ?? ''); }
+   catch { return Response.json({ message: 'Layanan akun belum tersedia.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+ }
+diff --git a/src/app/api/account/referral/route.ts b/src/app/api/account/referral/route.ts
+index 4d34259..2efe2ca 100644
+--- a/src/app/api/account/referral/route.ts
++++ b/src/app/api/account/referral/route.ts
+@@ -1,3 +1,4 @@
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { getAccountPrincipal } from '@/lib/identity/server';
+ import { getReferralService } from '@/lib/referral-store';
+ export const runtime='nodejs';
+@@ -11,7 +12,7 @@ export async function GET() {
+  catch{return json({message:'Tautan sementara tidak tersedia.'},503);}
+ }
+ export async function PATCH(request:Request) {
+- if(!process.env.PLATFORM_ORIGIN||request.headers.get('origin')!==new URL(process.env.PLATFORM_ORIGIN).origin)return json({message:'Permintaan ditolak.'},403);
++ if(!(await resolveAccountOrigin(request)))return json({message:'Permintaan ditolak.'},403);
+  try {
+   const p=await account();if(!p)return json({message:'Akses promotor diperlukan.'},401);
+   if(!request.headers.get('content-type')?.startsWith('application/json'))return json({message:'Data tidak valid.'},400);
+diff --git a/src/app/api/account/register/route.ts b/src/app/api/account/register/route.ts
+index 56f299e..0147c37 100644
+--- a/src/app/api/account/register/route.ts
++++ b/src/app/api/account/register/route.ts
+@@ -1,12 +1,12 @@
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { getIdentityStore } from '@/lib/identity/server';
+ import { hashPassword } from '@/lib/identity/password';
+-import { isSameOriginMutation } from '@/lib/admin-request';
+ import { learningJson } from '@/lib/learning-http';
+ import { checkRateLimit } from '@/lib/rate-limit';
+ import { cookies } from 'next/headers';
+ import { REFERRAL_COOKIE } from '@/lib/referral-service';
+ export async function POST(request: Request) {
+- if(!isSameOriginMutation(request))return learningJson({message:'Permintaan ditolak.'},403);
++ if(!(await resolveAccountOrigin(request)))return learningJson({message:'Permintaan ditolak.'},403);
+  if(!checkRateLimit(request,'member-register',5,3600000).allowed)return learningJson({message:'Terlalu banyak percobaan. Coba lagi nanti.'},429);
+  try {
+   const raw=await request.text();if(raw.length>4096)return learningJson({message:'Data pendaftaran terlalu besar.'},413);
+diff --git a/src/app/api/account/vouchers/http.ts b/src/app/api/account/vouchers/http.ts
+index d9d9546..99c853d 100644
+--- a/src/app/api/account/vouchers/http.ts
++++ b/src/app/api/account/vouchers/http.ts
+@@ -1,12 +1,12 @@
++import { resolveAccountOrigin } from '@/lib/account-origin';
+ import { VoucherError } from '@/lib/voucher-domain';
+ import { getAccountPrincipal } from '@/lib/identity/server';
+-import { isSameOriginMutation } from '@/lib/admin-request';
+ export const voucherJson = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } });
+ export async function voucherGuard(request: Request, write = false) {
+   const principal = await getAccountPrincipal();
+   if (!principal || !principal.active || !principal.sessionValid) return { response: voucherJson({ message: 'Silakan masuk.' }, 401) };
+   if (!principal.roles.some(role => ['promoter', 'admin', 'super_admin'].includes(role))) return { response: voucherJson({ message: 'Akses promotor diperlukan.' }, 403) };
+-  if (write && !isSameOriginMutation(request)) return { response: voucherJson({ message: 'Origin permintaan tidak valid.' }, 403) };
++  if (write && !(await resolveAccountOrigin(request))) return { response: voucherJson({ message: 'Origin permintaan tidak valid.' }, 403) };
+   return { principal };
+ }
+ export function voucherFailure(error: unknown) {
+diff --git a/src/lib/account-origin.ts b/src/lib/account-origin.ts
+new file mode 100644
+index 0000000..9b4dfad
+--- /dev/null
++++ b/src/lib/account-origin.ts
+@@ -0,0 +1,39 @@
++import { getDatabaseClient } from '@/lib/article-store';
++import { NETWORK_BRANCH } from '@/lib/network-domain';
++
++export async function resolveAccountOrigin(request: Request): Promise<string | null> {
++  const origin = request.headers.get('origin');
++  if (!origin) return null;
++
++  try {
++    const url = new URL(origin);
++    if (url.origin !== origin) return null;
++
++    // Traefik preserves the public Host. Next.js may use an internal URL.
++    const host = request.headers.get('host') ?? new URL(request.url).host;
++    if (host.toLowerCase() !== url.host) return null;
++    if (origin === process.env.PLATFORM_ORIGIN) return origin;
++
++    const base = process.env.PLATFORM_PARTNER_DOMAIN;
++    if (!base || url.protocol !== 'https:' || url.port) return null;
++    const suffix = '.' + base;
++    if (!url.hostname.endsWith(suffix)) return null;
++    const alias = url.hostname.slice(0, -suffix.length);
++    if (alias.length < 2 || alias.length > 63 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(alias)) return null;
++
++    const sql = getDatabaseClient();
++    const [partner] = await sql`
++      SELECT 1
++      FROM platform_referral_aliases a
++      JOIN platform_users u ON u.id = a.user_id
++      JOIN platform_user_roles r ON r.user_id = u.id
++      LEFT JOIN platform_promoter_profiles p ON p.user_id = u.id
++      WHERE a.alias = ${alias} AND a.is_current AND u.active
++        AND (r.role = 'affiliate' OR (r.role = 'promoter' AND p.branch_code = ${NETWORK_BRANCH.code}))
++      LIMIT 1
++    `;
++    return partner ? origin : null;
++  } catch {
++    return null;
++  }
++}
+diff --git a/src/proxy.test.ts b/src/proxy.test.ts
+index 043fa35..061bf28 100644
+--- a/src/proxy.test.ts
++++ b/src/proxy.test.ts
+@@ -1,21 +1,41 @@
+-import {describe,it,expect,beforeEach} from 'vitest';
++import {describe,it,expect,beforeEach,afterEach,vi} from 'vitest';
+ import {NextRequest} from 'next/server';
+ import {proxy} from './proxy';
++const { sql } = vi.hoisted(() => ({ sql: vi.fn() }));
++vi.mock('@/lib/article-store', () => ({ getDatabaseClient: () => sql }));
++
+ describe('private API proxy',()=>{
+- beforeEach(()=>{process.env.PLATFORM_ORIGIN='https://konsepstifin.com';});
+- it('blocks missing/cross origin cookie mutations but permits configured origin',()=>{
++ beforeEach(() => {
++  vi.stubEnv('PLATFORM_ORIGIN', 'https://konsepstifin.com');
++  vi.stubEnv('PLATFORM_PARTNER_DOMAIN', 'konsepstifin.com');
++  sql.mockReset();
++ });
++ afterEach(() => vi.unstubAllEnvs());
++ it('permits account requests on active aliases only and keeps admin on its configured origin', async () => {
++  sql.mockResolvedValueOnce([{ '?column?': 1 }]).mockResolvedValueOnce([]);
++  const post = (host: string, origin: string, path = '/api/account/login') =>
++   proxy(new NextRequest('http://localhost:3000' + path, { method: 'POST', headers: { host, origin } }));
++  expect((await post('budi.konsepstifin.com', 'https://budi.konsepstifin.com')).headers.get('x-middleware-next')).toBe('1');
++  expect(sql.mock.calls[0][1]).toBe('budi');
++  expect((await post('agung.konsepstifin.com', 'https://agung.konsepstifin.com')).status).toBe(403);
++  expect((await post('budi.konsepstifin.com', 'https://agung.konsepstifin.com')).status).toBe(403);
++  expect((await post('budi.other.test', 'https://budi.other.test')).status).toBe(403);
++  expect((await post('budi.konsepstifin.com', 'https://budi.konsepstifin.com', '/api/admin/login')).status).toBe(403);
++  expect(sql).toHaveBeenCalledTimes(2);
++ });
++ it('blocks missing/cross origin cookie mutations but permits configured origin',async()=>{
+   for(const origin of ['', 'https://evil.test']){
+-   const result=proxy(new NextRequest('https://konsepstifin.com/api/admin/articles/1',{method:'DELETE',headers:origin?{origin}:{}}));
++   const result=await proxy(new NextRequest('https://konsepstifin.com/api/admin/articles/1',{method:'DELETE',headers:origin?{origin}:{}}));
+    expect(result.status).toBe(403);expect(result.headers.get('Cache-Control')).toBe('no-store');
+   }
+-  expect(proxy(new NextRequest('https://konsepstifin.com/api/admin/articles/1',{method:'DELETE',headers:{origin:'https://konsepstifin.com'}})).headers.get('x-middleware-next')).toBe('1');
++  expect((await proxy(new NextRequest('https://konsepstifin.com/api/admin/articles/1',{method:'DELETE',headers:{origin:'https://konsepstifin.com'}}))).headers.get('x-middleware-next')).toBe('1');
+  });
+- it('prevents caching private reads without blocking login pages',()=>{
+-  expect(proxy(new NextRequest('https://konsepstifin.com/api/admin/products')).headers.get('Cache-Control')).toBe('no-store');
+-  expect(proxy(new NextRequest('https://konsepstifin.com/admin/login')).headers.get('Cache-Control')).toBe('no-store');
++ it('prevents caching private reads without blocking login pages',async()=>{
++  expect((await proxy(new NextRequest('https://konsepstifin.com/api/admin/products'))).headers.get('Cache-Control')).toBe('no-store');
++  expect((await proxy(new NextRequest('https://konsepstifin.com/admin/login'))).headers.get('Cache-Control')).toBe('no-store');
+  });
+- it('protects activation URLs from referrer and third-party script leakage',()=>{
+-  const response=proxy(new NextRequest('https://konsepstifin.com/akun/aktivasi'));
++ it('protects activation URLs from referrer and third-party script leakage',async()=>{
++  const response=await proxy(new NextRequest('https://konsepstifin.com/akun/aktivasi'));
+   expect(response.headers.get('Referrer-Policy')).toBe('no-referrer');
+   expect(response.headers.get('Content-Security-Policy')).toContain("connect-src 'self'");
+   expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self' 'unsafe-inline'");
+diff --git a/src/proxy.ts b/src/proxy.ts
+index c7ea231..5409540 100644
+--- a/src/proxy.ts
++++ b/src/proxy.ts
+@@ -1,6 +1,8 @@
+ import {partnerRedirect} from './lib/partner-domain';
+ import { NextResponse, type NextRequest } from 'next/server';
+-export function proxy(request: NextRequest) {
++import { resolveAccountOrigin } from '@/lib/account-origin';
++
++export async function proxy(request: NextRequest) {
+   const origin = process.env.PLATFORM_ORIGIN;
+   if (origin && process.env.PARTNER_SUBDOMAIN_BASE) {
+     const host = (request.headers.get('host') || '').toLowerCase().split(':')[0];
+@@ -17,6 +19,9 @@ export function proxy(request: NextRequest) {
+     const origin=process.env.PLATFORM_ORIGIN;
+     let valid=false;
+     try { valid=Boolean(origin && new URL(origin).origin===origin && request.headers.get('origin')===origin); } catch {}
++    if (request.nextUrl.pathname.startsWith('/api/account/')) {
++      valid = Boolean(await resolveAccountOrigin(request));
++    }
+     if(!valid) return NextResponse.json({message:'Permintaan ditolak. Muat ulang halaman dari alamat resmi.'},{status:403,headers});
+   }
+   const response=NextResponse.next();for(const [key,value] of Object.entries(headers))response.headers.set(key,value);return response;
+diff --git a/src/lib/partner-domain.test.ts b/src/lib/partner-domain.test.ts
+index c59204d..40a647e 100644
+--- a/src/lib/partner-domain.test.ts
++++ b/src/lib/partner-domain.test.ts
+@@ -21,15 +21,15 @@ describe('alamat pribadi mitra',()=>{
+     }
+     expect(partnerShareUrl(origin,'www')).toBe(origin+'/r/www');
+   });
+-  it('meneruskan tujuan dan kanal melalui referral pusat',()=>{
++  it('meneruskan tujuan dan kanal melalui referral pusat',async()=>{
+     vi.stubEnv('PARTNER_SUBDOMAIN_BASE',base);
+     vi.stubEnv('PLATFORM_ORIGIN',origin);
+     const root=partnerShareUrl(origin,'rina');
+     expect(root).toBe('https://rina.'+base+'/');
+     const request=(path:string)=>new NextRequest(root+path,{headers:{host:'rina.'+base}});
+-    const result=proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
++    const result=await proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
+     expect(result.status).toBe(302);
+     expect(result.headers.get('location')).toBe(origin+'/r/rina?to=/jadi-promotor&utm_medium=whatsapp');
+-    expect(proxy(request('akun')).status).toBe(404);
++    expect((await proxy(request('akun'))).status).toBe(404);
+   });
+ });

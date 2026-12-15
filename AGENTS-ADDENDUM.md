@@ -1,0 +1,2 @@
+## Acuan wajib pengembangan KONSEP STIFIn
+Sebelum mengubah kode, baca docs/MASTER-BLUEPRINT.md, ROADMAP.md, DEVELOPMENT-STATUS.md, DATA-DICTIONARY.md, ROLE-PERMISSIONS.md, TEST-PLAN.md, DECISIONS.md. Cocokkan commit dan schema aktual. Kaitkan pekerjaan dengan ID roadmap; jangan membuat sistem akun/katalog/checkout paralel. Catat keputusan dan blocker. Uji perubahan, update status berdasarkan bukti, jangan klaim deployment tanpa bukti. Pertahankan keamanan dan data produksi; gabungkan deployment bila aman.

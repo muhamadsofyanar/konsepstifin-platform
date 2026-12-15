@@ -144,3 +144,4 @@ vite.config.ts.timestamp-*
 
 # Folder cadangan lokal tidak termasuk sumber aplikasi.
 src - Salin/
+private/v15/signature.png

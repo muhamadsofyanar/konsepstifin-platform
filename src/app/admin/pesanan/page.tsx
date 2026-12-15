@@ -1,11 +1,37 @@
+import Link from 'next/link';
+import {getDatabaseClient} from '@/lib/article-store';
+import { parseOrderList, type OrderParams } from '@/lib/order-filter';
 import { redirect } from 'next/navigation';
 import { getAdminPrincipal } from '@/lib/admin-auth';
 import { listOrders } from '@/lib/commerce-store';
 import CommerceWorkspace from './commerce-workspace';
 export const dynamic='force-dynamic';
-export default async function OrdersPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
- if(!await getAdminPrincipal())redirect('/admin/login');
- const params=await searchParams;const raw=Number(params.page||1);const page=Number.isFinite(raw)?Math.max(1,Math.trunc(raw)):1;const rawLeadId=params.leadId;const hasLeadFilter=rawLeadId!==undefined;const parsedLeadId=typeof rawLeadId==='string'&&/^[1-9]\d*$/.test(rawLeadId)?Number(rawLeadId):NaN;const validLeadFilter=Number.isSafeInteger(parsedLeadId)&&parsedLeadId>0;const leadId=validLeadFilter?String(parsedLeadId):'';
- let data,error='';if(hasLeadFilter&&!validLeadFilter){error='ID lead tidak valid. Buka kembali pesanan melalui CRM.';}else{try{data=await listOrders(validLeadFilter?{page,leadId:parsedLeadId}:{page});}catch{error='Daftar pesanan belum dapat dibaca. Periksa koneksi database dan jalankan migrasi sebelum digunakan.';}}
- return <CommerceWorkspace initialOrders={data?.orders??[]} total={data?.total??0} page={data?.page??page} initialLeadId={leadId} error={error}/>;
+
+export default async function OrdersPage({searchParams}:{searchParams:Promise<OrderParams>}){
+  const principal=await getAdminPrincipal();
+  if(!principal) redirect('/admin/login');
+  const parsed=parseOrderList(await searchParams);
+  const {filter,page,leadId,q}=parsed;
+  let data,error=parsed.error;
+  if(!error){
+    try{
+      data=await listOrders({page,...(filter==='all'?{}:{filter}),...(leadId?{leadId:Number(leadId)}:{}),...(q?{q}:{})});
+    }catch{
+      error='Daftar pesanan belum dapat dibaca. Periksa koneksi database dan jalankan migrasi sebelum digunakan.';
+    }
+  }
+  const missing=principal.roles.includes('super_admin')&&!error?await getDatabaseClient()`
+    SELECT o.number,p.snapshot->>'title' AS title FROM learning_purchases p
+    JOIN commerce_orders o ON p.order_id=o.id
+    WHERE o.state='issued' AND NOT o.is_simulation AND o.total>0
+      AND p.snapshot->>'kind'<>'service'
+      AND NOT EXISTS(SELECT 1 FROM learning_grants g WHERE g.purchase_id=p.id)
+      AND (SELECT SUM(l.amount) FROM commerce_ledger l WHERE l.order_id=o.id)=o.total
+    ORDER BY o.id DESC LIMIT 20`.catch(()=>null):[];
+  return <>{missing===null?<p role="alert">Pemeriksaan akses belum tersedia.</p>:missing.length>0&&<section className="commerce-panel">
+    <h2>Sudah lunas, akses belum terbit</h2><p>Periksa antrean aktivasi sebelum memberi akses manual. Maksimal 20 transaksi terbaru.</p>
+    {missing.map(row=><p key={row.number}><Link href={'/admin/pesanan?q='+encodeURIComponent(row.number)}>{row.number}</Link> · {row.title}</p>)}
+    <Link href="/admin/kelas?section=students">Buka peserta dan hak akses</Link>
+  </section>}<CommerceWorkspace key={JSON.stringify([filter,leadId,page,q,error])} filter={filter} search={q}
+    initialOrders={data?.orders??[]} total={data?.total??0} page={data?.page??page} initialLeadId={leadId} error={error}/></>;
 }

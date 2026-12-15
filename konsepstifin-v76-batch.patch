@@ -1,0 +1,91 @@
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index c2d315a..f3e162c 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -66,3 +66,6 @@ Increment 2: catalog purchase action prioritized, consistent responsive catalog/
+ 
+ ### V55–V64 visual refresh
+ Scoped homepage, catalog, member summary, checkout steps, classroom and admin styling. Existing payment, access and referral logic retained. Browser and transaction acceptance tests pending.
++
++### V76 consolidated maintenance (P03/P06/P12/P13)
++Baseline ZIP commit 029cf0a65cba07b612f3d8fc3ced634cc63ce864. Checkout and LMS upload patches reverse-check clean; other recent patches conflict in both directions, so no historical patch was reapplied. Fixed cover fallback on URL changes, consultation promotion filter, empty descriptions and unexpected web exit status. Updated stale preview assertion to current UI; added three static regression assertions. Node 22 native tests 109/109 and mocked STIFIn tests 7/7 passed. No new migration; existing 033-product-cover.sql must be verified in production. Full dependency-backed build, browser and production verification pending. No deployment.
+diff --git a/scripts/start-with-worker.mjs b/scripts/start-with-worker.mjs
+index 633b191..64112cc 100644
+--- a/scripts/start-with-worker.mjs
++++ b/scripts/start-with-worker.mjs
+@@ -4,13 +4,13 @@ const children=[];
+ let stopping=false;
+ function stop(signal='SIGTERM',code=0){
+  if(stopping)return;stopping=true;process.exitCode=code;
+- for(const child of children)if(child.exitCode===null)child.kill(signal);
+- const timer=setTimeout(()=>{for(const child of children)if(child.exitCode===null)child.kill('SIGKILL');},8000);timer.unref();
++ for(const child of children)if(child.exitCode===null && child.signalCode===null)child.kill(signal);
++ const timer=setTimeout(()=>{for(const child of children)if(child.exitCode===null && child.signalCode===null)child.kill('SIGKILL');},8000);timer.unref();
+ }
+ for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>stop(signal));
+ const web=spawn(process.execPath,['server.js'],{stdio:'inherit',env:process.env});children.push(web);
+ web.on('error',()=>{console.error('Web process could not start.');stop('SIGTERM',1);});
+-web.on('exit',code=>{if(!stopping)stop('SIGTERM',code??1);});
++web.on('exit',code=>{if(!stopping)stop('SIGTERM',code||1);});
+ const worker=spawn(process.execPath,['scripts/voucher-worker.mjs'],{stdio:'inherit',env:process.env});children.push(worker);
+ worker.on('error',()=>{console.error('Voucher worker could not start.');stop('SIGTERM',1);});
+ worker.on('exit',code=>{if(!stopping){console.error('Voucher worker exited; restarting the container is required.');stop('SIGTERM',code||1);}});
+diff --git a/src/app/akun/produk/promotion-list.tsx b/src/app/akun/produk/promotion-list.tsx
+index b87d6ef..8475fdf 100644
+--- a/src/app/akun/produk/promotion-list.tsx
++++ b/src/app/akun/produk/promotion-list.tsx
+@@ -14,11 +14,11 @@ export default function PromotionList() {
+     if (results[1].status === 'fulfilled') setAliasUrl(results[1].value.url); else setError('Tautan referral belum tersedia. Hubungi admin untuk memeriksa keanggotaan mitra.');
+     setLoading(false);
+   }); return () => { active = false; }; }, []);
+-  return <section><div className="lr-section-title"><div><h2>Produk yang bisa dipromosikan</h2><p className="lr-muted">Layanan personal, keluarga, pelatihan, dan produk digital dalam satu daftar.</p></div><Link href="/belajar?tab=catalog">Lihat katalog →</Link></div><Notice message={error} error/><Notice message={message}/><label>Cari produk promosi<input type="search" placeholder="Personal, keluarga, ebook…" value={search} onChange={e => setSearch(e.target.value)}/></label><label>Jenis produk<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Semua produk</option><option value="service">Layanan STIFIn</option><option value="course">E-course</option><option value="ebook">Ebook</option><option value="webinar">Webinar</option></select></label>{!loading && <p className="lr-muted">{visible.length} produk ditemukan</p>}{loading && <p role="status">Memuat produk…</p>}<div className="lr-grid">{visible.map(p => {
++  return <section><div className="lr-section-title"><div><h2>Produk yang bisa dipromosikan</h2><p className="lr-muted">Layanan personal, keluarga, pelatihan, dan produk digital dalam satu daftar.</p></div><Link href="/belajar?tab=catalog">Lihat katalog →</Link></div><Notice message={error} error/><Notice message={message}/><label>Cari produk promosi<input type="search" placeholder="Personal, keluarga, ebook…" value={search} onChange={e => setSearch(e.target.value)}/></label><label>Jenis produk<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Semua produk</option><option value="service">Layanan STIFIn</option><option value="course">E-course</option><option value="ebook">Ebook</option><option value="webinar">Webinar</option><option value="consultation">Konsultasi</option></select></label>{!loading && <p className="lr-muted">{visible.length} produk ditemukan</p>}{loading && <p role="status">Memuat produk…</p>}<div className="lr-grid">{visible.map(p => {
+     const identifier = String(p.source_product_key || p.slug), target = productPath(p);
+     const link = aliasUrl ? aliasUrl + '?product=' + encodeURIComponent(identifier) + '&kind=' + (p.source_product_key ? 'service' : 'digital') : '';
+     const promoText = `Kenali program ${String(p.title)} dari KONSEP STIFIn. Lihat informasi, harga dan cara pendaftaran di sini: ${link}`;
+     const enabled = p.attribution_enabled === true && Number(p.commission_bps) > 0;
+-    return <article className="lr-card" key={String(p.id)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind} service={Boolean(p.source_product_key)}/><span className="lr-tag">{p.source_product_key ? 'Layanan STIFIn' : statusLabel(p.kind)}</span><h3 style={{ marginTop: 16 }}>{String(p.title)}</h3><p>{String(p.description)}</p>{Number(p.compare_at_price) > Number(p.price) && <p className="lr-muted">Total satuan <s>{rupiah(p.compare_at_price)}</s></p>}<div className="lr-price">{p.source_product_key && !Number(p.price) ? 'Minta penawaran' : rupiah(p.price)}</div><p className="lr-inline-notice">{enabled ? `Komisi ${Number(p.commission_bps) / 100}% dari nilai pesanan yang lunas. Menunggu persetujuan sebelum pencairan.` : 'Komisi belum diaktifkan admin untuk produk ini.'}</p><div className="lr-actions"><Link className="lr-button lr-secondary" href={target}>Lihat produk</Link><button disabled={!link} onClick={async () => { try { await navigator.clipboard.writeText(link); setMessage('Tautan ' + p.title + ' disalin.'); } catch { setMessage('Salin tautan produk yang tampil di kartu.'); } }}>Salin tautan promosi</button><button type="button" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(promoText);setMessage('Teks promosi disalin.');}catch{setMessage('Salin teks promosi secara manual.');}}}>Salin teks promosi</button>{link && <a className="lr-button lr-secondary" href={'https://wa.me/?text='+encodeURIComponent(promoText)} target="_blank" rel="noopener noreferrer">Bagikan via WhatsApp</a>}</div>{link && <label className="lr-share-link">Tautan promosi<input readOnly value={link} onFocus={e => e.target.select()}/></label>}{link && <details><summary>Contoh teks promosi</summary><textarea readOnly value={promoText} rows={4} onFocus={e=>e.target.select()}/></details>}</article>;
++    return <article className="lr-card" key={String(p.id)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind} service={Boolean(p.source_product_key)}/><span className="lr-tag">{p.source_product_key ? 'Layanan STIFIn' : statusLabel(p.kind)}</span><h3 style={{ marginTop: 16 }}>{String(p.title)}</h3><p>{String(p.description ?? "")}</p>{Number(p.compare_at_price) > Number(p.price) && <p className="lr-muted">Total satuan <s>{rupiah(p.compare_at_price)}</s></p>}<div className="lr-price">{p.source_product_key && !Number(p.price) ? 'Minta penawaran' : rupiah(p.price)}</div><p className="lr-inline-notice">{enabled ? `Komisi ${Number(p.commission_bps) / 100}% dari nilai pesanan yang lunas. Menunggu persetujuan sebelum pencairan.` : 'Komisi belum diaktifkan admin untuk produk ini.'}</p><div className="lr-actions"><Link className="lr-button lr-secondary" href={target}>Lihat produk</Link><button disabled={!link} onClick={async () => { try { await navigator.clipboard.writeText(link); setMessage('Tautan ' + p.title + ' disalin.'); } catch { setMessage('Salin tautan produk yang tampil di kartu.'); } }}>Salin tautan promosi</button><button type="button" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(promoText);setMessage('Teks promosi disalin.');}catch{setMessage('Salin teks promosi secara manual.');}}}>Salin teks promosi</button>{link && <a className="lr-button lr-secondary" href={'https://wa.me/?text='+encodeURIComponent(promoText)} target="_blank" rel="noopener noreferrer">Bagikan via WhatsApp</a>}</div>{link && <label className="lr-share-link">Tautan promosi<input readOnly value={link} onFocus={e => e.target.select()}/></label>}{link && <details><summary>Contoh teks promosi</summary><textarea readOnly value={promoText} rows={4} onFocus={e=>e.target.select()}/></details>}</article>;
+   })}</div>{!loading && !products.length && !error && <p>Belum ada produk yang diterbitkan.</p>}{!loading && products.length>0 && !visible.length && <p role="status">Tidak ada produk yang cocok. <button type="button" onClick={()=>{setSearch('');setCategory('all');}}>Reset pencarian</button></p>}</section>;
+ }
+diff --git a/src/app/belajar/course-cover.tsx b/src/app/belajar/course-cover.tsx
+index c61837a..695f0af 100644
+--- a/src/app/belajar/course-cover.tsx
++++ b/src/app/belajar/course-cover.tsx
+@@ -2,9 +2,9 @@
+ import {useState} from 'react';
+ import { courseCover } from '@/lib/course-cover';
+ export default function CourseCover({title,kind,service=false,coverUrl}:{title:unknown;kind:unknown;service?:boolean;coverUrl?:unknown}) {
+- const [failed,setFailed]=useState(false);
++ const [failedUrl,setFailedUrl]=useState<string | null>(null);
+  const url=typeof coverUrl==='string'&&coverUrl.startsWith('https://')?coverUrl:'';
+- if(url&&!failed) return <div className="lr-course-cover lr-image-cover"><img src={url} alt={String(title??'Produk STIFIn')} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/></div>;
++ if(url&&failedUrl!==url) return <div className="lr-course-cover lr-image-cover"><img src={url} alt={String(title??'Produk STIFIn')} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailedUrl(url)}/></div>;
+  const cover=courseCover(title,kind,service);
+  return <div className="lr-course-cover" data-theme={cover.theme}><div className="lr-cover-copy"><span>{cover.label}</span><strong>{String(title ?? 'Produk STIFIn')}</strong></div><b aria-hidden="true">{cover.symbol}</b></div>;
+ }
+diff --git a/tests/batch65-commerce.test.mjs b/tests/batch65-commerce.test.mjs
+index 4a3a8da..2ee4986 100644
+--- a/tests/batch65-commerce.test.mjs
++++ b/tests/batch65-commerce.test.mjs
+@@ -2,6 +2,6 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {readFileSync} from 'node:fs';
+ const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+-test('product editor retains save action and adds preview',()=>{const s=read('src/app/admin/kelas/product-editor.tsx');assert.match(s,/actionName="product.save"/);assert.match(s,/Pratinjau teks penawaran/);});
++test('product editor retains save action and adds preview',()=>{const s=read('src/app/admin/kelas/product-editor.tsx');assert.match(s,/actionName="product.save"/);assert.match(s,/Pratinjau kartu produk dan penawaran/);});
+ test('admin filters products and materials independently',()=>{const s=read('src/app/admin/kelas/learning-admin.tsx');assert.match(s,/publication==='all'\|\|p.state===publication/);assert.match(s,/lessonProduct==='all'\|\|String\(l.product_id\)===lessonProduct/);});
+ test('member growth links are signed-in only',()=>{const s=read('src/app/belajar/portal.tsx');assert.match(s,/signedIn&&tab==='classes'&&<section className="lr-card"><h2>Langkah berikutnya/);assert.match(s,/href="\/jadi-promotor"/);});
+diff --git a/tests/batch76.test.mjs b/tests/batch76.test.mjs
+new file mode 100644
+index 0000000..e2a72ea
+--- /dev/null
++++ b/tests/batch76.test.mjs
+@@ -0,0 +1,7 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
++test('cover fallback is scoped to failed URL',()=>{const s=read('src/app/belajar/course-cover.tsx');assert.match(s,/failedUrl!==url/);assert.match(s,/setFailedUrl\(url\)/);});
++test('promotion includes consultation and empty description fallback',()=>{const s=read('src/app/akun/produk/promotion-list.tsx');assert.match(s,/value="consultation"/);assert.match(s,/p.description \?\? ""/);});
++test('unexpected web exit is a container failure',()=>assert.match(read('scripts/start-with-worker.mjs'),/web.on\('exit',code=>\{if\(!stopping\)stop\('SIGTERM',code\|\|1\)/));

@@ -47,6 +47,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       assignedPromoterCode: body.assignedPromoterCode == null ? undefined : String(body.assignedPromoterCode),
       pic: body.pic == null ? undefined : String(body.pic),
       scheduledAt: body.scheduledAt === undefined ? undefined : body.scheduledAt ? String(body.scheduledAt) : null,
+      contactResult: body.contactResult === undefined ? undefined : String(body.contactResult ?? ''),
+      salesResult: body.salesResult === undefined ? undefined : String(body.salesResult ?? ''),
+      meetingResult: body.meetingResult === undefined ? undefined : String(body.meetingResult ?? ''),
+      firstContactAt: body.firstContactAt === undefined ? undefined : String(body.firstContactAt ?? ''),
+      followUpAt: body.followUpAt === undefined ? undefined : String(body.followUpAt ?? ''),
+      expectedUpdatedAt: body.expectedUpdatedAt === undefined ? undefined : String(body.expectedUpdatedAt ?? ''),
       internalNotes: body.internalNotes == null ? undefined : String(body.internalNotes),
     }, principal.userId);
     return privateJson({ ok: true, lead },{headers:{'Cache-Control':'no-store'}});

@@ -1,4 +1,5 @@
 /** Synthetic-only HTTP smoke test of packaged Next standalone and operator commands. */
+import {temporaryPostgres} from './test-postgres.mjs';
 import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 import {spawn} from 'node:child_process';
@@ -10,9 +11,12 @@ import path from 'node:path';
 import {createServer} from 'node:net';
 const app=process.cwd(),image=await mkdtemp(path.join(tmpdir(),'konsep-smoke-'));
 const freePort=await new Promise((resolve,reject)=>{const s=createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
-const db=await PGlite.create(),socket=new PGLiteSocketServer({db,port:0,host:'127.0.0.1',maxConnections:20});await socket.start();
+const native=process.env.SMOKE_PG_BIN?await temporaryPostgres(process.env.SMOKE_PG_BIN):null;
+const db=native?.db??await PGlite.create();
+const socket=native?null:new PGLiteSocketServer({db,port:0,host:'127.0.0.1',maxConnections:48});
+await socket?.start();
 const origin='http://127.0.0.1:'+freePort;
-const env={...process.env,LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
+const env={...process.env,LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:native?.url??'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
 const logs=createWriteStream(path.join(image,'smoke.log'));
 function command(args,input){return new Promise((resolve,reject)=>{const child=spawn(process.execPath,args,{cwd:image,env,stdio:['pipe','pipe','pipe']});let output='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>logs.write(d));child.on('exit',code=>code===0?resolve(output):reject(new Error('Operator command failed: '+args.join(' '))));child.stdin.end(input||'');});}
 let server;
@@ -28,7 +32,7 @@ try{
  await cp(app+'/.next/standalone',image,{recursive:true});await cp(app+'/public',image+'/public',{recursive:true});await mkdir(image+'/.next',{recursive:true});await cp(app+'/.next/static',image+'/.next/static',{recursive:true});await cp(app+'/scripts',image+'/scripts',{recursive:true});await mkdir(image+'/src/lib',{recursive:true});await cp(app+'/src/lib/identity',image+'/src/lib/identity',{recursive:true});await cp(app+'/node_modules/postgres',image+'/node_modules/postgres',{recursive:true});
  await cp(app+'/src/lib/network-domain.ts',image+'/src/lib/network-domain.ts');
  await command(['scripts/identity-admin.mjs','migrate']);
- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));
@@ -111,7 +115,16 @@ try{
  // Simulate a payment committed before the request process crashed: only the worker may pick it up.
  const queued=(await partnerApi('/api/account/vouchers','POST',{quantity:3,key:randomUUID()})).order;
  await db.query("INSERT INTO commerce_ledger(order_id,kind,amount,reason,reference,actor) VALUES($1,'receipt',$2,'Synthetic recovery payment','WORKER-ONLY','smoke')",[queued.id,queued.total]);
- let recovered=false;for(let i=0;i<100;i++){const state=await partnerApi('/api/account/vouchers/'+queued.id);if(state.order.fulfillmentStatus==='test_success'){recovered=true;break;}await new Promise(resolve=>setTimeout(resolve,200));}check(recovered,'Native worker did not recover paid pending order');
+ // PGlite multiplexes all worker connections on one session. Avoid flooding
+ // its socket while the worker owns a transaction, then verify the buyer API.
+ await new Promise(resolve=>setTimeout(resolve,16000));
+ let recovered=false;
+ for(let i=0;i<12;i++){
+   const state=await partnerApi('/api/account/vouchers/'+queued.id);
+   if(state.order.fulfillmentStatus==='test_success'){recovered=true;break;}
+   await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ check(recovered,'Native worker did not recover paid voucher order');
  await privatePage('/admin/voucher','Voucher');
  const voucherPage=await fetch(origin+'/akun/voucher',{headers:{Cookie:promoterCookie}});check(voucherPage.ok&&(await voucherPage.text()).includes('Voucher promotor'),'Voucher SSR failed');
  const aliasPage=await fetch(origin+'/akun/tautan',{headers:{Cookie:promoterCookie},redirect:'manual'});check(await pageRedirects(aliasPage,'/akun/mitra?tab=links'),'Old referral page does not lead to unified hub');
@@ -122,7 +135,7 @@ try{
  await privatePage('/admin/leads?leadId='+lead.lead.id,'Klien &amp; Promotor');await privatePage('/admin/pengaturan','Atur operasional platform');await privatePage('/admin/konten','Kelola materi dan penawaran');
 
  // Learning upgrade: real HTTP + packaged worker, synthetic users and local files only.
- await privatePage('/admin/kelas','Semua produk. Satu ruang kerja.');
+ await privatePage('/admin/kelas','Kelola produk dan pembelajaran');
  const lp=(await api('/api/learning','POST',{action:'product.save',title:'Kelas Uji',slug:'kelas-uji',description:'Sintetis untuk QA',kind:'course',price:100000,state:'published',accessDays:30,commissionBps:1000,attributionEnabled:true})).result;
  await mkdir(image+'/storage/learning',{recursive:true});await writeFile(image+'/storage/learning/worksheet.txt','SYNTHETIC WORKSHEET');
  const ll=(await api('/api/learning','POST',{action:'lesson.save',productId:lp.id,title:'Worksheet Uji',module:'Modul 1',kind:'file',filePath:'worksheet.txt',body:'Materi uji aman',required:true,position:1,unlockDays:0,state:'published'})).result;
@@ -136,8 +149,8 @@ try{
  const learningReady=await api('/api/learning?view=setup','GET');check(learningReady.ready===true,'Learning readiness reports missing schema after migration');
  const users=await api('/api/learning?view=users&q=learner','GET');check(users.users.some(u=>u.email==='learner@example.test'),'Admin account search failed');
  check((await fetch(origin+'/api/learning?view=users&q=learner',{headers:{Cookie:memberCookie}})).status===403,'Member can search account directory');
- const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Selamat datang di akun Anda')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
- const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
+ const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes dan program lainnya')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
+ const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');
  const checkoutInput={action:'checkout',productId:lp.id,key:randomUUID(),name:'Peserta Sintetis',phone:'0812345678'};
  const crossDevice=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:memberCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...checkoutInput,key:randomUUID()})});check(crossDevice.ok,'Cross-device checkout failed');const deviceOrder=(await crossDevice.json()).result;const deviceAttribution=(await db.query('SELECT partner_user_id FROM learning_purchases WHERE order_id=$1',[deviceOrder.id])).rows[0];check(Boolean(deviceAttribution?.partner_user_id),'Registered affiliate attribution lost without browser cookie');
@@ -186,7 +199,7 @@ try{
  await api('/api/admin/orders/'+familyOrder.id,'POST',{action:'issue',key:randomUUID()});
  await api('/api/admin/orders/'+familyOrder.id,'POST',{action:'receipt',amount:Number(family.price),reason:'Family QA',reference:'FAMILY-QA',key:randomUUID()});
  const familyEntry=(await partnerApi('/api/learning?view=partner')).commissions.find(e=>e.order_number===familyOrder.number);
- check(familyEntry?.amount===155000,'Service commission missing or wrong amount');
+ check(Number(familyEntry?.amount)===Math.floor(Number(family.price)*1000/10000),'Service commission missing or wrong amount');
  const form=new FormData();form.set('file',new Blob(['%PDF-1.4\nSynthetic ebook QA'],{type:'application/pdf'}),'ebook.pdf');
  const upload=await fetch(origin+'/api/learning/upload',{method:'POST',headers:{Cookie:cookie,Origin:origin},body:form});const uploaded=await upload.json();check(upload.ok,'Private ebook upload failed '+JSON.stringify(uploaded));
  const ebook=(await api('/api/learning','POST',{action:'product.save',title:'Ebook Praktis STIFIn',slug:'',kind:'ebook',state:'published',price:0,ebookFilePath:uploaded.filePath})).result;
@@ -217,7 +230,7 @@ try{
  const workshopLanding=await (await fetch(origin+'/jadi-promotor')).text();
  check(workshopLanding.includes('id="year-end-workshop"')&&workshopLanding.includes('<s>Rp9.750.000</s>')&&workshopLanding.includes('Rp8.500.000'),'Workshop landing prices or anchor missing');
  console.log('PASS: workshop catalog, product details, comparison price and workshop anchor.');
- const digitalDetail=await fetch(origin+'/produk/kelas-uji');check(digitalDetail.ok&&(await digitalDetail.text()).includes('Masuk untuk membeli'),'Canonical digital detail missing checkout');
+ const digitalDetail=await fetch(origin+'/produk/kelas-uji');check(digitalDetail.ok&&(await digitalDetail.text()).includes('Masuk untuk melanjutkan'),'Canonical digital detail missing checkout');
  const newVideo=(await api('/api/learning','POST',{action:'lesson.save',productId:lp.id,module:'Modul 1',title:'Video Pendahuluan',kind:'video',url:'https://youtu.be/M7lc1UVf-VE',required:false,state:'published',position:2})).result;
  check(Boolean(newVideo.id),'Video lesson was not saved');
  const fastClass=await memberApi('/api/learning?view=classroom&id='+lp.id);check(Number(fastClass.grant?.product_id)===Number(lp.id)&&Boolean(fastClass.material),'Scoped classroom response missing');check(!JSON.stringify(fastClass).includes('file_path'),'Classroom exposes storage paths');check(!('purchases' in fastClass)&&!('tickets' in fastClass),'Classroom loads unrelated dashboard data');
@@ -247,6 +260,6 @@ try{
  console.log('PASS: learning registration, checkout snapshot/idempotency, partial/full payment, protected file ownership, progress, public certificate privacy, native learning worker recovery, referral commission and manual payout.');
  await api('/api/admin/logout','POST',{});check((await fetch(origin+'/api/admin/orders',{headers:{Cookie:cookie}})).status===401,'Revoked session still accepted');
  console.log('PASS: standalone operators, network import/idempotency, 10 pending promoters+owner, one-use activation, promoter login/scoped leads/admin denial, referral aliases/attribution, own voucher balance, checkout idempotency, payment-triggered test fulfillment, native worker recovery, voucher ownership/SSR, privacy headers, admin login, CSRF, settings, CRM, order issue/payment dedupe, private SSR pages, logout.');
- console.log('Synthetic PostgreSQL wire server only; does not use DATABASE_URL supplied by your environment. No Docker or real PostgreSQL concurrency claim. Browser checks run only when LEARNING_VISUAL_QA_MODULE is supplied.');
+ console.log('Disposable test database only; does not use DATABASE_URL supplied by your environment. No Docker or real PostgreSQL concurrency claim. Browser checks run only when LEARNING_VISUAL_QA_MODULE is supplied.');
 }catch(error){console.error(error instanceof Error?error.message:'Smoke test failed');console.error((await readFile(path.join(image,'smoke.log'),'utf8')).slice(-5000));process.exitCode=1;}
-finally{if(server){server.kill('SIGTERM');await new Promise(resolve=>server.exitCode!==null?resolve():server.once('exit',resolve));}await socket.stop();await new Promise(resolve=>setTimeout(resolve,100));await db.close();await new Promise(resolve=>logs.end(resolve));await rm(image,{recursive:true,force:true});}
+finally{if(server){server.kill('SIGTERM');await new Promise(resolve=>server.exitCode!==null?resolve():server.once('exit',resolve));}await socket?.stop();await new Promise(resolve=>setTimeout(resolve,100));await db.close();await new Promise(resolve=>logs.end(resolve));await rm(image,{recursive:true,force:true});}

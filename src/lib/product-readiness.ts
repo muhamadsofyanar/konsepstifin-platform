@@ -1,6 +1,6 @@
 /** Shared editorial readiness rule for admin display and bulk publication. */
 export function countReadyCourseLessons(lessons: readonly Record<string, unknown>[]) {
-  return new Set(lessons.filter(l => l.state === 'published' && String(l.kind === 'text' ? l.body ?? '' : l.kind === 'file' ? l.file_path ?? '' : l.url ?? '').trim()).map(l => String(l.title ?? '').trim().toLowerCase()).filter(Boolean)).size;
+  return new Set(lessons.filter(l => !/^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )/i.test(String(l.body??'').trim()) && l.state === 'published' && String(l.kind === 'text' ? l.body ?? '' : l.kind === 'file' ? l.file_path ?? '' : l.url ?? '').trim()).map(l => String(l.title ?? '').trim().toLowerCase()).filter(Boolean)).size;
 }
 /** Editorial checks only; never changes publication state. */
 export function productReadiness(p: Record<string, unknown>, lessons: readonly Record<string, unknown>[], bundles: readonly Record<string, unknown>[]) {

@@ -44,3 +44,18 @@ it('counts the main device toward the limit of 20', async () => {
   }));
   await expect(saveIntegrationSettings(actor, { starsender: { confirmationDevices } })).rejects.toThrow('Maksimal 20');
 });
+
+it('stores encrypted Doit settings and keeps credentials on pause',async()=>{
+ vi.stubEnv('DATABASE_URL','postgres://test@localhost/test');
+ const saved=await saveIntegrationSettings(actor,{payments:{primary:'doit',mode:'live',mootaEnabled:false,doitEnabled:true,apiKey:'pb_live_demo',signingSecret:'hook-demo'}});
+ expect(saved.payments?.primary).toBe('doit');
+ expect(JSON.stringify([saved,database.row])).not.toMatch(/pb_live_demo|hook-demo/);
+ await saveIntegrationSettings(actor,{payments:{doitEnabled:false,apiKey:'',signingSecret:''}});
+ expect((await getIntegrationConfig()).payments).toMatchObject({apiKey:'pb_live_demo',signingSecret:'hook-demo',doitEnabled:false,mootaEnabled:false});
+});
+it('accepts existing DOIT_MODE off without activating checkout',async()=>{
+ vi.stubEnv('DATABASE_URL','postgres://test@localhost/test');
+ vi.stubEnv('DOIT_MODE','off');
+ const saved=await saveIntegrationSettings(actor,{payments:{mootaEnabled:false,doitEnabled:false}});
+ expect(saved.payments?.mode).toBe('');
+});

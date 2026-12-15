@@ -1,3 +1,4 @@
+import { createDoitPayment } from '@/lib/doit-store';
 import { readAdminJson } from '@/lib/admin-json';
 import { getOperationsService } from '@/lib/operations-store';
 import { getDatabaseClient } from '@/lib/article-store';
@@ -13,9 +14,9 @@ export async function POST(request:Request){
     if(Object.keys(body).some(key=>key!=='orderId'))return learningJson({message:'Data permintaan tidak valid.'},400);
     const orderId=positive(body.orderId);
     const sql=getDatabaseClient();
-    const [owned]=await sql`SELECT o.id FROM commerce_orders o JOIN learning_purchases p ON p.order_id=o.id WHERE o.id=${orderId} AND p.user_id=${g.principal!.userId} LIMIT 1`;
+    const [owned]=await sql`SELECT o.id,to_jsonb(o)->'doit' AS doit FROM commerce_orders o JOIN learning_purchases p ON p.order_id=o.id WHERE o.id=${orderId} AND p.user_id=${g.principal!.userId} LIMIT 1`;
     if(!owned)return learningJson({message:'Pesanan tidak ditemukan pada akun Anda.'},404);
-    const result=await createMootaPaymentForOrder(orderId,g.principal!.userId);
-    return learningJson({paymentUrl:result.invoice.paymentUrl,paymentExpiresAt:result.invoice.expiresAt,paymentStatus:result.order.paymentStatus,message:'Link pembayaran Moota siap digunakan.'});
+    const result=await (owned.doit ? createDoitPayment : createMootaPaymentForOrder)(orderId,g.principal!.userId);
+    return learningJson({paymentUrl:result.invoice.paymentUrl,paymentExpiresAt:result.invoice.expiresAt,paymentStatus:result.order.paymentStatus,message:'Link pembayaran siap digunakan.'});
   } catch(e) { return learningFailure(e); }
 }

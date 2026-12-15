@@ -1,0 +1,2 @@
+# RC15
+Directory: clearer search intent, direct test fallback, empty-state actions, distinct error state, retry link, larger mobile inputs and actions. Registration: email autocomplete, password visibility, busy semantics and broader account copy. No database or API changes. Node unit tests and TSX syntax checks only; production build, browser and live database/API tests remain outstanding. Do not treat this as production certification.

@@ -8,20 +8,23 @@ function getDatabaseClient() {
   return globalForIntegrationDatabase.konsepIntegrationSql!;
 }
 
-type MootaConfig = { enabled?: boolean; baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+type MootaConfig = { baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
 type StarSenderDevice = { id: string; label: string; phone: string; apiKey: string };
 type StarSenderConfig = { confirmationDevices: StarSenderDevice[]; apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
 type MailketingConfig = { apiToken: string; apiUrl: string; fromName: string; fromEmail: string };
 type OpenAIConfig = { apiKey: string; model: string };
-export type IntegrationConfig = { moota: MootaConfig; starsender: StarSenderConfig; mailketing: MailketingConfig; openai: OpenAIConfig };
+export type PaymentOptions={primary:'moota'|'doit';mootaEnabled:boolean;doitEnabled:boolean;mode:string;apiKey:string;signingSecret:string};
+export type IntegrationConfig = { payments:PaymentOptions; moota: MootaConfig; starsender: StarSenderConfig; mailketing: MailketingConfig; openai: OpenAIConfig };
 export type PublicIntegrationSettings = {
-  moota: { enabled?: boolean; baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+  payments?:Omit<PaymentOptions,'apiKey'|'signingSecret'> & {keySet:boolean;secretSet:boolean;paused:boolean};
+  moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
   starsender: { confirmationDevices: Omit<StarSenderDevice, 'apiKey'>[]; apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
   mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
   openai: { apiKeyConfigured: boolean; model: string };
 };
 
 const envConfig = (): IntegrationConfig => ({
+  payments:{primary:'moota',mootaEnabled:true,doitEnabled:true,mode:process.env.DOIT_MODE==='off'?'':process.env.DOIT_MODE||'',apiKey:process.env.DOIT_API_KEY||'',signingSecret:process.env.DOIT_SIGNING_SECRET||''},
   moota: {
     baseUrl: (process.env.MOOTA_API_BASE_URL || 'https://app.moota.co').trim(),
     apiToken: (process.env.MOOTA_API_TOKEN || '').trim(),
@@ -73,6 +76,7 @@ function decrypt(row: Record<string, unknown>): IntegrationConfig {
   // Current Moota API V2 create operation; preserve a saved custom path when provided.
   if (!moota.receiveMoneyCreatePath.trim()) moota.receiveMoneyCreatePath = '/api/v2/create-transaction';
   return {
+    payments:{...fallback.payments,...value.payments},
     moota,
     starsender: { ...fallback.starsender, ...(value.starsender || {}) },
     mailketing: { ...fallback.mailketing, ...(value.mailketing || {}) },
@@ -98,7 +102,8 @@ export async function getIntegrationConfig(): Promise<IntegrationConfig> {
 export async function getPublicIntegrationSettings(): Promise<PublicIntegrationSettings> {
   const c = await getIntegrationConfig();
   return {
-    moota: { enabled:c.moota.enabled!==false, baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
+    payments:{primary:c.payments.primary,mootaEnabled:c.payments.mootaEnabled,doitEnabled:c.payments.doitEnabled,mode:c.payments.mode,keySet:!!c.payments.apiKey,secretSet:!!c.payments.signingSecret,paused:process.env.DOIT_PAUSE==='true'},
+    moota: { baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
     starsender: { confirmationDevices: c.starsender.confirmationDevices.map(({ id, label, phone }) => ({ id, label, phone })), apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
     mailketing: { apiTokenConfigured: Boolean(c.mailketing.apiToken), apiUrl: c.mailketing.apiUrl, fromName: c.mailketing.fromName, fromEmail: c.mailketing.fromEmail },
     openai: { apiKeyConfigured: Boolean(c.openai.apiKey), model: c.openai.model },
@@ -155,7 +160,6 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
   const openaiInput = input.openai && typeof input.openai === 'object' ? input.openai as Record<string, unknown> : {};
   const secret = (next: unknown, old: string, key: string) => clear.includes(key) ? '' : String(next ?? '').trim() || old;
   const moota: MootaConfig = {
-    enabled: typeof mootaInput.enabled==='boolean'?mootaInput.enabled:current.moota.enabled!==false,
     baseUrl: safeUrl(mootaInput.baseUrl ?? current.moota.baseUrl, 'URL dasar Moota'),
     apiToken: secret(mootaInput.apiToken, current.moota.apiToken, 'moota.apiToken'),
     webhookSecret: secret(mootaInput.webhookSecret, current.moota.webhookSecret, 'moota.webhookSecret'),
@@ -193,7 +197,21 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
   if (mailketing.apiToken && (!mailketing.fromName || !mailketing.fromEmail)) throw new Error('Nama dan email pengirim Mailketing wajib diisi jika API token diaktifkan.');
   const openai: OpenAIConfig = { apiKey: secret(openaiInput.apiKey, current.openai.apiKey, 'openai.apiKey'), model: String(openaiInput.model ?? current.openai.model).trim().slice(0, 100) || 'gpt-4.1-mini' };
   if (!/^[a-zA-Z0-9._-]{2,100}$/.test(openai.model)) throw new Error('Nama model AI tidak valid.');
-  const config: IntegrationConfig = { moota, starsender, mailketing, openai };
+  const changes=(input.payments??{}) as Record<string,unknown>;
+  const old=current.payments;
+  const payments:PaymentOptions={
+    primary:changes.primary==='doit'||changes.primary==='moota'?changes.primary:old.primary,
+    mootaEnabled:typeof changes.mootaEnabled==='boolean'?changes.mootaEnabled:old.mootaEnabled,
+    doitEnabled:typeof changes.doitEnabled==='boolean'?changes.doitEnabled:old.doitEnabled,
+    mode:String(changes.mode??old.mode),
+    apiKey:String(changes.apiKey??'').trim()||old.apiKey,
+    signingSecret:String(changes.signingSecret??'').trim()||old.signingSecret
+  };
+  if(payments.mode&&!['sandbox','live'].includes(payments.mode))throw Error('Mode Doit tidak valid.');
+  if(payments.mode&&payments.doitEnabled&&(!payments.signingSecret||!(payments.mode==='live'?/^pb_live_\S+$/:/^pb_test_\S+$/).test(payments.apiKey)))throw Error('Lengkapi kunci dan secret sesuai mode Doit.');
+  if(payments.primary==='doit'&&(!payments.doitEnabled||!payments.mode)&&payments.mootaEnabled)payments.primary='moota';
+  if(!payments.mootaEnabled&&payments.doitEnabled&&payments.mode)payments.primary='doit';
+  const config: IntegrationConfig = { payments, moota, starsender, mailketing, openai };
   const encrypted = encrypt(config);
   const sql = getDatabaseClient();
   await sql.begin(async tx => {
@@ -201,7 +219,7 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
       VALUES ('all',${encrypted.iv},${encrypted.ciphertext},${encrypted.tag},${actor}::uuid,now())
       ON CONFLICT(provider) DO UPDATE SET iv=EXCLUDED.iv,ciphertext=EXCLUDED.ciphertext,auth_tag=EXCLUDED.auth_tag,updated_by=EXCLUDED.updated_by,updated_at=now()`;
     await tx`INSERT INTO platform_admin_audit(actor_id,action,target,details)
-      VALUES (${actor}::uuid,'integration.settings.updated','external-integrations',${JSON.stringify({mootaEnabled:moota.enabled,mootaApiTokenConfigured:Boolean(moota.apiToken),mootaWebhookConfigured:Boolean(moota.webhookSecret),starsenderConfigured:Boolean(starsender.apiKey),starsenderWebhookConfigured:Boolean(starsender.webhookSecret),starsenderBusinessNumberConfigured:Boolean(starsender.businessNumber),mailketingConfigured:Boolean(mailketing.apiToken),mailketingSenderConfigured:Boolean(mailketing.fromEmail),openaiConfigured:Boolean(openai.apiKey),openaiModel:openai.model,clearedSecrets:clear})}::jsonb)`;
+      VALUES (${actor}::uuid,'integration.settings.updated','external-integrations',${JSON.stringify({primary:payments.primary,mootaEnabled:payments.mootaEnabled,doitEnabled:payments.doitEnabled,mode:payments.mode,mootaApiTokenConfigured:Boolean(moota.apiToken),mootaWebhookConfigured:Boolean(moota.webhookSecret),starsenderConfigured:Boolean(starsender.apiKey),starsenderWebhookConfigured:Boolean(starsender.webhookSecret),starsenderBusinessNumberConfigured:Boolean(starsender.businessNumber),mailketingConfigured:Boolean(mailketing.apiToken),mailketingSenderConfigured:Boolean(mailketing.fromEmail),openaiConfigured:Boolean(openai.apiKey),openaiModel:openai.model,clearedSecrets:clear})}::jsonb)`;
   });
   return getPublicIntegrationSettings();
 }

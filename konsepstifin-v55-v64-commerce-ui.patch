@@ -1,0 +1,117 @@
+diff --git a/docs/DEVELOPMENT-STATUS.md b/docs/DEVELOPMENT-STATUS.md
+index f982b23..7e50ca4 100644
+--- a/docs/DEVELOPMENT-STATUS.md
++++ b/docs/DEVELOPMENT-STATUS.md
+@@ -63,3 +63,6 @@ Increment 2: catalog purchase action prioritized, consistent responsive catalog/
+ ### Commerce & Learning consolidated update
+ - Dedicated digital checkout view and authenticated PDF inline reader. Existing payment, access grants, curriculum admin and referral ledger retained.
+ - Production payment, browser PDF compatibility, and end-to-end checks remain release gates.
++
++### V55–V64 visual refresh
++Scoped homepage, catalog, member summary, checkout steps, classroom and admin styling. Existing payment, access and referral logic retained. Browser and transaction acceptance tests pending.
+diff --git a/src/app/admin/kelas/learning-admin.tsx b/src/app/admin/kelas/learning-admin.tsx
+index 28d75db..75a307e 100644
+--- a/src/app/admin/kelas/learning-admin.tsx
++++ b/src/app/admin/kelas/learning-admin.tsx
+@@ -59,7 +59,7 @@ export default function LearningAdmin({ initialSection = 'overview' }: {
+     }
+     const filteredProducts = products.filter(p => (String(p.title) + ' ' + String(p.slug)).toLowerCase().includes(productSearch.toLowerCase()) && (productFilter === 'all' || (productFilter === 'service' ? !!p.source_product_key : !p.source_product_key && p.kind === productFilter)));
+     function productForm(p: DataRow | null) { return <ProductEditor key={String(p?.id ?? 'new')} product={p} lessons={(data.lessons ?? []).filter(l => l.product_id === p?.id)} onDone={() => { setEditing(null); void load(); }} onCancel={() => setEditing(null)}/>; }
+-    return <main className="learning-app lr-admin"><header className="lr-heading"><div><span className="lr-eyebrow">PENGELOLAAN PEMBELAJARAN</span><h1>Semua produk. Satu ruang kerja.</h1><p>Layanan tes, produk digital, peserta, dan penjualan mitra terhubung dalam satu pengelolaan.</p></div><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat katalog ↗</Link><button className="lr-secondary" disabled={loading} onClick={() => { setLoading(true); void load(); }}>Muat ulang</button></div></header>
++    return <main className="learning-app lr-admin"><header className="lr-heading"><div><span className="lr-eyebrow">PENGELOLAAN PEMBELAJARAN</span><h1>Kelola produk dan pembelajaran</h1><p>Layanan tes, produk digital, peserta, dan penjualan mitra terhubung dalam satu pengelolaan.</p></div><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat katalog ↗</Link><button className="lr-secondary" disabled={loading} onClick={() => { setLoading(true); void load(); }}>Muat ulang</button></div></header>
+       <Notice message={error} error/><Notice message={notice}/>
+       {error && <section className="lr-card lr-setup"><h2>{setup && !setup.ready ? 'Database pembelajaran belum lengkap' : 'Layanan perlu diperiksa'}</h2><p>{setup && !setup.ready ? 'Jalankan migrasi melalui terminal container Coolify, kemudian klik Muat ulang.' : 'Periksa koneksi database dan log aplikasi. Data belum dimuat; jumlah kosong di halaman ini tidak menunjukkan kondisi transaksi.'}</p>{setup && !setup.ready && <><pre>IDENTITY_ADMIN_CONFIRM=yes node scripts/identity-admin.mjs migrate</pre><p className="lr-muted">Jalankan migrasi setelah upgrade ke 0.10. Container sehat hanya menandakan server web berjalan.</p></>}</section>}
+       <div className="lr-workspace"><aside className="lr-workspace-nav" aria-label="Bagian pengelolaan kelas"><span className="lr-eyebrow">RUANG KERJA</span>{sections.map(([id, label]) => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? 'page' : undefined}>{label}</button>)}<Link href="/admin/pesanan">Verifikasi pembayaran ↗</Link></aside><div className="lr-content" aria-busy={loading}>
+diff --git a/src/app/belajar/learning.css b/src/app/belajar/learning.css
+index 789fe43..0cb4c87 100644
+--- a/src/app/belajar/learning.css
++++ b/src/app/belajar/learning.css
+@@ -186,3 +186,8 @@
+ .learning-app .lr-class-outline .lr-outline-items h3 small{font-weight:400;color:var(--lr-muted)}
+ 
+ .lr-ebook-reader iframe{width:100%;height: min(75vh,900px);min-height:360px;border:1px solid #cbd5e1;border-radius:8px;background:white}.lr-ebook-reader{display:grid;gap:12px;margin:20px 0}.lr-checkout-page{max-width:760px;margin:32px auto;padding:16px}.lr-checkout-page .lr-purchase-box{margin-top:20px}
++
++/* V55–V64 visual layer; existing authorization and purchase logic unchanged. */
++.learning-app{--lr-green:#08786b;--lr-paper:#f4f7f8;--lr-line:#d6e2df}.learning-app :is(button,a,input,select,textarea):focus-visible{outline:3px solid #08786b;outline-offset:3px}.learning-app .lr-card{background:#fff;border:1px solid var(--lr-line);box-shadow:0 4px 18px #173b3209}.learning-app .lr-heading{border-bottom:1px solid var(--lr-line);padding-bottom:20px}.learning-app .lr-member-menu{gap:8px;padding:10px;background:#fff;border:1px solid var(--lr-line);border-radius:12px}.learning-app .lr-member-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.learning-app .lr-member-summary article{display:grid;gap:8px;align-content:start;background:white;border:1px solid var(--lr-line);border-radius:14px;padding:20px}.learning-app .lr-member-summary strong{font-size:28px}.learning-app .lr-member-summary small{color:var(--lr-muted)}.learning-app .lr-member-summary button{justify-self:start}.learning-app :is(.lr-catalog-grid,.lr-owned-grid)>.lr-card{padding:16px;border-radius:14px}.learning-app :is(.lr-catalog-grid,.lr-owned-grid) .lr-course-cover{margin:-16px -16px 16px;border-radius:14px 14px 0 0;min-height:160px}.learning-app .lr-catalog-actions .lr-button{min-height:46px}.learning-app .lr-product-main-card dl{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:10px;padding:16px;background:#f4f8f7;border-radius:12px}.learning-app .lr-product-main-card dd{margin:0;overflow-wrap:anywhere}.learning-app .lr-checkout-steps{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:20px 0}.learning-app .lr-checkout-steps li{padding:10px 14px;background:#fff;border:1px solid var(--lr-line);border-radius:8px}.learning-app .lr-checkout-steps li[aria-current]{background:#08786b;color:#fff}.learning-app .lr-checkout-page .lr-purchase-box{padding:20px;border-radius:12px}.learning-app .lr-class-outline{background:#fff;border:1px solid var(--lr-line);border-radius:12px}.learning-app .lr-lesson[aria-current=step]{border-inline-start:4px solid #08786b;background:#e5f5f1;color:#17483f}.learning-app .lr-lesson-content{min-width:0}.learning-app .lr-ebook-reader iframe{height:78vh;min-height:320px}.learning-app.lr-admin .lr-heading{background:#fff;padding:20px;border:1px solid var(--lr-line);border-radius:14px}
++@media(min-width:1000px){.learning-app.lr-classroom{padding-inline:clamp(20px,3vw,56px)}.learning-app .lr-classroom-layout{grid-template-columns:300px minmax(0,1fr)}.learning-app .lr-lesson-content{padding:clamp(24px,4vw,48px)}}
++@media(max-width:700px){.learning-app .lr-member-summary{grid-template-columns:1fr}.learning-app .lr-member-summary article{padding:14px}.learning-app .lr-product-main-card dl{grid-template-columns:1fr}.learning-app .lr-checkout-page .lr-purchase-box{padding:12px}.learning-app .lr-ebook-reader iframe{height:65vh}}
+diff --git a/src/app/belajar/portal.tsx b/src/app/belajar/portal.tsx
+index dffa363..fc9b0cd 100644
+--- a/src/app/belajar/portal.tsx
++++ b/src/app/belajar/portal.tsx
+@@ -56,13 +56,14 @@ export default function LearningPortal({ signedIn, roles = [], initialTab, initi
+     const matchingProducts = products.filter(p => (topic==='all'||catalogTopic(p)===topic) && (priceFilter==='all'||(catalogPrice(p)!==null&&(priceFilter==='free'?catalogPrice(p)===0:catalogPrice(p)!>0))) && (!productFocus || p.slug === productFocus || p.source_product_key === productFocus) && (kindFilter === 'all' || (kindFilter === 'service' ? !!p.source_product_key : !p.source_product_key && p.kind === kindFilter)) && catalogSearch(p,search));
+     const orderedProducts = sortCatalogProducts(matchingProducts, sort);
+     const catalogPages=Math.max(1,Math.ceil(matchingProducts.length/12)),page=Math.min(catalogPage,catalogPages),visibleProducts=orderedProducts.slice((page-1)*12,page*12);
+-    return <main className="learning-app"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
++    return <main className="learning-app lr-commerce-portal"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
+  {signedIn && <MemberMenu roles={roles} compact/>}
+  <header className="lr-heading"><div><span className="lr-eyebrow">RUANG BELAJAR ANDA</span><h1>{signedIn ? 'Belajar sesuai langkah Anda.' : 'Layanan dan pengetahuan untuk Anda.'}</h1><p>{signedIn ? 'Lanjutkan materi, pantau pembelian, dan temukan semua akses Anda dalam satu tempat.' : 'Daftar menggunakan satu akun untuk mengakses kelas dan menyimpan progres belajar.'}</p></div>{signedIn && <button className="lr-secondary" onClick={() => navigate(tab === 'catalog' ? 'classes' : 'catalog')}>{tab === 'catalog' ? 'Akses saya' : 'Jelajahi katalog'} →</button>}</header>
+  <Notice message={error} error/><Notice message={message}/>
+  {signedIn && <nav className="lr-member-menu" aria-label="Bagian ruang belajar">{tabs.map(([id, label]) => <button key={id} className={tab === id ? '' : 'lr-secondary'} onClick={() => navigate(id)} aria-current={tab === id ? 'page' : undefined}>{label}{id === 'orders' && unpaid.length > 0 ? ' (' + unpaid.length + ')' : ''}</button>)}</nav>}
+  {loading && <div className="lr-skeleton" role="status">Memuat kelas dan data akun…</div>}
+  {visibleError && <div className="lr-card"><Notice message={visibleError} error/><div className="lr-actions"><button className="lr-secondary" disabled={loading} onClick={load}>Coba lagi</button>{signedIn && <Link href="/akun/login">Masuk ulang</Link>}</div></div>}
++ {signedIn&&tab==='classes'&&!loading&&!accountError&&<section className="lr-member-summary" aria-label="Ringkasan akses"><article><small>Produk dimiliki</small><strong>{grants.length}</strong></article><article><small>Akses aktif</small><strong>{activeGrants.length}</strong></article><article><small>Menunggu pembayaran</small><strong>{unpaid.length}</strong><button className="lr-secondary" onClick={()=>navigate('orders')}>Lihat pembelian</button></article></section>}
+  {signedIn&&tab==='classes'&&<section><div className="lr-section-title"><div><h2>Area member · Produk saya</h2><p className="lr-muted">{loading||accountError?'—':activeGrants.length} produk dengan akses aktif{!loading&&!accountError&&unpaid.length ? ` · ${unpaid.length} pembelian menunggu pelunasan` : ''}</p></div><button className="lr-refresh" onClick={load} disabled={loading}>Perbarui data ↻</button></div>
+  {!loading && !accountError && !grants.length && <EmptyState title="Mulai perjalanan belajar Anda" description="Kelas yang Anda daftarkan akan muncul di sini. Pilih kelas di katalog untuk mulai belajar."><button onClick={() => navigate('catalog')}>Lihat katalog kelas →</button></EmptyState>}
+  {!loading&&!accountError&&grants.length>0&&<div className="lr-catalog-topics" aria-label="Filter akses">{[['all','Semua akses'],['active','Aktif'],['inactive','Tidak aktif']].map(([id,label])=><button key={id} aria-pressed={accessFilter===id} className={accessFilter===id?'':'lr-secondary'} onClick={()=>setAccessFilter(id)}>{label}</button>)}</div>}
+diff --git a/src/app/components/commerce-focus.css b/src/app/components/commerce-focus.css
+index 3677848..b8143aa 100644
+--- a/src/app/components/commerce-focus.css
++++ b/src/app/components/commerce-focus.css
+@@ -1 +1,6 @@
+ .commerce-start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1240px;margin:24px auto;padding:0 20px}.commerce-start a{display:grid;gap:8px;padding:20px;border:1px solid #cbd5d1;border-radius:12px;background:#fff;color:#173b32;text-decoration:none}.commerce-start a:hover,.commerce-start a:focus-visible{border-color:#0d7668;outline:2px solid #0d7668;outline-offset:2px}.commerce-start span{font-size:14px;color:#39574e}@media(max-width:800px){.commerce-start{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.commerce-start{grid-template-columns:1fr}}
++
++/* Commerce visual refresh: scoped to homepage. */
++.commerce-home .hub-hero{border:1px solid #dce7e3;border-radius:24px;background:linear-gradient(135deg,#fff,#edf8f5);padding:clamp(20px,4vw,52px);gap:clamp(20px,4vw,48px);margin-inline:auto;max-width:1240px;box-shadow:0 12px 40px #173b320c}
++.commerce-home .hub-hero h1{letter-spacing:-.045em;line-height:1.12}.commerce-home .hub-hero h1 em{color:#08786b}.commerce-home .home-hero-media{border-radius:18px;overflow:hidden}.commerce-home .commerce-start a{min-height:112px;box-shadow:0 4px 16px #173b320a;border-top:3px solid #168477}.commerce-home .commerce-start strong{font-size:17px}.commerce-home .hub-actions a:focus-visible{outline:3px solid #08786b;outline-offset:3px}
++@media(max-width:700px){.commerce-home .hub-hero{margin-inline:12px;border-radius:16px;padding:20px}.commerce-home .commerce-start{padding-inline:12px}}
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 2970584..62ac7cb 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -32,7 +32,7 @@ export default async function Home() {
+   const [latestArticles, promo] = await Promise.all([getPublishedArticles(3), getActivePromotion()]);
+ 
+ 
+-  return <div className="public-site journey-site">
++  return <div className="public-site journey-site commerce-home">
+     <PublicHeader active="home" announcement="Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim" />
+     <main id="main-content">
+       <section className="hub-hero">
+diff --git a/src/app/produk/[...identifier]/page.tsx b/src/app/produk/[...identifier]/page.tsx
+index 0733855..db287a5 100644
+--- a/src/app/produk/[...identifier]/page.tsx
++++ b/src/app/produk/[...identifier]/page.tsx
+@@ -190,7 +190,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
+     ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
+     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
+ 
+-  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke salespage</Link><h1>Checkout</h1><article className="lr-card"><CourseCover title={product.title} kind={product.kind}/><ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
++  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke salespage</Link><h1>Checkout</h1><ol className="lr-checkout-steps" aria-label="Tahapan pembelian"><li aria-current="step">1. Pesanan</li><li>2. Pembayaran</li><li>3. Akses produk</li></ol><article className="lr-card"><CourseCover title={product.title} kind={product.kind}/><ProductCheckout product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
+ 
+   return <div className="public-site journey-site product-landing-site">
+     <PublicHeader active={activePage} announcement={headerAnnouncement} ctaHref={service ? (isPromoterProduct ? '/jadi-promotor#tahapan' : '/tes-stifin#layanan') : '/belajar?tab=catalog'} ctaLabel={service ? (isPromoterProduct ? 'Lihat tahapan' : 'Bandingkan layanan') : 'Lihat katalog'} />
+@@ -202,7 +202,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
+           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
+           <h1>{String(product.title)}</h1>
+           <p className="lr-product-description">{currentPublicCopy(String(product.description ?? ''))}</p>
+-          {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : 'Produk digital'}</dd><dt>Cara mengakses</dt><dd>Melalui akun setelah akses diaktifkan.</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl><Link href="#akses-produk" className="lr-button">{owned ? 'Buka pilihan akses' : 'Lihat harga dan pemesanan'}</Link></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
++          {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : 'Produk digital'}</dd><dt>Cara mengakses</dt><dd>Melalui akun setelah akses diaktifkan.</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl><Link href={owned?"/belajar?tab=classes":productPath(product)+"?checkout=1"} className="lr-button">{owned ? 'Buka pilihan akses' : 'Lihat harga dan pemesanan'}</Link></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
+           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
+           {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}
+           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
+diff --git a/tests/batch55-commerce.test.mjs b/tests/batch55-commerce.test.mjs
+new file mode 100644
+index 0000000..f650e71
+--- /dev/null
++++ b/tests/batch55-commerce.test.mjs
+@@ -0,0 +1,8 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
++test('homepage scoped visual refresh',()=>{assert.match(read('src/app/page.tsx'),/commerce-home/);assert.match(read('src/app/components/commerce-focus.css'),/\.commerce-home/);});
++test('member summary uses actual account counts',()=>{const s=read('src/app/belajar/portal.tsx');for(const x of ['{grants.length}','{activeGrants.length}','{unpaid.length}','!loading&&!accountError'])assert.ok(s.includes(x));});
++test('salespage links to checkout and owned access',()=>{const s=read('src/app/produk/[...identifier]/page.tsx');assert.ok(s.includes('productPath(product)+"?checkout=1"'));assert.ok(s.includes('lr-checkout-steps'));});
++test('responsive classroom and ebook styles',()=>{const s=read('src/app/belajar/learning.css');for(const x of ['lr-classroom-layout','lr-ebook-reader iframe','lr-member-summary','@media(max-width:700px)'])assert.ok(s.includes(x));});

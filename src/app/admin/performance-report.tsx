@@ -1,7 +1,8 @@
+import Trends from './trends';
 import TargetProgress from './target-progress';
 import Link from 'next/link';
 import { getDatabaseClient } from '@/lib/article-store';
-import { activityQuery, productsQuery, recentQuery, reportPeriods } from '@/lib/dashboard-reports';
+import { signupsQuery, activityQuery, productsQuery, recentQuery, reportPeriods } from '@/lib/dashboard-reports';
 import { formatRupiah } from '@/lib/catalog-presentation';
 
 const types: Record<string,string> = {receipt:'Pembayaran',refund:'Pengembalian',correction:'Koreksi'};
@@ -10,17 +11,17 @@ export default async function PerformanceReport({days}:{days:number}) {
     try { return await getDatabaseClient().unsafe(query,[days]); }
     catch { return null; }
   }
-  const [activity, products, receipts] = await Promise.all([load(activityQuery),load(productsQuery),load(recentQuery)]);
+  const [activity, products, receipts, users] = await Promise.all([load(activityQuery),load(productsQuery),load(recentQuery),load(signupsQuery)]);
   const peak = Math.max(1,...(activity ?? []).flatMap(row=>[Number(row.leads),Number(row.orders)]));
   return <section className="portal-card ko-report" aria-labelledby="activity-title">
     <div className="portal-card-heading"><h2 id="activity-title">Aktivitas bisnis</h2><Link href="/admin/asisten?mode=analyst">Analisis AI 30 hari</Link>
-    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
+    <nav aria-label="Periode laporan">{reportPeriods.map(n=><Link prefetch={false} key={n} aria-current={days===n?'page':undefined} href={'/admin?hari='+n+'#activity-title'}>{n} hari</Link>)}</nav></div>
     {activity ? <>
       <div className="ko-metrics">{[['Lead masuk','leads'],['Pesanan dibuat¹','orders'],['Pembayaran bersih','amount']].map(([title,key])=>{
         const value=activity.reduce((sum,row)=>sum+Number(row[key]),0);
         return <div key={key}><small>{title}</small><strong>{key==='amount'?formatRupiah(value):value}</strong></div>;
       })}</div>
-      <TargetProgress key={days} days={days} actual={activity.reduce((sum,row)=>sum+Number(row.amount),0)}/><p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
+      <Trends rows={activity} users={users}/><TargetProgress key={days} days={days} actual={activity.reduce((sum,row)=>sum+Number(row.amount),0)}/><p>¹ Mencakup draf dan pesanan terbit. Hari dihitung dalam WIB.</p>
       <div className="ko-legend"><span>Lead masuk</span><span>Pesanan dibuat</span></div>
       <div className="ko-chart" aria-hidden="true">{activity.map(row=><div key={String(row.label)} title={row.label+' · '+row.leads+' lead · '+row.orders+' pesanan'}>
         <i style={{height:Number(row.leads)/peak*100+'%'}}/><i style={{height:Number(row.orders)/peak*100+'%'}}/></div>)}</div>

@@ -7,6 +7,7 @@ type DeviceDraft = PublicSettings['starsender']['confirmationDevices'][number] &
 type Props = { moota: { apiConfigured: boolean; webhookConfigured: boolean; receiveMoneyPathConfigured: boolean; bankAccountConfigured: boolean }; starsender: { configured: boolean; endpoint: string }; settings: PublicSettings; isOwner: boolean; webhookUrl: string; starsenderWebhookUrl: string };
 export default function IntegrationPanel({ moota, starsender, settings: initial, isOwner, webhookUrl, starsenderWebhookUrl }: Props) {
   const router = useRouter();
+  const [doitKey,setDoitKey]=useState(''),[doitSecret,setDoitSecret]=useState('');
   const [settings, setSettings] = useState(initial);
   const [devices, setDevices] = useState<DeviceDraft[]>(initial.starsender.confirmationDevices);
   function updateDevice(id: string, fields: Partial<DeviceDraft>) {
@@ -23,10 +24,11 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
     event.preventDefault(); setBusy(true); setMessage(''); setError('');
     try {
       const response = await fetch('/api/admin/integrations/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        payments:{...settings.payments,apiKey:doitKey,signingSecret:doitSecret},
         moota: { ...settings.moota, apiToken, webhookSecret }, starsender: { ...settings.starsender, apiKey: senderKey, webhookSecret: senderWebhookSecret, confirmationDevices: devices }, mailketing: { ...settings.mailketing, apiToken: mailketingToken }, openai: { ...settings.openai, apiKey: openaiKey }, clearSecrets,
       }) });
       const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Pengaturan integrasi gagal disimpan.');
-      setSettings(data.settings); setDevices(data.settings.starsender.confirmationDevices); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
+      setSettings(data.settings);setDoitKey("");setDoitSecret(""); setDevices(data.settings.starsender.confirmationDevices); setApiToken(''); setWebhookSecret(''); setSenderKey(''); setSenderWebhookSecret(''); setMailketingToken(''); setOpenaiKey(''); setClearSecrets([]);
       setMessage('Pengaturan integrasi tersimpan. Perubahan berlaku tanpa redeploy.'); router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : 'Pengaturan integrasi gagal disimpan.'); }
     finally { setBusy(false); }
@@ -60,10 +62,22 @@ export default function IntegrationPanel({ moota, starsender, settings: initial,
     <div className="portal-columns"><div><h3>Moota API V2 / Terima Uang</h3><ul className="integration-status-list"><li><span>API token</span>{status(moota.apiConfigured)}</li><li><span>Secret webhook</span>{status(moota.webhookConfigured)}</li><li><span>Path Create Terima Uang</span>{status(moota.receiveMoneyPathConfigured)}</li><li><span>ID rekening Moota</span>{status(moota.bankAccountConfigured)}</li></ul><p><strong>URL webhook:</strong><br/><code className="integration-code">{webhookUrl || 'PLATFORM_ORIGIN belum diatur'}</code><small className="integration-help">Tempel URL ini pada pengaturan webhook Moota. URL webhook berbeda dari Path Create Terima Uang.</small></p><button type="button" onClick={test} disabled={busy || !moota.apiConfigured}>Tes koneksi Moota</button></div>
       <div><h3>StarSender WhatsApp</h3><p>Device API key: {status(starsender.configured)}</p><p>Webhook Premium masuk & keluar: {status(settings.starsender.webhookSecretConfigured)}</p><p>Endpoint: <code>{settings.starsender.apiUrl}</code></p><p>Nomor WhatsApp resmi: {settings.starsender.businessNumber || 'Belum diatur'}</p><p>Pesan otomatis hanya dikirim setelah pelanggan memulai chat dalam 24 jam terakhir. Kampanye tetap memerlukan persetujuan promosi terpisah.</p>{starsenderWebhookUrl ? <p><strong>URL webhook pesan masuk:</strong><br/><code className="integration-code">{maskedStarsenderWebhookUrl}</code><br/><button type="button" onClick={() => void navigator.clipboard?.writeText(starsenderWebhookUrl)}>Salin URL lengkap untuk StarSender</button><small className="integration-help">Token disamarkan di layar agar tidak mudah terekspos. Tombol salin tetap menyalin URL lengkap.</small></p> : <p>Isi secret webhook minimal 32 karakter, simpan, lalu salin URL webhook yang muncul.</p>}<a href="https://docs.starsender.online/docs/message-api/kirim-pesan/" target="_blank" rel="noopener noreferrer">Dokumentasi StarSender ↗</a></div><div><h3>Mailketing Email</h3><p>API token: {status(settings.mailketing.apiTokenConfigured)}</p><p>Pengirim: {settings.mailketing.fromEmail || 'Belum diatur'}</p><p>Email transaksional digunakan untuk instruksi pembayaran dan tanda terima. Email marketing harus memakai persetujuan terpisah.</p><p>Endpoint: <code>{settings.mailketing.apiUrl}</code></p><button type="button" onClick={testMailketing} disabled={busy || !settings.mailketing.apiTokenConfigured}>Tes koneksi Mailketing</button><br/><a href="https://api.mailketing.co.id/docs/" target="_blank" rel="noopener noreferrer">Dokumentasi Mailketing API V2 ↗</a></div></div>
     <form className="portal-form" onSubmit={save} style={{ marginTop: 18 }}><fieldset disabled={busy || !isOwner}>
-      <h3 id="payment-gateway">Payment gateway</h3>
-      <label>Penerbitan tagihan baru<select value={settings.moota.enabled===false?'off':'moota'} onChange={e=>setSettings({...settings,moota:{...settings.moota,enabled:e.target.value==='moota'}})}>
-      <option value="moota">Moota</option><option value="off">Nonaktifkan pembayaran baru</option></select></label>
-      <p>Setelah disimpan, pilihan berlaku untuk checkout berbayar kelas dan pembuatan tautan Moota baru, termasuk voucher. Tautan lama dan konfirmasi pembayaran tetap berjalan. Produk gratis tetap tersedia.</p>
+      {settings.payments&&<section id="payment-gateway" style={{scrollMarginTop:100}}>
+        <h3>Pembayaran produk digital</h3>
+        <p>Pilih penyedia untuk tagihan baru. Jika hanya satu yang siap, checkout otomatis memakainya. Voucher berbayar memerlukan Moota.</p>
+        <label><input type="checkbox" checked={settings.payments.mootaEnabled} onChange={e=>setSettings({...settings,payments:{...settings.payments!,mootaEnabled:e.target.checked}})}/> Aktifkan Moota</label>
+        <label><input type="checkbox" checked={settings.payments.doitEnabled} onChange={e=>setSettings({...settings,payments:{...settings.payments!,doitEnabled:e.target.checked}})}/> Aktifkan Doit.id</label>
+        <label>Pilihan utama<select value={settings.payments.primary} onChange={e=>setSettings({...settings,payments:{...settings.payments!,primary:e.target.value==='doit'?'doit':'moota'}})}><option value="moota">Moota</option><option value="doit">Doit.id</option></select></label>
+        <h3>Doit.id</h3>
+        <label>Mode<select value={settings.payments.mode} onChange={e=>setSettings({...settings,payments:{...settings.payments!,mode:e.target.value}})}><option value="">Belum diatur</option><option value="sandbox">Simulasi lokal</option><option value="live">Live</option></select></label>
+        <label>API key {status(settings.payments.keySet)}<input type="password" autoComplete="new-password" value={doitKey} onChange={e=>setDoitKey(e.target.value)}/></label>
+        <label>Signing secret {status(settings.payments.secretSet)}<input type="password" autoComplete="new-password" value={doitSecret} onChange={e=>setDoitSecret(e.target.value)}/></label>
+        <p>Webhook Doit.id <code>{webhookUrl.replace('/webhooks/moota','/webhooks/doit')}</code></p>
+        <p>Kosongkan kunci untuk mempertahankan nilai lama. Gunakan sakelar untuk menjeda penerbitan. Hindari mengganti mode atau kunci saat ada tagihan berjalan. Simulasi diblokir pada build produksi.</p>
+        {settings.payments.paused&&<p role="alert">DOIT_PAUSE di server masih aktif.</p>}
+        <button type="submit" disabled={busy}>Simpan semua integrasi</button>
+        <p role="status">{error||message}</p>
+      </section>}
       <h3>Konfigurasi Moota</h3>
       <label>URL dasar API<input type="url" required value={settings.moota.baseUrl} onChange={e => setSettings({ ...settings, moota: { ...settings.moota, baseUrl: e.target.value } })} placeholder="https://app.moota.co" /></label>
       <label>API token<input type="password" autoComplete="new-password" value={apiToken} onChange={e => { setApiToken(e.target.value); toggleClear('moota.apiToken', false); }} placeholder={settings.moota.apiTokenConfigured ? 'Sudah tersimpan. Kosongkan untuk mempertahankan.' : 'Tempel API token Moota'} /></label>

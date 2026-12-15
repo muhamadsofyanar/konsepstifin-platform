@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -30,6 +31,7 @@ suite('interest-store PostgreSQL integration', () => {
       ('Backfill Test WSL', '628100000002', 'Bandung', 'WSL 1', '', '/', 'baru'),
       ('Backfill Test Unknown', '628100000003', 'Bandung', 'Layanan lama', '', '/', 'baru')`;
     await store.initializeInterestSchema();
+    await sql.unsafe(readFileSync("scripts/migrations/044-crm-followup.sql","utf8"));
     const rows = await sql`SELECT service, lead_type, internal_notes FROM public_interest_leads WHERE name LIKE 'Backfill Test %'`;
     const rowsByService = Object.fromEntries(rows.map((row) => [String(row.service), row]));
 

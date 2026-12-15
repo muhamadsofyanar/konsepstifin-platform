@@ -1,0 +1,2 @@
+# 037 — membership draft preparation
+Adds migration 037 with proposed bundle-to-course mappings (2, 18, 6, 4, 7 courses). Existing bundle mappings are preserved. No prices, durations or publication states changed. Checkout rejects bundles even if mistakenly published. Fulfillment, refund handling, admin editing and integration tests remain unfinished. Do not deploy as final. Native unit tests 165/165 passed; SQL migration and production build not run.

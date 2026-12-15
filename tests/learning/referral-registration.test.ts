@@ -58,14 +58,14 @@ it('retains registration attribution across browsers, prioritizes it over a late
  const product=await learning.saveProduct({title:'Referral class',kind:'course',state:'published',price:100000,commissionBps:1000,attributionEnabled:true},partner);
  await learning.checkout(user,{productId:product.id,key:'no-cookie',name:'Peserta',phone:'081'},null);
  expect((await query("SELECT partner_user_id FROM learning_purchases WHERE request_key='no-cookie'"))[0].partner_user_id).toBe(partner);
- await learning.checkout(user,{productId:product.id,key:'competing-cookie',name:'Peserta',phone:'081'},(await refs.visit('other')).token!);
+ await learning.checkout(user,{productId:product.id,key:'competing-cookie',name:'Peserta Dua',phone:'081'},(await refs.visit('other')).token!);
  expect((await query("SELECT partner_user_id FROM learning_purchases WHERE request_key='competing-cookie'"))[0].partner_user_id).toBe(partner);
  // Simulate a historical row with the trigger disabled, not an application capability.
  await db.exec('ALTER TABLE platform_referral_registrations DISABLE TRIGGER registration_referral_source');
  await query("UPDATE platform_referral_registrations SET attribution_expires_at=now()-interval '1 day' WHERE user_id=$1",[user]);
  await db.exec('ALTER TABLE platform_referral_registrations ENABLE TRIGGER registration_referral_source');
  expect(await refs.resolveRegistered(user)).toBeNull();
- await learning.checkout(user,{productId:product.id,key:'after-window',name:'Peserta',phone:'081'},null);
+ await learning.checkout(user,{productId:product.id,key:'after-window',name:'Peserta Tiga',phone:'081'},null);
  expect((await query("SELECT partner_user_id FROM learning_purchases WHERE request_key='after-window'"))[0].partner_user_id).toBeNull();
  expect((await query("SELECT partner_user_id FROM learning_purchases WHERE request_key='no-cookie'"))[0].partner_user_id).toBe(partner);
 });
@@ -79,15 +79,18 @@ it('reports only the current partner activity without exposing participant email
  const user=await identity.createAccount('ordinary@example.test',hash,['member']);await expect(refs.activity(user)).rejects.toThrow(/Keanggotaan/);
 });
 
-it('stores registration contact with and without referral and pauses only paid checkout',async()=>{
- const contact={name:'Rina',phone:'628123456789'};
- const id=await identity.createAccount('rina@example.test',hash,['member'],null,null,contact);
- expect(await identity.checkoutContact(id)).toEqual(contact);
- const referred=await identity.createAccount('rafi@example.test',hash,['member'],null,(await refs.visit('partner')).token,contact);
- expect(await identity.checkoutContact(referred)).toEqual(contact);
- const item=await learning.saveProduct({title:'Gateway test',slug:'gateway-test',kind:'course',state:'published',price:100000},partner);
- await expect(learning.checkout(id,{...contact,productId:item.id,key:'disabled-test'},null,false)).rejects.toThrow('dinonaktifkan');
- expect(await query('select id from learning_purchases where user_id=$1',[id])).toHaveLength(0);
- const free=await learning.saveProduct({title:'Gratis tes',slug:'gratis-tes',kind:'course',state:'published',price:0},partner);
- expect((await learning.checkout(id,{...contact,productId:free.id,key:'free-test'},null,false)).free).toBe(true);
+it('saves profile with and without referral, rejects paused checkout and reuses a recent order',async()=>{
+ const contact={name:'Rina',phone:'628123456789',province:'Jawa Barat',city:'Bandung'};
+ expect(await identity.supportsRegion()).toBe(true);
+ for(const [i,token] of [null,(await refs.visit('partner')).token].entries()){
+  const id=await identity.createAccount('rina'+i+'@example.test',hash,['member'],null,token,contact);
+  expect(await identity.checkoutContact(id)).toEqual({name:contact.name,phone:contact.phone});
+  expect((await query('select province,city from platform_contact_profiles where user_id=$1',[id]))[0]).toEqual({province:'Jawa Barat',city:'Bandung'});
+  const product=await learning.saveProduct({title:'Uji '+i,slug:'uji-'+i,kind:'course',state:'published',price:70000},partner);
+  const input={...contact,productId:product.id,key:'first-'+i};
+  await expect(learning.checkout(id,input,null,null,false)).rejects.toThrow(/tidak tersedia/);
+  const first=await learning.checkout(id,input,null);
+  const retry=await learning.checkout(id,{...input,key:'retry-'+i},null);
+  expect(retry).toMatchObject({id:first.id,reused:true});
+ }
 });

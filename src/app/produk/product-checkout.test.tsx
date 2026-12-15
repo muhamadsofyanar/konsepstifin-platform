@@ -35,3 +35,10 @@ it('offers Doit on configured paid checkout with Moota selected first',async()=>
  await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
  expect(action).toHaveBeenCalledWith(expect.objectContaining({gateway:'doit'}));
 });
+it('submits saved contact and only Doit without a selector',async()=>{
+ action.mockResolvedValue({free:false,total:100000});
+ render(<ProductCheckout {...props} contact={{name:'Amin',phone:'628123456789'}} doit="live" moota={false}/>);
+ expect(screen.queryByRole('combobox')).toBeNull();
+ await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
+ expect(action).toHaveBeenCalledWith(expect.objectContaining({gateway:'doit',name:'Amin',phone:'628123456789'}));
+});

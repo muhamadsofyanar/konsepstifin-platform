@@ -21,7 +21,11 @@ export async function POST(request: Request) {
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return learningJson({message:'Gunakan alamat email yang valid.'},400);
   const store=getIdentityStore();if(!await store.consumeLoginAttempt('register:'+email))return learningJson({message:'Coba kembali nanti.'},429);
   const referralToken=(await cookies()).get(REFERRAL_COOKIE)?.value??null;
-  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone});
+  const province=typeof d.province==='string'?d.province.trim():'';
+  const city=typeof d.city==='string'?d.city.trim():'';
+  const region=await store.supportsRegion();
+  if(region&&[province,city].some(v=>v.length<2||v.length>100))return learningJson({message:'Lengkapi provinsi dan kabupaten/kota. Muat ulang formulir jika kolom belum muncul.'},400);
+  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(region?{province,city}:{})});
   return learningJson({message:'Akun peserta dibuat. Silakan masuk.'});
  }catch(error){
   if(error instanceof SyntaxError)return learningJson({message:'Data pendaftaran tidak valid.'},400);

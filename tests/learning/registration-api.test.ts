@@ -1,5 +1,5 @@
 import { beforeEach, it, expect, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({createAccount:vi.fn(),consumeLoginAttempt:vi.fn(),cookie:vi.fn(),hashPassword:vi.fn(),getAccountPrincipal:vi.fn(),activity:vi.fn()}));
+const mocks=vi.hoisted(()=>({createAccount:vi.fn(),supportsRegion:vi.fn().mockResolvedValue(false),consumeLoginAttempt:vi.fn(),cookie:vi.fn(),hashPassword:vi.fn(),getAccountPrincipal:vi.fn(),activity:vi.fn()}));
 vi.mock('@/lib/identity/server',()=>({getIdentityStore:()=>mocks,getAccountPrincipal:mocks.getAccountPrincipal}));
 vi.mock('@/lib/identity/password',()=>({hashPassword:mocks.hashPassword}));
 vi.mock('next/headers',()=>({cookies:async()=>({get:mocks.cookie})}));
@@ -30,4 +30,14 @@ it('protects activity by the authenticated partner role and ignores supplied own
  mocks.getAccountPrincipal.mockResolvedValue({userId:'member',active:true,sessionValid:true,roles:['member']});expect((await GET(r)).status).toBe(403);
  mocks.getAccountPrincipal.mockResolvedValue({userId:'partner',active:true,sessionValid:true,roles:['affiliate']});mocks.activity.mockResolvedValue({counts:{registrations:1},registrations:[],purchases:[]});expect((await GET(r)).status).toBe(200);expect(mocks.activity).toHaveBeenCalledWith('partner');
 });
-it('rejects missing contact',async()=>{expect((await POST(request({name:''}))).status).toBe(400);expect((await POST(request({phone:'abc'}))).status).toBe(400)});
+
+it('rejects incomplete member contact',async()=>{
+ for(const data of [{name:' '},{phone:'xx'}])expect((await POST(request(data))).status).toBe(400);
+});
+it('requires both region fields after migration 053',async()=>{
+ mocks.supportsRegion.mockResolvedValueOnce(true);
+ expect((await POST(request({province:'Jawa Barat'}))).status).toBe(400);
+ mocks.supportsRegion.mockResolvedValueOnce(true);
+ expect((await POST(request({province:'Jawa Barat',city:'Sumedang'}))).status).toBe(200);
+ expect(mocks.createAccount.mock.calls.at(-1)?.[5]).toMatchObject({province:'Jawa Barat',city:'Sumedang'});
+});

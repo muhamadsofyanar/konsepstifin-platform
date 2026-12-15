@@ -1,0 +1,73 @@
+diff --git a/src/app/admin/jaringan/page.test.tsx b/src/app/admin/jaringan/page.test.tsx
+index c164f03..57f31de 100644
+--- a/src/app/admin/jaringan/page.test.tsx
++++ b/src/app/admin/jaringan/page.test.tsx
+@@ -51,8 +51,12 @@ it('shows report results and branch contacts only after admin authentication', a
+   expect(whatsapp).toBeDefined();
+   const link = new URL(whatsapp!);
+   expect(link.pathname).toBe('/6281234000001');
+-  expect(link.searchParams.get('text')).toContain('Nama untuk sertifikat: Peserta Uji');
+-  expect(link.searchParams.get('text')).not.toContain('peserta@example.test');
++  const message = link.searchParams.get('text');
++  for (const line of [
++   '*Nama lengkap:* Peserta Uji', '*Tanggal lahir:* 3 Januari 2000', '*Email:* peserta@example.test',
++   '*Nomor HP:* 081234000001', '*Domisili (kota/kabupaten):* Belum tercatat',
++   '*Tanggal tes:* 6 November 2026', '*Sudah benar*',
++  ]) expect(message).toContain(line);
+   expect(html).toContain('/certificate/BKS-HRA-40-2611-9999');
+  } finally {
+   vi.unstubAllEnvs();
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+index 52d0bba..d25c14c 100644
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -9,7 +9,19 @@ import { readBranchAdminData } from './branch-admin-data';
+ import './network.css';
+ export const dynamic = 'force-dynamic';
+ export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
+-function confirmationLink(phone: string, name: string) {
++const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
++const unrecorded = 'Belum tercatat';
++
++function displayDate(value: string) {
++  const date = new Date(value);
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')
++    || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unrecorded;
++  return dateFormatter.format(date);
++}
++
++function confirmationLink({ phone, name, birthDate, email, testedOn }: {
++  phone: string; name: string; birthDate: string; email: string; testedOn: string;
++}) {
+   if (!/^\+?[0-9 ()\s-]+$/.test(phone)) return null;
+   let number: string;
+   try {
+@@ -19,9 +31,16 @@ function confirmationLink(phone: string, name: string) {
+   }
+   if (!/^[1-9]\d{8,14}$/.test(number)) return null;
+   const message = [
+-    'Halo, kami dari KonsepSTIFIn. Sebelum sertifikat tes STIFIn dicetak, mohon konfirmasi data berikut.',
+-    `Nama untuk sertifikat: ${name}`,
+-    'Apakah ejaan namanya sudah benar? Mohon balas dengan tanggal lahir dan email (jika ada) untuk kami cocokkan. Jika nama perlu dikoreksi, tuliskan ejaan yang benar.',
++    'Halo, kami dari KonsepSTIFIn. Sebelum sertifikat dicetak, mohon cek data berikut.',
++    [
++      `*Nama lengkap:* ${name}`,
++      `*Tanggal lahir:* ${displayDate(birthDate)}`,
++      `*Email:* ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : unrecorded}`,
++      `*Nomor HP:* ${phone}`,
++      `*Domisili (kota/kabupaten):* ${unrecorded}`,
++      `*Tanggal tes:* ${displayDate(testedOn)}`,
++    ].join('\n'),
++    'Jika data yang tercantum sudah benar, cukup balas *Sudah benar*. Mohon sertakan domisili (kota/kabupaten) dan tuliskan data lain yang perlu dikoreksi atau dilengkapi.',
+     'Terima kasih.',
+   ].join('\n\n');
+   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+@@ -53,7 +72,7 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+         <table>
+           <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Konfirmasi data</th><th>Sertifikat</th></tr></thead>
+           <tbody>{testResults.map(({ certificateId, name, phone, email, birthDate, testedOn, result }) => {
+-            const whatsapp = confirmationLink(phone, name);
++            const whatsapp = confirmationLink({ phone, name, birthDate, email, testedOn });
+             return <tr key={certificateId}>
+               <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
+               <td>{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Konfirmasi via WA</a> : '—'}</td>

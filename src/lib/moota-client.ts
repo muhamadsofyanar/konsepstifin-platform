@@ -85,7 +85,6 @@ export async function testMootaConnection() {
  */
 export async function createMootaInvoice(input: MootaInvoiceInput): Promise<MootaInvoiceResult> {
   const config = (await getIntegrationConfig()).moota;
-  if(config.enabled===false) throw new Error('Pembayaran Moota sedang dinonaktifkan.');
   const path = config.receiveMoneyCreatePath.trim();
   const bankId = config.bankAccountId.trim();
   if (!path) throw new Error('MOOTA_RECEIVE_MONEY_CREATE_PATH belum diatur. Isi path operasi create Terima Uang dari dokumentasi API Moota yang aktif.');

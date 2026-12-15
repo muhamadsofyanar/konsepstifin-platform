@@ -1,0 +1,488 @@
+diff --git a/src/app/admin/jaringan/confirmation-actions.test.ts b/src/app/admin/jaringan/confirmation-actions.test.ts
+index 30fdcf2..a46a140 100644
+--- a/src/app/admin/jaringan/confirmation-actions.test.ts
++++ b/src/app/admin/jaringan/confirmation-actions.test.ts
+@@ -1,6 +1,6 @@
+ import { beforeEach, expect, it, vi } from 'vitest';
+ import { getAdminPrincipal } from '@/lib/admin-auth';
+-import { getBranchTestReport } from '@/lib/stifin-branch-report';
++import { getTestReportRange } from '@/lib/stifin-branch-report';
+ import { sendStarSenderDeviceText } from '@/lib/starsender-client';
+ import { sendConfirmation } from './confirmation-actions';
+ 
+@@ -13,7 +13,7 @@ vi.mock('@/lib/article-store', () => ({ getDatabaseClient: () => session }));
+ vi.mock('./confirmation-devices', () => ({ resolveConfirmationDevice: async (id: string) => id === 'selected' ? device : null }));
+ vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+   ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+-  getBranchTestReport: vi.fn(),
++  getTestReportRange: vi.fn(),
+ }));
+ vi.mock('@/lib/starsender-client', async importOriginal => ({
+   ...await importOriginal<typeof import('@/lib/starsender-client')>(),
+@@ -22,7 +22,8 @@ vi.mock('@/lib/starsender-client', async importOriginal => ({
+ 
+ function submit() {
+   const form = new FormData();
+-  form.set('month', '2026-11');
++  form.set('start', '2026-11-25');
++  form.set('end', '2026-12-02');
+   form.set('certificate', 'BKS-HRA-40-2611-9999');
+   form.set('device', 'selected');
+   form.set('phone', '081299999999');
+@@ -31,7 +32,7 @@ function submit() {
+ 
+ beforeEach(() => {
+   vi.mocked(getAdminPrincipal).mockResolvedValue({ userId: 'admin', email: 'admin@example.test', roles: ['admin'] });
+-  vi.mocked(getBranchTestReport).mockResolvedValue([{
++  vi.mocked(getTestReportRange).mockResolvedValue([{
+     certificateId: 'BKS-HRA-40-2611-9999', name: 'Klien Uji', phone: '081234000001',
+     email: '', birthDate: '2000-01-03', testedOn: '2026-11-06', result: 'Te',
+   }]);
+@@ -53,6 +54,6 @@ it('blocks a client who requested to stop receiving messages', async () => {
+ it('blocks unauthenticated requests before loading client data', async () => {
+   vi.mocked(getAdminPrincipal).mockResolvedValue(null);
+   expect(await submit()).toMatchObject({ status: 'error' });
+-  expect(getBranchTestReport).not.toHaveBeenCalled();
++  expect(getTestReportRange).not.toHaveBeenCalled();
+   expect(sendStarSenderDeviceText).not.toHaveBeenCalled();
+ });
+diff --git a/src/app/admin/jaringan/confirmation-actions.ts b/src/app/admin/jaringan/confirmation-actions.ts
+index b7744e8..397938b 100644
+--- a/src/app/admin/jaringan/confirmation-actions.ts
++++ b/src/app/admin/jaringan/confirmation-actions.ts
+@@ -2,7 +2,7 @@
+ 
+ import { getAdminPrincipal } from '@/lib/admin-auth';
+ import { getDatabaseClient } from '@/lib/article-store';
+-import { getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
++import { getTestReportRange, validReportRange } from '@/lib/stifin-branch-report';
+ import { sendStarSenderDeviceText } from '@/lib/starsender-client';
+ import { resolveConfirmationDevice } from './confirmation-devices';
+ import { confirmationDraft } from './confirmation-draft';
+@@ -12,17 +12,18 @@ type SendState = { status: 'idle' | 'success' | 'error'; message: string };
+ export async function sendConfirmation(_previous: SendState, form: FormData): Promise<SendState> {
+   const error = (message: string): SendState => ({ status: 'error', message });
+   if (!await getAdminPrincipal()) return error('Masuk sebagai admin untuk mengirim pesan.');
+-  const month = form.get('month');
++  const start = form.get('start');
++  const end = form.get('end');
+   const certificate = form.get('certificate');
+   const deviceId = form.get('device');
+-  if (!isBranchReportMonth(month) || typeof certificate !== 'string'
++  if (typeof start !== 'string' || typeof end !== 'string' || !validReportRange(start, end) || typeof certificate !== 'string'
+     || !/^[A-Z]{3}-[A-Z]{3}-\d{2}-\d{4}-\d{4}$/.test(certificate) || typeof deviceId !== 'string') {
+     return error('Periksa periode, kode sertifikat, dan nomor pengirim.');
+   }
+   try {
+     const device = await resolveConfirmationDevice(deviceId);
+     if (!device) return error('Nomor pengirim tidak tersedia.');
+-    const row = (await getBranchTestReport(month)).find(item => item.certificateId === certificate);
++    const row = (await getTestReportRange(start, end)).find(item => item.certificateId === certificate);
+     const draft = row && confirmationDraft(row);
+     if (!draft) return error('Hasil tes atau nomor klien tidak tersedia.');
+     const sql = getDatabaseClient();
+diff --git a/src/app/admin/jaringan/confirmation-send.tsx b/src/app/admin/jaringan/confirmation-send.tsx
+index 2f69fd5..0b5e4b6 100644
+--- a/src/app/admin/jaringan/confirmation-send.tsx
++++ b/src/app/admin/jaringan/confirmation-send.tsx
+@@ -4,12 +4,13 @@ import { useActionState } from 'react';
+ import type { ConfirmationDevice } from './confirmation-devices';
+ import { sendConfirmation } from './confirmation-actions';
+ 
+-export default function ConfirmationSend({ month, certificateId, devices }: {
+-  month: string; certificateId: string; devices: ConfirmationDevice[];
++export default function ConfirmationSend({ start, end, certificateId, devices }: {
++  start: string; end: string; certificateId: string; devices: ConfirmationDevice[];
+ }) {
+   const [state, action, pending] = useActionState(sendConfirmation, { status: 'idle' as const, message: '' });
+   return <form action={action}>
+-    <input type="hidden" name="month" value={month} />
++    <input type="hidden" name="start" value={start} />
++    <input type="hidden" name="end" value={end} />
+     <input type="hidden" name="certificate" value={certificateId} />
+     <label>Nomor pengirim <select name="device" required defaultValue={devices.length === 1 ? devices[0].id : ''}>
+       {devices.length > 1 && <option value="" disabled>Pilih nomor</option>}
+diff --git a/src/app/admin/jaringan/page.test.tsx b/src/app/admin/jaringan/page.test.tsx
+index 57f31de..f2f84ec 100644
+--- a/src/app/admin/jaringan/page.test.tsx
++++ b/src/app/admin/jaringan/page.test.tsx
+@@ -7,14 +7,14 @@ vi.mock('./invite-button',()=>({default:({userId}:{userId:string})=><button data
+ import {getAdminPrincipal} from '@/lib/admin-auth';
+ import {getNetworkOverview} from '@/lib/network-store';
+ import Page from './page';
+-import { getBranchTestReport } from '@/lib/stifin-branch-report';
++import { getTestReportRange } from '@/lib/stifin-branch-report';
+ vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
+- getBranchTestReport: vi.fn(async () => []),
++ getTestReportRange: vi.fn(async () => []),
+ }));
+ const loadPage = () => Page({ searchParams: Promise.resolve({ bulan: '2026-11' }) });
+ it('redirects unauthenticated visitors before loading private branch emails',async()=>{
+- vi.mocked(getAdminPrincipal).mockResolvedValue(null);await expect(loadPage()).rejects.toThrow('redirect:/admin/login');expect(getNetworkOverview).not.toHaveBeenCalled();expect(getBranchTestReport).not.toHaveBeenCalled();
++ vi.mocked(getAdminPrincipal).mockResolvedValue(null);await expect(loadPage()).rejects.toThrow('redirect:/admin/login');expect(getNetworkOverview).not.toHaveBeenCalled();expect(getTestReportRange).not.toHaveBeenCalled();
+ });
+ it('shows a setup instruction when branch data is not seeded',async()=>{
+  vi.mocked(getAdminPrincipal).mockResolvedValue({userId:'owner',email:'owner@example.test',roles:['admin']});vi.mocked(getNetworkOverview).mockRejectedValue(new Error('unseeded'));
+@@ -38,12 +38,12 @@ it('shows report results and branch contacts only after admin authentication', a
+    branch: { code: 'BRANCH', name: 'Cabang Uji', regencyCode: '33.26', regencyName: 'Kabupaten Uji', managerCode: 'HEAD' },
+    members: [{ userId: 'member-1', promoterCode: 'CODE-1', name: 'Anggota Uji', email: 'member@example.test', area: '', active: true, isManager: false }],
+   });
+-  vi.mocked(getBranchTestReport).mockResolvedValueOnce([{
++  vi.mocked(getTestReportRange).mockResolvedValueOnce([{
+    certificateId: 'BKS-HRA-40-2611-9999', name: 'Peserta Uji', result: 'Te',
+    phone: '081234000001', email: 'peserta@example.test', birthDate: '2000-01-03', testedOn: '2026-11-06',
+   }]);
+   const html = renderToStaticMarkup(await loadPage());
+-  expect(getBranchTestReport).toHaveBeenCalledWith('2026-11');
++  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-01', '2026-11-30');
+   for (const value of ['081234000001', 'peserta@example.test', '2000-01-03', '2026-11-06']) expect(html).toContain(value);
+   expect(html).toContain('member@example.test</span><span>6281234567890');
+   expect(html).toContain('>Te</td>');
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+index 88776df..6d912e6 100644
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -2,7 +2,7 @@ import Link from 'next/link';
+ import { redirect } from 'next/navigation';
+ import { getAdminPrincipal } from '@/lib/admin-auth';
+ import { getNetworkOverview } from '@/lib/network-store';
+-import { currentBranchReportMonth, getBranchTestReport, isBranchReportMonth } from '@/lib/stifin-branch-report';
++import { branchReportMonthRange, currentBranchReportMonth, getTestReportRange, isBranchReportMonth, validReportRange } from '@/lib/stifin-branch-report';
+ import { confirmationDraft } from './confirmation-draft';
+ import { listConfirmationDevices } from './confirmation-devices';
+ import ConfirmationSend from './confirmation-send';
+@@ -11,13 +11,16 @@ import { readBranchAdminData } from './branch-admin-data';
+ import './network.css';
+ export const dynamic = 'force-dynamic';
+ export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
+-export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[] }> }) {
++export default async function BranchNetworkPage({ searchParams }: { searchParams: Promise<{ bulan?: string | string[]; mulai?: string; akhir?: string }> }) {
+   if (!await getAdminPrincipal()) redirect('/admin/login');
+   const { promoterPhones } = readBranchAdminData(process.env.STIFIN_BRANCH_ADMIN_DATA);
+-  const selectedMonth = (await searchParams).bulan;
+-  const month = isBranchReportMonth(selectedMonth) ? selectedMonth : currentBranchReportMonth();
++  const { bulan, mulai, akhir } = await searchParams;
++  const defaults = branchReportMonthRange(isBranchReportMonth(bulan) ? bulan : currentBranchReportMonth());
++  const start = typeof mulai === 'string' ? mulai : defaults.start;
++  const end = typeof akhir === 'string' ? akhir : defaults.end;
++  const valid = validReportRange(start, end);
+   const [networkResponse, report, senders] = await Promise.allSettled([
+-    getNetworkOverview(), getBranchTestReport(month), listConfirmationDevices(),
++    getNetworkOverview(), valid ? getTestReportRange(start, end) : Promise.resolve([]), listConfirmationDevices(),
+   ]);
+   const devices = senders.status === 'fulfilled' ? senders.value : [];
+   const network = networkResponse.status === 'fulfilled' ? networkResponse.value : null;
+@@ -32,9 +35,11 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+     <section className="network-card" id="hasil-tes">
+       <h2>Hasil tes STIFIn</h2>
+       <form action="/admin/jaringan#hasil-tes">
+-        <label>Bulan tes <input type="month" name="bulan" defaultValue={month} required /></label>{' '}
++        <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
++        <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
+         <button type="submit">Tampilkan</button>
+       </form>
++      {!valid && <p role="alert">Pilih tanggal mulai dan akhir yang valid. Tanggal mulai harus pada atau sebelum tanggal akhir.</p>}
+       {senders.status === 'rejected' && <p role="alert">Konfigurasi nomor pengirim StarSender belum dapat dimuat.</p>}
+       {report.status === 'rejected' && <p role="alert">Laporan STIFIn belum dapat dimuat. Coba lagi.</p>}
+       {testResults.length ? <div className="network-table-wrap">
+@@ -45,14 +50,14 @@ export default async function BranchNetworkPage({ searchParams }: { searchParams
+             return <tr key={certificateId}>
+               <td>{name}</td><td>{phone || '—'}</td><td>{email || '—'}</td><td>{birthDate || '—'}</td><td>{testedOn || '—'}</td><td>{certificateId}</td><td>{result || '—'}</td>
+               <td>{draft ? <>
+-                {devices.length > 0 && <ConfirmationSend month={month} certificateId={certificateId} devices={devices} />}
++                {devices.length > 0 && <ConfirmationSend start={start} end={end} certificateId={certificateId} devices={devices} />}
+                 <a href={`https://wa.me/${draft.number}?text=${encodeURIComponent(draft.message)}`} target="_blank" rel="noreferrer">Konfirmasi via WA</a>
+               </> : '—'}</td>
+               <td><a href={`/certificate/${certificateId}`} target="_blank" rel="noreferrer">Lihat sertifikat</a></td>
+             </tr>;
+           })}</tbody>
+         </table>
+-      </div> : report.status === 'fulfilled' && <p>Belum ada hasil tes pada bulan ini.</p>}
++      </div> : valid && report.status === 'fulfilled' && <p>Belum ada hasil tes pada rentang ini.</p>}
+     </section>
+   </main>;
+ }
+diff --git a/src/app/admin/promotor/national-test-report.test.tsx b/src/app/admin/promotor/national-test-report.test.tsx
+new file mode 100644
+index 0000000..f8423f8
+--- /dev/null
++++ b/src/app/admin/promotor/national-test-report.test.tsx
+@@ -0,0 +1,25 @@
++import { renderToStaticMarkup } from 'react-dom/server';
++import { expect, it, vi } from 'vitest';
++import { getTestReportRange } from '@/lib/stifin-branch-report';
++import NationalTestReport from './national-test-report';
++
++vi.mock('@/lib/stifin-branch-report', async importOriginal => ({
++  ...await importOriginal<typeof import('@/lib/stifin-branch-report')>(),
++  getTestReportRange: vi.fn(),
++}));
++
++it('calls only the selected branch, then filters its results by certificate promoter code', async () => {
++  const first = {
++    certificateId: 'BKS-HRA-40-2612-0001', name: 'Peserta Satu', phone: '', email: '',
++    birthDate: '', testedOn: '2026-12-01', result: 'Te',
++  };
++  vi.mocked(getTestReportRange).mockResolvedValue([
++    first, { ...first, name: 'Peserta Dua', certificateId: 'KHU-ABU-01-2612-0002' },
++  ]);
++  const html = renderToStaticMarkup(await NationalTestReport({
++    branch: 'BDG-CAB-01', promoter: 'BKS-HRA-40', start: '2026-11-25', end: '2026-12-02',
++  }));
++  expect(getTestReportRange).toHaveBeenCalledWith('2026-11-25', '2026-12-02', 'BDG-CAB-01');
++  expect(html).toContain('Peserta Satu');
++  expect(html).not.toContain('Peserta Dua');
++});
+diff --git a/src/app/admin/promotor/national-test-report.tsx b/src/app/admin/promotor/national-test-report.tsx
+new file mode 100644
+index 0000000..51a658c
+--- /dev/null
++++ b/src/app/admin/promotor/national-test-report.tsx
+@@ -0,0 +1,49 @@
++import { normalizeBranchCode } from '@/lib/promoter-domain';
++import {
++  branchReportMonthRange, currentBranchReportMonth, getTestReportRange, validReportRange,
++} from '@/lib/stifin-branch-report';
++
++type Props = { branch: string; promoter: string; start: string; end: string };
++
++export default async function NationalTestReport(props: Props) {
++  const defaults = branchReportMonthRange(currentBranchReportMonth());
++  const start = props.start || defaults.start;
++  const end = props.end || defaults.end;
++  const branch = normalizeBranchCode(props.branch);
++  const promoter = props.promoter.trim().toUpperCase();
++  let error = '';
++  let rows: Awaited<ReturnType<typeof getTestReportRange>> | null = null;
++  if (props.branch || props.promoter) {
++    if (!branch || !validReportRange(start, end) || (promoter && !/^[A-Z]{3}-[A-Z]{3}-\d{2}$/.test(promoter))) {
++      error = 'Periksa kode cabang, kode promotor, dan rentang tanggal.';
++    } else {
++      try {
++        const report = await getTestReportRange(start, end, branch);
++        rows = promoter ? report.filter(row => row.certificateId.startsWith(`${promoter}-`)) : report;
++      } catch {
++        error = 'Laporan cabang belum dapat dimuat dari STIFIn.';
++      }
++    }
++  }
++
++  return <section className="network-card" id="hasil-tes-nasional">
++    <h2>Hasil tes jaringan nasional</h2>
++    <p>Pilih kode cabang untuk melihat hasilnya. Isi kode promotor untuk memfilter hasil dalam cabang tersebut.</p>
++    <form action="/admin/promotor#hasil-tes-nasional">
++      <label>Kode cabang <input name="laporanCabang" defaultValue={props.branch} placeholder="JML-CAB-62" maxLength={40} required /></label>{' '}
++      <label>Kode promotor (opsional) <input name="laporanPromotor" defaultValue={promoter} maxLength={10} /></label>{' '}
++      <label>Tanggal mulai <input type="date" name="mulai" defaultValue={start} required /></label>{' '}
++      <label>Tanggal akhir <input type="date" name="akhir" defaultValue={end} required /></label>{' '}
++      <button type="submit">Tampilkan</button>
++    </form>
++    {error && <p role="alert">{error}</p>}
++    {rows && (rows.length ? <div className="network-table-wrap"><table>
++      <thead><tr><th>Peserta</th><th>Nomor telepon</th><th>Email</th><th>Tanggal lahir</th><th>Tanggal tes</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
++      <tbody>{rows.map(row => <tr key={row.certificateId}>
++        <td>{row.name}</td><td>{row.phone || '—'}</td><td>{row.email || '—'}</td>
++        <td>{row.birthDate || '—'}</td><td>{row.testedOn || '—'}</td><td>{row.result || '—'}</td>
++        <td><a href={`/certificate/${row.certificateId}`} target="_blank" rel="noreferrer">{row.certificateId}</a></td>
++      </tr>)}</tbody>
++    </table></div> : <p>Belum ada hasil tes untuk pilihan ini.</p>)}
++  </section>;
++}
+diff --git a/src/app/admin/promotor/page.tsx b/src/app/admin/promotor/page.tsx
+index 9b5ad10..565c38b 100644
+--- a/src/app/admin/promotor/page.tsx
++++ b/src/app/admin/promotor/page.tsx
+@@ -10,6 +10,8 @@ import {
+   type PromoterQuery,
+ } from '@/lib/promoter-store';
+ import { getWilayah, type Wilayah } from '@/lib/wilayah';
++import '../jaringan/network.css';
++import NationalTestReport from './national-test-report';
+ import PromoterManager from './promoter-manager';
+ 
+ type AdminSearchParams = Record<string, string | string[] | undefined>;
+@@ -64,7 +66,8 @@ export default async function PromoterMappingPage({
+   searchParams: Promise<AdminSearchParams>;
+ }) {
+   if (!await isAdminAuthenticated()) redirect('/admin/login');
+-  const query = adminQuery(await searchParams);
++  const params = await searchParams;
++  const query = adminQuery(params);
+   const [pageResult, statusResult, provinceResult] = await Promise.allSettled([
+     queryPromoters(query),
+     getPromoterCatalogStatus(),
+@@ -98,6 +101,8 @@ export default async function PromoterMappingPage({
+       {!databaseConfigured() ? <section className="admin-setup-warning"><b>Database belum dihubungkan</b><p>Tambahkan <code>DATABASE_URL</code> agar mapping dan override cakupan dapat disimpan.</p></section> : null}
+       {!status.source.configured ? <section className="admin-setup-warning"><b>Sumber promotor belum dikonfigurasi</b><p>{status.source.message}</p></section> : null}
+       {sourceError ? <section className="admin-setup-warning"><b>API promotor gagal dibaca</b><p>{sourceError}</p></section> : null}
++      <NationalTestReport branch={firstValue(params.laporanCabang, 40)}
++        promoter={firstValue(params.laporanPromotor, 40)} start={firstValue(params.mulai, 20)} end={firstValue(params.akhir, 20)} />
+       <PromoterManager
+         initialPage={page}
+         status={status}
+diff --git a/src/app/admin/promotor/promoter-manager.tsx b/src/app/admin/promotor/promoter-manager.tsx
+index 301c618..061af6a 100644
+--- a/src/app/admin/promotor/promoter-manager.tsx
++++ b/src/app/admin/promotor/promoter-manager.tsx
+@@ -220,6 +220,9 @@ export default function PromoterManager({
+       <div className="promoter-mapping-list">
+         {items.map((promoter) => <article key={promoter.code}>
+           <div><b>{promoter.name}</b><small>{promoter.code} · {promoter.branchCode || 'Cabang tidak diketahui'} · {promoter.active ? 'Aktif' : 'Nonaktif'}</small><em>{promoter.mappingSource}</em></div>
++          {promoter.branchCode && <a href={`/admin/promotor?${new URLSearchParams({
++            laporanCabang: promoter.branchCode, laporanPromotor: promoter.code,
++          })}#hasil-tes-nasional`}>Lihat hasil tes</a>}
+           <label>Kode wilayah untuk {promoter.code}<input aria-label={`Kode wilayah ${promoter.code}`} value={regionDrafts[promoter.code] || ''} onChange={(event) => setRegionDrafts((current) => ({ ...current, [promoter.code]: event.target.value }))} placeholder="32.04, 32.73" /></label>
+           <button type="button" onClick={() => void saveMapping(promoter.code, promoter.name)} disabled={saving === promoter.code}>{saving === promoter.code ? 'Menyimpan…' : 'Simpan mapping'}</button>
+         </article>)}
+diff --git a/src/lib/partner-domain.test.ts b/src/lib/partner-domain.test.ts
+index 40a647e..a7c0ff6 100644
+--- a/src/lib/partner-domain.test.ts
++++ b/src/lib/partner-domain.test.ts
+@@ -14,6 +14,16 @@ describe('alamat pribadi mitra',()=>{
+     const alias='a'.repeat(64);
+     expect(partnerShareUrl(origin,alias)).toBe(origin+'/r/'+alias);
+   });
++  it('tracks subdomain visits when only the account-domain setting is configured', async () => {
++    vi.stubEnv('PARTNER_SUBDOMAIN_BASE', '');
++    vi.stubEnv('PLATFORM_PARTNER_DOMAIN', base);
++    vi.stubEnv('PLATFORM_ORIGIN', origin);
++    expect(partnerShareUrl(origin, 'wahdini')).toBe('https://wahdini.' + base + '/');
++    const response = await proxy(new NextRequest('https://wahdini.' + base + '/', {
++      headers: { host: 'wahdini.' + base },
++    }));
++    expect(response.headers.get('location')).toBe(origin + '/r/wahdini');
++  });
+   it('mempertahankan rute domain utama dan layanan',()=>{
+     vi.stubEnv('PARTNER_SUBDOMAIN_BASE',base);
+     for(const host of [base,'www.'+base,'api.'+base,'app.'+base]) {
+@@ -30,6 +40,11 @@ describe('alamat pribadi mitra',()=>{
+     const result=await proxy(request('?to=/jadi-promotor&utm_medium=whatsapp'));
+     expect(result.status).toBe(302);
+     expect(result.headers.get('location')).toBe(origin+'/r/rina?to=/jadi-promotor&utm_medium=whatsapp');
+-    expect((await proxy(request('akun'))).status).toBe(404);
++    expect((await proxy(request('akun/mitra?tab=activity'))).headers.get('x-middleware-next')).toBe('1');
++    const product = await proxy(request('produk/layanan/idDanAlat?utm_source=whatsapp'));
++    const location = new URL(product.headers.get('location')!);
++    expect(location.pathname).toBe('/r/rina');
++    expect(location.searchParams.get('to')).toBe('/produk/layanan/idDanAlat?utm_source=whatsapp');
++    expect(location.searchParams.get('utm_source')).toBe('whatsapp');
+   });
+ });
+diff --git a/src/lib/partner-domain.ts b/src/lib/partner-domain.ts
+index 985f634..a45cd17 100644
+--- a/src/lib/partner-domain.ts
++++ b/src/lib/partner-domain.ts
+@@ -1,8 +1,10 @@
+ const reserved = new Set(['www','app','api','admin','mail','smtp','imap','pop','webmail','autodiscover','ftp','cdn','assets','static','status','staging','dev','mitra','ns1','ns2']);
+ export function partnerDomain(origin: string) {
+-  const base = process.env.PARTNER_SUBDOMAIN_BASE?.trim().toLowerCase();
+-  const site = new URL(origin);
+-  return base && site.protocol === 'https:' && base === site.hostname
++  const base = (process.env.PLATFORM_PARTNER_DOMAIN?.trim() || process.env.PARTNER_SUBDOMAIN_BASE?.trim())?.toLowerCase();
++  if (!base) return null;
++  let site: URL;
++  try { site = new URL(origin); } catch { return null; }
++  return site.protocol === 'https:' && base === site.hostname
+     && base.split('.').every(validLabel) ? base : null;
+ }
+ function validLabel(value: string) {
+@@ -17,8 +19,12 @@ export function partnerRedirect(host: string, path: string, search: string, orig
+   if (!base || !host.endsWith('.' + base)) return undefined;
+   const alias = host.slice(0, -(base.length + 1));
+   if (reserved.has(alias) || alias.includes('.')) return undefined;
+-  if (path !== '/' || !validLabel(alias)) return null;
++  if (!validLabel(alias)) return null;
++  const publicEntry = /^\/(?:tes-stifin|jadi-promotor|belajar|affiliate|promotor|kontak|edukasi)\/?$/.test(path)
++    || /^\/produk\/layanan\/[a-zA-Z0-9-]+$/.test(path);
++  if (path !== '/' && !publicEntry) return undefined;
+   const url = new URL('/r/' + alias, origin);
+   url.search = search;
++  if (publicEntry) url.searchParams.set('to', path + search);
+   return url;
+ }
+diff --git a/src/lib/stifin-branch-report.test.ts b/src/lib/stifin-branch-report.test.ts
+index 0c54e01..abcb664 100644
+--- a/src/lib/stifin-branch-report.test.ts
++++ b/src/lib/stifin-branch-report.test.ts
+@@ -1,5 +1,5 @@
+ import { expect, it, vi } from 'vitest';
+-import { currentBranchReportMonth, getBranchTestReport } from './stifin-branch-report';
++import { currentBranchReportMonth, getBranchTestReport, getTestReportRange } from './stifin-branch-report';
+ 
+ it('requests the documented branch report and preserves leading zeroes in client phones', async () => {
+   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+@@ -27,3 +27,12 @@ it('uses the Jakarta calendar and rejects a promoter list', async () => {
+   }));
+   await expect(getBranchTestReport('2026-11', fetcher)).rejects.toThrow('Data peserta');
+ });
++
++it('requests one cross-month period for the selected branch and rejects invalid dates before fetching', async () => {
++  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ Pesan: 'Success', data: [] }));
++  await expect(getTestReportRange('2026-11-25', '2026-12-02', 'BDG-CAB-01', fetcher)).resolves.toEqual([]);
++  expect(String(fetcher.mock.calls[0][0])).toContain('/print/repHasCab/1/2026-11-25/2026-12-2/BDG-CAB-01');
++  await expect(getTestReportRange('2026-11-31', '2026-12-02', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
++  await expect(getTestReportRange('2026-12-02', '2026-11-25', 'BDG-CAB-01', fetcher)).rejects.toThrow('Rentang tanggal');
++  expect(fetcher).toHaveBeenCalledTimes(1);
++});
+diff --git a/src/lib/stifin-branch-report.ts b/src/lib/stifin-branch-report.ts
+index f1132ba..4525373 100644
+--- a/src/lib/stifin-branch-report.ts
++++ b/src/lib/stifin-branch-report.ts
+@@ -28,12 +28,34 @@ export function currentBranchReportMonth(now = new Date()) {
+ export const isBranchReportMonth = (value: unknown): value is string =>
+   typeof value === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
+ 
+-export async function getBranchTestReport(month: string, fetcher = fetch): Promise<TestResult[]> {
++export function branchReportMonthRange(month: string) {
+   if (!isBranchReportMonth(month)) throw new Error('Periode laporan tidak valid.');
+-  const [year, monthNumber] = month.split('-').map(Number);
+-  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
++  const [year, number] = month.split('-').map(Number);
++  const last = new Date(Date.UTC(year, number, 0)).getUTCDate();
++  return { start: `${month}-01`, end: `${month}-${last}` };
++}
++
++function validReportDay(value: unknown): value is string {
++  if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
++  const day = new Date(value);
++  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
++}
++
++export function validReportRange(start: unknown, end: unknown): boolean {
++  return validReportDay(start) && validReportDay(end) && start <= end;
++}
++
++export async function getBranchTestReport(month: string, fetcher = fetch): Promise<TestResult[]> {
++  const { start, end } = branchReportMonthRange(month);
++  return getTestReportRange(start, end, NETWORK_BRANCH.code, fetcher);
++}
++
++export async function getTestReportRange(start: string, end: string, branch: string = NETWORK_BRANCH.code, fetcher = fetch): Promise<TestResult[]> {
++  if (!validReportRange(start, end)) throw new Error('Rentang tanggal tidak valid.');
++  if (!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(branch) || branch.length > 80) throw new Error('Kode cabang tidak valid.');
++  const apiDate = (date: string) => date.split('-').map(Number).join('-');
+   const base = (process.env.STIFIN_API_BASE || 'https://apro.stifin.id/api').replace(/\/+$/, '');
+-  const url = new URL(`${base}/print/repHasCab/1/${year}-${monthNumber}-1/${year}-${monthNumber}-${lastDay}/${NETWORK_BRANCH.code}`);
++  const url = new URL(`${base}/print/repHasCab/1/${apiDate(start)}/${apiDate(end)}/${branch}`);
+   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Konfigurasi API STIFIn tidak valid.');
+ 
+   const headers = new Headers({ Accept: 'application/json' });
+diff --git a/src/proxy.ts b/src/proxy.ts
+index 5409540..359d7bb 100644
+--- a/src/proxy.ts
++++ b/src/proxy.ts
+@@ -4,11 +4,11 @@ import { resolveAccountOrigin } from '@/lib/account-origin';
+ 
+ export async function proxy(request: NextRequest) {
+   const origin = process.env.PLATFORM_ORIGIN;
+-  if (origin && process.env.PARTNER_SUBDOMAIN_BASE) {
++  if (origin && (request.method === 'GET' || request.method === 'HEAD')) {
+     const host = (request.headers.get('host') || '').toLowerCase().split(':')[0];
+     const target = partnerRedirect(host, request.nextUrl.pathname, request.nextUrl.search, origin);
+     if (target !== undefined) {
+-      if (!target || !['GET','HEAD'].includes(request.method)) return new NextResponse(null,{status:404});
++      if (!target) return new NextResponse(null,{status:404});
+       return NextResponse.redirect(target,{status:302,headers:{'Cache-Control':'no-store'}});
+     }
+   }

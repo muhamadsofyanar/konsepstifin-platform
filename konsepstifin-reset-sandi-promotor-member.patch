@@ -1,0 +1,179 @@
+diff --git a/src/app/admin/pengaturan/member-directory.tsx b/src/app/admin/pengaturan/member-directory.tsx
+index a145767..25e709e 100644
+--- a/src/app/admin/pengaturan/member-directory.tsx
++++ b/src/app/admin/pengaturan/member-directory.tsx
+@@ -1,6 +1,6 @@
+ 'use client';
+ 
+-import { useState } from 'react';
++import { useState, type FormEvent } from 'react';
+ import { useRouter } from 'next/navigation';
+ import type { RegisteredMember } from '@/lib/operations-service';
+ 
+@@ -12,10 +12,37 @@ export default function MemberDirectory({ members, isOwner }: {
+   const router = useRouter();
+   const [search, setSearch] = useState('');
+   const [busy, setBusy] = useState('');
++  const [resetId, setResetId] = useState('');
++  const [password, setPassword] = useState('');
+   const [notice, setNotice] = useState<{ message: string; error: boolean } | null>(null);
+   const query = search.trim().toLowerCase();
+   const matches = members?.filter(member => member.email.toLowerCase().includes(query)
+-    || member.alias?.toLowerCase().includes(query));
++    || member.alias?.toLowerCase().includes(query)
++    || member.name?.toLowerCase().includes(query)
++    || member.promoterCode?.toLowerCase().includes(query));
++  const resetTarget = members?.find(member => member.id === resetId);
++
++  async function resetPassword(event: FormEvent) {
++    event.preventDefault();
++    if (!resetTarget || busy) return;
++    setBusy(resetId);
++    setNotice(null);
++    try {
++      const response = await fetch('/api/admin/accounts', {
++        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({ id: resetId, password }),
++      });
++      const result = await response.json();
++      if (!response.ok) throw new Error(result.message || 'Kata sandi belum diperbarui.');
++      setPassword('');
++      setResetId('');
++      setNotice({ message: 'Kata sandi diperbarui. Sesi sebelumnya sudah dicabut.', error: false });
++    } catch (error) {
++      setNotice({ message: error instanceof Error ? error.message : 'Reset kata sandi gagal.', error: true });
++    } finally {
++      setBusy('');
++    }
++  }
+ 
+   async function activate(member: RegisteredMember) {
+     setBusy(member.id);
+@@ -38,22 +65,37 @@ export default function MemberDirectory({ members, isOwner }: {
+   return <section className="portal-card" id="member-terdaftar">
+     <h2>Member terdaftar</h2>
+     {members === null ? <p role="alert">Daftar member belum dapat dimuat.</p> : <>
+-      <p>{members.length} akun peserta dan affiliate.</p>
+-      <label>Cari email atau alias <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
++      <p>{members.length} akun peserta, affiliate, dan promotor.</p>
++      <label>Cari email, nama promotor, kode, atau alias <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+       {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
++      {resetTarget && <form className="portal-form" onSubmit={event => void resetPassword(event)}>
++        <h3>Reset kata sandi {resetTarget.email}</h3>
++        <label>Kata sandi baru<input type="password" autoComplete="new-password" minLength={12} maxLength={1024}
++          required value={password} onChange={event => setPassword(event.target.value)} /></label>
++        <div className="portal-actions">
++          <button type="submit" disabled={Boolean(busy)}>Simpan kata sandi</button>
++          <button type="button" disabled={Boolean(busy)} onClick={() => { setResetId(''); setPassword(''); }}>Batal</button>
++        </div>
++      </form>}
+       {matches?.length ? <ul className="portal-accounts">
+         {matches.map(member => {
+           const affiliate = member.roles.includes('affiliate');
++          const promoter = member.roles.includes('promoter');
++          const staff = member.roles.some(role => role === 'super_admin' || role === 'admin');
+           return <li key={member.id}>
+-            <div><b>{member.email}</b>
+-              <span>{affiliate ? 'Affiliate' : 'Peserta'} · {member.active ? 'Aktif' : 'Nonaktif'} · Daftar {date.format(new Date(member.createdAt))}</span>
++            <div><b>{member.name || member.email}</b>
++              {member.name && <span>{member.email}</span>}
++              {member.promoterCode && <span>Kode promotor {member.promoterCode}</span>}
++              <span>{[promoter && 'Promotor', affiliate && 'Affiliate', member.roles.includes('member') && 'Peserta'].filter(Boolean).join(' / ')} · {member.active ? 'Aktif' : 'Nonaktif'} · Daftar {date.format(new Date(member.createdAt))}</span>
+               {affiliate && <span>Alias {member.alias ?? 'belum diatur'}</span>}
+             </div>
+-            {isOwner && member.active && !affiliate && <div className="portal-actions">
+-              <button type="button" disabled={Boolean(busy)} onClick={() => void activate(member)}>
+-                {busy === member.id ? 'Mengaktifkan…' : 'Aktifkan affiliate'}
+-              </button>
+-            </div>}
++            <div className="portal-actions">
++              {!staff && <button type="button" disabled={Boolean(busy)} onClick={() => {
++                setResetId(member.id); setPassword(''); setNotice(null);
++              }}>Reset kata sandi</button>}
++              {isOwner && member.active && member.roles.includes('member') && !affiliate &&
++                <button type="button" disabled={Boolean(busy)} onClick={() => void activate(member)}>Aktifkan affiliate</button>}
++            </div>
+           </li>;
+         })}
+       </ul> : <p>{query ? 'Tidak ada member yang cocok.' : 'Belum ada member terdaftar.'}</p>}
+diff --git a/src/lib/operations-service.test.ts b/src/lib/operations-service.test.ts
+index d6e45b6..66ea32d 100644
+--- a/src/lib/operations-service.test.ts
++++ b/src/lib/operations-service.test.ts
+@@ -57,6 +57,24 @@ describe('admin settings and accounts',()=>{
+    expect((await service.recentAudit()).filter(row => row.action === 'account.affiliate_granted')).toHaveLength(1);
+   } finally { await db.close(); }
+  });
++ it('lets admins reset member and promoter passwords and revoke their sessions', async () => {
++  const { db, service, actor } = await setup();
++  const newHash = hash.replaceAll('ab', 'cd');
++  try {
++   for (const role of ['member', 'promoter']) {
++    const id = randomUUID();
++    await db.query('INSERT INTO platform_users(id,email,password_hash) VALUES($1,$2,$3)', [id, `${role}@example.test`, hash]);
++    await db.query('INSERT INTO platform_user_roles VALUES($1,$2)', [id, role]);
++    await db.query("INSERT INTO platform_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",
++      [(role === 'member' ? 'a' : 'b').repeat(64), id]);
++    await expect(service.updateAccount(actor, id, { active: false })).rejects.toThrow('Perubahan status');
++    await service.updateAccount(actor, id, { passwordHash: newHash });
++    expect((await db.query('SELECT password_hash,active FROM platform_users WHERE id=$1', [id])).rows)
++      .toEqual([{ password_hash: newHash, active: true }]);
++    expect((await db.query<{ revoked_at: string | null }>('SELECT revoked_at FROM platform_sessions WHERE user_id=$1', [id])).rows[0].revoked_at).not.toBeNull();
++   }
++  } finally { await db.close(); }
++ });
+  it('rolls back settings when audit fails and protects super admin from regular admin edits',async()=>{
+   const {db,service,actor}=await setup();
+   try{
+diff --git a/src/lib/operations-service.ts b/src/lib/operations-service.ts
+index 8e3b10f..795d4c3 100644
+--- a/src/lib/operations-service.ts
++++ b/src/lib/operations-service.ts
+@@ -3,7 +3,7 @@ export type OperationQuery = (text: string, args?: (string|number|boolean|null)[
+ export type OperationTransaction = <T>(work: (query: OperationQuery) => Promise<T>) => Promise<T>;
+ export type PaymentSettings = {bankName:string; accountNumber:string; accountHolder:string; instructions:string};
+ export type AdminAccount = {id:string;email:string;active:boolean;roles:string[];createdAt:string};
+-export type RegisteredMember = AdminAccount & { alias: string | null };
++export type RegisteredMember = AdminAccount & { alias: string | null; promoterCode: string | null; name: string | null };
+ const passwordPattern=/^scrypt\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/;
+ function text(value:unknown,max:number){if(typeof value!=='string'||value.length>max)throw new Error('Isian tidak valid atau terlalu panjang.');return value.trim();}
+ function settingsInput(input:Partial<PaymentSettings>):PaymentSettings{
+@@ -28,17 +28,21 @@ export class OperationsService {
+  async accounts():Promise<AdminAccount[]>{const rows=await this.query("SELECT u.id,u.email,u.active,u.created_at,json_agg(r.role ORDER BY r.role) AS roles FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id GROUP BY u.id HAVING bool_or(r.role IN ('admin','super_admin')) ORDER BY u.created_at,u.id");return rows.map(r=>({id:String(r.id),email:String(r.email),active:r.active===true,roles:r.roles as string[],createdAt:new Date(r.created_at as string).toISOString()}));}
+  async registeredMembers(): Promise<RegisteredMember[]> {
+   const rows = await this.query(`
+-    SELECT u.id, u.email, u.active, u.created_at, a.alias, json_agg(r.role ORDER BY r.role) AS roles
++    SELECT u.id, u.email, u.active, u.created_at, a.alias, p.promoter_code, profile.name, json_agg(r.role ORDER BY r.role) AS roles
+     FROM platform_users u
+     JOIN platform_user_roles r ON r.user_id = u.id
+     LEFT JOIN platform_referral_aliases a ON a.user_id = u.id AND a.is_current
+-    GROUP BY u.id, a.alias
+-    HAVING bool_or(r.role IN ('member', 'affiliate'))
++    LEFT JOIN platform_promoter_accounts p ON p.user_id = u.id
++    LEFT JOIN platform_promoter_profiles profile ON profile.user_id = u.id
++    GROUP BY u.id, a.alias, p.promoter_code, profile.name
++    HAVING bool_or(r.role IN ('member', 'affiliate', 'promoter'))
+     ORDER BY u.created_at DESC, u.id
+   `);
+   return rows.map(row => ({
+    id: String(row.id), email: String(row.email), active: row.active === true, roles: row.roles as string[],
+    createdAt: new Date(row.created_at as string).toISOString(), alias: typeof row.alias === 'string' ? row.alias : null,
++   promoterCode: typeof row.promoter_code === 'string' ? row.promoter_code : null,
++   name: typeof row.name === 'string' ? row.name : null,
+   }));
+  }
+  async grantAffiliate(actor: string, memberId: string) {
+@@ -65,8 +69,11 @@ export class OperationsService {
+   if((change.active!==undefined&&typeof change.active!=='boolean')||(change.passwordHash!==undefined&&!passwordPattern.test(change.passwordHash))||(change.active===undefined&&change.passwordHash===undefined))throw new Error('Perubahan akun tidak valid.');
+   return this.transaction(async query=>{
+    const actorRoles=await this.authorize(query,actor);
+-   const target=await query("SELECT u.id,u.active,r.role FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.id=$1 AND r.role IN ('admin','super_admin')",[id]);
+-   if(!target.length)throw new Error('Akun admin tidak ditemukan.');
++   const target=await query("SELECT u.id,u.active,r.role FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.id=$1",[id]);
++   const roles=target.map(row=>String(row.role));
++   const staff=roles.some(role=>role==='admin'||role==='super_admin');
++   if(!staff&&!roles.some(role=>['member','affiliate','promoter'].includes(role)))throw new Error('Akun tidak ditemukan.');
++   if(!staff&&change.active!==undefined)throw new Error('Perubahan status hanya tersedia untuk akun admin.');
+    if(target.some(r=>r.role==='super_admin')&&!actorRoles.includes('super_admin'))throw new Error('Akun pemilik hanya dapat diubah oleh pemilik.');
+    if(change.active===false&&target[0].active===true){const [{total}]=await query("SELECT count(DISTINCT u.id)::int AS total FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.active=true AND r.role IN ('admin','super_admin')");if(Number(total)<=1)throw new Error('Minimal satu admin aktif harus tersedia.');}
+    if(change.active!==undefined)await query('UPDATE platform_users SET active=$1 WHERE id=$2',[change.active,id]);

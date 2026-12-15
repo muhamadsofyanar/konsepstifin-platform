@@ -1,0 +1,2 @@
+# RC14 — UI/UX
+Cumulative RC13 baseline. Adds shared experience.css, promoter task cards, status counts and keyboard-accessible lead table. Mobile controls and reduced-motion preferences improved. No database or API changes. Node unit tests: 74 passed. Browser, full typecheck, production build and database integration not verified; dependencies not installed in this environment. Do not deploy before staging checks. Rollback: restore previous source release; RC14 adds no migration.

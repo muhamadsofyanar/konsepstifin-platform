@@ -1,0 +1,2 @@
+# Alpha 10
+Shared category covers for catalog, owned courses and product detail; targeted admin contrast and mobile spacing. No new database migration. Canvas remains removed. 86 Node unit tests passed. Production build blocked: next dependency not installed. Browser, transaction and database checks not performed. Bundle publishing remains disabled; draft courses require editorial review. Not a stable release.

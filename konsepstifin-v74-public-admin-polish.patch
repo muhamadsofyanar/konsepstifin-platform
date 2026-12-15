@@ -1,0 +1,87 @@
+diff --git a/src/app/admin/kelas/product-editor.tsx b/src/app/admin/kelas/product-editor.tsx
+index 1e782f8..a9cb0fb 100644
+--- a/src/app/admin/kelas/product-editor.tsx
++++ b/src/app/admin/kelas/product-editor.tsx
+@@ -1,5 +1,6 @@
+ 'use client';
+ import Link from 'next/link';
++import CourseCover from '../../belajar/course-cover';
+ import { productPath } from '@/lib/product-links';
+ import { useState } from 'react';
+ import { productSlug } from '@/lib/slug';
+@@ -39,7 +40,7 @@ export default function ProductEditor({ product: p, lessons, onDone, onCancel }:
+       <Input name="accessDays" label="Masa akses hari (kosong = tanpa batas)" type="number" required={false} defaultValue={String(p?.access_days ?? '')}/>
+     </div>
+     <label>Deskripsi salespage<textarea name="description" value={description} onChange={e=>setDescription(e.target.value)} maxLength={20000}/></label>
+-    <details className="lr-card"><summary>Pratinjau teks penawaran</summary><h3>{title || 'Nama produk'}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{description || 'Deskripsi belum diisi.'}</p>{p?.state==='published'&&<Link href={productPath(p)} target="_blank" rel="noopener noreferrer">Buka halaman publik ↗</Link>}</details>
++    <details className="lr-card"><summary>Pratinjau kartu produk dan penawaran</summary><CourseCover title={title || 'Nama produk'} kind={kind} service={service}/><h3>{title || 'Nama produk'}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{description || 'Deskripsi belum diisi.'}</p>{p?.state==='published'&&<Link href={productPath(p)} target="_blank" rel="noopener noreferrer">Buka halaman publik ↗</Link>}</details>
+     {service && <><div className="lr-fields"><Input name="eyebrow" label="Label layanan" defaultValue={String(details.eyebrow??'')}/><Input name="priceNote" label="Catatan harga / jumlah peserta" defaultValue={String(details.priceNote??p?.price_note??'')} required={false} maxLength={500}/></div><label>Manfaat layanan (satu per baris)<textarea name="featuresText" maxLength={20000} defaultValue={Array.isArray(details.features)?details.features.join('\n'):''}/></label><label>Bonus (satu per baris)<textarea name="bonusesText" maxLength={20000} defaultValue={Array.isArray(details.bonuses)?details.bonuses.join('\n'):''}/></label></>}
+     {kind === 'ebook' ? <section className="lr-upload"><span className="lr-eyebrow">FILE EBOOK PRIVAT</span><h3>Unggah buku yang diterima pembeli</h3><p>PDF atau EPUB, maksimal 20 MB. Pembeli mendapat tombol unduh setelah akses aktif.</p><label>File ebook<input type="file" accept=".pdf,.epub" disabled={uploading} onChange={e => void upload(e.target.files?.[0])}/></label>{uploading && <p role="status">Mengunggah ebook…</p>}{file && <p role="status">✓ File siap: {file.split('/').pop()}</p>}<Notice message={error} error/><p className="lr-muted">File perlu diunggah sebelum produk diterbitkan. Simpan perubahan untuk menghubungkan file ke produk.</p></section> : <p className="lr-inline-notice">{kind === 'course' ? 'Setelah disimpan, susun modul, video, teks, dan latihan di menu Modul & materi.' : kind === 'bundle' ? 'Bundel hanya bisa disimpan sebagai draf pada rilis ini.' : 'Koordinasi jadwal dan pelaksanaan dilakukan pengelola. Produk ini tidak otomatis memberikan sertifikat kelas.'}</p>}
+     <div className="lr-fields"><label>Kebijakan atribusi<select name="attributionEnabled" defaultValue={p?.attribution_enabled ? 'true' : 'false'}><option value="false">Nonaktif</option><option value="true">Aktifkan referral dan komisi produk</option></select></label><label>Komisi penjualan (%)<input name="commissionPercent" type="number" min="0" max="100" step="0.01" defaultValue={Number(p?.commission_bps ?? 0) / 100} required/></label></div>
+diff --git a/src/app/components/commerce-focus.css b/src/app/components/commerce-focus.css
+index 2a4eec5..445640a 100644
+--- a/src/app/components/commerce-focus.css
++++ b/src/app/components/commerce-focus.css
+@@ -4,3 +4,5 @@
+ .commerce-home .hub-hero{border:1px solid #dce7e3;border-radius:24px;background:linear-gradient(135deg,#fff,#edf8f5);padding:clamp(20px,4vw,52px);gap:clamp(20px,4vw,48px);margin-inline:auto;max-width:1240px;box-shadow:0 12px 40px #173b320c}
+ .commerce-home .hub-hero h1{letter-spacing:-.045em;line-height:1.12}.commerce-home .hub-hero h1 em{color:#08786b}.commerce-home .home-hero-media{border-radius:18px;overflow:hidden}.commerce-home .commerce-start a{min-height:112px;box-shadow:0 4px 16px #173b320a;border-top:3px solid #168477}.commerce-home .commerce-start strong{font-size:17px}.commerce-home .hub-actions a:focus-visible{outline:3px solid #08786b;outline-offset:3px}
+ @media(max-width:700px){.commerce-home .hub-hero{margin-inline:12px;border-radius:16px;padding:20px}.commerce-home .commerce-start{padding-inline:12px}}
++
++.commerce-home .commerce-partner{max-width:1200px;margin:32px auto;padding:clamp(20px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid #cbded8;border-radius:20px;background:#edf8f5;color:#173b32}.commerce-partner h2{margin:8px 0;font-size:clamp(22px,3vw,34px)}.commerce-partner p{max-width:65ch}.commerce-partner .public-cta{flex-shrink:0}.home-catalog .lr-card{display:flex;flex-direction:column;min-width:0}.home-catalog .lr-card>.lr-button{margin-top:auto}.home-catalog .lr-card>a:first-child{display:block;text-decoration:none}.home-catalog .lr-card>a:focus-visible{outline:3px solid #08786b;outline-offset:3px}@media(max-width:700px){.commerce-home .commerce-partner{margin-inline:12px;align-items:stretch;flex-direction:column}.commerce-partner .public-cta{white-space:normal}}
+diff --git a/src/app/components/home-catalog.tsx b/src/app/components/home-catalog.tsx
+index ebd086b..edbf9c6 100644
+--- a/src/app/components/home-catalog.tsx
++++ b/src/app/components/home-catalog.tsx
+@@ -12,6 +12,6 @@ export default async function HomeCatalog() {
+   const products = homeDigitalProducts(rows ?? []);
+   return <section className="learning-app home-catalog" aria-labelledby="home-catalog-title">
+     <div className="lr-section-title"><div><span className="lr-eyebrow">RUANG BELAJAR</span><h2 id="home-catalog-title">Kembangkan potensi dengan kelas dan ebook</h2><p>Temukan program sesuai kebutuhan Anda.</p></div><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Lihat semua produk →</Link></div>
+-    {products.length ? <div className="lr-grid lr-catalog-grid">{products.map(p => <article className="lr-card" key={String(p.id)}><CourseCover title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div> : <p className="lr-empty">{rows === null ? 'Produk belum dapat ditampilkan saat ini.' : 'Jelajahi katalog untuk melihat pilihan program yang tersedia.'}</p>}
++    {products.length ? <div className="lr-grid lr-catalog-grid">{products.map(p => <article className="lr-card" key={String(p.id)}><Link href={productPath(p)} aria-label={`Lihat ${String(p.title)}`}><CourseCover title={p.title} kind={p.kind}/></Link><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div> : <p className="lr-empty">{rows === null ? 'Produk belum dapat ditampilkan saat ini.' : 'Jelajahi katalog untuk melihat pilihan program yang tersedia.'}</p>}
+   </section>;
+ }
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 9d2cd83..2bef35f 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -50,5 +50,5 @@ const siteSchema = {
+ };
+ 
+ export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+-  return <html lang="id"><body><JsonLd data={siteSchema} /><MetaPixel /><Suspense fallback={null}><NavigationProgress/></Suspense>{children}</body></html>;
++  return <html lang="id" data-scroll-behavior="smooth"><body><JsonLd data={siteSchema} /><MetaPixel /><Suspense fallback={null}><NavigationProgress/></Suspense>{children}</body></html>;
+ }
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index bac72b3..b003768 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -38,7 +38,7 @@ export default async function Home() {
+       <section className="hub-hero">
+         <div className="hub-hero-copy">
+           <span className="eyebrow">KONSEP STIFIN · DALAM JARINGAN STIFIN GENETIC</span>
+-          <h1>Kenali diri. Kembangkan potensi.<br/><em>Mulai dari langkah Anda.</em></h1>
++          <h1>Kenali potensi diri.<br/><em>Belajar dan bertumbuh bersama.</em></h1>
+           <p>Belum tes? Kenali layanan STIFIn. Sudah tes? Jelajahi kelas dan ebook untuk mengembangkan diri sesuai tujuan Anda.</p>
+           <div className="hub-actions"><Link className="public-cta big" href="/tes-stifin#layanan">Belum tes? Mulai di sini →</Link><Link className="public-cta big home-help-cta" href="/sudah-tes">Sudah tes? Jelajahi program →</Link><Link href="/belajar?tab=catalog">Lihat semua produk →</Link><PublicInterestAction className="public-cta big home-help-cta" linkKey="tesPersonal" label="Bantu pilih paket tes" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={promo.familyActive ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined} /></div><div className="public-proof-strip"><span>✓ Tes tatap muka</span><span>✓ Pembahasan bersama promotor</span><span>✓ Jadwal dikonfirmasi</span></div>
+         </div>
+@@ -55,6 +55,7 @@ export default async function Home() {
+         <Link href="/jadi-promotor"><strong>Jadi promotor</strong><span>Pelajari tahapan kemitraan →</span></Link>
+       </section>
+       <HomeCatalog />
++      <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
+       <CustomerPaths />
+       <ServiceGuide />
+       <PublicPromotionBanner />
+diff --git a/src/app/produk/[...identifier]/page.tsx b/src/app/produk/[...identifier]/page.tsx
+index 31de9e0..aced56b 100644
+--- a/src/app/produk/[...identifier]/page.tsx
++++ b/src/app/produk/[...identifier]/page.tsx
+@@ -201,7 +201,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
+           <CourseCover title={product.title} kind={product.kind} service={Boolean(service)}/>
+           <span className="lr-eyebrow">{legacy?.eyebrow ?? (service ? 'PILIHAN LAYANAN' : 'PILIHAN KONSEPSTIFIN')}</span>
+           <h1>{String(product.title)}</h1>
+-          <p className="lr-product-description">{currentPublicCopy(String(product.description ?? ''))}</p>
++          <p className="lr-product-description" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{currentPublicCopy(String(product.description ?? ''))}</p>
+           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : 'Produk digital'}</dd><dt>Cara mengakses</dt><dd>Melalui akun setelah akses diaktifkan.</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl><Link href={owned?"/belajar?tab=classes":productPath(product)+"?checkout=1"} className="lr-button">{owned ? 'Buka pilihan akses' : 'Lihat harga dan pemesanan'}</Link></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
+           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
+           {familyPromo && <section className="lr-inline-notice"><h3>Promo Family Test dari pusat</h3><p>Promo berlaku {promo.settings.startDate} sampai {promo.settings.endDate}. Pilih skema aktif saat mengajukan permintaan.</p><ul className="lr-benefits">{familyPromo.schemes.map(item => <li key={item.key}>{item.label} · {item.paidTests + item.freeTests} peserta · Rp{familyTestPrice(item, familyPromo.minimumPaidTestPrice).toLocaleString('id-ID')}</li>)}</ul></section>}

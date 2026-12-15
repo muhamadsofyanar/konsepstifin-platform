@@ -1,0 +1,2 @@
+# Pemasangan dokumentasi
+Salin dokumen docs/ setelah membandingkan dengan dokumen repository yang sudah ada; jangan overwrite tanpa review. Tambahkan isi AGENTS-ADDENDUM.md ke AGENTS.md existing (jangan mengganti instruksi lama). Paket ini bukan patch aplikasi dan tidak membutuhkan redeploy. Setelah persetujuan pemilik, jadikan blueprint acuan wajib. Update DEVELOPMENT-STATUS.md pada setiap perubahan.

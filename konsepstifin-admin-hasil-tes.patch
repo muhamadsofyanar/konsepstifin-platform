@@ -1,0 +1,117 @@
+diff --git a/src/app/admin/jaringan/branch-admin-data.ts b/src/app/admin/jaringan/branch-admin-data.ts
+new file mode 100644
+index 0000000..ce192b0
+--- /dev/null
++++ b/src/app/admin/jaringan/branch-admin-data.ts
+@@ -0,0 +1,41 @@
++type TestResult = { certificateId: string; name: string; result: string };
++
++export function readBranchAdminData(raw: string | undefined) {
++  const promoterPhones = new Map<string, string>();
++  const testResults = new Map<string, TestResult>();
++  let invalidConfiguration = false;
++
++  try {
++    const data: unknown = JSON.parse(raw?.trim() || '{}');
++    if (!isRecord(data)) throw new Error('Invalid branch data');
++    if (data.promoterPhones !== undefined) {
++      if (!isRecord(data.promoterPhones)) throw new Error('Invalid phone map');
++      for (const [code, phone] of Object.entries(data.promoterPhones)) {
++        if (typeof phone !== 'string' || !/^628\d{7,11}$/.test(phone)) {
++          invalidConfiguration = true;
++          continue;
++        }
++        promoterPhones.set(code, phone);
++      }
++    }
++    if (data.testResults !== undefined) {
++      if (!Array.isArray(data.testResults)) throw new Error('Invalid test result list');
++      for (const row of data.testResults) {
++        if (!isRecord(row) || typeof row.certificateId !== 'string' || !/^[A-Z]{3}-[A-Z]{3}-\d{2}-\d{4}-\d{4}$/.test(row.certificateId)
++          || typeof row.name !== 'string' || !row.name.trim() || typeof row.result !== 'string' || !row.result.trim()
++          || testResults.has(row.certificateId)) {
++          invalidConfiguration = true;
++          continue;
++        }
++        testResults.set(row.certificateId, { certificateId: row.certificateId, name: row.name.trim(), result: row.result.trim() });
++      }
++    }
++  } catch {
++    invalidConfiguration = true;
++  }
++  return { promoterPhones, testResults: [...testResults.values()], invalidConfiguration };
++}
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === 'object' && value !== null && !Array.isArray(value);
++}
+diff --git a/src/app/admin/jaringan/page.test.tsx b/src/app/admin/jaringan/page.test.tsx
+index bf9c995..1b1ac51 100644
+--- a/src/app/admin/jaringan/page.test.tsx
++++ b/src/app/admin/jaringan/page.test.tsx
+@@ -19,3 +19,25 @@ it('counts the head with ten members and only offers activation for pending acco
+  vi.mocked(getNetworkOverview).mockResolvedValue({branch:{code:'BRANCH',name:'Cabang Uji',regencyCode:'33.26',regencyName:'Kabupaten Uji',managerCode:'HEAD'},members:Array.from({length:11},(_,index)=>({userId:'member-'+index,promoterCode:'CODE-'+index,name:'Anggota '+index,email:'member'+index+'@example.test',area:'Area Uji',active:index===0,isManager:index===0}))});
+  const html=renderToStaticMarkup(await Page());expect(html).toContain('<strong>11</strong>');expect(html).toContain('Anggota 0');expect(html).toContain('member10@example.test');expect(html.match(/Terbitkan tautan aktivasi/g)).toHaveLength(10);expect(html).not.toContain('data-user="member-0"');
+ });
++
++it('shows configured results and branch contacts only after admin authentication', async () => {
++ vi.stubEnv('STIFIN_BRANCH_ADMIN_DATA', JSON.stringify({
++  promoterPhones: { 'CODE-1': '6281234567890' },
++  testResults: [{ certificateId: 'BKS-HRA-40-2611-9999', name: 'Peserta Uji', result: 'Thinking extrovert' }],
++ }));
++ try {
++  vi.mocked(getAdminPrincipal).mockResolvedValue(null);
++  await expect(Page()).rejects.toThrow('redirect:/admin/login');
++  vi.mocked(getAdminPrincipal).mockResolvedValue({ userId: 'owner', email: 'owner@example.test', roles: ['admin'] });
++  vi.mocked(getNetworkOverview).mockResolvedValue({
++   branch: { code: 'BRANCH', name: 'Cabang Uji', regencyCode: '33.26', regencyName: 'Kabupaten Uji', managerCode: 'HEAD' },
++   members: [{ userId: 'member-1', promoterCode: 'CODE-1', name: 'Anggota Uji', email: 'member@example.test', area: '', active: true, isManager: false }],
++  });
++  const html = renderToStaticMarkup(await Page());
++  expect(html).toContain('member@example.test</span><span>6281234567890');
++  expect(html).toContain('Thinking extrovert');
++  expect(html).toContain('https://stifin.com/certificate/BKS-HRA-40-2611-9999');
++ } finally {
++  vi.unstubAllEnvs();
++ }
++});
+diff --git a/src/app/admin/jaringan/page.tsx b/src/app/admin/jaringan/page.tsx
+index 2de4971..436660b 100644
+--- a/src/app/admin/jaringan/page.tsx
++++ b/src/app/admin/jaringan/page.tsx
+@@ -3,19 +3,34 @@ import { redirect } from 'next/navigation';
+ import { getAdminPrincipal } from '@/lib/admin-auth';
+ import { getNetworkOverview } from '@/lib/network-store';
+ import InviteButton from './invite-button';
++import { readBranchAdminData } from './branch-admin-data';
+ import './network.css';
+ export const dynamic = 'force-dynamic';
+ export const metadata = { title: 'Jaringan Cabang | Konsep STIFIn', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
+ export default async function BranchNetworkPage() {
+   if (!await getAdminPrincipal()) redirect('/admin/login');
++  const { promoterPhones, testResults, invalidConfiguration } = readBranchAdminData(process.env.STIFIN_BRANCH_ADMIN_DATA);
+   let network;
+   try { network = await getNetworkOverview(); } catch { network = null; }
+   return <main className="branch-network"><header className="network-header"><Link href="/admin">← Dashboard pengelola</Link><Link href="/admin/promotor">Pemetaan promotor nasional ↗</Link></header>
+     <section className="network-title"><span>JARINGAN CABANG SENDIRI</span><h1>Akun promotor cabang</h1><p>Kelola anggota cabang dan siapkan akses pribadi mereka.</p></section>
+     {!network || !network.members.length ? <section className="network-card"><h2>Jaringan belum disiapkan</h2><p>Jalankan migrasi akun dan impor jaringan melalui <code>scripts/promoter-admin.mjs import</code> di server. Impor memvalidasi data anggota dari API cabang, termasuk kepala cabang.</p><p>Setelah impor berhasil, muat ulang halaman ini untuk menerbitkan tautan aktivasi pribadi.</p></section> : <>
+       <section className="network-summary network-card"><div><span>CABANG RESMI</span><h2>{network.branch.name}</h2><p>{network.branch.code} · {network.branch.regencyName} ({network.branch.regencyCode})</p><p>Kepala cabang: {network.members.find(member => member.isManager)?.name || network.branch.managerCode}</p></div><div className="network-metrics"><div><strong>{network.members.length}</strong><span>Anggota termasuk kepala</span></div><div><strong>{network.members.filter(member => member.active).length}</strong><span>Akun aktif</span></div><div><strong>{network.members.filter(member => !member.active).length}</strong><span>Menunggu aktivasi</span></div></div></section>
+-      <section className="network-card"><h2>Anggota jaringan</h2><p>Email anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map(member => <tr key={member.userId}><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
++      <section className="network-card"><h2>Anggota jaringan</h2><p>Kontak anggota dan tautan aktivasi bersifat pribadi. Tautan hanya dapat diterbitkan untuk akun yang belum aktif; penerbitan ulang membatalkan tautan lama.</p><div className="network-table-wrap"><table><thead><tr><th>Anggota</th><th>Area layanan</th><th>Status akun</th><th>Akses pribadi</th></tr></thead><tbody>{network.members.map(member => <tr key={member.userId}><td><strong>{member.name}</strong><span>{member.promoterCode}{member.isManager ? ' · Kepala Cabang' : ''}</span><span>{member.email}</span><span>{promoterPhones.get(member.promoterCode) || 'Nomor telepon belum tercatat'}</span></td><td>{member.area || 'Belum ditentukan'}</td><td><span className={member.active ? 'network-status active' : 'network-status'}>{member.active ? 'Aktif' : 'Menunggu aktivasi'}</span></td><td>{member.active ? <span className="network-muted">Akun sudah memiliki akses.</span> : <InviteButton userId={member.userId}/>}</td></tr>)}</tbody></table></div></section>
+       <section className="network-card"><h2>Alur voucher cabang</h2><p>Promotor membeli voucher dari cabang sendiri. Modul saldo, harga, dan transaksi voucher belum terhubung. Halaman ini menyiapkan keanggotaan dan akses akun.</p></section>
+     </>}
++    <section className="network-card">
++      <h2>Hasil tes STIFIn</h2>
++      {invalidConfiguration && <p role="alert">Periksa format data hasil tes dan kontak promotor.</p>}
++      {testResults.length ? <div className="network-table-wrap">
++        <table>
++          <thead><tr><th>Peserta</th><th>Kode ID sertifikat</th><th>Hasil tes</th><th>Sertifikat</th></tr></thead>
++          <tbody>{testResults.map(({ certificateId, name, result }) => <tr key={certificateId}>
++            <td>{name}</td><td>{certificateId}</td><td>{result}</td>
++            <td><a href={`https://stifin.com/certificate/${certificateId}`} target="_blank" rel="noreferrer">Lihat sertifikat</a></td>
++          </tr>)}</tbody>
++        </table>
++      </div> : <p>Belum ada hasil tes yang dimasukkan.</p>}
++    </section>
+   </main>;
+ }

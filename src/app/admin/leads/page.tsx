@@ -14,11 +14,11 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const group = crmGroups.includes(params.group as CrmGroup) ? params.group as CrmGroup : 'prospect';
   const status = params.status === 'baru' ? 'baru' : '';
-  const overdue = params.overdue === '1' ? '1' : '';
+  const overdue = ['1','due','today'].includes(params.overdue || '') ? params.overdue || '' : '';
   let leads: Awaited<ReturnType<typeof getCrmLeads>> = { items: [], total: 0, page: 1, pageSize: 25, groups: {prospect:0,client:0,candidate:0,promoter:0}, metrics: {baru:0,terlambat:0,milestone:0,selesai:0,ditutup:0}, options:{province:[],regency:[],service:[],campaign:[]} };
   let initialError = '';
   if (databaseConfigured()) {
     try { leads = await getCrmLeads({ group, status, overdue }); } catch (error) { console.error(error); initialError = 'Database lead belum dapat dibuka.'; }
   }
-  return <><section className="portal-card"><h2>Bantuan tindak lanjut</h2><Link href="/admin/asisten?preset=follow">Siapkan draf follow-up dengan AI →</Link><p><Link href="/admin/leads?group=prospect&overdue=1">Calon klien terlambat</Link> · <Link href="/admin/leads?group=candidate&overdue=1">Calon promotor terlambat</Link> · <Link href="/admin/asisten?preset=recruit">Draf rekrutmen</Link></p><p>Gunakan kebutuhan anonim, periksa draf sebelum mengirim.</p></section><LeadManager databaseReady={databaseConfigured()} initialPage={leads} initialError={initialError} initialGroup={group} initialStatus={status} initialOverdue={overdue} key={`${group}:${status}:${overdue}`} /></>;
+  return <><LeadManager databaseReady={databaseConfigured()} initialPage={leads} initialError={initialError} initialGroup={group} initialStatus={status} initialOverdue={overdue} key={`${group}:${status}:${overdue}`} /><details className="portal-card ks-more"><summary>Bantuan tindak lanjut</summary><Link href="/admin/asisten?preset=follow">Siapkan draf follow-up dengan AI →</Link><p><Link href="/admin/leads?group=prospect&overdue=1">Calon klien terlambat</Link> · <Link href="/admin/leads?group=candidate&overdue=1">Calon promotor terlambat</Link> · <Link href="/admin/asisten?preset=recruit">Draf rekrutmen</Link></p><p>Gunakan kebutuhan anonim, periksa draf sebelum mengirim.</p></details></>;
 }

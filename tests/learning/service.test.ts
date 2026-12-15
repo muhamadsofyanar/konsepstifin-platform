@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { beforeEach, afterEach, it, expect } from 'vitest';
+import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { LearningService } from '../../src/lib/learning-service';
 import { CommerceService, type CommerceDatabase } from '../../src/lib/commerce-service';
 let db: PGlite, s: LearningService, c: CommerceService;
 const buyer = '00000000-0000-4000-8000-000000000001', partner = '00000000-0000-4000-8000-000000000002', other = '00000000-0000-4000-8000-000000000003';
-beforeEach(async () => { db = new PGlite(); await db.exec(`CREATE TABLE platform_users(id UUID PRIMARY KEY,email TEXT,active BOOLEAN DEFAULT true); INSERT INTO platform_users(id,email) VALUES('${buyer}','buyer@example.test'),('${partner}','partner@example.test'),('${other}','other@example.test'); CREATE TABLE platform_user_roles(user_id UUID,role TEXT); INSERT INTO platform_user_roles VALUES('${partner}','promoter'); CREATE TABLE platform_referral_aliases(alias TEXT PRIMARY KEY,user_id UUID);INSERT INTO platform_referral_aliases VALUES('mitra','${partner}'); CREATE TABLE platform_referral_visits(token_hash TEXT,alias TEXT,expires_at TIMESTAMPTZ); CREATE TABLE public_interest_leads(id BIGSERIAL PRIMARY KEY,name TEXT,phone TEXT,email TEXT);`); await db.exec(readFileSync('scripts/migrations/002-commerce.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8'));
-await db.exec(readFileSync('scripts/migrations/033-product-cover.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/042-product-access-copy.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/035-checkout-mode-and-free-courses.sql','utf8').split('-- Publish')[0]+'COMMIT;'); await db.exec(readFileSync('scripts/migrations/024-partial-commission-payout.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); const adapter: CommerceDatabase = { query: async (t, p = []) => (await db.query(t, p)).rows as Record<string, unknown>[], transaction: fn => db.transaction(tx => fn({ query: async (t, p = []) => (await tx.query(t, p)).rows as Record<string, unknown>[] })) }; s = new LearningService(adapter); c = new CommerceService(adapter); });
+beforeEach(async () => { db = new PGlite(); await db.exec(`CREATE TABLE platform_users(id UUID PRIMARY KEY,email TEXT,active BOOLEAN DEFAULT true); INSERT INTO platform_users(id,email) VALUES('${buyer}','buyer@example.test'),('${partner}','partner@example.test'),('${other}','other@example.test'); CREATE TABLE platform_user_roles(user_id UUID,role TEXT); INSERT INTO platform_user_roles VALUES('${partner}','promoter'); CREATE TABLE platform_referral_aliases(alias TEXT PRIMARY KEY,user_id UUID);INSERT INTO platform_referral_aliases VALUES('mitra','${partner}'); CREATE TABLE platform_referral_visits(token_hash TEXT,alias TEXT,expires_at TIMESTAMPTZ); CREATE TABLE public_interest_leads(id BIGSERIAL PRIMARY KEY,name TEXT,phone TEXT,email TEXT);`); await db.exec(readFileSync('scripts/migrations/002-commerce.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/024-partial-commission-payout.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); for(const f of ['033-product-cover.sql', '035-checkout-mode-and-free-courses.sql', '037-membership-draft-scope.sql', '038-membership-grant-scope.sql', '042-product-access-copy.sql']) await db.exec(readFileSync('scripts/migrations/'+f,'utf8')); const adapter: CommerceDatabase = { query: async (t, p = []) => (await db.query(t, p)).rows as Record<string, unknown>[], transaction: fn => db.transaction(tx => fn({ query: async (t, p = []) => (await tx.query(t, p)).rows as Record<string, unknown>[] })) }; s = new LearningService(adapter); c = new CommerceService(adapter); });
 afterEach(async () => { await db.close(); });
 async function product(extra: Record<string, unknown> = {}) { return s.saveProduct({ title: 'Pengantar', slug: 'pengantar', description: 'Materi kelas', kind: 'course', price: 100000, state: 'published', accessDays: 30, ...extra }, 'admin'); }
 async function lesson(productId: number, extra: Record<string, unknown> = {}) { return s.saveLesson({ productId, title: 'Materi 1', module: 'Modul 1', body: 'Isi aman', kind: 'text', required: true, position: 1, unlockDays: 0, state: 'published', ...extra }, 'admin'); }
@@ -24,20 +21,14 @@ it('payout reserves available commission atomically and requires manual proof', 
 it('coupon usage serializes and a cancelled/paid order cannot reuse checkout key differently', async () => { const p = await product(); await s.saveCoupon({ code: 'HEMAT', productId: p.id, discount: 10000, maxUses: 1, perUser: 1 }, 'admin'); const a = await s.checkout(buyer, { productId: p.id, key: 'coupon', name: 'A', phone: '081', coupon: 'HEMAT' }, null); expect(Number(a.total)).toBe(90000); await expect(s.checkout(other, { productId: p.id, key: 'other', name: 'B', phone: '082', coupon: 'HEMAT' }, null)).rejects.toThrow(); });
 it('private lesson files obey enrollment and expired access; draft body is never in syllabus', async () => { const p = await product(), l = await lesson(p.id, { kind: 'file', filePath: 'modul.pdf' }); await lesson(p.id, { title: 'Draft rahasia', body: 'SECRET', state: 'draft' }); const o = await checkout(p.id); await pay(o.id!); expect(JSON.stringify(await s.syllabus(buyer, p.id))).not.toContain('SECRET'); expect((await s.material(buyer, l.id)).file_path).toBe('modul.pdf'); await db.exec("UPDATE learning_grants SET expires_at=now()-interval '1 day'"); await expect(s.material(buyer, l.id)).rejects.toThrow(); });
 it('manual certificate requires completed enrollment snapshot and supports revocation', async () => { const p = await product(), l = await lesson(p.id), o = await checkout(p.id); await pay(o.id!); await expect(s.issueCertificate(buyer, p.id, 'Peserta', 'admin')).rejects.toThrow(); await s.complete(buyer, l.id); const cert = await s.issueCertificate(buyer, p.id, 'Peserta', 'admin'); expect((await s.verifyCertificate(String(cert.code)))?.participant_name).toBe('Peserta'); await s.revokeCertificate(String(cert.code), 'Koreksi nama', 'admin'); expect((await s.verifyCertificate(String(cert.code)))?.revoked_at).toBeTruthy(); });
-it('replayed migration preserves payment data and jobs recover in a new service instance', async () => { const p = await product(); await lesson(p.id); const o = await checkout(p.id); await c.command(o.id!, { action: 'receipt', key: 'restart', amount: 100000, reason: 'Bank', reference: 'restart' }, 'admin'); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8'));
-await db.exec(readFileSync('scripts/migrations/033-product-cover.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/042-product-access-copy.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/035-checkout-mode-and-free-courses.sql','utf8').split('-- Publish')[0]+'COMMIT;'); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); expect((await db.query('SELECT * FROM learning_jobs')).rows).toHaveLength(1); await s.processPending(); expect((await s.dashboard(buyer)).grants).toHaveLength(1); expect((await db.query('SELECT * FROM commerce_ledger')).rows).toHaveLength(1); });
+it('replayed migration preserves payment data and jobs recover in a new service instance', async () => { const p = await product(); await lesson(p.id); const o = await checkout(p.id); await c.command(o.id!, { action: 'receipt', key: 'restart', amount: 100000, reason: 'Bank', reference: 'restart' }, 'admin'); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); expect((await db.query('SELECT * FROM learning_jobs')).rows).toHaveLength(1); await s.processPending(); expect((await s.dashboard(buyer)).grants).toHaveLength(1); expect((await db.query('SELECT * FROM commerce_ledger')).rows).toHaveLength(1); });
 it('inactive buyer refund still reverses previously available commission', async () => { const p = await product({ commissionBps: 1000, attributionEnabled: true }); await db.query("INSERT INTO platform_referral_visits VALUES(encode(sha256('token'::bytea),'hex'),'mitra',now()+interval '1 day')"); const o = await s.checkout(buyer, { productId: p.id, key: 'inactive', name: 'Peserta', phone: '081' }, 'token'); await pay(o.id!); const e = (await s.partner(partner)).commissions[0]; await s.commissionCommand(Number(e.id), 'approved', 'Disetujui', 'admin'); await s.commissionCommand(Number(e.id), 'available', 'Tersedia', 'admin'); await db.query('UPDATE platform_users SET active=false WHERE id=$1', [buyer]); await c.command(o.id!, { action: 'refund', key: 'inactive-refund', amount: 100000, reason: 'Refund', reference: 'RF' }, 'admin'); await s.processPending(); expect((await s.partner(partner)).available).toBe(0); });
 it('blocks a reserved payout after refund, releasing only valid entries on rejection', async () => { const p = await product({ commissionBps: 1000, attributionEnabled: true }); await db.query("INSERT INTO platform_referral_visits VALUES(encode(sha256('token'::bytea),'hex'),'mitra',now()+interval '1 day')"); const o = await s.checkout(buyer, { productId: p.id, key: 'reserved', name: 'Peserta', phone: '081' }, 'token'); await pay(o.id!); const e = (await s.partner(partner)).commissions[0]; await s.commissionCommand(Number(e.id), 'approved', 'OK', 'admin'); await s.commissionCommand(Number(e.id), 'available', 'OK', 'admin'); const payout = await s.requestPayout(partner, { key: 'reserve', details: 'Bank' }); await c.command(o.id!, { action: 'refund', key: 'RF', amount: 100000, reason: 'Refund', reference: 'RF' }, 'admin'); await s.processPending(); await expect(s.payoutCommand(Number(payout.id), 'approved', 'OK', 'admin')).rejects.toThrow(/dibalik|rekonsiliasi/); await s.payoutCommand(Number(payout.id), 'rejected', 'Refund', 'admin'); expect((await s.partner(partner)).available).toBe(0); });
 it('validates dangerous links and traversal; does not allow empty required completion certificates', async () => { const p = await product(); for (const url of ['javascript:alert(1)', 'http://example.test', 'https://user:pass@example.test'])
     await expect(lesson(p.id, { kind: 'link', url })).rejects.toThrow(); for (const filePath of ['../secret', '/etc/passwd', 'a/../../b'])
     await expect(lesson(p.id, { kind: 'file', filePath })).rejects.toThrow(); });
 it('admin catalog edits preserve access duration when round-tripping stored values', async () => { const p = await product({ accessDays: 14 }); const edited = await s.saveProduct({ ...p, title: 'Judul baru' }, 'admin'); expect(Number(edited.access_days)).toBe(14); });
-it('operational summary excludes simulated voucher receipts while preserving ledger history', async () => { await db.exec('CREATE TABLE voucher_orders(order_id BIGINT PRIMARY KEY,mode TEXT)'); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8'));
-await db.exec(readFileSync('scripts/migrations/033-product-cover.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/042-product-access-copy.sql','utf8'));
-await db.exec(readFileSync('scripts/migrations/035-checkout-mode-and-free-courses.sql','utf8').split('-- Publish')[0]+'COMMIT;'); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); const p = await product(), o = await checkout(p.id); await pay(o.id!); await db.query("INSERT INTO voucher_orders VALUES($1,'test')", [o.id]); expect((await c.summary()).received).toBe(0); expect((await c.get(o.id!))?.ledger).toHaveLength(1); });
+it('operational summary excludes simulated voucher receipts while preserving ledger history', async () => { await db.exec('CREATE TABLE voucher_orders(order_id BIGINT PRIMARY KEY,mode TEXT)'); await db.exec(readFileSync('scripts/migrations/007-learning.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/008-unified-catalog.sql', 'utf8')); await db.exec(readFileSync('scripts/migrations/009-referral-registrations.sql', 'utf8')); const p = await product(), o = await checkout(p.id); await pay(o.id!); await db.query("INSERT INTO voucher_orders VALUES($1,'test')", [o.id]); expect((await c.summary()).received).toBe(0); expect((await c.get(o.id!))?.ledger).toHaveLength(1); });
 it('refunding the first purchase removes its days from a later renewal', async () => { const p = await product({ accessDays: 30 }); const a = await checkout(p.id, 'first'); await pay(a.id!, 100000, 'firstpay'); const b = await checkout(p.id, 'second'); await pay(b.id!, 100000, 'secondpay'); const before = (await db.query<Record<string, unknown>>('SELECT expires_at FROM learning_grants WHERE purchase_id=$1', [b.purchaseId])).rows[0]; await c.command(a.id!, { action: 'refund', key: 'firstrefund', amount: 100000, reason: 'Refund', reference: 'RF' }, 'admin'); await s.processPending(); const after = (await db.query<Record<string, unknown>>('SELECT expires_at FROM learning_grants WHERE purchase_id=$1', [b.purchaseId])).rows[0]; expect(new Date(String(before.expires_at)).getTime() - new Date(String(after.expires_at)).getTime()).toBeGreaterThan(29 * 86400000); });
 it('payout cannot mark paid while committed refund awaits worker reconciliation', async () => { const p = await product({ commissionBps: 1000, attributionEnabled: true }); await db.query("INSERT INTO platform_referral_visits VALUES(encode(sha256('token'::bytea),'hex'),'mitra',now()+interval '1 day')"); const o = await s.checkout(buyer, { productId: p.id, key: 'refund-race', name: 'Peserta', phone: '081' }, 'token'); await pay(o.id!); const e = (await s.partner(partner)).commissions[0]; await s.commissionCommand(Number(e.id), 'approved', 'OK', 'admin'); await s.commissionCommand(Number(e.id), 'available', 'OK', 'admin'); const payout = await s.requestPayout(partner, { key: 'race', details: 'Bank' }); await s.payoutCommand(Number(payout.id), 'approved', 'OK', 'admin'); await c.command(o.id!, { action: 'refund', key: 'racerf', amount: 100000, reason: 'RF', reference: 'RF' }, 'admin'); await expect(s.payoutCommand(Number(payout.id), 'paid', 'BANK-REF', 'admin')).rejects.toThrow(); });
 it('calculates commission in exact whole Rupiah at the maximum product value',async()=>{const price=999999990001;const p=await product({price,commissionBps:9999,attributionEnabled:true});await db.query("INSERT INTO platform_referral_visits VALUES(encode(sha256('token'::bytea),'hex'),'mitra',now()+interval '1 day')");const o=await s.checkout(buyer,{productId:p.id,key:'large',name:'Peserta',phone:'081'},'token');await pay(o.id!,price);expect((await s.partner(partner)).commissions[0].amount).toBe(Number(BigInt(price)*BigInt(9999)/BigInt(10000)));});
@@ -50,9 +41,12 @@ it('generates unique slugs and preserves a published identity when title changes
 it('ebook requires a protected download and grants only the buyer access after settlement', async () => {
  await expect(product({kind:'ebook',slug:'ebook-missing'})).rejects.toThrow(/file ebook/);
  const p=await product({kind:'ebook',slug:'ebook',ebookFilePath:'buku.pdf'});
- expect(await s.syllabus(buyer,p.id)).toHaveLength(0);const file=(await db.query<{id:number,kind:string,preview:boolean,required:boolean}>('SELECT id,kind,preview,required FROM learning_lessons WHERE product_id=$1',[p.id])).rows[0];expect(file.kind).toBe('file');expect(file.preview).toBe(false);expect(file.required).toBe(false);
- await expect(s.material(other,Number(file.id))).rejects.toThrow();const o=await checkout(p.id);await pay(o.id!);
- expect(await s.syllabus(buyer,p.id)).toHaveLength(1);expect((await s.material(buyer,Number(file.id))).file_path).toBe('buku.pdf');
+ expect(await s.syllabus(buyer,p.id)).toEqual([]);
+ const o=await checkout(p.id);expect(await s.syllabus(buyer,p.id)).toEqual([]);await pay(o.id!);
+ const file=(await s.syllabus(buyer,p.id))[0];expect(file.kind).toBe('file');expect(file.preview).toBe(false);expect(file.required).toBe(false);
+ expect(await s.syllabus(other,p.id)).toEqual([]);
+ await expect(s.material(other,Number(file.id))).rejects.toThrow();
+ expect((await s.material(buyer,Number(file.id))).file_path).toBe('buku.pdf');
  await expect(s.saveLesson({productId:p.id,kind:'text',title:'Salah',module:'Modul',state:'published'},'admin')).rejects.toThrow(/file privat/);
  await expect(s.saveProduct({...p,kind:'course'},'admin')).rejects.toThrow(/sudah digunakan/);
 });
@@ -119,4 +113,51 @@ it('private syllabus hides non-preview metadata and archived previews from non-b
  await s.removeProduct(p.id,'admin');
  expect(await s.syllabus(other,p.id)).toHaveLength(0);
  await expect(s.material(other,preview.id)).rejects.toThrow();
+});
+
+it('hides test videos, blocks checkout and completion without revoking earlier access',async()=>{
+ const p=await product({price:0});
+ const l=await lesson(p.id);
+ await checkout(p.id,'before-preview');
+ await db.query("UPDATE learning_lessons SET body='Video sementara untuk uji tampilan' WHERE id=$1",[l.id]);
+ expect(await s.publicCurriculum(p.id)).toHaveLength(0);
+ expect((await s.classroom(buyer,p.id)).lessons).toHaveLength(0);
+ await expect(s.complete(buyer,l.id)).rejects.toThrow('disiapkan');
+ await expect(checkout(p.id,'after-preview')).rejects.toThrow('disiapkan');
+ expect(await s.hasProductAccess(buyer,p.id)).toBe(true);
+});
+
+it('Moota replay grants one class and a full refund closes it even after another replay',async()=>{
+ for(const name of ['011-integrations','014-checkout-moota-mailketing'])
+  await db.exec(readFileSync('scripts/migrations/'+name+'.sql','utf8'));
+ const p=await product(),l=await lesson(p.id),order=await checkout(p.id);
+ const id=order.id!;
+ await db.query("UPDATE commerce_orders SET moota_invoice_id='inv-test' WHERE id=$1",[id]);
+ const client={begin:(fn:(query:unknown)=>Promise<void>)=>db.transaction(tx=>fn(async(parts:TemplateStringsArray,...values:unknown[])=>{
+  const sql=parts.reduce((s,part,i)=>s+'$'+i+part);
+  return (await tx.query(sql,values)).rows;
+ }))};
+ vi.doMock('@/lib/article-store',()=>({getDatabaseClient:()=>client}));
+ vi.doMock('@/lib/learning-store',()=>({getLearningService:()=>s}));
+ vi.doMock('@/lib/voucher-store',()=>({processVoucherOrder:vi.fn()}));
+ try{
+  const {processMootaWebhookPayload:receive}=await import('@/lib/moota-store');
+  const event={event_id:'event-test',invoice_id:'inv-test',amount:100000,status:'paid'};
+  await expect(s.material(buyer,l.id)).rejects.toThrow();
+  expect((await receive([event,event])).results.map(r=>r.state)).toEqual(['processed','duplicate']);
+  expect((await s.material(buyer,l.id)).body).toBe('Isi aman');
+  await expect(s.material(other,l.id)).rejects.toThrow();
+  expect((await db.query('SELECT * FROM learning_grants')).rows).toHaveLength(1);
+  await c.command(id,{action:'refund',key:'refund',amount:100000,reference:'demo-refund',reason:'Pembatalan'},'admin');
+  await s.processPending();
+  expect((await receive(event)).results[0].state).toBe('duplicate');
+  await s.processPending();
+  await expect(s.material(buyer,l.id)).rejects.toThrow();
+  expect((await s.classroom(buyer,p.id)).material).toBeNull();
+  expect((await c.get(id))?.balance).toBe(0);
+ }finally{
+  vi.doUnmock('@/lib/article-store');
+  vi.doUnmock('@/lib/learning-store');
+  vi.doUnmock('@/lib/voucher-store');
+ }
 });

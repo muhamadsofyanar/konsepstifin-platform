@@ -1,0 +1,10 @@
+# Dashboard 12 revisi • P05 • 13 Desember 2026
+
+Basis ZIP da94b360083ffd5902ff2f486df379e81aef616e. Gunakan cabang bersih dari versi tersebut. Ekstrak paket di luar repositori. Dari akar repositori jalankan git apply --check /lokasi/dashboard12.patch lalu git apply /lokasi/dashboard12.patch dengan lokasi sebenarnya. Patch memuat penghapusan sumber lama termasuk bank soal. Simpan secara internal. Commit perubahan termasuk berkas baru.
+
+1. Buat snapshot database staging. Gunakan skema sampai 047. Migrasi 048 lama tidak diperlukan untuk materi dan tidak perlu dihapus jika sudah diterapkan. Jangan jalankan preview-only.sql. Nonaktifkan AKADEMI_PREVIEW pada versi lama.
+2. Jalankan psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/migrations/049-workshop-lms.sql pada salinan staging. Impor menambahkan materi teks wajib privat sebagai draf. Produk arsip atau hilang menghentikan transaksi. Impor melewati judul atau isi yang sama dalam modul yang sama. Periksa duplikat jika keduanya sudah diubah.
+3. Jalankan npm ci, npm test, npx next build --webpack dan npm start dengan konfigurasi staging. Periksa /admin/kelas → Modul dan materi. Tinjau 4 sesi WSL 1, 12 WSL 2 dan 4 per modul WST Health, Learning, Tahfizh. Pastikan tidak ada materi contoh lama yang terbit. Tinjau dan terbitkan semua materi yang disetujui sebelum memberi akses. Produk juga harus terbit.
+4. Di Peserta dan hak akses, berikan akses manual kepada akun terverifikasi. Satu akses WST mencakup ketiga tema. Jangan aktifkan bila izin peserta terbatas per tema. Pembayaran layanan tidak otomatis memberi akses. Daftar wajib pada akses lama tidak diperbarui otomatis.
+5. Uji /belajar → kelas milik peserta. Periksa isi, progres, resume, penolakan akun lain dan akses kedaluwarsa. Tidak ada impor progres lokal, undangan latihan atau ujian simulasi. Jangan rilis sebelum uji staging lulus.
+6. Untuk membatalkan di staging, kembalikan commit dan snapshot sebelum impor. Bila ada transaksi baru, hindari menimpa database dan arsipkan hanya materi tambahan setelah audit.

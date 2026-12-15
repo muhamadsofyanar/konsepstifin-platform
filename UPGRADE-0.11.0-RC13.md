@@ -1,0 +1,3 @@
+# RC13 — UI/UX conversion
+Baseline RC12. Homepage two prominent paths before promotion; responsive cards, direct directory and portal links, quick navigation on test and promoter pages, lead list before calculator, improved calculator hierarchy and focus targets. No new migration or API change. Existing pricing, consent and permissions retained.
+Validation: 74 Node unit tests pass; six changed TSX files transpile without syntax diagnostics. No browser, full typecheck, production build or database/API integration validation. Do not deploy as final until those checks pass. Rollback source to RC12; no new database migration to reverse.

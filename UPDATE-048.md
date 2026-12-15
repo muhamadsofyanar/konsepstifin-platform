@@ -1,0 +1,1 @@
+Update 048: filter kelas/bundel kurang dari 7 materi nonarsip; navigasi balik editor produk; penggantian video terpilih melalui API admin yang sudah ada. Operasi massal berurutan, dapat berhasil sebagian. Batas 1000 materi admin dihapus; pagination belum tersedia. Build dan database produksi belum diuji. Migrasi 041 tetap diperlukan.

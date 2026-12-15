@@ -1,0 +1,1 @@
+Alpha 9: 40 topic-specific descriptions and 120 short draft lesson bodies, guarded against overwriting edited or published content. Shared card wrapping and mobile input sizing. No bundle activation. Migration 030 not executed against PostgreSQL. Browser audit, full build and editorial review outstanding. No Canvas restoration.
