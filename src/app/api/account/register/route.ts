@@ -1,3 +1,4 @@
+import {validChoice} from '@/lib/reading-choice';
 import { resolveAccountOrigin } from '@/lib/account-origin';
 import { getIdentityStore } from '@/lib/identity/server';
 import { hashPassword } from '@/lib/identity/password';
@@ -25,7 +26,10 @@ export async function POST(request: Request) {
   const city=typeof d.city==='string'?d.city.trim():'';
   const region=await store.supportsRegion();
   if(region&&[province,city].some(v=>v.length<2||v.length>100))return learningJson({message:'Lengkapi provinsi dan kabupaten/kota. Muat ulang formulir jika kolom belum muncul.'},400);
-  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(region?{province,city}:{})});
+  const district=typeof d.district==='string'?d.district.trim():'',readingType=typeof d.readingType==='string'?d.readingType:'';
+  if(!validChoice(district,readingType))return learningJson({message:'Periksa kecamatan dan pilihan hasil tes.'},400);
+  const extra=region&&(district||readingType)&&await store.supportsPreferences()?{district,readingType}:{};
+  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(region?{province,city,...extra}:{})});
   return learningJson({message:'Akun peserta dibuat. Silakan masuk.'});
  }catch(error){
   if(error instanceof SyntaxError)return learningJson({message:'Data pendaftaran tidak valid.'},400);

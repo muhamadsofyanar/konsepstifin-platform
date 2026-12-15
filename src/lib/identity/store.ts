@@ -140,11 +140,15 @@ export class IdentityStore implements SessionReader {
     const [row]=await this.query("SELECT count(*)=2 AS ready FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='platform_contact_profiles' AND column_name IN ('province','city')",[]);
     return row?.ready===true;
   }
+  async supportsPreferences(){
+    const [row]=await this.query("SELECT count(*)=2 AS ready FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='platform_contact_profiles' AND column_name IN ('district','reading_type')",[]);
+    return !!row?.ready;
+  }
   async checkoutContact(userId:string) {
     const [row]=await this.query('SELECT display_name, whatsapp_phone FROM platform_contact_profiles WHERE user_id=$1',[userId]);
     return {name:String(row?.display_name??''),phone:String(row?.whatsapp_phone??'')};
   }
-  async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null, contact?:{name:string;phone:string;province?:string;city?:string}) {
+  async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null, contact?:{name:string;phone:string;province?:string;city?:string;district?:string;readingType?:string}) {
     email = normalizeEmail(email);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
       || !/^scrypt\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/.test(passwordHash)
@@ -160,8 +164,8 @@ export class IdentityStore implements SessionReader {
       INSERT INTO platform_user_roles(user_id,role)
       SELECT id,jsonb_array_elements_text($4::text::jsonb) FROM account
     ) ${contact ? `, profile AS (
-      INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone${contact.province?',province,city':''})
-      SELECT id,$${referralHash?8:6},$${referralHash?9:7}${contact.province?(referralHash?',$10,$11':',$8,$9'):''} FROM account
+      INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone${contact.province?',province,city':''}${contact.province&&contact.district!==undefined?',district,reading_type':''})
+      SELECT id,$${referralHash?8:6},$${referralHash?9:7}${contact.province?(referralHash?',$10,$11':',$8,$9'):''}${contact.province&&contact.district!==undefined?(referralHash?',$12,$13':',$10,$11'):''} FROM account
     )` : ''} ${referralHash ? `, referral AS (
       INSERT INTO platform_referral_registrations(user_id,partner_user_id,alias,attribution_expires_at)
       SELECT account.id,u.id,v.alias,v.expires_at FROM account
@@ -174,7 +178,7 @@ export class IdentityStore implements SessionReader {
         OR EXISTS(SELECT 1 FROM platform_promoter_profiles p WHERE p.user_id=u.id AND p.branch_code=$7))
     )` : ''} INSERT INTO platform_promoter_accounts(user_id,promoter_code)
       SELECT id,$5 FROM account WHERE $5::text IS NOT NULL`,
-      [id, email, passwordHash, JSON.stringify([...new Set(roles)]), promoterCode, ...(referralHash ? [referralHash, NETWORK_BRANCH.code] : []), ...(contact?[contact.name,contact.phone]:[]), ...(contact?.province?[contact.province,contact.city??""]:[])]);
+      [id, email, passwordHash, JSON.stringify([...new Set(roles)]), promoterCode, ...(referralHash ? [referralHash, NETWORK_BRANCH.code] : []), ...(contact?[contact.name,contact.phone]:[]), ...(contact?.province?[contact.province,contact.city??"",...(contact.district!==undefined?[contact.district,contact.readingType??""]:[])]:[])]);
     return id;
   }
   async consumeLoginAttempt(email: string): Promise<boolean> {

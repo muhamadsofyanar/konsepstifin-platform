@@ -1,8 +1,11 @@
 'use client';
+import Preferences from '../components/preferences';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 export default function Profile({initial:r,email,enabled,partner}:{initial:Record<string,unknown>;email:string;enabled:boolean;partner:boolean}){
  const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const fields=[['Nama',r.display_name],['WhatsApp',r.whatsapp_phone],...(r.region_ready?[['Provinsi',r.province],['Kota',r.city]]:[])];
+ const missing=fields.filter(a=>!String(a[1]??'').trim());
  return <form className="ks-profile-form" onSubmit={async e=>{
   e.preventDefault();if(busy)return;
   const form=e.currentTarget,body=new FormData(form);
@@ -12,6 +15,8 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
   }catch{setMessage('Koneksi terputus. Periksa kembali profil Anda.')}finally{setBusy(false)}
  }}>
  <div className="ks-identity">{r.avatar?<img src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
+ <div><strong>Profil tersimpan · {fields.length-missing.length}/{fields.length}</strong><progress style={{display:'block',width:'100%'}} max={fields.length} value={fields.length-missing.length}/>{missing.length?'Lengkapi '+missing.map(a=>a[0]).join(', '):'Data dasar lengkap'}</div>
+ {r.preferences_ready===true&&<Preferences district={String(r.district??'')} choice={String(r.reading_type??'')}/>}
  <label>Foto profil · Maksimal 2 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
  {!!r.avatar&&<label><input type="checkbox" name="remove"/> Hapus foto</label>}
  <label>Nama tampilan<input name="name" defaultValue={String(r.display_name??'')} maxLength={120}/></label>

@@ -213,7 +213,9 @@ export class LearningService {
             }
             let price = Number(p.price);
             if(input.cartOwner!==undefined&&(p.source_product_key||price<=0||(await q.query("SELECT id FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) LIMIT 1",[user,productId])).length))throw new LearningError('Produk sudah dimiliki atau berubah. Muat ulang keranjang.');
-            if(input.expectedPrice!==undefined&&input.expectedPrice!==price)throw new LearningError('Harga berubah. Periksa keranjang kembali.');
+            if(input.expectedPrice!==undefined&&input.expectedPrice!==price)throw new LearningError(input.cartOwner!==undefined?'Harga berubah. Periksa keranjang kembali.':'Harga berubah. Buka ulang halaman produk.');
+            if(input.quickFree===true&&(price!==0||!['course','ebook'].includes(String(p.kind))))throw new LearningError('Aktivasi cepat hanya untuk kelas dan ebook gratis.');
+            if((input.quickFree===true||input.preventDuplicate===true)&&(await q.query("SELECT id FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) LIMIT 1",[user,productId])).length)throw new LearningError('Akses sudah aktif. Buka Akses Saya.');
             if (coupon) {
                 const cp = (await q.query('SELECT * FROM learning_coupons WHERE code=$1 AND product_id=$2 AND active=true AND (expires_at IS NULL OR expires_at>now()) FOR UPDATE', [coupon, productId]))[0];
                 if (!cp)

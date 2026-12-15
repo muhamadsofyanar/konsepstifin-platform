@@ -32,6 +32,7 @@ try{
  await cp(app+'/.next/standalone',image,{recursive:true});await cp(app+'/public',image+'/public',{recursive:true});await mkdir(image+'/.next',{recursive:true});await cp(app+'/.next/static',image+'/.next/static',{recursive:true});await cp(app+'/scripts',image+'/scripts',{recursive:true});await mkdir(image+'/src/lib',{recursive:true});await cp(app+'/src/lib/identity',image+'/src/lib/identity',{recursive:true});await cp(app+'/node_modules/postgres',image+'/node_modules/postgres',{recursive:true});
  await cp(app+'/src/lib/network-domain.ts',image+'/src/lib/network-domain.ts');
  await command(['scripts/identity-admin.mjs','migrate']);
+ await command(['scripts/member-preferences.mjs']);
  for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
@@ -71,7 +72,7 @@ try{
  };
  `);
  env.NODE_OPTIONS=(process.env.NODE_OPTIONS?process.env.NODE_OPTIONS+' ':'')+'--import '+image+'/smoke-api.mjs';
- server=spawn(process.execPath,['scripts/start-with-worker.mjs'],{cwd:image,env,stdio:['ignore','pipe','pipe']});server.stdout.pipe(logs,{end:false});server.stderr.pipe(logs,{end:false});
+ server=spawn(process.execPath,[native?'scripts/start-with-worker.mjs':'server.js'],{cwd:image,env,stdio:['ignore','pipe','pipe']});server.stdout.pipe(logs,{end:false});server.stderr.pipe(logs,{end:false});
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(origin+'/api/health')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}check(ready,'Standalone server not ready');
  const health=await (await fetch(origin+'/api/health')).json();check(health.version===JSON.parse(await readFile(app+'/package.json','utf8')).version,'Health version differs from package release');
  const cross=await fetch(origin+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.test'},body:JSON.stringify(credentials)});check(cross.status===403,'Cross-origin mutation was not blocked');
@@ -117,7 +118,12 @@ try{
  await db.query("INSERT INTO commerce_ledger(order_id,kind,amount,reason,reference,actor) VALUES($1,'receipt',$2,'Synthetic recovery payment','WORKER-ONLY','smoke')",[queued.id,queued.total]);
  // PGlite multiplexes all worker connections on one session. Avoid flooding
  // its socket while the worker owns a transaction, then verify the buyer API.
- await new Promise(resolve=>setTimeout(resolve,16000));
+ if(native)await new Promise(resolve=>setTimeout(resolve,16000));
+ else{
+  const worker=spawn(process.execPath,['scripts/voucher-worker.mjs'],{cwd:image,env,stdio:'ignore'});
+  await new Promise(r=>setTimeout(r,6000));
+  if(worker.exitCode===null)await new Promise(resolve=>{worker.once('exit',resolve);worker.kill('SIGTERM')});
+ }
  let recovered=false;
  for(let i=0;i<12;i++){
    const state=await partnerApi('/api/account/vouchers/'+queued.id);
@@ -134,22 +140,14 @@ try{
  const invoice=await privatePage('/admin/pesanan/'+id,'Rincian pesanan');check(invoice.includes('123456'),'Missing transfer details');
  await privatePage('/admin/leads?leadId='+lead.lead.id,'Klien &amp; Promotor');await privatePage('/admin/pengaturan','Atur operasional platform');await privatePage('/admin/konten','Kelola materi dan penawaran');
 
-  // PGlite multiplexes all clients onto one session. Isolate bulk binary I/O after worker checks.
-  if(!native){
-   await new Promise(resolve=>{server.once('exit',resolve);server.kill('SIGTERM')});
-   server=spawn(process.execPath,['server.js'],{cwd:image,env,stdio:['ignore','pipe','pipe']});
-   server.stdout.pipe(logs,{end:false});server.stderr.pipe(logs,{end:false});
-   let up=false;
-   for(let i=0;i<60;i++){try{if((await fetch(origin+'/api/health')).ok){up=true;break}}catch{}await new Promise(r=>setTimeout(r,200))}
-   check(up,'Standalone server restart failed');
-  }
  // Learning upgrade: real HTTP + packaged worker, synthetic users and local files only.
  await privatePage('/admin/kelas','Kelola produk dan pembelajaran');
  const lp=(await api('/api/learning','POST',{action:'product.save',title:'Kelas Uji',slug:'kelas-uji',description:'Sintetis untuk QA',kind:'course',price:100000,state:'published',accessDays:30,commissionBps:1000,attributionEnabled:true})).result;
  await mkdir(image+'/storage/learning',{recursive:true});await writeFile(image+'/storage/learning/worksheet.txt','SYNTHETIC WORKSHEET');
  const ll=(await api('/api/learning','POST',{action:'lesson.save',productId:lp.id,title:'Worksheet Uji',module:'Modul 1',kind:'file',filePath:'worksheet.txt',body:'Materi uji aman',required:true,position:1,unlockDays:0,state:'published'})).result;
  const memberCredentials={email:'learner@example.test',password:'Learner-'+randomUUID()};
- const register=await fetch(origin+'/api/account/register',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...memberCredentials,name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung'})});check(register.ok,'Learner registration failed '+register.status);
+ const register=await fetch(origin+'/api/account/register',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...memberCredentials,name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung',district:'Cibiru',readingType:'Ti'})});check(register.ok,'Learner registration failed '+register.status);
+ check((await db.query("select 1 from platform_contact_profiles where district='Cibiru' and reading_type='Ti' and display_name='Peserta Uji'")).rows.length===1,'Registration preferences missing');
  const referralActivity=await partnerApi('/api/account/referral/activity');check(referralActivity.counts.registrations===1&&referralActivity.registrations.length===1,'Registration missing from affiliate activity');check(!JSON.stringify(referralActivity).includes(memberCredentials.email),'Partner can read participant email');
  const brokenReferral=await fetch(origin+'/r/no-such-affiliate',{redirect:'manual'});check(brokenReferral.status===404,'Invalid affiliate silently loses attribution');
  const signupLink=await fetch(origin+'/r/synthetic-partner?to=/akun/daftar',{redirect:'manual'});check(signupLink.headers.get('location')==='/akun/daftar','Signup referral destination is not available');
@@ -292,13 +290,18 @@ try{
   check(pub.ok&&result.books.filter(b=>b.status==='Dilengkapi').length===2&&result.books.filter(b=>b.status==='Dibuat').length===8,'PG publication failed '+JSON.stringify(result));
   const repeat=await (await part('publish')).json();
   check(repeat.books.every(b=>b.status==='Sudah ada'),'PG import not idempotent');
+  const shelf=await fetch(origin+'/akun/ebook',{headers:{Cookie:memberCookie}});
+  check(shelf.ok&&(await shelf.text()).includes('Perpustakaan ebook'),'Member library unavailable');
   for(const b of m.books){
    const row=(await db.query('select p.id,l.id as lid from learning_products p join learning_lessons l on l.product_id=p.id where p.slug=$1 and p.price=0 and p.state=\'published\'',[b.slug])).rows[0];
    const url=origin+'/api/learning/files/'+row.lid;
    check((await fetch(url)).status===401,'Anonymous access to '+b.code);
    check(!(await fetch(url,{headers:{Cookie:promoterCookie}})).ok,'Unrelated user access to '+b.code);
-   const grant=(await memberApi('/api/learning','POST',{action:'checkout',productId:row.id,key:randomUUID(),name:'Member QA',phone:'081234567891'})).result;
+   const tryQuick=expectedPrice=>fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:memberCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({action:'checkout',productId:row.id,key:randomUUID(),name:'Member QA',phone:'081234567891',expectedPrice,quickFree:true})});
+   if(b.code==='9PG')check((await tryQuick(199000)).status===400,'Stale price accepted');
+   const grant=(await memberApi('/api/learning','POST',{action:'checkout',productId:row.id,key:randomUUID(),quickFree:true,expectedPrice:0,name:'Member QA',phone:'081234567891'})).result;
    check(grant.free,'Not free '+b.code);
+   if(b.code==='9PG')check((await tryQuick(0)).status===400,'Repeat activation accepted');
    const file=await fetch(url,{headers:{Cookie:memberCookie}});
    check(file.ok&&createHash('sha256').update(Buffer.from(await file.arrayBuffer())).digest('hex')===b.digest,'Download mismatch '+b.code);
    console.log('PASS PDF '+b.code);

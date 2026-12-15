@@ -22,7 +22,7 @@ async function fillRequiredFields({ share = true }: { share?: boolean } = {}) {
   fireEvent.change(screen.getByLabelText('Nomor WhatsApp'), { target: { value: '081234567890' } });
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'budi@example.com' } });
   fireEvent.change(screen.getByLabelText('Kota domisili'), { target: { value: 'Bandung' } });
-  await userEvent.click(screen.getByLabelText(/digunakan tim untuk menindaklanjuti/i));
+  await userEvent.click(screen.getByLabelText(/dihubungi tim via WhatsApp/i));
   if (share) await userEvent.click(screen.getByLabelText(/dibagikan kepada promotor yang ditugaskan/i));
 }
 
@@ -50,7 +50,7 @@ describe('PublicInterestAction dua funnel', () => {
     render(<PublicInterestAction leadType="promoter_candidate" linkKey="wsl1" checkoutUrl="https://app.konsepstifin.com/product/wsl-1/" label="WSL" service="WSL 1" />);
     await userEvent.click(screen.getByRole('button', { name: 'WSL' }));
 
-    expect(screen.getByLabelText(/Opsional: Saya setuju data kontak/i)).not.toBeRequired();
+    expect(screen.getByLabelText(/Opsional · Saya setuju data kontak/i)).not.toBeRequired();
     expect(screen.queryByRole('option', { name: 'Tes STIFIn Personal' })).not.toBeInTheDocument();
     await fillRequiredFields({ share: false });
     await userEvent.click(screen.getByRole('button', { name: 'Kirim permintaan →' }));
@@ -122,7 +122,7 @@ it('sends only explicit optional referral-sharing consent for promoter registrat
  const fetcher=mockSubmissionResponse({reference:'KSF-90'});
  render(<PublicInterestAction leadType="promoter_candidate" linkKey="wsl1" label="Daftar" service="WSL 1"/>);
  await userEvent.click(screen.getByRole('button',{name:'Daftar'}));await fillRequiredFields({share:false});
- const sharing=screen.getByLabelText(/Opsional: Saya setuju data kontak/i);expect(sharing).not.toBeChecked();await userEvent.click(sharing);
+ const sharing=screen.getByLabelText(/Opsional · Saya setuju data kontak/i);expect(sharing).not.toBeChecked();await userEvent.click(sharing);
  await userEvent.click(screen.getByRole('button',{name:'Kirim permintaan →'}));await screen.findByText(/KSF-90/);
  const request=fetcher.mock.calls.find(call=>call[1]?.method==='POST')!;const body=JSON.parse(String(request[1]?.body));expect(body.consentToShare).toBe(true);expect(body).not.toHaveProperty('sourcePartnerCode');expect(body).not.toHaveProperty('referralToken');
 });
@@ -132,14 +132,14 @@ it('shows the stored referral on an ID Alat request while keeping sharing option
  render(<PublicInterestAction linkKey="idDanAlat" service="ID Aplikasi & Scanner Promotor" label="Ajukan layanan ini →"/>);
  await userEvent.click(screen.getByRole('button',{name:'Ajukan layanan ini →'}));
  expect(screen.getByRole('heading',{name:'Informasi ID & Alat'})).toBeVisible();
- fireEvent.change(screen.getByLabelText('Nama lengkap'),{target:{value:'Klien ID Alat'}});fireEvent.change(screen.getByLabelText('Nomor WhatsApp'),{target:{value:'081234567890'}});fireEvent.change(screen.getByLabelText('Kota domisili'),{target:{value:'Bandung'}});await userEvent.click(screen.getByLabelText(/digunakan tim/));
- const share=screen.getByLabelText(/Opsional:/);expect(share).not.toBeRequired();expect(share).not.toBeChecked();
+ fireEvent.change(screen.getByLabelText('Nama lengkap'),{target:{value:'Klien ID Alat'}});fireEvent.change(screen.getByLabelText('Nomor WhatsApp'),{target:{value:'081234567890'}});fireEvent.change(screen.getByLabelText('Kota domisili'),{target:{value:'Bandung'}});await userEvent.click(screen.getByLabelText(/dihubungi tim via WhatsApp/));
+ const share=screen.getByLabelText(/Opsional ·/);expect(share).not.toBeRequired();expect(share).not.toBeChecked();
  await userEvent.click(screen.getByRole('button',{name:'Kirim permintaan →'}));expect(await screen.findByText(/Tautan undangan tercatat/)).toBeVisible();
 });
 it('does not announce a successful save when the response has no stored reference',async()=>{
  mockSubmissionResponse({ok:true},200);
  render(<PublicInterestAction linkKey="idDanAlat" service="ID & Alat" label="Ajukan"/>);await userEvent.click(screen.getByRole('button',{name:'Ajukan'}));
- fireEvent.change(screen.getByLabelText('Nama lengkap'),{target:{value:'Klien Baru'}});fireEvent.change(screen.getByLabelText('Nomor WhatsApp'),{target:{value:'081234567890'}});fireEvent.change(screen.getByLabelText('Kota domisili'),{target:{value:'Bandung'}});await userEvent.click(screen.getByLabelText(/digunakan tim/));
+ fireEvent.change(screen.getByLabelText('Nama lengkap'),{target:{value:'Klien Baru'}});fireEvent.change(screen.getByLabelText('Nomor WhatsApp'),{target:{value:'081234567890'}});fireEvent.change(screen.getByLabelText('Kota domisili'),{target:{value:'Bandung'}});await userEvent.click(screen.getByLabelText(/dihubungi tim via WhatsApp/));
  await userEvent.click(screen.getByRole('button',{name:'Kirim permintaan →'}));expect(await screen.findByText(/belum mendapat nomor referensi/)).toBeVisible();expect(screen.queryByText('Permintaan sudah tersimpan.')).not.toBeInTheDocument();
 });
 
@@ -163,7 +163,7 @@ it('membedakan akun promotor dan menyediakan mode pengajuan atas nama calon klie
   expect(screen.queryByText(/Simpan nama, WhatsApp/)).toBeNull();
   expect(screen.getByLabelText('Nama calon peserta')).toBeInTheDocument();
   expect(screen.getByLabelText('WhatsApp calon peserta')).toBeInTheDocument();
-  expect(screen.getByLabelText(/Saya telah memperoleh persetujuan calon peserta agar nomor WhatsApp-nya digunakan tim/i)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Calon peserta mengizinkan tim menghubunginya via WhatsApp/i)).toBeInTheDocument();
 });
 
 it('menampilkan skema Family Test setelah layanan dipilih pada formulir bantuan', async () => {
@@ -185,7 +185,7 @@ it.each([['','6281333362649'],['0812 3456 7890','6281234567890'],['invalid','628
   fireEvent.change(screen.getByLabelText('Nomor WhatsApp'), { target: { value: '081333362649' } });
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'sofyan@example.com' } });
   fireEvent.change(screen.getByLabelText('Kota domisili'), { target: { value: 'Bandung' } });
-  await userEvent.click(screen.getByLabelText(/digunakan tim untuk menindaklanjuti/i));
+  await userEvent.click(screen.getByLabelText(/dihubungi tim via WhatsApp/i));
   await userEvent.click(screen.getByRole('button', { name: 'Kirim permintaan →' }));
 
   const whatsapp = await screen.findByRole('link', { name: /buka whatsapp/i });

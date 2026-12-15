@@ -1,0 +1,39 @@
+import { getAccountPrincipal } from "@/lib/identity/server";
+import { getDatabaseClient } from "@/lib/article-store";
+import { redirect } from "next/navigation";
+import MemberMenu from "../components/member-menu";
+import Shelf from "./shelf";
+import "./shelf.css";
+export default async function Books() {
+  const p = await getAccountPrincipal();
+  if (!p?.active || !p.sessionValid)
+    redirect("/akun/login?next=%2Fakun%2Febook");
+  const books = await getDatabaseClient()`
+ SELECT p.id,p.slug,p.title,p.price,p.cover_url,
+ to_jsonb(c)->>'reading_type' AS preference,c.display_name,c.whatsapp_phone,
+ EXISTS(SELECT 1 FROM learning_grants g WHERE g.user_id=${p.userId} AND g.product_id=p.id AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now())) AS owned
+ FROM learning_products p LEFT JOIN platform_contact_profiles c ON c.user_id=${p.userId} WHERE p.kind='ebook' AND p.state='published' AND p.source_product_key IS NULL
+ AND EXISTS(SELECT 1 FROM learning_lessons l WHERE l.product_id=p.id AND l.state='published' AND l.kind='file' AND trim(l.file_path)<>'')
+ ORDER BY owned DESC,p.title`;
+  const contact = {
+    name: String(books[0]?.display_name ?? ""),
+    phone: String(books[0]?.whatsapp_phone ?? ""),
+  };
+  return (
+    <main className="portal-shell">
+      <MemberMenu roles={p.roles} active="/akun/ebook" />
+      <Shelf
+        preference={String(books[0]?.preference ?? "")}
+        contact={contact}
+        books={books.map((b) => ({
+          id: Number(b.id),
+          slug: String(b.slug),
+          title: String(b.title),
+          price: Number(b.price),
+          cover: String(b.cover_url || ""),
+          owned: !!b.owned,
+        }))}
+      />
+    </main>
+  );
+}

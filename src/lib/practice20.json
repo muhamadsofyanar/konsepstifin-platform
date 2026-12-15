@@ -1,0 +1,217 @@
+{
+  "Dasar STIFIn": {
+    "goal": "Membedakan pengamatan dan penafsiran",
+    "work": "Ingat kegiatan terakhir yang membuat Anda betah belajar. Tulis apa yang Anda lakukan selama sepuluh menit pertama.",
+    "check": "Pisahkan fakta yang dapat dilihat orang lain dari dugaan Anda tentang penyebabnya. Apa lagi yang mungkin memengaruhi perilaku itu?"
+  },
+  "Lima mesin kecerdasan": {
+    "goal": "Mencoba lima cara mendekati persoalan",
+    "work": "Pilih satu persoalan rumah tangga. Tulis fakta, hubungan sebab akibat, kemungkinan baru, perasaan pihak terkait, dan respons spontan.",
+    "check": "Bandingkan dua cara yang menghasilkan solusi berbeda. Catat kapan masing-masing berguna."
+  },
+  "Sembilan personaliti dalam STIFIn": {
+    "goal": "Membaca perbedaan antarprofil",
+    "work": "Pilih dua profil dalam ebook lengkap. Bandingkan cara keduanya menggambarkan satu aktivitas seperti belajar kelompok.",
+    "check": "Cari satu kemiripan dan satu perbedaan. Tulis pertanyaan yang bisa Anda ajukan tanpa menebak tipe orang."
+  },
+  "Memahami hasil tes STIFIn": {
+    "goal": "Menyiapkan diskusi dengan promotor",
+    "work": "Pilih dua kalimat dari penjelasan hasil tes yang paling ingin Anda pahami. Tandai satu yang terasa sesuai dan satu yang meragukan.",
+    "check": "Siapkan contoh nyata untuk masing-masing kalimat dan tanyakan batas penafsirannya kepada promotor."
+  },
+  "Sensing": {
+    "goal": "Menyusun urutan kerja yang bisa dicoba ulang",
+    "work": "Peragakan satu tugas seperti menyeduh teh. Catat urutan, alat, waktu dan tanda bahwa tiap tahap selesai.",
+    "check": "Minta orang lain mengikuti catatan itu. Bagian mana yang masih perlu contoh langsung?"
+  },
+  "Thinking": {
+    "goal": "Menimbang dua pilihan dengan kriteria jelas",
+    "work": "Bandingkan dua jadwal belajar dengan kriteria waktu, biaya, dan kemudahan mengulang. Beri alasan untuk tiap nilai.",
+    "check": "Ubah prioritas kriteria. Apakah pilihan Anda ikut berubah?"
+  },
+  "Intuiting": {
+    "goal": "Mengubah gagasan menjadi percobaan kecil",
+    "work": "Buat tiga kemungkinan penggunaan baru untuk benda di meja Anda. Pilih satu dan gambar langkah pertama.",
+    "check": "Uji selama lima menit. Catat bagian yang berbeda dari bayangan awal."
+  },
+  "Feeling": {
+    "goal": "Mendengar sebelum menawarkan solusi",
+    "work": "Minta izin teman bercerita. Rangkum apa yang ia sampaikan tanpa langsung memberi saran.",
+    "check": "Tanyakan apakah rangkuman Anda tepat. Perbaiki satu kata berdasarkan tanggapannya."
+  },
+  "Insting": {
+    "goal": "Meninjau respons spontan",
+    "work": "Catat keputusan ringan yang Anda ambil dengan cepat hari ini. Apa yang Anda perhatikan sebelum memutuskan?",
+    "check": "Ulangi keputusan serupa dengan jeda singkat. Bandingkan hasil dan kenyamanannya."
+  },
+  "Si · Sensing introvert": {
+    "goal": "Merancang latihan mandiri yang terukur",
+    "work": "Pilih keterampilan sederhana. Ulangi tiga kali dengan contoh yang sama dan catat bagian yang makin lancar.",
+    "check": "Besok coba tanpa contoh. Tulis langkah yang perlu diulang kembali."
+  },
+  "Se · Sensing extrovert": {
+    "goal": "Menggunakan contoh langsung dan umpan balik",
+    "work": "Amati teman melakukan satu tugas, lalu praktikkan segera di hadapannya.",
+    "check": "Mintalah satu koreksi spesifik. Bandingkan hasil sebelum dan sesudah koreksi."
+  },
+  "Ti · Thinking introvert": {
+    "goal": "Menguji alasan di balik keputusan",
+    "work": "Ambil satu keputusan pekan ini. Gambar alur dari masalah, bukti, asumsi hingga kesimpulan.",
+    "check": "Cari bukti yang bertentangan dengan asumsi utama. Apa yang perlu Anda revisi?"
+  },
+  "Te · Thinking extrovert": {
+    "goal": "Menjelaskan keputusan kepada tim",
+    "work": "Susun dua opsi penyelesaian pekerjaan. Sajikan durasi dan kebutuhan tiap opsi kepada satu rekan.",
+    "check": "Minta rekan menunjukkan satu risiko yang terlewat. Perbarui rekomendasi Anda."
+  },
+  "Ii · Intuiting introvert": {
+    "goal": "Mengembangkan ide melalui sketsa",
+    "work": "Pilih tema yang ingin dipelajari dan buat peta gagasan tanpa melihat referensi selama lima menit.",
+    "check": "Baca satu sumber dan tambahkan hubungan baru dengan warna berbeda. Rumuskan satu pertanyaan lanjutan."
+  },
+  "Ie · Intuiting extrovert": {
+    "goal": "Menyaring hasil curah gagasan",
+    "work": "Ajak teman menghasilkan enam ide kegiatan akhir pekan tanpa langsung mengoreksi satu sama lain.",
+    "check": "Pilih satu ide berdasarkan waktu dan manfaat. Uji bagian terkecilnya hari ini."
+  },
+  "Fi · Feeling introvert": {
+    "goal": "Mengungkapkan nilai pribadi dengan jelas",
+    "work": "Ingat percakapan yang berkesan. Tuliskan apa yang terasa penting bagi Anda dan alasannya.",
+    "check": "Susun permintaan singkat yang mencerminkan nilai tersebut tanpa menilai lawan bicara."
+  },
+  "Fe · Feeling extrovert": {
+    "goal": "Memeriksa pemahaman dalam percakapan",
+    "work": "Saat berdiskusi, ajukan satu pertanyaan terbuka dan beri waktu hingga teman selesai menjawab.",
+    "check": "Minta izin untuk merangkum. Catat satu hal yang awalnya Anda pahami berbeda."
+  },
+  "In · Insting": {
+    "goal": "Menentukan kapan perlu mengambil jeda",
+    "work": "Pilih satu perubahan rencana yang terjadi mendadak. Catat respons pertama dan informasi yang tersedia saat itu.",
+    "check": "Buat dua daftar kecil untuk hal yang bisa segera dilakukan dan hal yang perlu konfirmasi."
+  },
+  "Potensi anak dalam keseharian": {
+    "goal": "Mencatat minat tanpa memberi label",
+    "work": "Amati kegiatan yang dipilih sendiri oleh anak selama tiga hari. Tulis kegiatan, durasi dan kapan anak meminta bantuan.",
+    "check": "Tawarkan dua aktivitas lanjutan dan dengarkan pilihannya. Apa yang membuatnya ingin mencoba lagi?"
+  },
+  "Strategi belajar anak": {
+    "goal": "Menguji dua cara belajar",
+    "work": "Pilih dua bacaan setara. Ajak anak menandai kata kunci pada bacaan pertama dan menggambar isi bacaan kedua.",
+    "check": "Besok minta anak menceritakan kembali. Tanyakan cara mana yang ingin ia gunakan lagi."
+  },
+  "Komunikasi orang tua dan anak": {
+    "goal": "Mengganti perintah berulang dengan pilihan jelas",
+    "work": "Ubah kalimat “Cepat bereskan!” menjadi dua pilihan tugas kecil yang bisa langsung dimulai anak.",
+    "check": "Catat pilihan anak dan berapa kali pengingat diperlukan. Tanyakan bagian yang membingungkan."
+  },
+  "Kebiasaan anak": {
+    "goal": "Membentuk rutinitas sederhana",
+    "work": "Pilih satu kebiasaan, misalnya merapikan tas setelah makan malam. Sediakan tempat tas dan satu pengingat visual.",
+    "check": "Amati selama lima hari. Jika sering terlewat, tanyakan apakah waktu atau tempatnya perlu diubah."
+  },
+  "Pendampingan hafalan Al-Qur’an": {
+    "goal": "Menata waktu setoran dan murajaah",
+    "work": "Sepakati potongan ayat bersama guru. Pisahkan waktu mendengar contoh, mengulang dan menyetorkan bacaan.",
+    "check": "Catat bagian yang sering tertukar dan mintakan koreksi guru sebelum menambah hafalan."
+  },
+  "Eksplorasi minat dan bakat": {
+    "goal": "Membedakan ketertarikan dan ketekunan",
+    "work": "Coba dua kegiatan dengan durasi serupa. Catat antusiasme saat mulai dan respons ketika menghadapi kesulitan.",
+    "check": "Pilih satu kegiatan untuk dicoba tiga kali lagi sebelum menarik kesimpulan."
+  },
+  "Mengenal pasangan": {
+    "goal": "Mengenali cara pasangan ingin didampingi",
+    "work": "Tanyakan satu hal yang membuat pasangan merasa didukung saat lelah. Dengarkan tanpa menebak dari hasil tes.",
+    "check": "Coba bentuk dukungan yang disepakati lalu tanyakan apakah itu membantu."
+  },
+  "Komunikasi suami istri": {
+    "goal": "Menyepakati satu permintaan konkret",
+    "work": "Pilih waktu tenang. Sampaikan satu kejadian, dampaknya bagi Anda dan bantuan yang diharapkan.",
+    "check": "Bergantian merangkum sampai kedua pihak merasa dipahami. Tetapkan waktu meninjau kesepakatan."
+  },
+  "Mengelola konflik keluarga": {
+    "goal": "Memisahkan masalah dan tuduhan",
+    "work": "Ambil perbedaan ringan seperti pembagian waktu layar. Tulis kebutuhan masing-masing pihak dengan bahasa netral.",
+    "check": "Buat dua alternatif aturan dan sepakati satu untuk diuji selama sepekan."
+  },
+  "Keluarga produktif": {
+    "goal": "Membagi tugas sesuai kapasitas",
+    "work": "Buat daftar tugas rumah berikut durasi dan frekuensinya. Minta tiap orang memilih satu tanggung jawab.",
+    "check": "Tinjau beban setelah tiga hari. Tukar tugas bila ada yang kewalahan."
+  },
+  "Eksplorasi karier": {
+    "goal": "Menguji pilihan profesi dari kegiatannya",
+    "work": "Cari dua profesi yang diminati. Tulis tiga tugas harian setiap profesi dari deskripsi pekerjaan.",
+    "check": "Simulasikan satu tugas selama 20 menit. Apa yang perlu dipelajari sebelum melangkah lebih jauh?"
+  },
+  "Produktivitas personal": {
+    "goal": "Menentukan waktu kerja yang paling efektif",
+    "work": "Kerjakan dua tugas setara pada jam berbeda. Catat gangguan, energi dan hasil yang selesai.",
+    "check": "Pindahkan satu tugas penting ke waktu yang lebih sesuai dan bandingkan selama tiga hari."
+  },
+  "Personal branding": {
+    "goal": "Menulis perkenalan yang bisa dibuktikan",
+    "work": "Lengkapi kalimat “Saya membantu ... melakukan ... melalui ...” dengan satu contoh hasil kerja.",
+    "check": "Minta pembaca menjelaskan kembali layanan Anda. Hilangkan istilah yang membuatnya ragu."
+  },
+  "Potensi bisnis": {
+    "goal": "Menguji kebutuhan calon pelanggan",
+    "work": "Tanyakan kepada tiga calon pengguna kapan terakhir menghadapi masalah yang ingin Anda bantu.",
+    "check": "Catat solusi yang sudah mereka gunakan. Susun satu tawaran kecil untuk menguji minat tanpa menjanjikan hasil."
+  },
+  "Membangun tim": {
+    "goal": "Memperjelas peran dan batas tanggung jawab",
+    "work": "Pilih satu proyek dekat. Tuliskan penanggung jawab, hasil yang diharapkan dan batas waktu tiap tugas.",
+    "check": "Minta setiap anggota mengulangi perannya. Perbaiki bagian yang tumpang tindih."
+  },
+  "Kepemimpinan dalam praktik": {
+    "goal": "Mendelegasikan pekerjaan dengan jelas",
+    "work": "Pilih tugas yang dapat diserahkan. Jelaskan hasil akhir, keputusan yang boleh diambil sendiri dan kapan perlu bantuan.",
+    "check": "Tetapkan satu waktu pengecekan dan tanyakan hambatan sebelum memberi arahan tambahan."
+  },
+  "Komunikasi penjualan": {
+    "goal": "Menggali kebutuhan sebelum menawarkan",
+    "work": "Tulis tiga pertanyaan tentang tujuan, kendala dan waktu calon pelanggan. Latih dengan rekan.",
+    "check": "Rangkum jawabannya dalam satu kalimat sebelum menawarkan pilihan. Hapus klaim yang tak dapat dibuktikan."
+  },
+  "Persiapan menjadi promotor": {
+    "goal": "Memetakan tahapan menuju promotor",
+    "work": "Buat daftar Tes STIFIn, WSL 1, WSL 2, lisensi ID dan scanner. Tandai tahapan yang sudah Anda jalani.",
+    "check": "Tulis persyaratan yang perlu dikonfirmasi ke cabang dan satu langkah berikutnya."
+  },
+  "Klien pertama promotor": {
+    "goal": "Membuka percakapan dengan izin",
+    "work": "Pilih satu orang yang pernah meminta informasi tes. Susun sapaan yang mengingatkan konteks dan meminta izin mengirim penjelasan.",
+    "check": "Jika diizinkan, kirim satu jawaban sesuai pertanyaan. Catat tindak lanjut yang disepakati."
+  },
+  "Digital marketing promotor": {
+    "goal": "Membandingkan dua pesan edukasi",
+    "work": "Buat dua pembuka untuk topik yang sama, satu berupa pertanyaan dan satu berupa cerita. Gunakan tautan kampanye berbeda.",
+    "check": "Bandingkan kunjungan dan percakapan yang relevan dalam periode setara. Catat batas perbandingan jika audiens berbeda."
+  },
+  "Tindak lanjut calon klien": {
+    "goal": "Membuat jadwal tindak lanjut yang disepakati",
+    "work": "Pisahkan permintaan informasi, permintaan jadwal dan kontak yang tidak ingin dihubungi lagi.",
+    "check": "Untuk yang setuju, tuliskan tanggal serta pertanyaan terakhir. Hentikan tindak lanjut jika diminta."
+  },
+  "Membangun bisnis STIFIn": {
+    "goal": "Merencanakan kegiatan cabang selama sepekan",
+    "work": "Tentukan jumlah percakapan berizin, sesi edukasi dan pertemuan pembinaan yang realistis.",
+    "check": "Bandingkan rencana dan realisasi secara terpisah dari hasil penjualan. Pilih satu hambatan untuk diperbaiki."
+  },
+  "Akses Business & Career": {
+    "goal": "Menyusun eksperimen karier selama sepekan",
+    "work": "Pilih satu peran dan satu masalah calon pengguna. Wawancarai orang yang mengenal peran itu.",
+    "check": "Buat contoh hasil kerja, mintalah umpan balik, lalu tentukan apakah ingin meneruskan eksperimen."
+  },
+  "Akses Couple": {
+    "goal": "Menyusun kesepakatan pasangan",
+    "work": "Pilih satu rutinitas yang ingin diperbaiki berdua. Masing-masing menulis kebutuhan tanpa melihat jawaban pasangan.",
+    "check": "Bandingkan jawaban dan pilih satu perubahan kecil yang disepakati untuk diuji."
+  },
+  "Persiapan WSL 1": {
+    "goal": "Menyiapkan pertanyaan untuk workshop",
+    "work": "Siapkan hasil tes dan tandai istilah yang belum dipahami. Catat satu pengalaman belajar yang ingin dibahas.",
+    "check": "Pisahkan pertanyaan konsep dan penerapan. Konfirmasi jadwal, lokasi dan kebutuhan peserta kepada penyelenggara."
+  }
+}

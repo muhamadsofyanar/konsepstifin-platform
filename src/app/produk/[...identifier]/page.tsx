@@ -1,3 +1,4 @@
+import {practiceFor} from '@/lib/practice20';
 import {getIdentityStore} from '@/lib/identity/server';
 import {checkoutOptions} from '@/lib/doit';
 import { digitalOffer, promoDate } from '@/lib/offer-summary';
@@ -18,6 +19,7 @@ import { catalogAmount, currentPublicCopy, formatRupiah, promoterInvestment } fr
 import { productPath } from '@/lib/product-links';
 import PublicInterestAction from '../../public-interest-action';
 import type { ProductKey } from '../../site-config';
+import FreeAccess from '../free-access';
 import ProductCheckout from '../product-checkout';
 import { getActivePromotion, workshopOffer } from '@/lib/promotion-store';
 import { PublicFooter, PublicHeader } from '../../public-site-shell';
@@ -245,7 +247,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </>}
           <div className="ks-actions">
             {promoterHelp?<Link className="lr-button" href="/akun/aktivitas?bantuan=alat#bantuan">Bantuan ID dan alat →</Link>:service ? <PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={selectedScheme ? "Ajukan "+selectedScheme.label : familyPromo ? 'Pilih paket dan ajukan jadwal' : legacy?.action || 'Tanyakan jadwal dan biaya'} className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} />
-              : <Link className="lr-button" href={orderLink}>{actionText} →</Link>}
+              : signedIn&&!owned&&amount===0&&['course','ebook'].includes(String(product.kind))?<FreeAccess id={Number(product.id)} contact={contact} path={productPath(product)}/>: <Link className="lr-button" href={orderLink}>{actionText} →</Link>}
+            <a target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text='+encodeURIComponent(String(product.title)+' · '+new URL(productPath(product),'https://konsepstifin.com').href)}>Bagikan via WhatsApp</a>
             <a href="#rincian">{curriculum.length ? 'Lihat materi' : 'Lihat rincian'} ↓</a>
           </div>
         </div>
@@ -258,6 +261,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <article className="lr-card lr-product-main-card">
           {remainingCopy && <LandingCopy copy={remainingCopy}/>}
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
+          {!service&&product.kind==='course'&&practiceFor(product.title)&&<section><h2>Yang akan Anda praktikkan</h2><p>{practiceFor(product.title)?.goal}.</p></section>}
           {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}

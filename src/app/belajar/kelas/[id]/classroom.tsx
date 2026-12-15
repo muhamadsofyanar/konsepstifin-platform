@@ -1,4 +1,6 @@
 'use client';
+import PracticeSteps from '../../practice-steps';
+import {practiceFor} from '@/lib/practice20';
 import Resource from "../../../evaluasi/video";
 import {useReadingOption} from '../../use-reading-option';
 import Link from 'next/link';
@@ -70,7 +72,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
  }
  return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
   <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/belajar?tab=classes">← Kembali ke akses saya</Link></header>
-  <div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
+  {isEbook&&<Link href="/akun/ebook">← Perpustakaan ebook</Link>}<div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
    {!!(grant.access_heading || grant.access_instructions)&&<section className="lr-card lr-access-copy"><h2>{String(grant.access_heading || "Petunjuk peserta")}</h2><p>{String(grant.access_instructions || "")}</p></section>}
    <section className="lr-learning-summary ks-progress14" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':total?`${done} dari ${total} materi wajib selesai`:'Materi pilihan'}</span>{!isEbook&&total>0&&<progress aria-label="Progres kelas" value={done} max={total}/>}{!isEbook&&total>0&&<span>{percent}%{finished?' · Semua materi wajib selesai':''}</span>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
@@ -93,6 +95,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&!material&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
      {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
+     {!isEbook&&practiceFor(grant?.title)&&<details className="lr-card"><summary style={{cursor:'pointer',fontWeight:700}}>Latihan kelas · {practiceFor(grant?.title)?.goal}</summary><p>{practiceFor(grant?.title)?.work}</p><PracticeSteps title={String(grant?.title)}/><strong>Evaluasi mandiri</strong><p>{practiceFor(grant?.title)?.check}</p><small>Catat jawaban secara pribadi. Latihan tambahan ini tidak memengaruhi kelulusan.</small></details>}
      {!isEbook&&<Resource key={String(material.id)} p={productId} l={Number(material.id)} show={material.kind!=="video"||!material.url}/> }
      {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
      {!!material.body&&<article className="lr-material-body">{String(material.body).split(/\n{2,}/).map((text,i)=>{

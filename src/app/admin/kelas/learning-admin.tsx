@@ -1,4 +1,5 @@
 "use client";
+import {practiceFor} from '@/lib/practice20';
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -53,7 +54,10 @@ export default function LearningAdmin({
       ready: boolean;
       missing: string[];
     } | null>(null);
+  // Keep unsaved forms mounted after the first visit.
+  const [visited,remember]=useState<string[]>([]);
   function navigate(id: string) {
+    if(tab)remember(old=>old.includes(tab)?old:[...old,tab]);
     setTab(id);
     if (typeof window !== "undefined") {
       const u = new URL(window.location.href);
@@ -192,7 +196,7 @@ export default function LearningAdmin({
         return `${rows.filter((l) => l.state === "published").length} terbit / ${rows.filter((l) => l.state === "draft").length} draf · target 7`;
       case "ebook":
         return rows.some(
-          (l) => l.kind === "file" && l.file_path && l.state !== "archived",
+          (l) => l.kind === "file" && l.file_path && l.state === "published",
         )
           ? "File tercatat (belum cek fisik)"
           : "File belum tercatat";
@@ -1177,7 +1181,7 @@ export default function LearningAdmin({
               Memuat data pengelolaan…
             </div>
           )}
-          <section hidden={tab !== "overview"}>
+          {(tab === "overview" || visited.includes("overview")) && <section hidden={tab !== "overview"}>
             <div className="lr-section-title">
               <div>
                 <h2>Ringkasan pembelajaran</h2>
@@ -1382,8 +1386,8 @@ export default function LearningAdmin({
                 Periksa status sistem
               </button>
             </div>
-          </section>
-          <section hidden={tab !== "courses"}>
+          </section>}
+          {(tab === "courses" || visited.includes("courses")) && <section hidden={tab !== "courses"}>
             <div className="lr-section-title">
               <h2>Kelola e-course</h2>
               <button
@@ -1453,8 +1457,8 @@ export default function LearningAdmin({
                 );
               })}
             </div>
-          </section>
-          <section hidden={tab !== "products"}>
+          </section>}
+          {(tab === "products" || visited.includes("products")) && <section hidden={tab !== "products"}>
             <div className="lr-section-title">
               <h2>Inventaris produk</h2>
               <button
@@ -1464,6 +1468,11 @@ export default function LearningAdmin({
                 + Tambah produk
               </button>
             </div>
+            {!loading&&products.some(p=>p.kind==='course'&&!p.source_product_key&&p.state==='published'&&productLessons(p.id).filter(l=>l.state==='published').length<7)&&<details className="lr-card" open>
+              <summary style={{cursor:'pointer',fontWeight:700}}>Prioritas · Kelas terbit dengan kurang dari 7 materi</summary>
+              <p>Periksa isi draf sebelum menerbitkannya. Materi draf belum dapat dibuka peserta.</p>
+              {products.filter(p=>p.kind==='course'&&!p.source_product_key&&p.state==='published'&&productLessons(p.id).filter(l=>l.state==='published').length<7).map(p=><p key={String(p.id)}><button type="button" className="lr-secondary" onClick={()=>openLessons(p)}>{String(p.title)} →</button> {contentSummary(p)}</p>)}
+            </details>}
             {canImport&&<PgImport refresh={()=>void load()}/>}
             <div
               id="product-start"
@@ -1475,7 +1484,7 @@ export default function LearningAdmin({
               {productForm(editing)}
             </div>
             <details>
-              <summary>Audit kesiapan konten</summary>
+              <summary>Audit kesiapan konten · {products.filter(p=>readiness(p).length>0).length} perlu ditinjau</summary>
               <p>
                 {
                   products.filter(
@@ -1494,6 +1503,7 @@ export default function LearningAdmin({
                         {String(p.title)}
                       </button>{" "}
                       — {readiness(p).join("; ")}
+                      {p.kind==='course'&&<button type="button" className="lr-secondary" onClick={()=>openLessons(p)}>Periksa materi</button>}
                     </li>
                   ))}
               </ul>
@@ -1766,8 +1776,8 @@ export default function LearningAdmin({
                 </tbody>
               </table>
             </div>
-          </section>
-          <section hidden={tab !== "lessons"}>
+          </section>}
+          {(tab === "lessons" || visited.includes("lessons")) && <section hidden={tab !== "lessons"}>
             <div
               id="lesson-start"
               style={{ scrollMarginTop: 90 }}
@@ -1801,6 +1811,7 @@ export default function LearningAdmin({
                 ))}
               </select>
             </label>
+            {products.filter(p=>String(p.id)===lessonProduct&&p.kind==='course'&&practiceFor(p.title)).map(p=><details className="lr-card" key={String(p.id)}><summary>Latihan mandiri yang tampil di kelas</summary><h3>{practiceFor(p.title)?.goal}</h3><p>{practiceFor(p.title)?.work}</p><p>{practiceFor(p.title)?.check}</p></details>)}
             <Form
               key={"l" + lessonProduct + String(lessonEditing?.id ?? "new")}
               title={
@@ -2163,8 +2174,8 @@ export default function LearningAdmin({
                 </table>
               </div>
             </div>
-          </section>
-          <section hidden={tab !== "students"}>
+          </section>}
+          {(tab === "students" || visited.includes("students")) && <section hidden={tab !== "students"}>
             <h2>Peserta dan hak akses</h2>
             <details>
               <summary>Pendaftaran melalui affiliate</summary>
@@ -2216,8 +2227,8 @@ export default function LearningAdmin({
                 ]}
               />
             </div>
-          </section>
-          <section hidden={tab !== "promotions"}>
+          </section>}
+          {(tab === "promotions" || visited.includes("promotions")) && <section hidden={tab !== "promotions"}>
             <h2>Kupon</h2>
             <Form
               title="Buat / perbarui kupon"
@@ -2262,8 +2273,8 @@ export default function LearningAdmin({
                 ]}
               />
             </div>
-          </section>
-          <section hidden={tab !== "finance"}>
+          </section>}
+          {(tab === "finance" || visited.includes("finance")) && <section hidden={tab !== "finance"}>
             <h2>Komisi</h2>
             <Form
               title="Tinjau komisi"
@@ -2368,8 +2379,8 @@ export default function LearningAdmin({
                 ]}
               />
             </div>
-          </section>
-          <section hidden={tab !== "certificates"}>
+          </section>}
+          {(tab === "certificates" || visited.includes("certificates")) && <section hidden={tab !== "certificates"}>
             <h2>Sertifikat penyelesaian</h2>
             <Form
               title="Terbitkan sertifikat setelah materi wajib selesai"
@@ -2393,8 +2404,8 @@ export default function LearningAdmin({
               />
               <Input name="reason" label="Alasan pencabutan" maxLength={1000} />
             </Form>
-          </section>
-          <section hidden={tab !== "support"}>
+          </section>}
+          {(tab === "support" || visited.includes("support")) && <section hidden={tab !== "support"}>
             <h2>Bantuan peserta</h2>
             <Form
               title="Jawab tiket"
@@ -2431,8 +2442,8 @@ export default function LearningAdmin({
                 ]}
               />
             </div>
-          </section>
-          <section hidden={tab !== "system"}>
+          </section>}
+          {(tab === "system" || visited.includes("system")) && <section hidden={tab !== "system"}>
             <h2>Antrean pemenuhan</h2>
             <p className="lr-muted">
               Worker memproses pesanan lunas secara berkala. Transaksi
@@ -2464,7 +2475,7 @@ export default function LearningAdmin({
                 ]}
               />
             </div>
-          </section>
+          </section>}
         </div>
       </div>
     </main>

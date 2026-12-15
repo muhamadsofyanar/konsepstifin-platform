@@ -197,3 +197,7 @@ Permintaan layanan lebih singkat dan pembelian berulang lebih mudah. P01–P02 d
 ## 2026-12-15 • P01–P05 • V19 RC lokal
 
 Berkas utama ada di src/app/admin/{kelas,pengaturan}, src/lib/{pg-store.ts,pg19.json,learning-service.ts,product-readiness.ts}, public/pg19, src/app/api/learning/{pg,files,upload} dan scripts/smoke-release.mjs. Editor, akses ebook dan pemilihan gateway diringkas karena file lama gagal diunggah dan produk kosong dapat diaktifkan. Lihat BACA-V19.md untuk hasil uji, prioritas dan rollback. Belum deploy. Selesai di produksi setelah sepuluh produk terisi, unduhan member teruji dan checkout Moota diverifikasi. Doit.id menunggu persetujuan.
+
+## 2026-12-16 · V20 RC1 · P01–P05
+
+Audit baca produksi V19 menemukan 67 produk, termasuk tiga kelas yang lolos hitungan draf namun belum mencapai tujuh pelajaran terbit. Moota utama, Doit.id menunggu persetujuan. Perubahan lokal di src/app/akun, src/app/api/account, src/app/belajar, src/app/produk, src/app/admin, src/lib/{identity/store,learning-service,practice20,reading-choice}, scripts/migrations/055-member-preferences.sql dan scripts/smoke-release.mjs. Sasaran mengurangi input berulang, membuka ebook dari satu tempat dan memisahkan materi terbit dari draf. Hasil uji, langkah aktivasi 055, kriteria penerimaan dan prioritas di BACA-V20.md. Belum ada deploy V20. Rollback kode V19 dengan kedua kolom opsional tetap disimpan.

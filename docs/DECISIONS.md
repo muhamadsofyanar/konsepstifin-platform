@@ -85,3 +85,7 @@ Gunakan identitas sesi pada riwayat pembuatan lead agar kontak peserta tidak men
 ## 2026-12-15 • P01–P05 • V19
 
 Gunakan katalog, pelajaran file privat dan hak akses yang ada. Impor superadmin terbatas pada sepuluh PDF berizin dari ZIP edisi 2026. Manifest SHA-256 dan sampul masuk repositori. Isi buku tetap di database situs agar batas unggah 20 MB dan volume hanya-baca tidak menghalangi impor. Validasi semua file sebelum transaksi katalog, pertahankan ID lama dan hentikan bila ada konflik. Konsekuensi berupa tambahan ruang database dan memori per unduhan. Pertahankan versi manifest ini bila menambah koleksi baru. Gateway tetap mengikuti konfigurasi terverifikasi. Lihat BACA-V19.md untuk pengujian dan pemulihan.
+
+## 2026-12-16 · V20 · P01–P05
+
+Pertahankan katalog dan hak akses yang ada. Perpustakaan menggunakan status grant aktif dan waktu kedaluwarsa, pembaca tetap memanggil pemeriksaan hak di server. Klik gratis mengirim harga yang disetujui nol, diperiksa setelah penguncian akun dan produk. Kecamatan dan tipe hanya opsional melalui 055. Pilihan tipe tidak memverifikasi hasil tes, mengubah peran atau dikirim ke mitra untuk kampanye. Latihan mandiri dikaitkan dengan 43 judul yang diaudit dan dipisahkan dari progres wajib demi menjaga riwayat peserta. Penambahan aktivitas resmi menunggu pemeriksaan draf. Uji PGlite menjalankan worker voucher dan pembelajaran bergiliran karena semua koneksi emulator berbagi satu sesi database. Jalur PostgreSQL native tetap menguji worker bersamaan. Lihat BACA-V20.md untuk ruang lingkup dan pemulihan.
