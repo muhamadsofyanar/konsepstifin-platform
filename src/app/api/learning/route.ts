@@ -1,3 +1,4 @@
+import {publicCopy} from '@/lib/site-store';
 import {syncedCart,clearOrderedItem} from '@/lib/member-cart';
 import { checkoutOptions } from '@/lib/doit';
 import { createDoitPayment } from '@/lib/doit-store';
@@ -70,7 +71,8 @@ export async function GET(request: Request) {
         if(view==='classroom') {
             const d=await s.classroom(user,positive(u.searchParams.get('id')),u.searchParams.has('lesson')?positive(u.searchParams.get('lesson')):undefined);
             const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
-            return learningJson({...d,material});
+            const exercise=d.material&&d.grant?.kind==='course'?await publicCopy(String(positive(u.searchParams.get('id')))):null;
+            return learningJson({...d,material,...(exercise?.goal?{exercise:{goal:exercise.goal,work:exercise.work,check:exercise.check}}:{})});
         }
         if (view === 'syllabus')
             return learningJson({ lessons: await s.syllabus(user, positive(u.searchParams.get('id'))) });

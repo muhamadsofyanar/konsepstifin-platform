@@ -201,3 +201,7 @@ Berkas utama ada di src/app/admin/{kelas,pengaturan}, src/lib/{pg-store.ts,pg19.
 ## 2026-12-16 · V20 RC1 · P01–P05
 
 Audit baca produksi V19 menemukan 67 produk, termasuk tiga kelas yang lolos hitungan draf namun belum mencapai tujuh pelajaran terbit. Moota utama, Doit.id menunggu persetujuan. Perubahan lokal di src/app/akun, src/app/api/account, src/app/belajar, src/app/produk, src/app/admin, src/lib/{identity/store,learning-service,practice20,reading-choice}, scripts/migrations/055-member-preferences.sql dan scripts/smoke-release.mjs. Sasaran mengurangi input berulang, membuka ebook dari satu tempat dan memisahkan materi terbit dari draf. Hasil uji, langkah aktivasi 055, kriteria penerimaan dan prioritas di BACA-V20.md. Belum ada deploy V20. Rollback kode V19 dengan kedua kolom opsional tetap disimpan.
+
+## 16 Desember 2026 · V21 RC1 · Paket lokal
+P01 akun/profil dan api/account/profile toleran terhadap ketidaktersediaan notifikasi. P02 lead-list, growth-center dan akun/cabang untuk tindak lanjut. P03 admin/website, site-copy, site-store, beranda dan detail produk. P04 admin/kelas, api/admin/workbook dan belajar/kelas untuk latihan opsional. P05 member-directory dan cadangan gambar publik di api/learning/covers.
+Build produksi berhasil. Vitest 537 lulus dan 6 dilewati. Smoke standalone dengan PGlite berhasil termasuk CMS, revisi, profil saat tabel notifikasi hilang, latihan dan 10 PDF. Belum deploy atau menguji konkurensi PostgreSQL nyata. Lihat BACA-V21.md untuk batasan, prosedur dan rollback ke V20.

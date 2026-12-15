@@ -1,0 +1,95 @@
+.web21 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  color: #163c34;
+}
+.web21 section,
+.web21 aside {
+  padding: 20px;
+  background: white;
+  border-radius: 18px;
+  border: 1px solid #dce7e2;
+  min-width: 0;
+}
+.web21 aside {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: 92dvh;
+  overflow: auto;
+}
+.web21 article {
+  margin: 16px auto;
+  padding: 22px;
+  background: #f1f7f3;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.web21 h2 {
+  font-size: 25px;
+  line-height: 1.24;
+}
+.web21 img {
+  width: 100%;
+  border-radius: 10px;
+}
+.web21 label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+  margin: 12px 0;
+}
+.web21 :is(input, textarea, select) {
+  max-width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #a2bcb2;
+  border-radius: 9px;
+  color: #173e33;
+  background: white;
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.web21 summary,
+.web21 button {
+  font: inherit;
+  font-weight: 700;
+  background: #ecf5f1;
+  color: #115542;
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 4px 0;
+}
+.web21 .publish {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.web21 .publish button:first-child {
+  background: #05624d;
+  color: white;
+}
+.web21 button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.web21 fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .web21 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .web21 aside {
+    position: static;
+    max-height: none;
+  }
+}

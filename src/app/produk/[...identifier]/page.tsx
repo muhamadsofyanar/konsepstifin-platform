@@ -1,3 +1,4 @@
+import {publicCopy} from '@/lib/site-store';
 import {practiceFor} from '@/lib/practice20';
 import {getIdentityStore} from '@/lib/identity/server';
 import {checkoutOptions} from '@/lib/doit';
@@ -154,8 +155,9 @@ export async function generateMetadata({ params }: { params: Promise<{ identifie
   if ((!service && identifier.length !== 1) || !key || !/^[a-zA-Z0-9-]{1,100}$/.test(key)) return { title: 'Produk tidak ditemukan', robots: { index: false, follow: false } };
   const product = await loadProduct(key, service);
   if (!product) return { title: 'Produk tidak tersedia', robots: { index: false, follow: false } };
-  const title = String(product.title) + ' | KonsepSTIFIn';
-  const description = currentPublicCopy(String(product.description ?? '')).slice(0, 160);
+  const extra=await publicCopy(String(product.id));
+  const title = extra.seoTitle||String(product.title) + ' | KonsepSTIFIn';
+  const description = extra.seoDescription||currentPublicCopy(String(product.description ?? '')).slice(0, 160);
   const url = productPath(product);
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } };
 }
@@ -168,6 +170,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   const product = await loadProduct(key, service);
   if (!product) notFound();
+  const extra=await publicCopy(String(product.id));
   const [legacy, promo, account] = await Promise.all([
     service ? getPublicProductByKey(key) : Promise.resolve(null),
     getActivePromotion(),
@@ -261,7 +264,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <article className="lr-card lr-product-main-card">
           {remainingCopy && <LandingCopy copy={remainingCopy}/>}
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
-          {!service&&product.kind==='course'&&practiceFor(product.title)&&<section><h2>Yang akan Anda praktikkan</h2><p>{practiceFor(product.title)?.goal}.</p></section>}
+          {extra.audience&&<section><h2>Untuk siapa?</h2><p>{extra.audience}</p></section>}
+          {extra.benefits&&<section><h2>Manfaat yang Anda dapatkan</h2><ul>{extra.benefits.split('\n').filter(x=>x.trim()).map((x,i)=><li key={i}>{x}</li>)}</ul></section>}
+          {extra.bonus&&<section><h2>Fasilitas tambahan</h2><p>{extra.bonus}</p></section>}
+          {extra.question&&<details><summary>{extra.question}</summary><p>{extra.answer}</p></details>}
+          {!service&&product.kind==='course'&&(extra.goal||practiceFor(product.title))&&<section><h2>Yang akan Anda praktikkan</h2><p>{extra.goal||practiceFor(product.title)?.goal}.</p></section>}
           {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
           <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}

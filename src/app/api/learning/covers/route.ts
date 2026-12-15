@@ -26,9 +26,17 @@ export async function POST(request: Request) {
     if (!((['.jpg', '.jpeg'].includes(ext) && bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) || (ext === '.png' && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) || (ext === '.webp' && bytes.subarray(0,4).toString() === 'RIFF' && bytes.subarray(8,12).toString() === 'WEBP'))) throw new LearningError('Format gambar tidak valid.');
     const configured = process.env.LEARNING_STORAGE_PATH || path.join(process.cwd(), 'storage/learning');
     const covers = path.join(configured, 'public-covers');
+    const relative=randomUUID()+ext;
+    try{
     await mkdir(/* turbopackIgnore: true */ covers, { recursive: true });
-    const root = await realpath(/* turbopackIgnore: true */ covers), relative = randomUUID() + ext;
+    const root = await realpath(/* turbopackIgnore: true */ covers);
     await writeFile(/* turbopackIgnore: true */ path.join(root, relative), bytes, { flag: 'wx', mode: 0o600 });
+    }catch(e){
+     if(!['EROFS','EPERM','EACCES','ENOENT','ENOSPC'].includes(String((e as NodeJS.ErrnoException).code)))throw e;
+     const sql=(await import('@/lib/article-store')).getDatabaseClient();
+     await sql`CREATE TABLE IF NOT EXISTS ks_public_images(name text PRIMARY KEY,content bytea NOT NULL,created_at timestamptz DEFAULT now())`;
+     await sql`INSERT INTO ks_public_images(name,content) VALUES(${relative},${bytes})`;
+    }
     return learningJson({ coverUrl: `/api/learning/covers/${relative}`, name: file.name, size: file.size });
   } catch (e) { return learningFailure(e); }
 }

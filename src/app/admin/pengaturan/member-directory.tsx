@@ -15,11 +15,12 @@ export default function MemberDirectory({ members, isOwner }: {
   const [resetId, setResetId] = useState('');
   const [password, setPassword] = useState('');
   const [notice, setNotice] = useState<{ message: string; error: boolean } | null>(null);
+  const [segment,choose]=useState('all');
   const query = search.trim().toLowerCase();
-  const matches = members?.filter(member => member.email.toLowerCase().includes(query)
+  const matches = members?.filter(member => (segment==='all'||(segment==='basic'?!member.roles.some(r=>r==='affiliate'||r==='promoter'):member.roles.includes(segment)))&&(member.email.toLowerCase().includes(query)
     || member.alias?.toLowerCase().includes(query)
     || member.name?.toLowerCase().includes(query)
-    || member.promoterCode?.toLowerCase().includes(query));
+    || member.promoterCode?.toLowerCase().includes(query)));
   const resetTarget = members?.find(member => member.id === resetId);
 
   async function resetPassword(event: FormEvent) {
@@ -66,6 +67,8 @@ export default function MemberDirectory({ members, isOwner }: {
     <h2>Member terdaftar</h2>
     {members === null ? <p role="alert">Daftar member belum dapat dimuat.</p> : <>
       <p>{members.length} akun peserta, affiliate, dan promotor.</p>
+      <label>Kelompok akun<select value={segment} onChange={e=>choose(e.target.value)}><option value="all">Semua peran</option><option value="basic">Tanpa peran promotor atau affiliate</option><option value="promoter">Promotor</option><option value="affiliate">Affiliate</option></select></label>
+      <small>{matches?.length} akun sesuai filter</small>
       <label>Cari email, nama promotor, kode, atau alias <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
       {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
       {resetTarget && <form className="portal-form" onSubmit={event => void resetPassword(event)}>

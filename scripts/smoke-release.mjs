@@ -271,6 +271,28 @@ try{
 }finally{await browser.close();}
  }
  console.log('PASS: learning registration, checkout snapshot/idempotency, partial/full payment, protected file ownership, progress, public certificate privacy, native learning worker recovery, referral commission and manual payout.');
+ await privatePage('/admin/website','Editor website');
+ const cms={key:'home',version:0,body:{headline:'Judul QA',phone:'08123456789'}};
+ const postSite=Cookie=>fetch(origin+'/api/admin/website',{method:'POST',headers:{Cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(cms)});
+ check((await postSite(memberCookie)).status===403,'Member CMS guard');
+ await api('/api/admin/website','POST',cms);
+ check((await postSite(cookie)).status===409,'Stale revision accepted');
+ check((await (await fetch(origin+'/')).text()).includes('Judul QA'),'Homepage missing headline');
+ check((await api('/api/admin/website','POST',{...cms,version:1,body:{headline:'Baru'}})).revision.previous.headline==='Judul QA','Lost history');
+ const trial=(await db.query("insert into learning_products (slug,title,kind,state,price) values ('qa-couple','Akses Couple','course','published',0) returning id")).rows[0];
+ await db.query("insert into learning_lessons(product_id,module,title,kind,body,state) select $1,'Awal','Topik '||i,'text','Latihan penting '||i,'published' from generate_series(1,3)i",[trial.id]);
+ for(let i=0;i<2;i++)await api('/api/admin/workbook','POST',{id:trial.id,title:'Akses Couple'});
+ check((await db.query("select * from learning_lessons where product_id=$1 and module='Praktik terpandu' and not required and not preview",[trial.id])).rows.length===4,'Workbook count');
+ await api('/api/admin/website','POST',{key:String(trial.id),version:0,body:{goal:'Contoh latihan',work:'Materi rahasia QA',check:'Apa hasilnya?'}});
+ const qaPage=await (await fetch(origin+'/produk/qa-couple')).text();
+ check(qaPage.includes('Contoh latihan')&&!qaPage.includes('Materi rahasia QA'),'Product preview scope');
+ await memberApi('/api/learning','POST',{action:'checkout',productId:trial.id,key:randomUUID(),name:'Learner QA',phone:'081234567891'});
+ check((await memberApi('/api/learning?view=classroom&id='+trial.id)).exercise?.work==='Materi rahasia QA','Exercise missing');
+ const profileQA=async()=>check((await (await fetch(origin+'/akun/profil',{headers:{Cookie:memberCookie}})).text()).includes('Nama tampilan'),'Profile missing');
+ await profileQA();
+ await db.query('alter table platform_learning_alerts rename to alerts_qa');
+ try{await profileQA()}finally{await db.query('alter table alerts_qa rename to platform_learning_alerts')}
+ console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){
   const {createHash}=await import('node:crypto');
   const m=JSON.parse(await readFile(app+'/src/lib/pg19.json','utf8')),zip=await readFile(process.env.PG19_ZIP);

@@ -6,3 +6,6 @@ User ID menjadi relasi utama. Cabang dan role assignment memiliki scope. Order m
 ## 2026-12-16 · P01 · 055
 
 platform_contact_profiles.district berupa teks kecamatan opsional sampai 100 karakter. reading_type adalah pilihan bacaan pribadi, kosong, untested, tested atau kode Si, Se, Ti, Te, Ii, Ie, Fi, Fe, In. Sumber berupa isian member. Tidak digunakan sebagai bukti tes atau kewenangan akun. Pemilik dapat mengosongkan keduanya di Profil.
+
+## 16 Desember 2026 · V21
+ks_site_copy menyimpan page_key (home atau ID produk dalam teks), body dan previous (JSONB), version dan updated_at. Hanya tujuan latihan ditampilkan di halaman publik. Isi latihan serta evaluasi untuk kelas yang memberikan akses. ks_public_images menyimpan name, content (bytea) dan created_at untuk gambar publik bila penulisan disk gagal. Jangan unggah dokumen privat sebagai sampul.

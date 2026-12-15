@@ -82,6 +82,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [tone,setTone]=useState('info');
+  const [drafts,edit]=useState<Record<string,string>>({});
   const [selected,setSelected] = useState('tes-personal');
   const [label,setLabel]=useState('');
   const [channel, setChannel] = useState<Channel>('whatsapp');
@@ -144,13 +145,19 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
       <div>
         {campaigns.filter(item=>item.id===selected).map(campaign => {
           const link = links[campaign.id];
-          const message = tone==='info'?campaignMessage(campaign,link):campaignMessage({...campaign,message:tone==='ask'?'Apa yang ingin Anda ketahui tentang '+campaign.title+'? Saya siap menjawab pertanyaan Anda.':'Halo, apakah informasi tentang '+campaign.title+' sudah cukup jelas? Jika masih ada pertanyaan, silakan balas pesan ini.'},link);
+          const draftKey=campaign.id+'-'+tone;
+          const base=tone==='info'?campaign.message:tone==='ask'?'Apa yang ingin Anda ketahui tentang '+campaign.title+'? Saya siap menjawab pertanyaan Anda.':'Halo, apakah informasi tentang '+campaign.title+' sudah cukup jelas? Jika masih ada pertanyaan, silakan balas pesan ini.';
+          const custom=drafts[draftKey]??base;
+          const message=campaignMessage({...campaign,message:custom.trim()||base},link);
           const followUpText = followUp === 'first' ? `Halo, apakah sudah sempat melihat informasi ${campaign.title}? Jika ada pertanyaan, saya siap membantu. ${link}` : followUp === 'decision' ? `Halo, apakah ada informasi tentang ${campaign.title} yang masih diperlukan sebelum mengambil keputusan? Tidak perlu terburu-buru. ${link}` : `Terima kasih sudah tertarik dengan ${campaign.title}. Jika saat ini belum sesuai kebutuhan, tidak apa-apa. Silakan hubungi saya bila membutuhkan bantuan.`;
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>
             <span className="lr-tag">{campaign.id==='edukasi'?'EDUKASI':campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : ['member','ebook-pg'].includes(campaign.id) ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
-            <details><summary>Lihat pesan dan tautan</summary><p>{campaign.message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
+            <label>Pesan untuk calon peserta<textarea style={{width:'100%',minHeight:120,fontSize:16}} value={custom} maxLength={1200} onChange={e=>edit({...drafts,[draftKey]:e.target.value})}/></label>
+            <button type="button" className="lr-secondary" onClick={()=>edit({...drafts,[draftKey]:base})}>Gunakan pesan awal</button>
+            <p>Tautan referral ditambahkan otomatis. Edit hanya berlaku selama halaman ini terbuka.</p>
+            <details><summary>Lihat pesan dan tautan</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">
               <button type="button" onClick={() => void copy(link, `Tautan ${campaign.title} disalin.`)}>Salin tautan</button>
               <button type="button" className="lr-secondary" onClick={() => void copy(message, `Pesan ${campaign.title} disalin.`)}>Salin pesan</button>

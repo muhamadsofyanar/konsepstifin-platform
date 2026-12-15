@@ -1,3 +1,6 @@
+import {publicCopy} from '@/lib/site-store';
+import {getLearningService} from '@/lib/learning-store';
+import {productPath} from '@/lib/product-links';
 import HomeMotion from './components/home-motion';
 import PackagePicker from './components/package-picker';
 import type { Metadata } from 'next';
@@ -18,14 +21,23 @@ import './components/commerce-focus.css';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+const defaults: Metadata = {
   title: 'Tes STIFIn, E-course & Pengembangan Diri | KonsepSTIFIn',
   description: 'Kenali layanan tes STIFIn, jelajahi kelas dan ebook, atau pelajari jalur affiliate dan promotor sesuai kebutuhan Anda.',
   alternates: { canonical: '/' },
   openGraph: { title: 'Temukan Layanan Tes STIFIn | KonsepSTIFIn', description: 'Pilih layanan untuk diri sendiri, keluarga, sekolah, atau organisasi. Pelajari proses dan langkah berikutnya dengan jelas.', url: '/', type: 'website' },
 };
 
+export async function generateMetadata():Promise<Metadata>{
+ const c=await publicCopy('home');
+ if(!c.seoTitle&&!c.seoDescription)return defaults;
+ const title=c.seoTitle||String(defaults.title),description=c.seoDescription||String(defaults.description);
+ return {...defaults,title,description,openGraph:{title,description,url:'/',type:'website'}}
+}
 export default async function Home() {
+ const c=await publicCopy('home');
+ const featured=c.featured?(await getLearningService().catalog().catch(()=>[])).find(p=>String(p.id)===c.featured&&!p.source_product_key):null;
+
   const [latestArticles, promo, products] = await Promise.all([
     getPublishedArticles(3), getActivePromotion(), getPublicManagedProducts('test')
   ]);
@@ -49,21 +61,21 @@ export default async function Home() {
   }
   const bonus = Math.max(0,...schemes.map(s=>s.freeTests));
   return <div className="public-site journey-site commerce-home">
-    <PublicHeader active="home" announcement="Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim" />
+    <PublicHeader active="home" announcement={c.announcement||"Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim"} />
     <main id="main-content">
       <HomeMotion/>
       <section className="km-intro">
         <div>
           <small>{schemes.length ? 'Promo Tes STIFIn' : 'Tes STIFIn untuk keluarga'}</small>
-          <h1>Kenali diri,<br/><em>pahami keluarga.</em></h1>
-          <p>Bagaimana anak paling nyaman belajar? Apa yang membuat pasangan merasa didengar? Jadikan hasil Tes STIFIn sebagai awal obrolan di rumah.</p>
+          <h1 style={{overflowWrap:'anywhere'}}>{c.headline||'Kenali diri,'}<br/><em>{c.accent||'pahami keluarga.'}</em></h1>
+          <p>{c.intro||'Bagaimana anak paling nyaman belajar? Apa yang membuat pasangan merasa didengar? Jadikan hasil Tes STIFIn sebagai awal obrolan di rumah.'}</p>
           <div className="km-actions">
-            <PublicInterestAction className="km-request" linkKey="tesPersonal" label="Cek jadwal & lokasi" service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={schemes.length ? {minimumPaidTestPrice:promo.settings.minimumPaidTestPrice,schemes} : undefined}/>
-            <a href="#paket">Lihat paket ↓</a>
+            <PublicInterestAction className="km-request" linkKey="tesPersonal" label={c.cta||"Cek jadwal & lokasi"} service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={schemes.length ? {minimumPaidTestPrice:promo.settings.minimumPaidTestPrice,schemes} : undefined}/>
+            <a href="#paket">Lihat paket ↓</a>{c.phone&&<a href={'https://wa.me/'+c.phone} rel="noopener noreferrer" target="_blank">WhatsApp tim ↗</a>}
           </div>
         </div>
         <figure>
-          <Image src="/images/keluarga-membaca.webp" alt="Ayah dan ibu membaca bersama kedua anaknya" width={1448} height={1086} sizes="(max-width:800px) 92vw, 46vw" preload/>
+          {c.banner||c.mobile?<picture>{c.mobile&&<source media="(max-width: 740px)" srcSet={c.mobile}/>}<img style={{width:'100%',height:'auto'}} src={c.banner||'/images/keluarga-membaca.webp'} alt={c.alt}/></picture>:<Image src="/images/keluarga-membaca.webp" alt="Ayah dan ibu membaca bersama kedua anaknya" width={1448} height={1086} sizes="(max-width:800px) 92vw, 46vw" preload/>}
           <figcaption>{bonus ? 'Hingga '+bonus+' tes gratis' : 'Tes tatap muka'}</figcaption>
         </figure>
       </section>
@@ -73,6 +85,7 @@ export default async function Home() {
         <Link href="#kelas"><small>03 · Ruang belajar</small><strong>Kelas dan e-book ↓</strong><span>Jelajahi materi pengembangan diri</span></Link>
         <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor →</strong><span>Kenali program dan cara bergabung</span></Link>
       </nav>
+      {featured&&<section className="section"><small>PILIHAN KAMI</small><h2>{String(featured.title)}</h2><p>{String(featured.description||'').slice(0,240)}</p><Link className="lr-button" href={productPath(featured)}>Lihat produk →</Link></section>}
       <HomeCatalog />
       <section className="km-pricing"  id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
@@ -82,7 +95,7 @@ export default async function Home() {
       </section>
       <section className="home-faq section" aria-labelledby="home-faq-title">
         <div className="section-heading"><span>PERTANYAAN SEBELUM MEMULAI</span><h2 id="home-faq-title">Seputar Tes STIFIn</h2></div>
-        <div className="faq-list">
+        <div className="faq-list">{c.question&&<details><summary>{c.question}<span>＋</span></summary><p>{c.answer}</p></details>}
           <details><summary>Apakah saya harus membuat akun untuk mengajukan tes?<span>＋</span></summary><p>Tidak. Pengunjung dapat mengirim permintaan layanan tanpa akun. Akun berguna untuk akses kelas, ebook, pembelian, dan aktivitas mitra.</p></details>
           <details><summary>Apa yang terjadi setelah saya mengirim formulir?<span>＋</span></summary><p>Anda menerima nomor referensi. Tim akan meninjau kebutuhan dan mengonfirmasi cakupan promotor, jadwal, harga, serta instruksi pembayaran. Formulir bukan bukti pembayaran atau kepastian jadwal.</p></details>
           <details><summary>Apakah tes bisa dilakukan secara online?<span>＋</span></summary><p>Pemindaian sidik jari untuk layanan tes yang ditampilkan dilakukan secara tatap muka. Hubungi tim untuk memastikan pilihan wilayah dan jadwal.</p></details>

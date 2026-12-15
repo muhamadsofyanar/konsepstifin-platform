@@ -1,4 +1,5 @@
 "use client";
+import Workbook from './workbook';
 import {practiceFor} from '@/lib/practice20';
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -1460,7 +1461,7 @@ export default function LearningAdmin({
           </section>}
           {(tab === "products" || visited.includes("products")) && <section hidden={tab !== "products"}>
             <div className="lr-section-title">
-              <h2>Inventaris produk</h2>
+              <h2>Inventaris produk</h2>{canImport&&<Link href="/admin/website">Editor website →</Link>}
               <button
                 disabled={busy || loading}
                 onClick={() => openProduct(null)}
@@ -1471,7 +1472,7 @@ export default function LearningAdmin({
             {!loading&&products.some(p=>p.kind==='course'&&!p.source_product_key&&p.state==='published'&&productLessons(p.id).filter(l=>l.state==='published').length<7)&&<details className="lr-card" open>
               <summary style={{cursor:'pointer',fontWeight:700}}>Prioritas · Kelas terbit dengan kurang dari 7 materi</summary>
               <p>Periksa isi draf sebelum menerbitkannya. Materi draf belum dapat dibuka peserta.</p>
-              {products.filter(p=>p.kind==='course'&&!p.source_product_key&&p.state==='published'&&productLessons(p.id).filter(l=>l.state==='published').length<7).map(p=><p key={String(p.id)}><button type="button" className="lr-secondary" onClick={()=>openLessons(p)}>{String(p.title)} →</button> {contentSummary(p)}</p>)}
+              {products.filter(p=>p.kind==='course'&&!p.source_product_key&&p.state==='published'&&productLessons(p.id).filter(l=>l.state==='published').length<7).map(p=><div key={String(p.id)}><button type="button" className="lr-secondary" onClick={()=>openLessons(p)}>{String(p.title)} →</button> {contentSummary(p)}{canImport&&<Workbook id={Number(p.id)} title={String(p.title)} refresh={()=>void load()}/>}</div>)}
             </details>}
             {canImport&&<PgImport refresh={()=>void load()}/>}
             <div
@@ -1761,6 +1762,7 @@ export default function LearningAdmin({
                           >
                             {p.kind==='ebook'&&!productLessons(p.id).some(l=>l.file_path&&l.state==='published')?'Lengkapi PDF':'Edit'}
                           </button>{" "}
+                          {canImport&&p.state!=='archived'&&<Link href={'/admin/website?produk='+p.id}>Halaman produk</Link>}
                           {!p.source_product_key&&['course','ebook'].includes(String(p.kind))&&<button onClick={()=>openProduct({...p,id:undefined,copyOf:p.id,title:'Salinan '+p.title,slug:'',state:'draft'})}>Duplikat</button>}
                           <button
                             className="lr-danger"
@@ -1811,7 +1813,7 @@ export default function LearningAdmin({
                 ))}
               </select>
             </label>
-            {products.filter(p=>String(p.id)===lessonProduct&&p.kind==='course'&&practiceFor(p.title)).map(p=><details className="lr-card" key={String(p.id)}><summary>Latihan mandiri yang tampil di kelas</summary><h3>{practiceFor(p.title)?.goal}</h3><p>{practiceFor(p.title)?.work}</p><p>{practiceFor(p.title)?.check}</p></details>)}
+            {products.filter(p=>String(p.id)===lessonProduct&&p.kind==='course'&&practiceFor(p.title)).map(p=><details className="lr-card" key={String(p.id)}><summary>Latihan bawaan · dapat diganti di Editor website</summary><h3>{practiceFor(p.title)?.goal}</h3><p>{practiceFor(p.title)?.work}</p><p>{practiceFor(p.title)?.check}</p></details>)}
             <Form
               key={"l" + lessonProduct + String(lessonEditing?.id ?? "new")}
               title={

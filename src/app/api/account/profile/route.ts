@@ -57,15 +57,16 @@ export async function POST(request:Request){
    }
    if(alerts){
     await tx`INSERT INTO platform_learning_alerts(user_id,phone,subject_hash) VALUES(${p.userId},${phoneNumber(phone)},${subject}) ON CONFLICT(user_id) DO NOTHING`;
-   }else await tx`DELETE FROM platform_learning_alerts WHERE user_id=${p.userId}`;
-   await tx`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone,bio,avatar,referral_target)
+   }else if(field("learningOption")==="1")await tx`DELETE FROM platform_learning_alerts WHERE user_id=${p.userId}`;
+   if(field('extraFields')==='1'||form.has('bio')||form.has('photo')||form.has('target'))await tx`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone,bio,avatar,referral_target)
      VALUES(${p.userId},${name},${phone},${bio},${avatar},${goal?Number(goal):null})
      ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,whatsapp_phone=excluded.whatsapp_phone,bio=excluded.bio,
      avatar=CASE WHEN ${field('remove')==='on'} THEN NULL ELSE coalesce(excluded.avatar,platform_contact_profiles.avatar) END,
-     referral_target=excluded.referral_target,updated_at=now()`;
+     referral_target=CASE WHEN ${form.has('target')} THEN excluded.referral_target ELSE platform_contact_profiles.referral_target END,updated_at=now()`;
+   else await tx`INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone) VALUES(${p.userId},${name},${phone}) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,whatsapp_phone=excluded.whatsapp_phone,updated_at=now()`;
    if(form.has('district')&&form.has('readingType'))await tx`UPDATE platform_contact_profiles SET district=${district},reading_type=${choice} WHERE user_id=${p.userId}`;
    if(form.has('city')&&form.has('province'))await tx`UPDATE platform_contact_profiles SET city=${city},province=${province} WHERE user_id=${p.userId}`;
   });
   return reply({message:'Profil tersimpan.'});
- }catch(e){return e instanceof Error&&e.message==='phone'?bad('Hubungkan nomor yang sama lewat Metode masuk terlebih dahulu.'):reply({message:'Profil belum tersimpan. Coba kembali nanti.'},503)}
+ }catch(e){console.error('profile.save',(e as {code?:string})?.code);return e instanceof Error&&e.message==='phone'?bad('Hubungkan nomor yang sama lewat Metode masuk terlebih dahulu.'):reply({message:'Profil belum tersimpan. Coba kembali nanti.'},503)}
 }

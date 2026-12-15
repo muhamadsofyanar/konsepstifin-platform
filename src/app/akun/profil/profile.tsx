@@ -11,21 +11,21 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
   const form=e.currentTarget,body=new FormData(form);
   setBusy(true);setMessage('');
   try{const res=await fetch('/api/account/profile',{method:'POST',body});const data=await res.json();
-   setMessage(data.message);if(res.ok){(form.elements.namedItem('photo') as HTMLInputElement).value='';router.refresh()}
+   setMessage(data.message);if(res.ok){const photo=form.elements.namedItem('photo');if(photo instanceof HTMLInputElement)photo.value='';router.refresh()}
   }catch{setMessage('Koneksi terputus. Periksa kembali profil Anda.')}finally{setBusy(false)}
  }}>
  <div className="ks-identity">{r.avatar?<img src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
  <div><strong>Profil tersimpan · {fields.length-missing.length}/{fields.length}</strong><progress style={{display:'block',width:'100%'}} max={fields.length} value={fields.length-missing.length}/>{missing.length?'Lengkapi '+missing.map(a=>a[0]).join(', '):'Data dasar lengkap'}</div>
  {r.preferences_ready===true&&<Preferences district={String(r.district??'')} choice={String(r.reading_type??'')}/>}
- <label>Foto profil · Maksimal 2 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
- {!!r.avatar&&<label><input type="checkbox" name="remove"/> Hapus foto</label>}
+ {r.extra_ready===true&&<><input type="hidden" name="extraFields" value="1"/><label>Foto profil · Maksimal 2 MB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+ {!!r.avatar&&<label><input type="checkbox" name="remove"/> Hapus foto</label>}</>}
  <label>Nama tampilan<input name="name" defaultValue={String(r.display_name??'')} maxLength={120}/></label>
- <label>Biodata singkat<textarea name="bio" rows={3} maxLength={300} defaultValue={String(r.bio??'')}/></label>
+ {r.extra_ready===true&&<label>Biodata singkat<textarea name="bio" rows={3} maxLength={300} defaultValue={String(r.bio??'')}/></label>}
  <label>WhatsApp untuk kontak<input type="tel" name="phone" defaultValue={String(r.whatsapp_phone||r.phone||'')}/></label>
  {r.region_ready===true&&<><label>Provinsi<input name="province" maxLength={100} autoComplete="address-level1" defaultValue={String(r.province??'')}/></label><label>Kabupaten atau kota<input name="city" autoComplete="address-level2" maxLength={100} defaultValue={String(r.city??'')}/></label></>}
  <small>Perubahan kontak tidak mengganti nomor masuk atau pemulihan.</small>
- {partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
+ {r.extra_ready===true&&partner&&<label>Target pendaftaran referral kumulatif<input name="target" type="number" min={1} max={1000000} defaultValue={String(r.referral_target??'')}/></label>}
  {!!r.serviceReady&&(enabled||!!r.servicePhone)&&<label><input type="hidden" name="serviceOption" value="1"/><input type="checkbox" name="serviceAlerts" defaultChecked={!!r.servicePhone}/> Kirim konfirmasi akun baru, pengingat tagihan dan jadwal, serta pemberitahuan prospek promotor melalui WhatsApp tertaut. Dapat dinonaktifkan kapan saja.</label>}
- {(enabled||!!r.phone)&&<label><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
- <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p></form>;
+ {!!r.learningReady&&(enabled||!!r.phone)&&<label><input type="hidden" name="learningOption" value="1"/><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
+ <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p>{message==='Profil tersimpan.'&&<a href="/akun/ebook">Lanjut ke perpustakaan →</a>}</form>;
 }

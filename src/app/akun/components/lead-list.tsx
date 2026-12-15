@@ -9,29 +9,37 @@ export function whatsappNumber(raw?:string|null){
 }
 export default function LeadList({leads}:{leads:Lead[]}){
  const [query,setQuery]=useState(''),[status,setStatus]=useState(''),[city,setCity]=useState('');
+ const [group,selectGroup]=useState('');
+ const open=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
+ const pending=(l:Lead)=>open(l)&&!l.first_contact_at;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
+ const planned=(l:Lead)=>open(l)&&!!l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&today.format(new Date(l.follow_up_at))===today.format(new Date());
  const [dueOnly,setDue]=useState(false);
  const due=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status)&&!!l.follow_up_at&&Date.parse(l.follow_up_at)<=Date.now();
  const statuses=[...new Set(leads.map(l=>l.status))].sort();
  const cities=[...new Set(leads.map(l=>l.city?.trim()).filter((c):c is string=>!!c))].sort();
  const needle=query.trim().toLowerCase();
  const phoneQuery=/^[+0-9 ().-]+$/.test(needle)?needle.replace(/\D/g,'').replace(/^0/,'62'):'';
- const filtered=leads.filter(l=>(!dueOnly||due(l))&&(!status||l.status===status)&&(!city||l.city?.trim()===city)&&
+ const filtered=leads.filter(l=>(!group||(group==="new"?pending(l):planned(l)))&&(!dueOnly||due(l))&&(!status||l.status===status)&&(!city||l.city?.trim()===city)&&
    ([l.name,l.phone,l.email,l.city].some(v=>(v||'').toLowerCase().includes(needle))||
    (!!phoneQuery&&whatsappNumber(l.phone).includes(phoneQuery))));
  return <>
-  <button type="button" aria-pressed={dueOnly} className="portal-primary" onClick={()=>setDue(v=>!v)}>{dueOnly?'Tampilkan semua':'Perlu ditindaklanjuti sekarang · '+leads.filter(due).length}</button>
-  <div className="v4-filter">
+  <div className="portal-actions">
+  <button type="button" aria-pressed={group==='new'} onClick={()=>{setDue(false);selectGroup(group==='new'?'':'new')}}>Belum dihubungi · {leads.filter(pending).length}</button>
+  <button type="button" aria-pressed={group==='today'} onClick={()=>{setDue(false);selectGroup(group==='today'?'':'today')}}>Jadwal hari ini (WIB) · {leads.filter(planned).length}</button>
+  <button type="button" aria-pressed={dueOnly} className="portal-primary" onClick={()=>{selectGroup("");setDue(v=>!v)}}>{dueOnly?'Tampilkan semua':'Perlu ditindaklanjuti sekarang · '+leads.filter(due).length}</button>
+  </div><div className="v4-filter">
    <label>Cari kontak<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nama, kota, email atau nomor"/></label>
    <label>Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Semua status</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
    <label>Kota<select value={city} onChange={e=>setCity(e.target.value)}><option value="">Semua kota</option>{cities.map(c=><option key={c}>{c}</option>)}</select></label>
-   <button type="button" onClick={()=>{setDue(false);setQuery('');setStatus('');setCity('')}}>Reset filter</button>
+   <button type="button" onClick={()=>{setDue(false);selectGroup('');setQuery('');setStatus('');setCity('')}}>Reset filter</button>
   </div>
   <p role="status">{filtered.length} dari {leads.length} kontak yang dimuat</p>
   <div className="v4-leads">{filtered.map(l=>{
     const wa=l.contact_result==='Jangan hubungi'?'':whatsappNumber(l.phone);
     return <article key={l.id}>
      <div><strong>{l.name}</strong><span>{l.city||'Kota belum diisi'}</span></div>
-     <div>{l.phone||'—'}<span>{l.email}</span></div><b>{due(l)?"Waktunya menghubungi · ":""}{l.status}</b>
+     <div>{l.phone||'—'}<span>{l.email}</span></div>{open(l)&&l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&<small>Jadwal · {new Date(l.follow_up_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</small>}<b>{due(l)?"Waktunya menghubungi · ":""}{l.status}</b>
      {wa?<a href={'https://wa.me/'+wa} target="_blank" rel="noopener noreferrer" aria-label={'Buka WhatsApp '+l.name}>WhatsApp ↗</a>:<span>{l.contact_result==='Jangan hubungi'?l.contact_result:'Periksa nomor'}</span>}
     {l.updated_at&&<Report lead={l}/>}
     </article>;

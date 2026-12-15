@@ -89,3 +89,6 @@ Gunakan katalog, pelajaran file privat dan hak akses yang ada. Impor superadmin 
 ## 2026-12-16 · V20 · P01–P05
 
 Pertahankan katalog dan hak akses yang ada. Perpustakaan menggunakan status grant aktif dan waktu kedaluwarsa, pembaca tetap memanggil pemeriksaan hak di server. Klik gratis mengirim harga yang disetujui nol, diperiksa setelah penguncian akun dan produk. Kecamatan dan tipe hanya opsional melalui 055. Pilihan tipe tidak memverifikasi hasil tes, mengubah peran atau dikirim ke mitra untuk kampanye. Latihan mandiri dikaitkan dengan 43 judul yang diaudit dan dipisahkan dari progres wajib demi menjaga riwayat peserta. Penambahan aktivitas resmi menunggu pemeriksaan draf. Uji PGlite menjalankan worker voucher dan pembelajaran bergiliran karena semua koneksi emulator berbagi satu sesi database. Jalur PostgreSQL native tetap menguji worker bersamaan. Lihat BACA-V20.md untuk ruang lingkup dan pemulihan.
+
+## 16 Desember 2026 · V21
+Superadmin menerbitkan konten per halaman dengan pemeriksaan versi, satu revisi sebelumnya dan catatan learning_audit. Harga dan hak akses tetap melalui LMS. Modul Praktik terpandu ditambahkan secara opsional di dalam transaksi setelah pemeriksaan kelas dan judul. Profil tetap terbaca saat tabel notifikasi tidak tersedia. Tidak ada pengiriman pesan otomatis.

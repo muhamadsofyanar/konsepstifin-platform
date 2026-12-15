@@ -11,6 +11,7 @@ import VideoPlayer from '../../video-player';
 import { query, action, date, EmptyState, Notice, type DataRow } from '../../ui';
 
 export default function Classroom({productId,initialLesson}: {productId:number;initialLesson?:number}) {
+ const [exercise,setExercise]=useState<ReturnType<typeof practiceFor>>(null);
  const [grant,setGrant]=useState<DataRow|null>(null),[lessons,setLessons]=useState<DataRow[]>([]),[progress,setProgress]=useState<DataRow[]>([]);
  const [material,setMaterial]=useState<DataRow|null>(null),[loading,setLoading]=useState(true),[reading,setReading]=useState(false),[busy,setBusy]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[retry,setRetry]=useState(0),[outline,setOutline]=useState(false);
@@ -34,7 +35,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
    }
    if(!active)return;
    if(data.material&&data.lessons?.length>6)setCollapsed(Array.from(new Set<string>(data.lessons.map((l:DataRow)=>String(l.module||'Materi umum')))).filter(m=>m!==data.material.module));
-   setGrant(data.grant??null);setProgress(data.progress??[]);setLessons(data.lessons??[]);setMaterial(data.material??null);
+   setExercise(data.exercise??null);setGrant(data.grant??null);setProgress(data.progress??[]);setLessons(data.lessons??[]);setMaterial(data.material??null);
    setError(data.materialError??'');
    if(data.material){const u=new URL(window.location.href);u.searchParams.set('materi',String(data.material.id));window.history.replaceState(null,'',u);}
   }).catch(e=>{if(active)setError(e instanceof Error?e.message:'Kelas belum dapat dimuat.');}).finally(()=>{if(active)setLoading(false);});
@@ -95,7 +96,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
     <section className="lr-card lr-lesson-content" aria-busy={reading}><Notice message={error} error/>{error&&!material&&<button className="lr-secondary" onClick={reload}>Muat ulang kelas</button>}<Notice message={message}/>{reading?<div role="status" className="lr-skeleton">Membuka materi…</div>:material?<>
      {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
-     {!isEbook&&practiceFor(grant?.title)&&<details className="lr-card"><summary style={{cursor:'pointer',fontWeight:700}}>Latihan kelas · {practiceFor(grant?.title)?.goal}</summary><p>{practiceFor(grant?.title)?.work}</p><PracticeSteps title={String(grant?.title)}/><strong>Evaluasi mandiri</strong><p>{practiceFor(grant?.title)?.check}</p><small>Catat jawaban secara pribadi. Latihan tambahan ini tidak memengaruhi kelulusan.</small></details>}
+     {!isEbook&&(exercise||practiceFor(grant?.title))&&<details className="lr-card"><summary style={{cursor:'pointer',fontWeight:700}}>Latihan kelas · {(exercise||practiceFor(grant?.title))?.goal}</summary><p>{(exercise||practiceFor(grant?.title))?.work}</p>{!lessons.some(l=>l.module==='Praktik terpandu')&&<PracticeSteps title={String(grant?.title)}/>}<strong>Evaluasi mandiri</strong><p>{(exercise||practiceFor(grant?.title))?.check}</p><small>Catat jawaban secara pribadi. Latihan tambahan ini tidak memengaruhi kelulusan.</small></details>}
      {!isEbook&&<Resource key={String(material.id)} p={productId} l={Number(material.id)} show={material.kind!=="video"||!material.url}/> }
      {material.kind==='video'&&!!material.url&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={String(material.url)} title={String(material.title)}/>}
      {!!material.body&&<article className="lr-material-body">{String(material.body).split(/\n{2,}/).map((text,i)=>{
