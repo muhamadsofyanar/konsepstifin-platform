@@ -1,5 +1,3 @@
-import {readFileSync} from "node:fs";
-import {promoterFollowupSql} from "./promoter-followup";
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 const state = vi.hoisted(()=>({sql:null as unknown}));
@@ -17,7 +15,6 @@ let id:number;
 beforeAll(async()=>{
  state.sql=adapter(db);
  await initializeInterestSchema();
- await db.exec(readFileSync("scripts/migrations/044-crm-followup.sql","utf8"));
  const lead=await createInterestLead({idempotencyKey:'123e4567-e89b-42d3-a456-426614174099',interest:{leadType:'test_service',productKey:'tesPersonal',name:'Contact Test',phone:'628123456789',email:'',provinceCode:'32',provinceName:'Jawa Barat',regencyCode:'32.04',regencyName:'Bandung',city:'Bandung',service:'Tes',notes:'',sourcePath:'/',utmSource:'',utmMedium:'',utmCampaign:'',utmContent:'',utmTerm:'',referrer:'',consentToContact:true,consentToShare:true}});
  id=lead.id;
  await db.query("UPDATE public_interest_leads SET sale_amount=650000,payment_status='dibayar',sejoli_order_id='LEGACY' WHERE id=$1",[id]);
@@ -51,25 +48,4 @@ it('keeps ID Alat referral attribution without assigning or sharing a nonconsent
  const lead=await createInterestLead({idempotencyKey:'123e4567-e89b-42d3-a456-426614174097',interest,source,match:{matchMethod:'referral',assignedPromoterCode:'KHU-ABU-10',matchedPromoterName:'Mitra',matchedBranchCode:'JML-CAB-62'}});
  expect(lead.sourceReferralAlias).toBe('khu-abu-10');expect(lead.sourcePartnerCode).toBe('KHU-ABU-10');expect(lead.assignedPromoterCode).toBe('');expect(lead.consentToShare).toBe(false);
  const rows=(await db.query("SELECT id FROM public_interest_leads WHERE assigned_promoter_code='KHU-ABU-10' AND consent_to_share=true AND id=$1",[lead.id])).rows;expect(rows).toHaveLength(0);
-});
-
-it('limits promoter reports to consented assignments and rejects stale revisions',async()=>{
- await db.exec(`CREATE TABLE platform_users(id uuid primary key,active boolean);
- CREATE TABLE platform_promoter_profiles(user_id uuid);
- CREATE TABLE platform_user_roles(user_id uuid,role text);
- CREATE TABLE platform_promoter_accounts(user_id uuid,promoter_code text);
- INSERT INTO platform_users VALUES('00000000-0000-4000-8000-000000000009',true);
- INSERT INTO platform_promoter_accounts SELECT id,'P' FROM platform_users;
- INSERT INTO platform_promoter_profiles SELECT id FROM platform_users;
- INSERT INTO platform_user_roles SELECT id,'promoter' FROM platform_users;`);
- const uid='00000000-0000-4000-8000-000000000009';
- await db.query("UPDATE public_interest_leads SET assigned_promoter_code='P',consent_to_share=false WHERE id=$1",[id]);
- const revision=(await getLeadById(id))!.updatedAt;
- const send=(actor:string)=>db.query(promoterFollowupSql,[id,actor,'Menunggu balasan','Closing','',null,null,revision,actor]);
- expect((await send(uid)).rows).toHaveLength(0);
- await db.query('UPDATE public_interest_leads SET consent_to_share=true WHERE id=$1',[id]);
- expect((await send('00000000-0000-4000-8000-000000000010')).rows).toHaveLength(0);
- expect((await send(uid)).rows).toHaveLength(1);
- expect((await send(uid)).rows).toHaveLength(0);
- expect((await getLeadById(id))?.salesResult).toBe('Closing');
 });

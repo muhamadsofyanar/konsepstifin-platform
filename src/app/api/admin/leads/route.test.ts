@@ -20,12 +20,12 @@ it('forwards server pagination/search filters and marks contact responses privat
 });
 it('rejects financial mutations rather than silently accepting them',async()=>{
  for(const field of ['paymentStatus','sejoliOrderId','saleAmount','promoterPayout','otherCost']) {
-  const response=await PATCH(new NextRequest('https://example.test/api/admin/leads/1',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'baru',[field]:'x'})}),{params:Promise.resolve({id:'1'})});
+  const response=await PATCH(new NextRequest('https://example.test/api/admin/leads/1',{method:'PATCH',body:JSON.stringify({status:'baru',[field]:'x'})}),{params:Promise.resolve({id:'1'})});
   expect(response.status).toBe(400);
  }
  expect(updateLead).not.toHaveBeenCalled();
 });
 it('uses the authenticated account actor rather than request or environment email',async()=>{
- await PATCH(new NextRequest('https://example.test/api/admin/leads/1',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'baru',internalNotes:'Call',actor:'spoof'})}),{params:Promise.resolve({id:'1'})});
+ await PATCH(new NextRequest('https://example.test/api/admin/leads/1',{method:'PATCH',body:JSON.stringify({status:'baru',internalNotes:'Call',actor:'spoof'})}),{params:Promise.resolve({id:'1'})});
  expect(updateLead).toHaveBeenCalledWith(1,expect.objectContaining({internalNotes:'Call'}),'account-id');
 });

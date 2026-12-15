@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { outcomes } from '@/lib/followup';
 import Link from 'next/link';
 import {
   promoterCandidateStatuses,
@@ -30,10 +29,10 @@ const paymentLabels: Record<PaymentStatus, string> = {
 
 type Filters = {
   search: string; status: string; province: string; regency: string; service: string;
-  outcome: string; campaign: string; overdue: string; dateFrom: string; dateTo: string;
+  campaign: string; overdue: string; dateFrom: string; dateTo: string;
 };
 const emptyFilters: Filters = {
-  search: '', status: '', province: '', regency: '', service: '', outcome: '', campaign: '', overdue: '', dateFrom: '', dateTo: '',
+  search: '', status: '', province: '', regency: '', service: '', campaign: '', overdue: '', dateFrom: '', dateTo: '',
 };
 
 function statusesFor(type: LeadType) {
@@ -50,7 +49,7 @@ function asDateInput(value: string | null) {
   return local.toISOString().slice(0, 16);
 }
 function isOverdue(lead: StoredLead) {
-  return ['baru','mencari_promotor','ditawarkan','diklaim'].includes(lead.status) && !lead.firstContactAt && (!lead.contactResult || lead.contactResult==='Nomor tidak aktif') && !lead.salesResult && !lead.meetingResult && new Date(lead.responseDueAt).getTime() < Date.now();
+  return !['selesai', 'ditutup'].includes(lead.status) && new Date(lead.responseDueAt).getTime() < Date.now();
 }
 
 export default function LeadManager({ databaseReady, initialPage, initialError, initialHistories = {}, initialGroup = 'prospect', initialStatus = '', initialOverdue = '' }: {
@@ -149,7 +148,6 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
     const payload = {
       name: draft.name, phone: draft.phone, email: draft.email, city: draft.city,
       status: draft.status, assignedPromoterCode: draft.assignedPromoterCode, pic: draft.pic,
-      expectedUpdatedAt: draft.updatedAt, contactResult: draft.contactResult, salesResult: draft.salesResult, meetingResult: draft.meetingResult, firstContactAt: draft.firstContactAt, followUpAt: draft.followUpAt,
       scheduledAt: draft.scheduledAt, internalNotes: draft.internalNotes,
     };
     try {
@@ -190,14 +188,12 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
     }} />}
 
     <section className="lead-metrics" aria-label="Ringkasan pipeline">
-      <article><b>{metrics.baru}</b><span>Baru</span></article><article className={metrics.terlambat ? 'warning' : ''}><b>{metrics.terlambat}</b><span>Respons pertama terlambat</span></article>
+      <article><b>{metrics.baru}</b><span>Baru</span></article><article className={metrics.terlambat ? 'warning' : ''}><b>{metrics.terlambat}</b><span>Lewat SLA</span></article>
       <article><b>{metrics.milestone}</b><span>{activeType === 'test_service' ? 'Dijadwalkan' : 'Aktivasi'}</span></article><article><b>{metrics.selesai}</b><span>Selesai</span></article><article><b>{metrics.ditutup}</b><span>Ditutup</span></article>
     </section>
 
-    <div className="ks-quick" role="group" aria-label="Pintasan tenggat CRM">{[["","Semua tenggat"],["1","Respons terlambat"],["today","Hari ini"],["due","Jatuh tempo"]].map(([id,label])=><button key={id} type="button" aria-pressed={filters.overdue===id} onClick={()=>updateFilter("overdue",id)}>{label}</button>)}<span role="status">{Object.values(filters).filter(Boolean).length} filter aktif</span></div>
     <section className="lead-filters" aria-label="Filter lead">
-      <label>Tenggat<select value={filters.overdue} onChange={event=>updateFilter('overdue',event.target.value)}><option value="">Semua tenggat</option><option value="1">Respons pertama terlambat</option><option value="due">Tindak lanjut jatuh tempo</option><option value="today">Tindak lanjut hari ini (WIB)</option></select></label>
-      <label>Hasil terakhir<select value={filters.outcome} onChange={e=>updateFilter('outcome',e.target.value)}><option value="">Semua hasil</option>{Object.values(outcomes).flat().map(v=><option key={v}>{v}</option>)}</select></label>
+      <label>Tenggat<select value={filters.overdue} onChange={event=>updateFilter('overdue',event.target.value)}><option value="">Semua tenggat</option><option value="1">Lewat SLA</option></select></label>
       <label>Cari lead<input value={filters.search} onChange={(event) => updateFilter('search', event.target.value)} placeholder="Nama, kontak, referensi" /></label>
       <details className="lead-status-filter"><summary>Status: {filters.status ? labels[filters.status as LeadStatus] : 'Semua'}</summary><div><button type="button" className={!filters.status ? 'active' : ''} onClick={() => updateFilter('status', '')}>Semua status</button>{statusOptions.map((status) => <button type="button" className={filters.status === status ? 'active' : ''} key={status} onClick={() => updateFilter('status', status)}>{labels[status]}</button>)}</div></details>
       <label>Provinsi<select value={filters.province} onChange={(event) => updateFilter('province', event.target.value)}><option value="">Semua provinsi</option>{result.options.province.map((value) => <option key={value}>{value}</option>)}</select></label>
@@ -213,7 +209,7 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
     <div className={`lead-workspace ${draft ? 'has-detail' : ''}`}>
       <section className="lead-table" aria-label={`Daftar ${activeType === 'test_service' ? 'lead tes' : 'calon promotor'}`}>
         <div className="lead-row lead-head"><span>Lead</span><span>Wilayah dan layanan</span><span>Masuk</span><span>Status</span></div>
-        {shown.map((lead) => <article className={`lead-row ${selectedId === lead.id ? 'selected' : ''}`} key={lead.id}><span><b>{lead.name}</b><small>{lead.phone}{lead.email ? ` · ${lead.email}` : ''}</small></span><span><b>{lead.regencyName || lead.city}</b><small>{lead.service}</small></span><span><b>{new Date(lead.createdAt).toLocaleDateString('id-ID')}</b><button type="button" onClick={() => openLead(lead)}>Ref. KSF-{lead.id}</button></span><span><b>{labels[lead.status]}</b>{[lead.contactResult,lead.salesResult,lead.meetingResult].filter(Boolean).map(v=><small key={v}>{v}</small>)}{lead.followUpAt&&<small>Tindak lanjut {new Date(lead.followUpAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</small>}{isOverdue(lead) && <small className="overdue">Respons pertama terlambat</small>}</span></article>)}
+        {shown.map((lead) => <article className={`lead-row ${selectedId === lead.id ? 'selected' : ''}`} key={lead.id}><span><b>{lead.name}</b><small>{lead.phone}{lead.email ? ` · ${lead.email}` : ''}</small></span><span><b>{lead.regencyName || lead.city}</b><small>{lead.service}</small></span><span><b>{new Date(lead.createdAt).toLocaleDateString('id-ID')}</b><button type="button" onClick={() => openLead(lead)}>Ref. KSF-{lead.id}</button></span><span><b>{labels[lead.status]}</b>{isOverdue(lead) && <small className="overdue">Lewat SLA</small>}</span></article>)}
         {!shown.length && <p className="lead-empty">Belum ada lead pada filter ini.</p>}
       </section>
 
@@ -229,11 +225,6 @@ export default function LeadManager({ databaseReady, initialPage, initialError, 
           <label>Status<select value={draft.status} onChange={(event) => updateDraft('status', event.target.value as LeadStatus)}>{statusesFor(draft.leadType).map((status) => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
           {draft.leadType === 'test_service' ? <><label>Promotor ditugaskan<input value={draft.assignedPromoterCode} onChange={(event) => updateDraft('assignedPromoterCode', event.target.value)} /></label><label>Jadwal<input type="datetime-local" value={asDateInput(draft.scheduledAt)} onChange={(event) => updateDraft('scheduledAt', event.target.value ? new Date(event.target.value).toISOString() : null)} /></label><div className="lead-candidates"><b>Kandidat hasil matching</b><small>Metode: {draft.matchMethod} · Cabang: {draft.matchedBranchCode || '—'}</small>{draft.promoterCandidates.length ? <ul>{draft.promoterCandidates.map((candidate) => <li key={candidate.code}><strong>{candidate.name}</strong><span>{candidate.code} · {candidate.branchCode} · {candidate.area}</span><button type="button" onClick={() => updateDraft('assignedPromoterCode', candidate.code)}>Tugaskan</button></li>)}</ul> : <p>Belum ada kandidat.</p>}</div></> : <><label>PIC<input value={draft.pic} onChange={(event) => updateDraft('pic', event.target.value)} /></label><p className="lead-note">Funnel calon promotor tidak masuk checkout layanan tes.</p></>}
         </section>
-        <section className="lead-detail-section"><h3>Hasil komunikasi dan tindak lanjut</h3>
-          <p>Catat juga percakapan di luar aplikasi. Closing tidak mengubah pembayaran. Permintaan pindah cabang perlu diproses admin.</p>
-          {(['contactResult','salesResult','meetingResult'] as const).map((key,i)=><label key={key}>{['Komunikasi','Penjualan','Pertemuan'][i]}<select value={draft[key]||''} onChange={e=>updateDraft(key,e.target.value)}><option value="">Belum dicatat</option>{outcomes[key].map(v=><option key={v}>{v}</option>)}</select></label>)}
-          {(['firstContactAt','followUpAt'] as const).map((key,i)=><label key={key}>{i?'Tindak lanjut berikutnya':'Kontak pertama'} (waktu perangkat)<input type="datetime-local" value={asDateInput(draft[key]||null)} onChange={e=>updateDraft(key,e.target.value?new Date(e.target.value).toISOString():null)}/></label>)}
-          <p>Jadwal hanya untuk pengingat di daftar CRM. Tidak ada pesan otomatis yang dikirim dari formulir ini.</p></section>
         <section className="lead-detail-section"><h3>Pesanan & Pembayaran</h3><Link href={`/admin/pesanan?leadId=${draft.id}`}>Lihat / buat pesanan terkait</Link>{orders[draft.id]?.filter(order=>order!==null).map(order=><p key={order.id}><Link href={`/admin/pesanan/${order.id}`}>{order.number}</Link> · {order.state} · {order.paymentStatus} · Total {formatMoney(order.total)} · Saldo {formatMoney(order.balance)}</p>)}<details><summary>Referensi transaksi lama (hanya baca)</summary><p>Status: {paymentLabels[draft.paymentStatus]} · ID order lama: {draft.sejoliOrderId || '—'}</p><p>Penjualan: {formatMoney(draft.saleAmount)} · Bagian promotor: {formatMoney(draft.promoterPayout)} · Biaya lain: {formatMoney(draft.otherCost)}</p></details></section>
         <section className="lead-detail-section"><h3>Atribusi dan persetujuan</h3><dl className="lead-facts"><div><dt>Affiliate pengundang</dt><dd>{draft.sourceReferralAlias ? `/r/${draft.sourceReferralAlias}` : 'Tidak ada sumber referral tercatat'}{draft.sourcePartnerCode ? ` · ${draft.sourcePartnerCode}` : ''}</dd></div><div><dt>Sumber</dt><dd>{[draft.utmSource, draft.utmMedium, draft.utmCampaign].filter(Boolean).join(' · ') || 'Organik/tidak tersedia'}</dd></div><div><dt>Konten / istilah</dt><dd>{[draft.utmContent, draft.utmTerm].filter(Boolean).join(' · ') || '—'}</dd></div><div><dt>Halaman asal</dt><dd>{draft.sourcePath}</dd></div><div><dt>Referrer</dt><dd>{draft.referrer || '—'}</dd></div><div><dt>Persetujuan</dt><dd>{new Date(draft.consentAt).toLocaleString('id-ID')} · kontak {draft.consentToContact ? 'ya' : 'tidak'} · berbagi {draft.consentToShare ? 'ya' : 'tidak'}</dd></div><div><dt>Batas respons</dt><dd>{new Date(draft.responseDueAt).toLocaleString('id-ID')}</dd></div></dl><label>Catatan internal<textarea rows={4} value={draft.internalNotes} onChange={(event) => updateDraft('internalNotes', event.target.value)} /></label></section>
         <section className="lead-detail-section"><h3>Riwayat</h3>{histories[draft.id] ? (histories[draft.id].length ? <ol className="lead-history">{histories[draft.id].map((entry) => <li key={entry.id}><b>{entry.note || labels[entry.newStatus as LeadStatus] || entry.eventType}</b><span>{new Date(entry.createdAt).toLocaleString('id-ID')} · {entry.actor}</span></li>)}</ol> : <p className="lead-note">Belum ada riwayat tambahan.</p>) : <p className="lead-note">Memuat riwayat…</p>}</section>

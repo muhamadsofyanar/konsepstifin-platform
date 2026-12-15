@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-vi.mock('next/navigation',()=>({useRouter:()=>({replace:vi.fn(),refresh:vi.fn(),push:vi.fn()}),usePathname:()=>'/belajar',useSearchParams:()=>new URLSearchParams()}));
+vi.mock('next/navigation',()=>({usePathname:()=>'/belajar',useRouter:()=>({push:vi.fn(),refresh:vi.fn()})}));
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -32,19 +32,5 @@ it('rejects out-of-order lesson responses and does not show the prior lesson whi
 });
 it('renders failed registration as an error and replaces a successful form with a login action',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce({ok:false,json:async()=>({message:'Email sudah terdaftar'})}).mockResolvedValueOnce({ok:true,json:async()=>({message:'Akun peserta dibuat. Silakan masuk.'})}));
- render(<RegisterForm next="/belajar/kelas/7"/>);await userEvent.type(screen.getByLabelText('Email aktif'),'person@example.test');await userEvent.type(screen.getByLabelText(/Kata sandi/),'Long-password-123');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('alert')).toHaveTextContent('Email sudah terdaftar');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('link',{name:'Masuk dan lanjutkan →'})).toHaveAttribute('href','/akun/login?next=%2Fbelajar%2Fkelas%2F7');expect(screen.queryByRole('button',{name:'Buat akun peserta'})).not.toBeInTheDocument();
-});
-
-it('combines required and unfinished filters and restores optional lessons',async()=>{
- render(<Classroom productId={7}/>);
- await screen.findByTitle('Pendahuluan');
- await userEvent.click(screen.getByRole('button',{name:'Materi wajib saja'}));
- expect(screen.queryByRole('button',{name:/^Hari berikutnya/})).toBeNull();
- await userEvent.click(screen.getByRole('button',{name:'Tandai materi selesai'}));
- await userEvent.click(screen.getByRole('button',{name:'Hanya yang belum selesai'}));
- expect(screen.queryByRole('button',{name:/^Pendahuluan/})).toBeNull();
- expect(screen.getByRole('button',{name:/^Latihan/})).toBeEnabled();
- await userEvent.type(screen.getByPlaceholderText('Judul atau modul'),'XYZ');
- await userEvent.click(screen.getByRole('button',{name:'Atur ulang filter'}));
- expect(screen.getByRole('button',{name:/^Hari berikutnya/})).toBeDisabled();
+ render(<RegisterForm next="/belajar/kelas/7"/>);await userEvent.type(screen.getByLabelText('Nama lengkap'),'Amin');await userEvent.type(screen.getByLabelText('Nomor WhatsApp'),'081234567890');await userEvent.type(screen.getByLabelText('Email aktif'),'person@example.test');await userEvent.type(screen.getByLabelText(/Kata sandi/),'Long-password-123');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('alert')).toHaveTextContent('Email sudah terdaftar');await userEvent.click(screen.getByRole('button',{name:'Buat akun peserta'}));expect(await screen.findByRole('link',{name:'Masuk dan lanjutkan →'})).toHaveAttribute('href','/akun/login?next=%2Fbelajar%2Fkelas%2F7');expect(screen.queryByRole('button',{name:'Buat akun peserta'})).not.toBeInTheDocument();
 });

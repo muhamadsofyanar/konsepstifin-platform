@@ -36,6 +36,3 @@ export const recentQuery = `
   FROM commerce_ledger l JOIN commerce_orders o ON o.id=l.order_id
   WHERE NOT o.is_simulation AND l.created_at BETWEEN ${since} AND now()
   ORDER BY l.created_at DESC,l.id DESC LIMIT 5`;
-
-export const signupsQuery=`SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta','DD/MM') AS label,
- count(*) AS users FROM platform_users WHERE created_at BETWEEN ${since} AND now() GROUP BY 1`;

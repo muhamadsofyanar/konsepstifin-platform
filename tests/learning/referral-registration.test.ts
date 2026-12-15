@@ -78,3 +78,16 @@ it('reports only the current partner activity without exposing participant email
  expect(JSON.stringify(activity)).not.toContain('@');expect(JSON.stringify(activity)).not.toContain('user_id');
  const user=await identity.createAccount('ordinary@example.test',hash,['member']);await expect(refs.activity(user)).rejects.toThrow(/Keanggotaan/);
 });
+
+it('stores registration contact with and without referral and pauses only paid checkout',async()=>{
+ const contact={name:'Rina',phone:'628123456789'};
+ const id=await identity.createAccount('rina@example.test',hash,['member'],null,null,contact);
+ expect(await identity.checkoutContact(id)).toEqual(contact);
+ const referred=await identity.createAccount('rafi@example.test',hash,['member'],null,(await refs.visit('partner')).token,contact);
+ expect(await identity.checkoutContact(referred)).toEqual(contact);
+ const item=await learning.saveProduct({title:'Gateway test',slug:'gateway-test',kind:'course',state:'published',price:100000},partner);
+ await expect(learning.checkout(id,{...contact,productId:item.id,key:'disabled-test'},null,false)).rejects.toThrow('dinonaktifkan');
+ expect(await query('select id from learning_purchases where user_id=$1',[id])).toHaveLength(0);
+ const free=await learning.saveProduct({title:'Gratis tes',slug:'gratis-tes',kind:'course',state:'published',price:0},partner);
+ expect((await learning.checkout(id,{...contact,productId:free.id,key:'free-test'},null,false)).free).toBe(true);
+});

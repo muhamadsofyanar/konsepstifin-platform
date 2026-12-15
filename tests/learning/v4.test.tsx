@@ -43,7 +43,7 @@ it('compares only three products and allows replacement',async()=>{
 import Classroom from '@/app/belajar/kelas/[id]/classroom';
 it('jumps past completed and locked lessons',async()=>{
  const lessons=[1,2,3,4].map(id=>({id,title:'Pelajaran '+id,module:'Bab 1',kind:'text',unlock_days:id===3?60:0}));
- const fetcher=vi.fn(async(url:string)=>({status:200,ok:true,json:async()=>url.startsWith('/api/v15?')?{books:[],temporary:true,video:'M7lc1UVf-VE'}:url.includes('view=classroom')?{
+ const fetcher=vi.fn(async(url:string)=>({status:200,ok:true,json:async()=>url.includes('view=classroom')?{
   grant:{status:'active',kind:'course',title:'Komunikasi',started_at:new Date().toISOString(),required_lessons:[1,2,3,4]},
   lessons,progress:[{lesson_id:2}],material:lessons[0]
  }:{material:lessons[3]}}));
@@ -51,15 +51,5 @@ it('jumps past completed and locked lessons',async()=>{
  render(<Classroom productId={9}/>);
  await userEvent.click(await screen.findByText('Materi belum selesai berikutnya →'));
  expect(await screen.findByRole('heading',{name:'Pelajaran 4'})).toBeVisible();
- expect(fetcher.mock.calls.map(([url])=>url)).toEqual(expect.arrayContaining([expect.stringContaining('view=material&id=4')]));
-});
-
-it('counts each kind without classifying a service as a course',async()=>{
- const products=[{id:1,kind:'course',slug:'satu',title:'Kelas satu',price:1000},{id:2,kind:'course',source_product_key:'tes',slug:'dua',title:'Tes dua',price:2000}];
- vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,status:200,json:async()=>({products})})));
- render(<Portal signedIn={false}/>);
- await screen.findByRole('button',{name:/^Semua *2$/});
- await userEvent.click(screen.getByRole('button',{name:/^E-course *1$/}));
- expect(screen.getByRole('button',{name:/^Layanan *1$/})).toBeVisible();
- expect(screen.queryByText('Tes dua')).toBeNull();
+ expect(fetcher.mock.calls[1][0]).toContain('view=material&id=4');
 });

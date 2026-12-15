@@ -1,3 +1,4 @@
+import { getIntegrationConfig } from '@/lib/integration-settings';
 import { createHash } from 'node:crypto';
 import { getDatabaseClient } from '@/lib/article-store';
 import { createMootaInvoice, type MootaInvoiceResult } from '@/lib/moota-client';
@@ -54,11 +55,11 @@ async function queueInvoiceNotifications(tx: any, row: Record<string, unknown>, 
 export async function createMootaPaymentForOrder(orderId: number, actor: string): Promise<{ order: CommerceOrder; invoice: MootaInvoiceResult }> {
   if (!Number.isSafeInteger(orderId) || orderId < 1) throw new Error('ID pesanan tidak valid.');
   const sql = getDatabaseClient();
+  if((await getIntegrationConfig()).moota.enabled===false) throw new Error('Pembuatan tagihan sedang nonaktif.');
   const claim: { row: Record<string, unknown>; existing: boolean; blockedError?: string } = await sql.begin(async tx => {
     const [row] = await tx`SELECT o.*, COALESCE((SELECT SUM(l.amount) FROM commerce_ledger l WHERE l.order_id=o.id),0) AS balance
       FROM commerce_orders o WHERE o.id=${orderId} FOR UPDATE`;
     if (!row) throw new Error('Pesanan tidak ditemukan.');
-    if (row.doit) throw Error('Pesanan ini menggunakan Doit.id.');
     if (row.state !== 'issued') throw new Error('Terbitkan pesanan sebelum membuat tagihan Moota.');
     if (row.is_simulation === true) throw new Error('Pesanan simulasi tidak membuat tagihan Moota.');
     if (Number(row.balance) >= Number(row.total)) throw new Error('Pesanan sudah lunas.');
@@ -195,7 +196,7 @@ export async function processMootaWebhookPayload(payload: unknown) {
         if (number) candidates = await tx`
           SELECT o.id,o.number,o.total,o.state,o.customer_name,o.customer_phone,o.customer_email,o.moota_payment_amount,
             COALESCE((SELECT SUM(l.amount) FROM commerce_ledger l WHERE l.order_id=o.id),0) AS balance
-          FROM commerce_orders o WHERE o.number=${number.number} AND to_jsonb(o)->>'doit' IS NULL AND o.state='issued' FOR UPDATE`;
+          FROM commerce_orders o WHERE o.number=${number.number} AND o.state='issued' FOR UPDATE`;
       }
       if (!candidates.length) {
         candidates = await tx`
@@ -287,7 +288,7 @@ export async function reconcileMootaEvent(eventId: string, orderId: number, acto
     const [order] = await tx`
       SELECT o.id,o.number,o.total,o.state,o.customer_name,o.customer_phone,o.customer_email,
         COALESCE((SELECT SUM(l.amount) FROM commerce_ledger l WHERE l.order_id=o.id),0) AS balance
-      FROM commerce_orders o WHERE o.id=${orderId} AND to_jsonb(o)->>'doit' IS NULL FOR UPDATE`;
+      FROM commerce_orders o WHERE o.id=${orderId} FOR UPDATE`;
     if (!order || order.state !== 'issued') throw new Error('Pesanan tidak ditemukan atau belum diterbitkan.');
     const outstanding = Number(order.total) - Number(order.balance);
     if (amount > outstanding) throw new Error('Nominal webhook melebihi sisa tagihan. Periksa pesanan sebelum melanjutkan.');

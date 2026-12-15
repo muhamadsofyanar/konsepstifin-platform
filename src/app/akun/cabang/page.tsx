@@ -1,7 +1,3 @@
-import styles from './growth.module.css';
-import {saveGoals} from './goals';
-type Row=Record<string,unknown>;
-const measures=[['tests','Tes tercatat'],['promoters','Profil promotor baru'],['learners','Member referral belajar']] as const;
 import StudyHub from '../components/study-hub';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -10,89 +6,38 @@ import { branchReportMonthRange, currentBranchReportMonth, loadTestReportRange }
 import { summarizeBranchTests, validBranchMonth, parsePlanningTarget, targetProgress } from '@/lib/identity/branch-metrics';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dashboard Cabang | KonsepSTIFIn' };
-export default async function BranchDashboard({ searchParams }: { searchParams: Promise<{ bulan?: string | string[]; hasil?:string; target?: string | string[] }> }) {
+export default async function BranchDashboard({ searchParams }: { searchParams: Promise<{ bulan?: string | string[]; target?: string | string[] }> }) {
   const principal = await getAccountPrincipal();
   if (!principal?.active || !principal.sessionValid) redirect('/akun/login?next=%2Fakun%2Fcabang');
   if (!principal.roles.includes('branch_manager')) return <main className="portal-shell"><h1>Akses kepala cabang diperlukan</h1><Link href="/akun">Kembali</Link></main>;
   let branches: Record<string, unknown>[];
   try { branches = await getIdentityStore().branchDashboard(principal.userId); }
   catch { return <main className="portal-shell"><h1>Data cabang belum tersedia</h1><p>Hubungi admin untuk memeriksa konfigurasi penugasan cabang.</p><Link href="/akun">Kembali</Link></main>; }
-  const { bulan, target, hasil } = await searchParams;
+  const { bulan, target } = await searchParams;
   const month = validBranchMonth(bulan) ? bulan : currentBranchReportMonth();
-
-  const selected=bulan===undefined||validBranchMonth(bulan);
-  const planningTarget=parsePlanningTarget(target);
-  const store=getIdentityStore(), uid=principal.userId;
-  const {start,end}=branchReportMonthRange(month);
-  const [growth,goals,leads,activity]=await Promise.all([
-    store.branchGrowth(uid,month).catch(()=>null),
-    store.branchGoals(uid,month).catch(()=>null),
-    store.branchInterests(uid,start,end).catch(()=>null),
-    store.branchPartnerActivity(uid,start,end).catch(()=>null)
-  ]);
-  const reports=new Map<string,ReturnType<typeof summarizeBranchTests>>();
-  // Only fetch detailed reports on explicit request. Never serialize participant rows.
-  if(validBranchMonth(bulan)) for(const branch of branches){
-    const code=String(branch.code);
-    try {
-      const report=await loadTestReportRange(start,end,code);
-      reports.set(code,summarizeBranchTests(report.rows,report.skippedRows));
-    } catch { /* show last sync date or unavailable */ }
+  const selected = bulan !== undefined && validBranchMonth(bulan);
+  const reports = new Map<string, ReturnType<typeof summarizeBranchTests> | null>();
+  const planningTarget = parsePlanningTarget(target);
+  let activity: Record<string, unknown>[] | null = null;
+  if (selected) {
+    const { start, end } = branchReportMonthRange(month);
+    try { activity = await getIdentityStore().branchPartnerActivity(principal.userId, start, end); } catch { /* unavailable, not zero */ }
+    // Only codes returned by the authorized assignment query are used.
+    for (const branch of branches) {
+      const code = String(branch.code);
+      try {
+        const report = await loadTestReportRange(start, end, code);
+        reports.set(code, summarizeBranchTests(report.rows, report.skippedRows));
+      } catch { reports.set(code, null); }
+    }
   }
-  const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
-  return <main className="portal-shell">
-    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
-    <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
-    <nav className="ks-jump" aria-label="Pintasan kepala cabang">
-      {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
-      {selected&&<a href="#aktivitas-mitra">Aktivitas mitra</a>}
-      <a href="#pengembangan">Jaringan</a>
-      <a href="#ruang-belajar">Ruang belajar</a>
-    </nav>
-    {!branches.length?<section className="portal-card">Belum ada penugasan cabang aktif. Hubungi admin.</section>:
-    <section id="laporan-tes" className="portal-card"><h2>Laporan tes bulanan</h2>
-      <form action="/akun/cabang" className={styles.form}>
-        <label>Periode<input type="month" name="bulan" defaultValue={month} required/></label>
-        <label>Simulasi tes (opsional)<input type="number" name="target" min={1} max={999999} defaultValue={planningTarget??undefined}/></label>
-        <button type="submit">Periksa laporan terbaru</button>
-      </form>
-      {!selected&&<p role="alert">Periode tidak valid. Menampilkan bulan berjalan.</p>}
-      {hasil==='tersimpan'&&<p role="status">Target cabang tersimpan.</p>}
-      {hasil==='gagal'&&<p role="alert">Target belum tersimpan. Periksa angka dan penugasan cabang.</p>}
-      <small>Profil dan referral mengikuti pemetaan promotor saat ini. Member dihitung sekali bila menyelesaikan minimal satu materi pada periode tersebut setelah mendaftar lewat referral promotor cabang.</small>
-    </section>}
-    {branches.length>1&&<nav className="ks-jump" aria-label="Pilih cabang">{branches.map((branch,i)=><a key={String(branch.code)} href={'#cabang-'+i}>{String(branch.name)} · {String(branch.code)}</a>)}</nav>}
-    {branches.map((branch,i)=>{
-      const code=String(branch.code),g=find(growth,code),goal=find(goals,code),lead=find(leads,code),live=reports.get(code);
-      const actual:Row={...g,tests:live?.skippedRows?null:live?.total??g?.total};
-      return <section id={'cabang-'+i} className="portal-card" key={code}>
-        <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
-        <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
-        <div className={styles.grid}>{measures.map(([key,label])=>{
-          const value=actual[key],limit=Number(goal?.[key]),pct=value==null?null:targetProgress(Number(value),limit||null);
-          return <div key={key} className={styles.metric}><b>{label}</b>
-            <strong>{value==null?'—':String(value)}{limit>0&&<small> / {limit}</small>}</strong>
-            {pct!==null?<><progress max={limit} value={Math.min(Number(value),limit)} aria-label={label}/><small>{pct}% · {Number(value)>=limit?'Target tercapai':'Kurang '+(limit-Number(value))}</small></>:<small>{value==null?'Data belum tersedia':goals?'Belum ada target':'Target tidak tersedia'}</small>}
-          </div>
-        })}</div>
-        <p>{live?live.skippedRows?'Laporan belum lengkap. '+live.total+' tes terbaca, '+live.skippedRows+' baris tidak valid.':'Laporan tes diperiksa langsung.':(validBranchMonth(bulan)?'Pemeriksaan langsung gagal. ':'')+(g?.updated_at?'Sinkronisasi tes terakhir '+new Date(String(g.updated_at)).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.':'Laporan tes belum tersedia.')}</p>
-        {planningTarget&&actual.tests!=null&&<p>Simulasi pribadi · {planningTarget} tes · {targetProgress(Number(actual.tests),planningTarget)}% tercapai. Simulasi tidak disimpan.</p>}
-        {goals?<details><summary style={{cursor:'pointer'}}>Atur target bersama cabang · {month}</summary>
-          <form action={saveGoals} className={styles.form} key={month+String(goal?.created_at)}>
-            <input type="hidden" name="code" value={code}/><input type="hidden" name="bulan" value={month}/>
-            {measures.map(([key,label])=><label key={key}>{label}<input required type="number" name={key} min={1} max={999999} defaultValue={goal?Number(goal[key]):undefined}/></label>)}
-            <button>Simpan target</button>
-          </form><small>Perubahan berlaku untuk semua pengelola cabang ini dan dicatat dalam riwayat.</small>
-        </details>:<p>Target belum dapat dimuat. Minta admin memeriksa migrasi 043.</p>}
-        <h3>Pengajuan dari tautan promotor</h3>
-        {lead?<p>{String(lead.requests)} permintaan tes · {String(lead.candidates)} pengajuan calon promotor · {String(lead.fresh)} pengajuan berstatus baru.</p>:<p>Data pengajuan belum tersedia.</p>}
-        {Number(lead?.fresh)>0&&<p>Koordinasikan tindak lanjut pengajuan baru dengan admin CRM.</p>}
-        {goal&&g&&Number(g.promoters)<Number(goal.promoters)&&<p><Link href="/jadi-promotor">Tinjau tahapan rekrutmen untuk sesi pengenalan →</Link></p>}
-        <Link href="/edukasi">Pilih materi edukasi untuk dibagikan →</Link>
-      </section>
-    })}
-    {selected && <section id="aktivitas-mitra" className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div className={styles.table}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
-    <section id="pengembangan" className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
-    <StudyHub branch/>
+  return <main className="portal-shell"><header className="portal-header"><Link href="/akun">Akun saya</Link></header>
+    <StudyHub branch/><section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Ringkasan akun promotor pada cabang yang ditugaskan kepada Anda. Laporan tes resmi dapat dimuat per bulan. Penerimaan digital dipisahkan dari laporan tes resmi.</p></section>
+    {!branches.length && <section className="portal-card"><p>Belum ada penugasan cabang aktif. Hubungi admin.</p></section>}
+    {branches.length > 0 && <section className="portal-card"><h2>Laporan tes bulanan</h2><form action="/akun/cabang"><label>Periode <input type="month" name="bulan" defaultValue={month} required /></label> <label>Target tes per cabang (opsional, simulasi) <input type="number" name="target" min={1} max={999999} defaultValue={planningTarget ?? undefined}/></label> <button type="submit">Tampilkan laporan</button></form>{bulan !== undefined && !selected && <p role="alert">Periode tidak valid.</p>}</section>}
+    {branches.map(branch => <section className="portal-card" key={String(branch.code)}><h2>{String(branch.name)}</h2><p>{String(branch.code)} · {String(branch.regency_name)}</p><dl className="portal-details"><dt>Akun promotor terpetakan</dt><dd>{String(branch.promoter_count)}</dd><dt>Akun aktif</dt><dd>{String(branch.active_count)}</dd></dl>{selected && (reports.get(String(branch.code)) ? <p>Jumlah tes tercatat: <strong>{reports.get(String(branch.code))?.total}</strong>{Boolean(reports.get(String(branch.code))?.skippedRows) && <span> · {reports.get(String(branch.code))?.skippedRows} baris tidak valid, jumlah mungkin belum lengkap.</span>}</p> : <p role="status">Laporan tes belum tersedia. Bukan berarti nol tes.</p>)}</section>)}
+    {selected && planningTarget !== null && branches.map(branch => { const report=reports.get(String(branch.code)); const percent=report && !report.skippedRows ? targetProgress(report.total,planningTarget) : null; return <section className="portal-card" key={'target-'+String(branch.code)}><h2>Simulasi target — {String(branch.name)}</h2><p>Target {planningTarget} tes · {percent === null ? 'Pencapaian belum dapat dihitung' : `${percent}% tercapai`}</p><small>Target masukan pribadi, bukan kuota resmi dan tidak disimpan.</small></section>; })}
+    {selected && <section className="portal-card"><h2>Aktivitas mitra dan penerimaan digital</h2><p>Menurut pemetaan cabang saat ini. Penerimaan bersih ledger mencakup koreksi dan refund, bukan laba atau omzet seluruh cabang. Pesanan dengan penerimaan tidak selalu lunas.</p>{activity === null ? <p>Laporan belum tersedia.</p> : activity.length === 0 ? <p>Belum ada mitra terpetakan.</p> : <div style={{overflowX:'auto'}}><table><thead><tr><th>Cabang</th><th>Promotor</th><th>Registrasi referral</th><th>Pesanan dengan penerimaan</th><th>Penerimaan bersih digital (Rp)</th></tr></thead><tbody>{activity.map(row=><tr key={String(row.promoter_code)}><td>{String(row.branch_code)}</td><td>{String(row.name)} · {String(row.promoter_code)}</td><td>{String(row.registrations)}</td><td>{String(row.receipt_orders)}</td><td>{String(row.net_receipts)}</td></tr>)}</tbody></table></div>}</section>}
+    <section className="portal-card"><h2>Pengembangan jaringan</h2><Link href="/jadi-promotor">Informasi rekrutmen promotor</Link>{principal.roles.some(r => r === 'promoter' || r === 'affiliate') && <p><Link href="/akun/mitra">Business Center & aktivitas referral pribadi</Link></p>}</section>
   </main>;
 }

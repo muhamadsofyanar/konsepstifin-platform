@@ -1,4 +1,4 @@
-import {checkoutDoitMode} from '@/lib/doit';
+import { getIdentityStore } from '@/lib/identity/server';
 import { digitalOffer, promoDate } from '@/lib/offer-summary';
 import { splitLandingCopy } from '@/lib/landing-sections';
 import './offers.css';
@@ -172,6 +172,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ]);
   if (service && key === 'wst' && !promo.workshopActive) notFound();
   const signedIn = Boolean(account?.active && account.sessionValid);
+  const contact = signedIn && !service ? await getIdentityStore().checkoutContact(account!.userId) : undefined;
   const owned = signedIn && !service ? await getLearningService().hasProductAccess(account!.userId, Number(product.id)) : false;
   const offer = service ? workshopOffer(promo, key) : null;
   const workshopPromoPrice = offer?.price ?? null;
@@ -212,7 +213,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
 
   if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke detail produk</Link><h1>Periksa pesanan</h1>
-      <section className="v3-order"><div><small>{digital[0]}</small><h2>{String(product.title)}</h2><p>{digital[2]}</p></div><strong>{owned?'Akses aktif':displayPrice}</strong></section><ol className="lr-checkout-steps" aria-label="Tahapan pembelian"><li aria-current="step">1. Pesanan</li><li>2. Pembayaran</li><li>3. Akses produk</li></ol><article className="lr-card"><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind}/><ProductCheckout doit={checkoutDoitMode()} product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
+      <section className="v3-order"><div><small>{digital[0]}</small><h2>{String(product.title)}</h2><p>{digital[2]}</p></div><strong>{owned?'Akses aktif':displayPrice}</strong></section><ol className="lr-checkout-steps" aria-label="Tahapan pembelian"><li aria-current="step">1. Pesanan</li><li>2. Pembayaran</li><li>3. Akses produk</li></ol><article className="lr-card"><CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind}/><ProductCheckout contact={contact} product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
 
   return <div className="public-site journey-site product-landing-site">
     <PublicHeader active={activePage} announcement={headerAnnouncement} ctaHref={service ? (isPromoterProduct ? '/jadi-promotor#tahapan' : '/tes-stifin#layanan') : '/belajar?tab=catalog'} ctaLabel={service ? (isPromoterProduct ? 'Lihat tahapan' : 'Bandingkan layanan') : 'Lihat katalog'} />
@@ -223,7 +224,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <span className="ks-kind">{service ? legacy?.eyebrow || 'Layanan STIFIn' : digital[0]}</span>
           <h1 id="offer-title">{String(product.title)}</h1>
           <p>{summary}</p>
-          <p className="ks-step14">{service?'Ajukan kebutuhan → Konfirmasi dengan tim → Ikuti layanan':product.kind==='ebook'?'Periksa detail → Dapatkan akses → Buka e-book di Akses Saya':product.kind==='course'?'Pelajari silabus → Daftar → Lanjutkan di Akses Saya':product.kind==='bundle'?'Tinjau isi paket → Daftar → Buka kelas dari Akses Saya':''}</p>
           {period && <b className="ks-period">Promo · {period}</b>}
           {familyPromo ? <div className="ks-options">
             {familyPromo.schemes.map(item => <div key={item.key} data-selected={selectedScheme?.key===item.key}>
@@ -265,7 +265,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="lr-price">{familyPromo ? 'Pilih paket keluarga' : owned ? 'Akses aktif' : displayPrice}</div>
           {workshopPromoPrice !== null && <span className="promo-product-badge">PROMO PUSAT</span>}
           <p>{service ? priceNote : product.access_days ? `${product.access_days} hari akses` : 'Akses sesuai ketentuan produk'}</p>
-          {service ? <><PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout doit={checkoutDoitMode()} product={product} signedIn={signedIn} owned={owned} path={productPath(product)+"?checkout=1"} />}
+          {service ? <><PublicInterestAction trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={familyPromo ? 'Ajukan Family Test' : legacy?.action || 'Ajukan layanan ini →'} className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} /><p className="lr-muted">Tidak wajib membuat akun untuk mengajukan layanan. Setelah formulir dikirim, simpan nomor referensi. Pengajuan belum berarti pesanan lunas atau jadwal terkonfirmasi.</p><div className="lr-product-support-links"><Link href="/kontak">Ada pertanyaan? Hubungi tim</Link><Link href="/privasi">Cara data Anda digunakan</Link></div></> : <ProductCheckout contact={contact} product={product} signedIn={signedIn} owned={owned} path={productPath(product)+"?checkout=1"} />}
           {!signedIn && !service ? <p className="lr-muted">Untuk produk digital, masuk atau daftar agar akses dan pesanan tercatat pada akun Anda.</p> : null}
         </aside>
       </div>

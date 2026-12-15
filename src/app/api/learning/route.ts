@@ -1,11 +1,10 @@
-import { checkoutDoitMode } from '@/lib/doit';
-import { createDoitPayment } from '@/lib/doit-store';
 import { familyTestPrice } from '@/lib/family-test-price';
 import { getManagedProducts } from '@/lib/product-store';
 import { cookies } from 'next/headers';
 import { getLearningService } from '@/lib/learning-store';
 import { learningGuard, learningJson, learningFailure } from '@/lib/learning-http';
 import { REFERRAL_COOKIE } from '@/lib/referral-service';
+import { getIntegrationConfig } from '@/lib/integration-settings';
 import { LearningError, positive } from '@/lib/learning-service';
 import { createMootaPaymentForOrder } from '@/lib/moota-store';
 import { formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
@@ -14,9 +13,9 @@ import { getPublicIntegrationSettings } from '@/lib/integration-settings';
 export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
     try {
-        const u = new URL(request.url), view = u.searchParams.get('view') ?? 'catalog';
+        const u = new URL(request.url), view = u.searchParams.get('view') ?? 'catalog', s = getLearningService();
         if (view === 'catalog') {
-            const [products, promo] = await Promise.all([getLearningService().catalog(), getActivePromotion()]);
+            const [products, promo] = await Promise.all([s.catalog(), getActivePromotion()]);
             const regularInvestment = promoterInvestment(products.filter(product => product.source_product_key).map(product => ({
                 productKey: String(product.source_product_key), price: formatRupiah(Number(product.price)),
             })));
@@ -38,14 +37,13 @@ export async function GET(request: Request) {
             }) });
         }
         if (view === 'certificate')
-            return learningJson({ certificate: await getLearningService().verifyCertificate(u.searchParams.get('code') ?? '') });
+            return learningJson({ certificate: await s.verifyCertificate(u.searchParams.get('code') ?? '') });
         const g = await learningGuard(request, false, view === 'admin' || view === 'setup' || view === 'users');
         if (g.response)
             return g.response;
         const user = g.principal!.userId;
         if (view === 'partner' && !g.principal!.roles.some(r => ['promoter', 'affiliate'].includes(r)))
             return learningJson({ message: 'Akses mitra diperlukan.' }, 403);
-        const s = getLearningService();
         if (view === 'users')
             return learningJson({ users: await s.searchUsers(u.searchParams.get('q') ?? '') });
         if (view === 'setup')
@@ -97,13 +95,10 @@ export async function POST(request: Request) {
         let result;
         switch (input.action) {
             case 'checkout': {
-                const mode = input.gateway === 'doit' ? checkoutDoitMode() : null;
-                if (input.gateway !== undefined && input.gateway !== 'moota' && !mode)
-                    throw new LearningError('Penyedia pembayaran tidak tersedia.');
-                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode);
+                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, (await getIntegrationConfig()).moota.enabled!==false);
                 if (!purchase.free && purchase.id) {
                     try {
-                        const payment = await (mode ? createDoitPayment : createMootaPaymentForOrder)(Number(purchase.id), user);
+                        const payment = await createMootaPaymentForOrder(Number(purchase.id), user);
                         result = { ...purchase, paymentUrl: payment.invoice.paymentUrl, paymentExpiresAt: payment.invoice.expiresAt, paymentStatus: payment.order.paymentStatus, paymentSetupStatus: 'ready' };
                     } catch {
                         // The order is durable. The customer can retry from the purchases page without duplicating the order.
@@ -113,7 +108,7 @@ export async function POST(request: Request) {
                 break;
             }
             case 'complete':
-                result = await s.complete(user, positive(input.id), input.answers);
+                result = await s.complete(user, positive(input.id));
                 break;
             case 'payout.request':
                 result = await s.requestPayout(user, input);

@@ -15,14 +15,6 @@ import { Notice } from '../../belajar/ui';
 type ReferralPortal = { alias: string; url: string; aliases: string[] };
 const TAB_IDS = ['growth', 'products', 'activity', 'commissions', 'links'];
 
-const instructions:Record<string,string>={
- growth:'Pilih produk, bagikan tautan pribadi, lalu pantau hasil referral Anda.',
- products:'Pilih produk yang sesuai dengan kebutuhan calon peserta dan salin tautan promosinya.',
- activity:'Periksa pendaftaran dan transaksi yang tercatat melalui referral Anda.',
- commissions:'Periksa komisi yang tersedia dan riwayat pencairan sebelum mengajukan pembayaran.',
- links:'Gunakan tautan pribadi agar sistem dapat mengaitkan pendaftaran dengan akun Anda.'
-};
-
 function ReferralPanel() {
   const [data, setData] = useState<ReferralPortal | null>(null);
   const [error, setError] = useState('');
@@ -60,9 +52,9 @@ export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: re
   return <main className="learning-app">
     <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/akun">Akun saya</Link></header>
 
-    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1><p>{instructions[tab]}</p></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
+    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/jadi-promotor">Pelajari persyaratan promotor →</Link></section>}
-    <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
+    <nav className="partner-nav" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<details key={tab}><summary>Alat mitra</summary><div><Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Atur alamat pribadi</Link></div></details></nav>
     {tab === 'growth' ? <><GrowthCenter roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }

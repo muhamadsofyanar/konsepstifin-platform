@@ -8,14 +8,14 @@ function getDatabaseClient() {
   return globalForIntegrationDatabase.konsepIntegrationSql!;
 }
 
-type MootaConfig = { baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+type MootaConfig = { enabled?: boolean; baseUrl: string; apiToken: string; webhookSecret: string; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
 type StarSenderDevice = { id: string; label: string; phone: string; apiKey: string };
 type StarSenderConfig = { confirmationDevices: StarSenderDevice[]; apiKey: string; apiUrl: string; webhookSecret: string; businessNumber: string };
 type MailketingConfig = { apiToken: string; apiUrl: string; fromName: string; fromEmail: string };
 type OpenAIConfig = { apiKey: string; model: string };
 export type IntegrationConfig = { moota: MootaConfig; starsender: StarSenderConfig; mailketing: MailketingConfig; openai: OpenAIConfig };
 export type PublicIntegrationSettings = {
-  moota: { baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
+  moota: { enabled?: boolean; baseUrl: string; apiTokenConfigured: boolean; webhookSecretConfigured: boolean; bankAccountId: string; receiveMoneyCreatePath: string; bankAccountField: string; timeoutMs: number };
   starsender: { confirmationDevices: Omit<StarSenderDevice, 'apiKey'>[]; apiKeyConfigured: boolean; apiUrl: string; webhookSecretConfigured: boolean; businessNumber: string };
   mailketing: { apiTokenConfigured: boolean; apiUrl: string; fromName: string; fromEmail: string };
   openai: { apiKeyConfigured: boolean; model: string };
@@ -85,7 +85,7 @@ async function storedConfig(): Promise<IntegrationConfig | null> {
     const sql = getDatabaseClient();
     const [row] = await sql`SELECT iv,ciphertext,auth_tag FROM platform_integrations WHERE provider='all' LIMIT 1`;
     if (!row) return null;
-    try { return decrypt(row as Record<string, unknown>); } catch { return null; }
+    return decrypt(row as Record<string, unknown>);
   } catch (error) {
     // Keep compatibility with deployments before migration 012; never log secret values.
     if (error instanceof Error && /platform_integrations|relation .* does not exist/i.test(error.message)) return null;
@@ -98,7 +98,7 @@ export async function getIntegrationConfig(): Promise<IntegrationConfig> {
 export async function getPublicIntegrationSettings(): Promise<PublicIntegrationSettings> {
   const c = await getIntegrationConfig();
   return {
-    moota: { baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
+    moota: { enabled:c.moota.enabled!==false, baseUrl: c.moota.baseUrl, apiTokenConfigured: Boolean(c.moota.apiToken), webhookSecretConfigured: Boolean(c.moota.webhookSecret), bankAccountId: c.moota.bankAccountId, receiveMoneyCreatePath: c.moota.receiveMoneyCreatePath, bankAccountField: c.moota.bankAccountField, timeoutMs: c.moota.timeoutMs },
     starsender: { confirmationDevices: c.starsender.confirmationDevices.map(({ id, label, phone }) => ({ id, label, phone })), apiKeyConfigured: Boolean(c.starsender.apiKey), apiUrl: c.starsender.apiUrl, webhookSecretConfigured: Boolean(c.starsender.webhookSecret), businessNumber: c.starsender.businessNumber },
     mailketing: { apiTokenConfigured: Boolean(c.mailketing.apiToken), apiUrl: c.mailketing.apiUrl, fromName: c.mailketing.fromName, fromEmail: c.mailketing.fromEmail },
     openai: { apiKeyConfigured: Boolean(c.openai.apiKey), model: c.openai.model },
@@ -155,6 +155,7 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
   const openaiInput = input.openai && typeof input.openai === 'object' ? input.openai as Record<string, unknown> : {};
   const secret = (next: unknown, old: string, key: string) => clear.includes(key) ? '' : String(next ?? '').trim() || old;
   const moota: MootaConfig = {
+    enabled: typeof mootaInput.enabled==='boolean'?mootaInput.enabled:current.moota.enabled!==false,
     baseUrl: safeUrl(mootaInput.baseUrl ?? current.moota.baseUrl, 'URL dasar Moota'),
     apiToken: secret(mootaInput.apiToken, current.moota.apiToken, 'moota.apiToken'),
     webhookSecret: secret(mootaInput.webhookSecret, current.moota.webhookSecret, 'moota.webhookSecret'),
@@ -200,7 +201,7 @@ export async function saveIntegrationSettings(actor: string, input: Record<strin
       VALUES ('all',${encrypted.iv},${encrypted.ciphertext},${encrypted.tag},${actor}::uuid,now())
       ON CONFLICT(provider) DO UPDATE SET iv=EXCLUDED.iv,ciphertext=EXCLUDED.ciphertext,auth_tag=EXCLUDED.auth_tag,updated_by=EXCLUDED.updated_by,updated_at=now()`;
     await tx`INSERT INTO platform_admin_audit(actor_id,action,target,details)
-      VALUES (${actor}::uuid,'integration.settings.updated','external-integrations',${JSON.stringify({mootaApiTokenConfigured:Boolean(moota.apiToken),mootaWebhookConfigured:Boolean(moota.webhookSecret),starsenderConfigured:Boolean(starsender.apiKey),starsenderWebhookConfigured:Boolean(starsender.webhookSecret),starsenderBusinessNumberConfigured:Boolean(starsender.businessNumber),mailketingConfigured:Boolean(mailketing.apiToken),mailketingSenderConfigured:Boolean(mailketing.fromEmail),openaiConfigured:Boolean(openai.apiKey),openaiModel:openai.model,clearedSecrets:clear})}::jsonb)`;
+      VALUES (${actor}::uuid,'integration.settings.updated','external-integrations',${JSON.stringify({mootaEnabled:moota.enabled,mootaApiTokenConfigured:Boolean(moota.apiToken),mootaWebhookConfigured:Boolean(moota.webhookSecret),starsenderConfigured:Boolean(starsender.apiKey),starsenderWebhookConfigured:Boolean(starsender.webhookSecret),starsenderBusinessNumberConfigured:Boolean(starsender.businessNumber),mailketingConfigured:Boolean(mailketing.apiToken),mailketingSenderConfigured:Boolean(mailketing.fromEmail),openaiConfigured:Boolean(openai.apiKey),openaiModel:openai.model,clearedSecrets:clear})}::jsonb)`;
   });
   return getPublicIntegrationSettings();
 }

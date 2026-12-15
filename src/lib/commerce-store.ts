@@ -12,7 +12,7 @@ function database() {
 }
 function commerce(){const db=database();const learning=new LearningService(db);return new CommerceService(db,async(tx,id,input)=>{await voucherCommerceGuard(tx,id,input);if(input.action==='issue')await tx.query("UPDATE learning_purchases SET snapshot=jsonb_set(snapshot,'{price}',to_jsonb(o.total)) FROM commerce_orders o WHERE learning_purchases.order_id=o.id AND o.id=$1 AND snapshot->>'kind'='service'",[id]);},(tx,id,leadId,total)=>learning.attachServiceOrder(tx,id,leadId,total));}
 export const getOrder=(id:number)=>commerce().get(id);
-export const listOrders=(options:Parameters<CommerceService['list']>[0]={})=>commerce().list(options);
+export const listOrders=(options:{page?:number;leadId?:number}={})=>commerce().list(options);
 export const createOrder=async(input:Parameters<CommerceService['create']>[0],actor:string)=>{return commerce().create(input,actor);};
 export const commandOrder=async(id:number,input:Parameters<CommerceService['command']>[1],actor:string)=>{
  let order=await commerce().command(id,input,actor);

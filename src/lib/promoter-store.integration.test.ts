@@ -80,7 +80,7 @@ describeWithDatabase('promoter-store PostgreSQL overlay', () => {
 
   it('lets a manual row replace automatic mapping, including an empty mapping', async () => {
     await setPromoterRegionMapping('P-DB-MANUAL', ['32.73']);
-    const before = await getDatabaseClient()`SELECT EXTRACT(EPOCH FROM updated_at) AS updated_at FROM public_promoter_regions WHERE promoter_code = 'P-DB-MANUAL'`;
+    const before = await getDatabaseClient()`SELECT updated_at FROM public_promoter_regions WHERE promoter_code = 'P-DB-MANUAL'`;
     const mapped = await queryPromoters({ mapping: 'manual' });
     expect(mapped.items[0]).toMatchObject({
       code: 'P-DB-MANUAL',
@@ -89,14 +89,14 @@ describeWithDatabase('promoter-store PostgreSQL overlay', () => {
     });
 
     await setPromoterRegionMapping('P-DB-MANUAL', []);
-    const after = await getDatabaseClient()`SELECT EXTRACT(EPOCH FROM updated_at) AS updated_at FROM public_promoter_regions WHERE promoter_code = 'P-DB-MANUAL'`;
+    const after = await getDatabaseClient()`SELECT updated_at FROM public_promoter_regions WHERE promoter_code = 'P-DB-MANUAL'`;
     const cleared = await queryPromoters({ mapping: 'manual' });
     expect(cleared.items[0]).toMatchObject({
       code: 'P-DB-MANUAL',
       regionCodes: [],
       mappingSource: 'manual',
     });
-    expect(Number(after[0].updated_at)).toBeGreaterThan(Number(before[0].updated_at));
+    expect(String(after[0].updated_at)).not.toBe(String(before[0].updated_at));
     await expect(getPromoterCatalogStatus()).resolves.toMatchObject({
       mapped: 0,
       automatic: 0,

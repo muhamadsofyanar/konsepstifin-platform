@@ -3,7 +3,7 @@ import { CommerceError, calculateLines, paymentStatus, validateMoney, type Comme
 export interface CommerceQuery { query(text:string,params?:unknown[]):Promise<Record<string,unknown>[]> }
 export interface CommerceDatabase extends CommerceQuery { transaction<T>(fn:(tx:CommerceQuery)=>Promise<T>):Promise<T> }
 export type LedgerEntry={id:number;kind:string;amount:number;reversesId:number|null;reason:string;reference:string;actor:string;createdAt:string};
-export type CommerceOrder={id:number;number:string;leadId:number|null;customerName:string;customerPhone:string;customerEmail:string;state:string;lines:CommerceLine[];total:number;balance:number;paymentStatus:string;createdAt:string;isSimulation?:boolean;doitStatus?:string;mootaInvoiceId?:string|null;mootaPaymentUrl?:string|null;mootaPaymentAmount?:number|null;mootaExpiresAt?:string|null;mootaInvoiceStatus?:string;mootaInvoiceError?:string;ledger:LedgerEntry[];audit:Record<string,unknown>[]};
+export type CommerceOrder={id:number;number:string;leadId:number|null;customerName:string;customerPhone:string;customerEmail:string;state:string;lines:CommerceLine[];total:number;balance:number;paymentStatus:string;createdAt:string;isSimulation?:boolean;mootaInvoiceId?:string|null;mootaPaymentUrl?:string|null;mootaPaymentAmount?:number|null;mootaExpiresAt?:string|null;mootaInvoiceStatus?:string;mootaInvoiceError?:string;ledger:LedgerEntry[];audit:Record<string,unknown>[]};
 export type OrderCommand={action:'issue'|'cancel'|'update'|'receipt'|'refund'|'correction';key:string;lines?:unknown;amount?:unknown;reason?:string;reference?:string;entryId?:number};
 function id(value:unknown){ if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1) throw new CommerceError('ID tidak valid.'); return value; }
 function text(value:unknown,max:number,label:string){if(typeof value!=='string'||!value.trim()||value.length>max)throw new CommerceError(`${label} wajib diisi (maksimum ${max} karakter).`);return value.trim();}
@@ -26,7 +26,7 @@ export class CommerceService {
   const ledger=await tx.query('SELECT * FROM commerce_ledger WHERE order_id=$1 ORDER BY id',[orderId]);
   const balance=ledger.reduce((sum,entry)=>sum+Number(entry.amount),0);
   const audit=await tx.query('SELECT action,actor,created_at,payload FROM commerce_audit WHERE order_id=$1 ORDER BY id',[orderId]);
-  return {id:Number(row.id),number:String(row.number),leadId:row.lead_id===null?null:Number(row.lead_id),customerName:String(row.customer_name),customerPhone:String(row.customer_phone),customerEmail:String(row.customer_email),state:String(row.state),lines:row.lines as CommerceLine[],total:Number(row.total),balance,paymentStatus:paymentStatus(Number(row.total),balance),createdAt:date(row.created_at),isSimulation:row.is_simulation===true,doitStatus:(row.doit as {status?:string}|null)?.status,mootaInvoiceId:row.moota_invoice_id?String(row.moota_invoice_id):null,mootaPaymentUrl:row.moota_payment_url?String(row.moota_payment_url):null,mootaPaymentAmount:row.moota_payment_amount===null||row.moota_payment_amount===undefined?null:Number(row.moota_payment_amount),mootaExpiresAt:row.moota_expires_at?date(row.moota_expires_at):null,mootaInvoiceStatus:row.moota_invoice_status?String(row.moota_invoice_status):'not_created',mootaInvoiceError:row.moota_invoice_error?String(row.moota_invoice_error):'',ledger:ledger.map(e=>({id:Number(e.id),kind:String(e.kind),amount:Number(e.amount),reversesId:e.reverses_id?Number(e.reverses_id):null,reason:String(e.reason),reference:String(e.reference),actor:String(e.actor),createdAt:date(e.created_at)})),audit:audit.map(e=>({...e,created_at:date(e.created_at)}))};
+  return {id:Number(row.id),number:String(row.number),leadId:row.lead_id===null?null:Number(row.lead_id),customerName:String(row.customer_name),customerPhone:String(row.customer_phone),customerEmail:String(row.customer_email),state:String(row.state),lines:row.lines as CommerceLine[],total:Number(row.total),balance,paymentStatus:paymentStatus(Number(row.total),balance),createdAt:date(row.created_at),isSimulation:row.is_simulation===true,mootaInvoiceId:row.moota_invoice_id?String(row.moota_invoice_id):null,mootaPaymentUrl:row.moota_payment_url?String(row.moota_payment_url):null,mootaPaymentAmount:row.moota_payment_amount===null||row.moota_payment_amount===undefined?null:Number(row.moota_payment_amount),mootaExpiresAt:row.moota_expires_at?date(row.moota_expires_at):null,mootaInvoiceStatus:row.moota_invoice_status?String(row.moota_invoice_status):'not_created',mootaInvoiceError:row.moota_invoice_error?String(row.moota_invoice_error):'',ledger:ledger.map(e=>({id:Number(e.id),kind:String(e.kind),amount:Number(e.amount),reversesId:e.reverses_id?Number(e.reverses_id):null,reason:String(e.reason),reference:String(e.reference),actor:String(e.actor),createdAt:date(e.created_at)})),audit:audit.map(e=>({...e,created_at:date(e.created_at)}))};
   });
  }
  async command(orderId:number,input:OrderCommand,actor:string){
@@ -54,22 +54,8 @@ export class CommerceService {
    await tx.query('INSERT INTO commerce_audit(order_id,action,operation_key,payload,actor) VALUES($1,$2,$3,$4,$5)',[orderId,input.action,key,payload,actor]);
   });return this.get(orderId);
  }
- async list(options:{page?:number;leadId?:number;q?:string;filter?:import('./order-filter').OrderFilter}={}){
-  const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];const conditions:string[]=[];
-  if(options.leadId!==undefined){conditions.push('lead_id=$1');params.push(id(options.leadId));}
-  if(options.filter==='doit') conditions.push('doit IS NOT NULL');
-  else if(options.filter==='review') conditions.push(`doit->>'status'='paid' AND total <> COALESCE(
-    (SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)`);
-  else if(options.filter && options.filter!=='all'){
-    params.push(options.filter);
-    conditions.push("doit->>'status'=$"+params.length);
-  }
-  if(options.q){
-    params.push(options.q);
-    const param='$'+params.length;
-    conditions.push(`(strpos(lower(number),lower(${param}::text))>0 OR strpos(lower(doit->>'id'),lower(${param}::text))>0)`);
-  }
-  const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
+ async list(options:{page?:number;leadId?:number}={}){
+  const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];let where='';if(options.leadId!==undefined){where=' WHERE lead_id=$1';params.push(id(options.leadId));}
   const total=Number((await this.db.query('SELECT count(*) AS count FROM commerce_orders'+where,params))[0].count);
   const rows=await this.db.query('SELECT id FROM commerce_orders'+where+` ORDER BY id DESC LIMIT 25 OFFSET $${params.length+1}`,[...params,(page-1)*25]);
   return {orders:await Promise.all(rows.map(row=>this.get(Number(row.id)))),total,page,pageSize:25};

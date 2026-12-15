@@ -8,10 +8,10 @@ vi.mock('@/lib/rate-limit',()=>({checkRateLimit:()=>({allowed:true})}));
 import { POST } from '../../src/app/api/account/register/route';
 import { GET } from '../../src/app/api/account/referral/activity/route';
 beforeEach(()=>{process.env.PLATFORM_ORIGIN='https://example.test';mocks.consumeLoginAttempt.mockResolvedValue(true);mocks.hashPassword.mockResolvedValue('hash');mocks.createAccount.mockResolvedValue('new');mocks.cookie.mockReturnValue({value:'a'.repeat(64)});mocks.getAccountPrincipal.mockResolvedValue(null);});
-const request=(extra:object={},origin='https://example.test')=>new Request('https://example.test/api/account/register',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({email:'new@example.test',password:'Long-password-123',...extra})});
+const request=(extra:object={},origin='https://example.test')=>new Request('https://example.test/api/account/register',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({name:'Amin',phone:'081234567890',email:'new@example.test',password:'Long-password-123',...extra})});
 it('uses only the httpOnly cookie and a fixed member role when recording a signup',async()=>{
  expect((await POST(request({partnerUserId:'forged',referral:'fake',roles:['admin']}))).status).toBe(200);
- expect(mocks.createAccount).toHaveBeenCalledWith('new@example.test','hash',['member'],null,'a'.repeat(64));
+ expect(mocks.createAccount).toHaveBeenCalledWith('new@example.test','hash',['member'],null,'a'.repeat(64),{name:'Amin',phone:'6281234567890'});
 });
 it('rejects cross-origin registration and reports failed persistence as failure',async()=>{
  expect((await POST(request({},'https://evil.test'))).status).toBe(403);expect(mocks.createAccount).not.toHaveBeenCalled();
@@ -23,10 +23,11 @@ it('validates normalized email, malformed JSON and duplicate accounts before sho
  expect((await POST(malformed)).status).toBe(400);
  mocks.createAccount.mockRejectedValueOnce(Object.assign(new Error('duplicate'),{code:'23505'}));
  const duplicate=await POST(request({email:' NEW@EXAMPLE.TEST '}));expect(duplicate.status).toBe(400);expect(await duplicate.text()).toContain('halaman masuk');
- expect(mocks.createAccount).toHaveBeenCalledWith('new@example.test','hash',['member'],null,'a'.repeat(64));
+ expect(mocks.createAccount).toHaveBeenCalledWith('new@example.test','hash',['member'],null,'a'.repeat(64),{name:'Amin',phone:'6281234567890'});
 });
 it('protects activity by the authenticated partner role and ignores supplied owner ids',async()=>{
  const r=new Request('https://example.test/api/account/referral/activity?userId=victim');expect((await GET(r)).status).toBe(401);
  mocks.getAccountPrincipal.mockResolvedValue({userId:'member',active:true,sessionValid:true,roles:['member']});expect((await GET(r)).status).toBe(403);
  mocks.getAccountPrincipal.mockResolvedValue({userId:'partner',active:true,sessionValid:true,roles:['affiliate']});mocks.activity.mockResolvedValue({counts:{registrations:1},registrations:[],purchases:[]});expect((await GET(r)).status).toBe(200);expect(mocks.activity).toHaveBeenCalledWith('partner');
 });
+it('rejects missing contact',async()=>{expect((await POST(request({name:''}))).status).toBe(400);expect((await POST(request({phone:'abc'}))).status).toBe(400)});

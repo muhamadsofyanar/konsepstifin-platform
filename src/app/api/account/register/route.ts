@@ -12,11 +12,16 @@ export async function POST(request: Request) {
   const raw=await request.text();if(raw.length>4096)return learningJson({message:'Data pendaftaran terlalu besar.'},413);
   const d=JSON.parse(raw);
   if(!d||typeof d!=='object'||Array.isArray(d)||typeof d.email!=='string'||typeof d.password!=='string'||d.password.length<12||d.password.length>1024)return learningJson({message:'Gunakan email valid dan kata sandi minimal 12 karakter.'},400);
+  const name=typeof d.name==='string'?d.name.trim():'';
+  const rawPhone=typeof d.phone==='string'?d.phone.trim():'';
+  const phone=rawPhone.replace(/\D/g,'').replace(/^0/,'62');
+  if(name.length<2||name.length>120||!/[\p{L}]/u.test(name))return learningJson({message:'Isi nama lengkap Anda (2–120 karakter).'},400);
+  if(rawPhone.length>40||!/^\+?[\d\s().-]+$/.test(rawPhone)||! /^[1-9]\d{7,14}$/.test(phone))return learningJson({message:'Periksa nomor WhatsApp, misalnya 081234567890.'},400);
   const email=d.email.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return learningJson({message:'Gunakan alamat email yang valid.'},400);
   const store=getIdentityStore();if(!await store.consumeLoginAttempt('register:'+email))return learningJson({message:'Coba kembali nanti.'},429);
   const referralToken=(await cookies()).get(REFERRAL_COOKIE)?.value??null;
-  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken);
+  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone});
   return learningJson({message:'Akun peserta dibuat. Silakan masuk.'});
  }catch(error){
   if(error instanceof SyntaxError)return learningJson({message:'Data pendaftaran tidak valid.'},400);

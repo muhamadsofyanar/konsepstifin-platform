@@ -1,9 +1,8 @@
 'use client';
 
-import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { memberLinks } from '@/lib/portal-ui';
 import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
 
@@ -33,6 +32,7 @@ const groups: MenuGroup[] = [
     { href: '/admin/asisten', label: 'Asisten AI Bisnis' },
     { href: '/admin/pustaka', label: 'Pustaka' },
     { href: '/admin/intelligence', label: 'Pemeriksaan SEO' },
+    { href: '/admin/produk', label: 'Layanan & Harga' },
   ] },
   { href: '/admin/kelas', label: 'Produk & Mitra' },
   { href: '/admin/pengaturan', label: 'Pengaturan' },
@@ -49,31 +49,6 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => {
-    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
-    const panel = document.querySelector('.ks-overview, .study-hub, .commerce-shell, .lead-admin');
-    const motion = panel?.animate?.([{transform:'translateY(5px)'},{transform:'translateY(0)'}], {duration:180,easing:'ease-out'});
-    return () => motion?.cancel();
-  }, [path]);
-  const search = useRef<HTMLInputElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  useEffect(()=>{
-    function shortcut(e:KeyboardEvent){
-      if(!search.current) return;
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
-        e.preventDefault();
-        setOpenedPath(path);
-        requestAnimationFrame(()=>search.current?.focus());
-      } else if(e.key==='Escape' && search.current.closest('header')?.contains(document.activeElement)){
-        setQuery('');
-        setOpenedPath(null);
-        if(toggle.current?.offsetWidth) toggle.current.focus();
-        else search.current.focus();
-      }
-    }
-    window.addEventListener('keydown',shortcut);
-    return ()=>window.removeEventListener('keydown',shortcut);
-  },[path]);
   const admin = roles.some(role => role === 'admin' || role === 'super_admin');
   const promoterOnly = !admin && roles.includes('promoter');
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
@@ -81,18 +56,15 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
   accountLinks.splice(2, 0, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
-  for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
-  const menu: MenuGroup[] = admin && !accountMode
-    ? [...groups,{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
-    : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
+  const menu = [...(admin ? groups : []), ...accountLinks.filter(l => admin || accountMode || promoterOnly)];
   const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;
   const closeMenu = () => { setOpenedPath(null); setQuery(''); };
   const term = query.trim().toLocaleLowerCase('id');
-  const destinations = menu.flatMap(group => group.items?.map(item => ({...item,label:group.label+' · '+item.label})) ?? [group]);
-  const results = destinations.filter(item => (item.label + (item.href === '/admin/kelas' ? ' layanan harga kelas modul komisi' : '')).toLocaleLowerCase('id').includes(term));
+  const destinations = menu.flatMap(group => [group, ...(group.items ?? []).filter(item => item.href !== group.href)]);
+  const results = destinations.filter(item => item.label.toLocaleLowerCase('id').includes(term));
 
   async function logout() {
     setBusy(true);
@@ -110,30 +82,29 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     }
   }
 
-  return <header className="portal-bar unified-portal-bar ks-rail">
+  return <header className="portal-bar unified-portal-bar">
     <div className="crm-portal-nav">
       <Link href={admin ? '/admin' : '/akun'} onClick={closeMenu} className="portal-brand">
-        Konsep<span>STIFIn</span><small>{accountMode?'RUANG PRIBADI':'RUANG KERJA'}</small>
+        Konsep<span>STIFIn</span><small>RUANG KERJA</small>
       </Link>
-      <button ref={toggle} type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
+      <button type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"
         onClick={() => setOpenedPath(expanded ? null : path)}>{expanded ? 'Tutup menu' : 'Menu'}</button>
       <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu utama">
-        <input ref={search} aria-keyshortcuts="Control+k Meta+k" className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu  ·  Ctrl K" value={query} onChange={e => setQuery(e.target.value)} />
+        <input className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu…" value={query} onChange={e => setQuery(e.target.value)} />
         {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
-        {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => item.items ?
-          <details className="ks-group" key={item.href} open={current===item}>
-            <summary><MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}</summary>
-            {item.items.map(child=><Link key={child.href} href={child.href} onClick={closeMenu}
-              aria-current={currentItem===child?'page':undefined}>{child.label}</Link>)}
-          </details> :
-          <Link key={item.href} href={item.href} onClick={closeMenu} aria-current={current===item?'page':undefined}>
-            <MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}
-          </Link>)}
+        {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}
+          aria-current={current === item ? (currentItem && currentItem.href !== item.href ? 'true' : 'page') : undefined}>
+          {item.label}{item.unread && <ChatUnreadBadge />}
+        </Link>)}
       </nav>
-      <div className="portal-account">{email&&<span title={email}>{email}</span>}
+      <div className="portal-account"><span title={email}>{email}</span>
         <button type="button" onClick={logout} disabled={busy}>{busy ? 'Keluar…' : 'Keluar'}</button>
       </div>
     </div>
+    {!term && current?.items && <nav className="portal-subnav" aria-label={`Menu ${current.label}`}>
+      {current.items.map(item => <Link href={item.href} key={item.href} onClick={closeMenu}
+        aria-current={currentItem === item ? 'page' : undefined}>{item.label}</Link>)}
+    </nav>}
     {error && <p className="portal-error" role="alert">{error}</p>}
   </header>;
 }

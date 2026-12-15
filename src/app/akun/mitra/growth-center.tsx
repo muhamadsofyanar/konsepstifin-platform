@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 type PortalData = { promoterCode: string; name: string; alias: string; url: string; aliases: string[] };
-type ActivityData = { available?:number|null; target?:number|null; counts: Record<string, number> };
+type ActivityData = { counts: Record<string, number> };
 type Channel = 'whatsapp' | 'instagram' | 'facebook' | 'linkedin' | 'offline';
 
 type Campaign = {
@@ -17,7 +17,6 @@ type Campaign = {
 };
 
 const campaigns: Campaign[] = [
-  {id:'edukasi',title:'Edukasi kehidupan sehari-hari',audience:'Pembaca yang ingin belajar',destination:'/edukasi',message:'Pilih satu bacaan tentang keluarga, belajar, atau kerja sama tim. Apa yang ingin Anda coba minggu ini?',tip:'Ajak pembaca berdiskusi tanpa menyimpulkan kemampuan seseorang dari hasil tes.'},
   {id:'member', title:'Daftar member KonsepSTIFIn', audience:'Calon peserta pembelajaran', destination:'/akun/daftar', message:'Mari bergabung dengan KonsepSTIFIn untuk menjelajahi kelas dan materi pengembangan diri.', tip:'Bagikan kepada orang yang berminat belajar; pendaftaran tidak otomatis menghasilkan komisi.'},
   {id:'customer', title:'Katalog ebook dan e-course', audience:'Calon pembeli produk digital', destination:'/belajar?tab=catalog', message:'Temukan kelas dan produk digital sesuai kebutuhan Anda di katalog KonsepSTIFIn.', tip:'Untuk penawaran produk tertentu, gunakan tautan per produk pada tab Produk promosi.'},
   {
@@ -62,25 +61,24 @@ const campaigns: Campaign[] = [
   },
 ];
 
-export function buildPromoterCampaignLink(portalUrl: string, campaign: Campaign, channel: Channel, source = 'promotor', label = '') {
+export function buildPromoterCampaignLink(portalUrl: string, campaign: Campaign, channel: Channel, source = 'promotor') {
   const url = new URL(portalUrl);
   url.searchParams.set('to', campaign.destination);
   url.searchParams.set('utm_source', source);
   url.searchParams.set('utm_medium', channel);
-  url.searchParams.set('utm_campaign', [campaign.id,label.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-').slice(0,60)].filter(Boolean).join('-'));
+  url.searchParams.set('utm_campaign', campaign.id);
   url.searchParams.set('utm_content', 'pusat-mitra');
   return url.toString();
 }
 
 function campaignMessage(campaign: Campaign, link: string) {
-  return `${campaign.message}\n\nInformasi lengkap: ${link}\n\nTautan ini mencatat referral saya.${campaign.id.startsWith('tes-') ? ' Tes STIFIn bukan diagnosis medis atau psikologis.' : ''}`;
+  return `${campaign.message}\n\nInformasi lengkap: ${link}\n\nSilakan pelajari sesuai kebutuhan.${campaign.id.startsWith('tes-') ? ' Tes STIFIn bukan diagnosis medis atau psikologis.' : ''}`;
 }
 
 export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [selected,setSelected] = useState('tes-personal');
-  const [label,setLabel]=useState('');
   const [channel, setChannel] = useState<Channel>('whatsapp');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -102,7 +100,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     return () => { active = false; };
   }, []);
 
-  const links = useMemo(() => portal ? Object.fromEntries(campaigns.map(campaign => [campaign.id, buildPromoterCampaignLink(portal.url, campaign, channel, source,label)])) as Record<string, string> : {}, [portal, channel, source,label]);
+  const links = useMemo(() => portal ? Object.fromEntries(campaigns.map(campaign => [campaign.id, buildPromoterCampaignLink(portal.url, campaign, channel, source)])) as Record<string, string> : {}, [portal, channel, source]);
 
   async function copy(value: string, success: string) {
     setNotice('');
@@ -120,21 +118,14 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
       <div className="lr-grid" aria-label="Empat peluang bisnis">
-        {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
+        {[['tes-personal','Get Klien','Promosikan layanan tes'],['calon-promotor','Get Promotor','Bagikan peluang kemitraan'],['member','Get Member','Undang peserta baru'],['customer','Get Customer','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');}}>Siapkan promosi</button>{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
       </div>
       <div className="lr-stats" aria-label="Hasil referral tercatat">
         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
       </div>
       <p className="lr-muted">Pesanan termasuk yang belum dibayar dan kelas gratis. Akun baru bukan membership berbayar. Angka adalah aktivitas referral sendiri, bukan jumlah pelanggan unik.</p>
-      {activity&&<section className="lr-card ks-partner-target"><h2>Pendaftaran referral</h2>
-       <p>{activity.counts.visits>0?((activity.counts.registrations??0)*100/activity.counts.visits).toLocaleString('id-ID',{maximumFractionDigits:1})+' pendaftaran per 100 kunjungan':'Belum ada kunjungan tercatat'}</p>
-       {activity.target&&<><progress aria-label="Target pendaftaran" max={activity.target} value={Math.min(activity.target,activity.counts.registrations??0)}/><p>{activity.counts.registrations??0} dari {activity.target} pendaftaran kumulatif</p></>}
-       {activity.available!=null&&<p>Komisi tersedia <strong>{activity.available.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0})}</strong></p>}
-       <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
-      </section>}
       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-        <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
       </div>
       <div>
@@ -144,7 +135,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
           const followUpText = followUp === 'first' ? `Halo, apakah sudah sempat melihat informasi ${campaign.title}? Jika ada pertanyaan, saya siap membantu. ${link}` : followUp === 'decision' ? `Halo, apakah ada informasi tentang ${campaign.title} yang masih diperlukan sebelum mengambil keputusan? Tidak perlu terburu-buru. ${link}` : `Terima kasih sudah tertarik dengan ${campaign.title}. Jika saat ini belum sesuai kebutuhan, tidak apa-apa. Silakan hubungi saya bila membutuhkan bantuan.`;
           const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
           return <article className="lr-card lr-growth-card" key={campaign.id}>
-            <span className="lr-tag">{campaign.id==='edukasi'?'EDUKASI':campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : campaign.id === 'member' ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
+            <span className="lr-tag">{campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : campaign.id === 'member' ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
             <details><summary>Lihat pesan dan tautan</summary><p>{campaign.message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">

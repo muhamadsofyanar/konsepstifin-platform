@@ -261,8 +261,6 @@ export default function PublicInterestAction({
     }
   }
 
-  const configured = (result?.whatsappContact || '').replace(/[\s()+-]/g,'').replace(/^00/,'').replace(/^0/,'62').replace(/^8/,'628');
-  const destination = /^62\d{8,13}$/.test(configured) ? configured : OFFICIAL_WHATSAPP_NUMBER;
   const serviceOptions = effectiveLeadType === 'test_service' ? testServices : promoterServices;
   const showServicePicker = selectedDefault === 'bantuanTes' || selectedDefault === 'bantuanPromotor';
   const selectedPromo = familyPromo?.schemes.find(item => item.key === selectedPromoKey);
@@ -280,7 +278,7 @@ export default function PublicInterestAction({
           <span>✓</span>
           <h2 id={titleId}>Permintaan berhasil dikirim</h2>
           <p>Simpan nomor referensi <b>{result?.reference}</b>. Tim akan menggunakan nomor ini untuk mengonfirmasi permintaan dan menjelaskan langkah selanjutnya.</p>
-          <div className="interest-whatsapp-next"><b>Konfirmasi melalui WhatsApp</b><p>Permintaan sudah masuk ke sistem. Untuk memulai percakapan dengan tim, buka WhatsApp, periksa pesan yang telah disiapkan, lalu tekan <b>Kirim</b>.</p><a className="public-cta" href={`https://wa.me/${destination}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">Buka WhatsApp ↗</a><small>Nomor resmi KonsepSTIFIn: +{destination}</small></div>
+          <div className="interest-whatsapp-next"><b>Konfirmasi melalui WhatsApp</b><p>Permintaan sudah masuk ke sistem. Untuk memulai percakapan dengan tim, buka WhatsApp, periksa pesan yang telah disiapkan, lalu tekan <b>Kirim</b>.</p><a className="public-cta" href={`https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">Buka WhatsApp ↗</a><small>Nomor resmi KonsepSTIFIn: +62 813-3336-2649</small></div>
           {result?.referralRecorded && <p className="interest-referral-status">Tautan undangan tercatat. Mitra dapat melihat pengajuan di menu Aktivitas Referral.</p>}
           {effectiveLeadType === 'test_service' && result?.match?.promoter ? <article className="interest-match-card">
             <small>CALON PROMOTOR PELAKSANA</small><b>{result.match.promoter.name}</b><span>{result.match.promoter.area}, {result.match.promoter.province}</span>

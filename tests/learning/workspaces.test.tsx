@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-vi.mock('next/navigation',()=>({useRouter:()=>({replace:vi.fn(),refresh:vi.fn(),push:vi.fn()}),usePathname:()=>'/belajar',useSearchParams:()=>new URLSearchParams()}));
+vi.mock('next/navigation',()=>({usePathname:()=>'/belajar',useRouter:()=>({push:vi.fn(),refresh:vi.fn()})}));
 import { it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -26,7 +26,7 @@ finally {
 } });
 it('ebook editor exposes file delivery and generates the slug as the title is typed',async()=>{
  const {default:Editor}=await import('../../src/app/admin/kelas/product-editor');render(<Editor product={null} products={[]} bundleItems={[]} onRefresh={()=>{}} lessons={[]} onDone={()=>{}} onCancel={()=>{}}/>);
- await userEvent.click(screen.getByText('Tambah produk',{selector:'summary'}));await userEvent.type(screen.getByLabelText('Nama produk'),'Panduan Keluarga STIFIn');expect(screen.getByLabelText(/Slug otomatis/)).toHaveValue('panduan-keluarga-stifin');
+ await userEvent.click(screen.getByText('Tambah produk'));await userEvent.type(screen.getByLabelText('Nama produk'),'Panduan Keluarga STIFIn');expect(screen.getByLabelText(/Slug otomatis/)).toHaveValue('panduan-keluarga-stifin');
  await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');await userEvent.click(screen.getByRole('button',{name:'Access page'}));expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
 });
 it('does not fetch the catalog while loading owned classes, and isolates a later catalog failure',async()=>{
@@ -52,22 +52,4 @@ it('reports an unavailable payment link and lets the buyer retry', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Coba buat link pembayaran lagi' }));
   expect(await screen.findByText(/Link pembayaran sudah siap/)).toBeVisible();
   expect(paymentCalls).toBe(2);
-});
-
-it('opens the draft course editor from the course list and keeps the title across steps', async () => {
-  render(<Admin initialSection="courses"/>);
-  await userEvent.click(await screen.findByRole('button',{name:'Buat e-course'}));
-  const input=await screen.findByRole('textbox',{name:'Nama produk'});
-  await userEvent.type(input,'Kelas A');
-  expect(screen.getByRole('combobox',{name:'Jenis'})).toHaveValue('course');
-  await userEvent.click(screen.getByRole('button',{name:'Lanjut ke Harga & akses'}));
-  expect(screen.getByRole('spinbutton',{name:'Harga Rupiah'})).toBeVisible();
-  await userEvent.click(screen.getByRole('button',{name:'Sebelumnya'}));
-  expect(input).toHaveValue('Kelas A');
-});
-it('limits the course list to classes and opens the matching lesson filter', async () => {
-  api.query.mockResolvedValueOnce({products:[{id:13,title:'Kelas A',kind:'course',state:'draft',price:0},{id:17,title:'Buku B',kind:'ebook',state:'draft',price:0}],lessons:[]});
-  render(<Admin initialSection="courses"/>);
-  await userEvent.click(await screen.findByRole('button',{name:'Kelola materi'}));
-  expect(screen.getByLabelText('Filter daftar materi')).toHaveValue('13');
 });

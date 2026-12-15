@@ -1,7 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {outcomes} from '@/lib/followup';
-type Lead={contact_result?:string;sales_result?:string;meeting_result?:string;first_contact_at?:string;follow_up_at?:string;updated_at?:string;id:string|number;name:string;phone?:string|null;email?:string|null;city?:string|null;status:string};
+type Lead={id:string|number;name:string;phone?:string|null;email?:string|null;city?:string|null;status:string};
 export function whatsappNumber(raw?:string|null){
  if(!raw||!/^\+?[\d\s().-]+$/.test(raw.trim()))return '';
  const digits=raw.replace(/\D/g,'').replace(/^0/,'62');
@@ -25,41 +24,13 @@ export default function LeadList({leads}:{leads:Lead[]}){
   </div>
   <p role="status">{filtered.length} dari {leads.length} kontak yang dimuat</p>
   <div className="v4-leads">{filtered.map(l=>{
-    const wa=l.contact_result==='Jangan hubungi'?'':whatsappNumber(l.phone);
+    const wa=whatsappNumber(l.phone);
     return <article key={l.id}>
      <div><strong>{l.name}</strong><span>{l.city||'Kota belum diisi'}</span></div>
      <div>{l.phone||'—'}<span>{l.email}</span></div><b>{l.status}</b>
-     {wa?<a href={'https://wa.me/'+wa} target="_blank" rel="noopener noreferrer" aria-label={'Buka WhatsApp '+l.name}>WhatsApp ↗</a>:<span>{l.contact_result==='Jangan hubungi'?l.contact_result:'Periksa nomor'}</span>}
-    {l.updated_at&&<Report lead={l}/>}
+     {wa?<a href={'https://wa.me/'+wa} target="_blank" rel="noopener noreferrer" aria-label={'Buka WhatsApp '+l.name}>WhatsApp ↗</a>:<span>Periksa nomor</span>}
     </article>;
   })}</div>
   {!filtered.length&&<p className="portal-empty">Tidak ada kontak yang cocok. Ubah atau reset filter.</p>}
  </>;
-}
-
-function Report({lead:l}:{lead:Lead}){
- const [busy,setBusy]=useState(false),[msg,setMsg]=useState('');
- const local=(value?:string)=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
- const editable=l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
- return <div style={{gridColumn:'1/-1'}}>
-  <strong>{[l.contact_result,l.sales_result,l.meeting_result].filter(Boolean).join(' · ')}</strong>
-  {l.follow_up_at&&<p>Tindak lanjut {new Date(l.follow_up_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</p>}
-  {editable&&<details><summary>Laporkan tindak lanjut</summary>
-   <form style={{display:'grid',gap:10,paddingBlock:12}} onSubmit={async e=>{
-    e.preventDefault();if(busy)return;
-    const data=new FormData(e.currentTarget);
-    const iso=(key:string)=>data.get(key)?new Date(String(data.get(key))).toISOString():null;
-    setBusy(true);setMsg('');
-    try{
-     const r=await fetch('/api/account/leads/'+l.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(data),revision:l.updated_at,firstContactAt:l.first_contact_at||iso('firstContactAt'),followUpAt:iso('followUpAt')})});
-     setMsg((await r.json()).message);if(r.ok)window.location.reload();
-    }catch{setMsg('Gagal menghubungi server.')}finally{setBusy(false)}
-   }}>
-   {(['contactResult','salesResult','meetingResult'] as const).map((key,i)=><label key={key}>{['Komunikasi','Penjualan','Pertemuan'][i]} <select name={key} defaultValue={[l.contact_result,l.sales_result,l.meeting_result][i]||''}><option value="">Belum dicatat</option>{outcomes[key].map(v=><option key={v}>{v}</option>)}</select></label>)}
-   {!l.first_contact_at&&<label>Kontak pertama (waktu perangkat) <input name="firstContactAt" type="datetime-local"/></label>}
-   <label>Tindak lanjut berikutnya (waktu perangkat) <input name="followUpAt" type="datetime-local" defaultValue={local(l.follow_up_at)}/></label>
-   <small>Laporan ini tidak mengubah pembayaran atau memindahkan cabang.</small>
-   <button disabled={busy}>{busy?'Menyimpan…':'Simpan laporan'}</button><span role="status">{msg}</span>
-   </form></details>}
- </div>
 }

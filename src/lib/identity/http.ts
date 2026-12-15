@@ -5,10 +5,10 @@ function sameOrigin(request: Request, origin: string): boolean {
   try { return new URL(origin).origin === origin && request.headers.get('origin') === origin; }
   catch { return false; }
 }
-export function cookie(token: string, secure: boolean, maxAge: number) {
+function cookie(token: string, secure: boolean, maxAge: number) {
   return `${ACCOUNT_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
 }
-export async function readBody(request: Request) {
+async function readBody(request: Request) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new Error('Invalid body');
   const reader = request.body?.getReader();
   if (!reader) throw new Error('Invalid body');

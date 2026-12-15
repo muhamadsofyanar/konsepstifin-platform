@@ -1,4 +1,3 @@
-import HomeMotion from './components/home-motion';
 import PackagePicker from './components/package-picker';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -51,7 +50,6 @@ export default async function Home() {
   return <div className="public-site journey-site commerce-home">
     <PublicHeader active="home" announcement="Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim" />
     <main id="main-content">
-      <HomeMotion/>
       <section className="km-intro">
         <div>
           <small>{schemes.length ? 'Promo Tes STIFIn' : 'Tes STIFIn untuk keluarga'}</small>
@@ -67,14 +65,7 @@ export default async function Home() {
           <figcaption>{bonus ? 'Hingga '+bonus+' tes gratis' : 'Tes tatap muka'}</figcaption>
         </figure>
       </section>
-      <nav className="ks-paths" aria-label="Pilih kebutuhan Anda">
-        <Link href="/tes-stifin#layanan"><small>01 · Layanan</small><strong>Bandingkan paket tes →</strong><span>Personal, pasangan atau keluarga</span></Link>
-        <Link href="/sudah-tes"><small>02 · Hasil tes</small><strong>Saya sudah tes →</strong><span>Temukan langkah setelah tes</span></Link>
-        <Link href="#kelas"><small>03 · Ruang belajar</small><strong>Kelas dan e-book ↓</strong><span>Jelajahi materi pengembangan diri</span></Link>
-        <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor →</strong><span>Kenali program dan cara bergabung</span></Link>
-      </nav>
-      <HomeCatalog />
-      <section className="km-pricing"  id="paket">
+      <section className="km-pricing" id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
         <h2>Pilih paket Tes STIFIn</h2>
         <PackagePicker items={packages}/>
@@ -95,9 +86,9 @@ export default async function Home() {
         <Link href="/belajar?tab=catalog&jenis=course">Jelajahi e-course →</Link>
         <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link>
         <Link href="/belajar?tab=classes">Kelas saya →</Link>
-        <Link href="/affiliate">Program affiliate →</Link>
+        <Link href="/jadi-promotor">Jadi promotor →</Link>
       </nav>
-
+      <HomeCatalog />
       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
       <ActivityGallery />
       {latestArticles.length > 0 && <section className="section home-education hub-education">
