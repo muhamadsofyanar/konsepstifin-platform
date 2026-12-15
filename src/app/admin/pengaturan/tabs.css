@@ -1,0 +1,7 @@
+.settings19>nav{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 20px}
+.settings19>nav a,.settings19 summary{padding:11px 15px;border-radius:12px;background:#eff6f3;color:#18483d;font-weight:700;text-decoration:none;cursor:pointer}
+.settings19>nav a[aria-current]{color:white;background:#056451}
+.settings19 details{margin:12px 0}
+.settings19 details[open]>summary{margin-bottom:14px}
+.settings19>div[hidden],.settings19[data-page="payment-gateway"] .external19,.settings19[data-page="integrasi"] .gate19,.settings19[data-page="akun-admin"] #pembayaran-admin,.settings19[data-page="pembayaran-admin"] #akun-admin{display:none!important}
+.settings19 .state19{background:#f2f7f4;border-radius:12px;padding:14px;font-size:15px}

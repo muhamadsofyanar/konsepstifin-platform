@@ -193,3 +193,7 @@ P01 profil dan kontak, P02 permintaan keluarga dan tiket, P03 keranjang dan tran
 
 ## 2026-12-15 • V18 • P01–P05
 Permintaan layanan lebih singkat dan pembelian berulang lebih mudah. P01–P02 di src/app/cek-biaya-tes, public-interest-action, akun/{mitra,cabang,profil,aktivitas,components}, api/{account,interests}, src/lib/{referral-service,identity/store} dan scripts/notification-worker.mjs. P03–P04 di akun/keranjang, api/learning, src/lib/{member-cart,learning-service}, scripts/migrations/054-member-cart.sql. P05 di src/app/admin/{kelas,pesanan}. Rincian perubahan dan pengujian di BACA-V18.md. Uji lokal build Next, 529 lulus dan 6 dilewati pada Vitest, 275 lulus pada rangkaian Node. Belum diverifikasi di staging atau produksi. Selanjutnya pastikan dua perangkat, pembayaran hingga akses, dan penghentian WA lewat akun uji. Jika bermasalah ikuti pemulihan antrean ks18 sebelum mengembalikan V17.
+
+## 2026-12-15 • P01–P05 • V19 RC lokal
+
+Berkas utama ada di src/app/admin/{kelas,pengaturan}, src/lib/{pg-store.ts,pg19.json,learning-service.ts,product-readiness.ts}, public/pg19, src/app/api/learning/{pg,files,upload} dan scripts/smoke-release.mjs. Editor, akses ebook dan pemilihan gateway diringkas karena file lama gagal diunggah dan produk kosong dapat diaktifkan. Lihat BACA-V19.md untuk hasil uji, prioritas dan rollback. Belum deploy. Selesai di produksi setelah sepuluh produk terisi, unduhan member teruji dan checkout Moota diverifikasi. Doit.id menunggu persetujuan.

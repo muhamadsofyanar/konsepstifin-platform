@@ -27,7 +27,7 @@ finally {
 it('ebook editor exposes file delivery and generates the slug as the title is typed',async()=>{
  const {default:Editor}=await import('../../src/app/admin/kelas/product-editor');render(<Editor product={null} products={[]} bundleItems={[]} onRefresh={()=>{}} lessons={[]} onDone={()=>{}} onCancel={()=>{}}/>);
  await userEvent.click(screen.getByText('Tambah produk',{selector:'summary'}));await userEvent.type(screen.getByLabelText('Nama produk'),'Panduan Keluarga STIFIn');expect(screen.getByLabelText(/Slug otomatis/)).toHaveValue('panduan-keluarga-stifin');
- await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');await userEvent.click(screen.getByRole('button',{name:'Access page'}));expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
+ await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
 });
 it('does not fetch the catalog while loading owned classes, and isolates a later catalog failure',async()=>{
  api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();await userEvent.click(screen.getByRole('button',{name:'Katalog'}));expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
@@ -60,8 +60,9 @@ it('opens the draft course editor from the course list and keeps the title acros
   const input=await screen.findByRole('textbox',{name:'Nama produk'});
   await userEvent.type(input,'Kelas A');
   expect(screen.getByRole('combobox',{name:'Jenis'})).toHaveValue('course');
-  await userEvent.click(screen.getByRole('button',{name:'Lanjut ke Harga & akses'}));
   expect(screen.getByRole('spinbutton',{name:'Harga Rupiah'})).toBeVisible();
+  await userEvent.click(screen.getByRole('button',{name:'Lanjut ke Deskripsi & sampul'}));
+  expect(screen.getByLabelText('Deskripsi salespage')).toBeVisible();
   await userEvent.click(screen.getByRole('button',{name:'Sebelumnya'}));
   expect(input).toHaveValue('Kelas A');
 });

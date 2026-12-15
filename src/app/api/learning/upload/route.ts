@@ -1,5 +1,6 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import {prepareStorage,storePart} from '@/lib/pg-store';
+import { randomUUID,createHash } from 'node:crypto';
 import path from 'node:path';
 import { learningGuard, learningJson, learningFailure } from '@/lib/learning-http';
 import { LearningError } from '@/lib/learning-service';
@@ -25,9 +26,15 @@ export async function POST(request: Request) {
     const ext = path.extname(file.name).toLowerCase(), bytes = Buffer.from(await file.arrayBuffer());
     if (!(ext === '.pdf' && bytes.subarray(0, 5).toString() === '%PDF-' || ext === '.epub' && bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4])))) throw new LearningError('Isi file harus sesuai format PDF atau EPUB.');
     const configured = process.env.LEARNING_STORAGE_PATH || path.join(process.cwd(), 'storage/learning');
-    await mkdir(/* turbopackIgnore: true */ configured, { recursive: true });
+    try{await mkdir(/* turbopackIgnore: true */ configured, { recursive: true });
     const root = await realpath(/* turbopackIgnore: true */ configured), relative = randomUUID() + ext;
     await writeFile(/* turbopackIgnore: true */ path.join(root, relative), bytes, { flag: 'wx', mode: 0o600 });
     return learningJson({ filePath: relative, name: file.name, size: file.size });
+    }catch(e){
+      if(!['EACCES','EPERM','EROFS','ENOSPC','ENOENT'].includes(String((e as NodeJS.ErrnoException).code)))throw e;
+      const key=createHash('sha256').update(bytes).digest('hex');
+      await prepareStorage();await storePart(key,bytes);
+      return learningJson({filePath:'db19/'+key+ext,name:file.name,size:file.size});
+    }
   } catch (e) { return learningFailure(e); }
 }

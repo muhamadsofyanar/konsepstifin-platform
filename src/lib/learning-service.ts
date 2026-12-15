@@ -34,9 +34,10 @@ export class LearningService {
     async publicCurriculum(productId: number) {
         return this.db.query("SELECT l.module,l.title,l.kind FROM learning_lessons l JOIN learning_products p ON p.id=l.product_id WHERE p.id=$1 AND p.state='published' AND l.state='published' AND p.source_product_key IS NULL AND p.kind='course' AND COALESCE(trim(l.body),'') !~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )' ORDER BY l.position,l.id LIMIT 200", [positive(productId)]);
     }
-    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products ${admin ? '' : "WHERE state='published'"} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
+    private readySQL = " AND (kind<>'ebook' OR EXISTS(SELECT 1 FROM learning_lessons f WHERE f.product_id=learning_products.id AND f.kind='file' AND f.state='published' AND trim(f.file_path)<>''))";
+    async catalog(admin = false) { return this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products ${admin ? '' : "WHERE state='published'"+this.readySQL} ORDER BY source_product_key NULLS LAST,id DESC LIMIT 200`); }
     async publicProduct(identifier: string, service = false) {
-        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
+        return (await this.db.query(`SELECT id,slug,title,description,kind,state,price,access_days,commission_bps,attribution_enabled,source_product_key,price_note,cover_url,checkout_mode FROM learning_products WHERE ${service ? 'source_product_key' : 'slug'}=$1 AND state='published' ${this.readySQL} ${service ? '' : 'AND source_product_key IS NULL'}`, [identifier]))[0] ?? null;
     }
     async saveProduct(input: Row, actor: string): Promise<Row & {
         id: number;
@@ -204,6 +205,7 @@ export class LearningService {
             for (const c of bundleItems) if (!(await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' LIMIT 1", [c.id])).length) throw new LearningError('Materi kelas paket belum siap.');
             const bundleCourses = await Promise.all(bundleItems.map(async c => ({ productId: Number(c.id), required: (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' AND required=true ORDER BY position,id", [c.id])).map(r => Number(r.id)) })));
             if (p.source_product_key) throw new LearningError('Layanan tes dipesan melalui formulir layanan untuk koordinasi jadwal dan peserta.');
+            if(p.kind==='ebook'&&!(await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND kind='file' AND state='published' AND trim(file_path)<>'' LIMIT 1",[productId])).length)throw new LearningError('File ebook belum tersedia. Aktivasi ditunda.');
             // Do not sell courses containing only test videos or mandatory placeholders.
             for(const course of (p.kind==='course'?[p]:bundleItems)){
                 const blocked=await q.query("SELECT 1 FROM learning_lessons WHERE product_id=$1 AND state='published' HAVING bool_or(COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )') AND (bool_and(COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )') OR bool_or(required AND COALESCE(trim(body),'') ~* '^(Video sementara untuk uji tampilan|Materi latihan sementara untuk )'))",[course.id]);

@@ -35,6 +35,8 @@ it('uses one invoice and one grant, verifies signature, owner, amount, expiratio
     await server.start();
     sql=postgres('postgresql://postgres:postgres@'+server.getServerConn()+'/postgres',{max:1,prepare:false});
     const service=getLearningService(),input={key:randomUUID(),name:'Demo',phone:'081234567890',productId:1};
+    await expect(service.checkout(user,input,null,'sandbox')).rejects.toThrow('File ebook belum tersedia');
+    await db.exec("INSERT INTO learning_lessons(product_id,module,title,kind,file_path,state,preview) VALUES(1,'Buku','Demo','file','demo.pdf','published',false)");
     const order=await service.checkout(user,input,null,'sandbox');
     const id=Number(order.id);
     expect((await listOrders({filter:'new'})).total).toBe(1);

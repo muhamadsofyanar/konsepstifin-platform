@@ -16,6 +16,7 @@ import {
   rupiah,
 } from "../../belajar/ui";
 import { productPath } from "@/lib/product-links";
+import PgImport from "./pg-import";
 import ProductEditor from "./product-editor";
 import { productReadiness } from "@/lib/product-readiness";
 import { isWorkshop } from "@/lib/workshop";
@@ -26,9 +27,9 @@ const num = (d: DataRow, fields: string[]) =>
     Object.entries(d).map(([k, v]) => [k, fields.includes(k) ? Number(v) : v]),
   );
 export default function LearningAdmin({
-  owner,initialSection = "overview",
+  canImport,owner,initialSection = "overview",
 }: {
-  owner?:string; initialSection?: string;
+  canImport?:boolean;owner?:string; initialSection?: string;
 }) {
   const sections = [
     ["overview", "Ringkasan"],
@@ -1463,6 +1464,7 @@ export default function LearningAdmin({
                 + Tambah produk
               </button>
             </div>
+            {canImport&&<PgImport refresh={()=>void load()}/>}
             <div
               id="product-start"
               onChangeCapture={() => setProductChanged(true)}
@@ -1747,8 +1749,9 @@ export default function LearningAdmin({
                               openProduct(p);
                             }}
                           >
-                            Edit
+                            {p.kind==='ebook'&&!productLessons(p.id).some(l=>l.file_path&&l.state==='published')?'Lengkapi PDF':'Edit'}
                           </button>{" "}
+                          {!p.source_product_key&&['course','ebook'].includes(String(p.kind))&&<button onClick={()=>openProduct({...p,id:undefined,copyOf:p.id,title:'Salinan '+p.title,slug:'',state:'draft'})}>Duplikat</button>}
                           <button
                             className="lr-danger"
                             disabled={busy}

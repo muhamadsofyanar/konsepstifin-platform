@@ -134,6 +134,15 @@ try{
  const invoice=await privatePage('/admin/pesanan/'+id,'Rincian pesanan');check(invoice.includes('123456'),'Missing transfer details');
  await privatePage('/admin/leads?leadId='+lead.lead.id,'Klien &amp; Promotor');await privatePage('/admin/pengaturan','Atur operasional platform');await privatePage('/admin/konten','Kelola materi dan penawaran');
 
+  // PGlite multiplexes all clients onto one session. Isolate bulk binary I/O after worker checks.
+  if(!native){
+   await new Promise(resolve=>{server.once('exit',resolve);server.kill('SIGTERM')});
+   server=spawn(process.execPath,['server.js'],{cwd:image,env,stdio:['ignore','pipe','pipe']});
+   server.stdout.pipe(logs,{end:false});server.stderr.pipe(logs,{end:false});
+   let up=false;
+   for(let i=0;i<60;i++){try{if((await fetch(origin+'/api/health')).ok){up=true;break}}catch{}await new Promise(r=>setTimeout(r,200))}
+   check(up,'Standalone server restart failed');
+  }
  // Learning upgrade: real HTTP + packaged worker, synthetic users and local files only.
  await privatePage('/admin/kelas','Kelola produk dan pembelajaran');
  const lp=(await api('/api/learning','POST',{action:'product.save',title:'Kelas Uji',slug:'kelas-uji',description:'Sintetis untuk QA',kind:'course',price:100000,state:'published',accessDays:30,commissionBps:1000,attributionEnabled:true})).result;
@@ -174,6 +183,11 @@ try{
  // A new paid order survives loss of request-side fulfillment; native worker recovers it.
  const second=(await memberApi('/api/learning','POST',{...checkoutInput,key:randomUUID()})).result;
  await db.query("INSERT INTO commerce_ledger(order_id,kind,amount,reason,reference,actor) VALUES($1,'receipt',100000,'Worker recovery','LEARN-WORKER','smoke')",[second.id]);
+ if(!native){
+  const worker=spawn(process.execPath,['scripts/learning-worker.mjs'],{cwd:image,env,stdio:'ignore'});
+  await new Promise(r=>setTimeout(r,6000));
+  if(worker.exitCode===null)await new Promise(resolve=>{worker.once('exit',resolve);worker.kill('SIGTERM')});
+ }
  let learned=false;for(let i=0;i<80;i++){if((await memberApi('/api/learning?view=dashboard')).grants.length===2){learned=true;break;}await new Promise(r=>setTimeout(r,200));}check(learned,'Packaged learning worker recovery failed');
  const partnerCommission=await partnerApi('/api/learning?view=partner');check(partnerCommission.commissions.length===2,'Referral commission snapshot missing');const commissionId=partnerCommission.commissions[0].id;
  await api('/api/learning','POST',{action:'commission',id:commissionId,state:'approved',reason:'QA approval'});await api('/api/learning','POST',{action:'commission',id:commissionId,state:'available',reason:'QA release'});
@@ -259,6 +273,37 @@ try{
 }finally{await browser.close();}
  }
  console.log('PASS: learning registration, checkout snapshot/idempotency, partial/full payment, protected file ownership, progress, public certificate privacy, native learning worker recovery, referral commission and manual payout.');
+ if(process.env.PG19_ZIP){
+  const {createHash}=await import('node:crypto');
+  const m=JSON.parse(await readFile(app+'/src/lib/pg19.json','utf8')),zip=await readFile(process.env.PG19_ZIP);
+  const part=(key,body,who=cookie)=>fetch(origin+'/api/learning/pg?part='+key,{method:'POST',headers:{Cookie:who,Origin:origin},body});
+  check((await part('start',undefined,memberCookie)).status===403,'Member can import books');
+  await db.query("insert into learning_products (slug,title,kind,state,price) values ('penjelasan-hasil-tes','penjelasan hasil tes','ebook','published',0),('hasil-penjelasan-tes-ti','Hasil Penjelasan Tes Ti','ebook','draft',0)");
+  check((await part('start')).ok,'Private database unavailable');
+  check((await part(m.books[0].chunks[0],Buffer.from('wrong'))).status===400,'Wrong file accepted');
+  for(const b of m.books){
+   for(const [i,key] of b.chunks.entries()){
+    const offset=b.start+i*786432;
+    const res=await part(key,zip.subarray(offset,Math.min(offset+786432,b.start+b.packed)));
+    check(res.ok,'ZIP chunk failed '+b.code+' '+res.status+' '+await res.text());
+   }
+  }
+  const pub=await part('publish'),result=await pub.json();
+  check(pub.ok&&result.books.filter(b=>b.status==='Dilengkapi').length===2&&result.books.filter(b=>b.status==='Dibuat').length===8,'PG publication failed '+JSON.stringify(result));
+  const repeat=await (await part('publish')).json();
+  check(repeat.books.every(b=>b.status==='Sudah ada'),'PG import not idempotent');
+  for(const b of m.books){
+   const row=(await db.query('select p.id,l.id as lid from learning_products p join learning_lessons l on l.product_id=p.id where p.slug=$1 and p.price=0 and p.state=\'published\'',[b.slug])).rows[0];
+   const url=origin+'/api/learning/files/'+row.lid;
+   check((await fetch(url)).status===401,'Anonymous access to '+b.code);
+   check(!(await fetch(url,{headers:{Cookie:promoterCookie}})).ok,'Unrelated user access to '+b.code);
+   const grant=(await memberApi('/api/learning','POST',{action:'checkout',productId:row.id,key:randomUUID(),name:'Member QA',phone:'081234567891'})).result;
+   check(grant.free,'Not free '+b.code);
+   const file=await fetch(url,{headers:{Cookie:memberCookie}});
+   check(file.ok&&createHash('sha256').update(Buffer.from(await file.arrayBuffer())).digest('hex')===b.digest,'Download mismatch '+b.code);
+   console.log('PASS PDF '+b.code);
+  }
+ }
  await api('/api/admin/logout','POST',{});check((await fetch(origin+'/api/admin/orders',{headers:{Cookie:cookie}})).status===401,'Revoked session still accepted');
  console.log('PASS: standalone operators, network import/idempotency, 10 pending promoters+owner, one-use activation, promoter login/scoped leads/admin denial, referral aliases/attribution, own voucher balance, checkout idempotency, payment-triggered test fulfillment, native worker recovery, voucher ownership/SSR, privacy headers, admin login, CSRF, settings, CRM, order issue/payment dedupe, private SSR pages, logout.');
  console.log('Disposable test database only; does not use DATABASE_URL supplied by your environment. No Docker or real PostgreSQL concurrency claim. Browser checks run only when LEARNING_VISUAL_QA_MODULE is supplied.');

@@ -7,4 +7,4 @@ export const metadata = { title: 'Kelas dan Komisi | Admin KonsepSTIFIn' };
 export default async function Page({ searchParams }: {
     searchParams: Promise<Record<string, string | undefined>>;
 }) { const admin=await getAdminPrincipal();if (!admin)
-    redirect('/admin/login'); const section=(await searchParams).section; return <LearningAdmin owner={admin.userId} key={section??'overview'} initialSection={section}/>; }
+    redirect('/admin/login'); const section=(await searchParams).section; return <LearningAdmin canImport={admin.roles.includes('super_admin')} owner={admin.userId} key={section??'overview'} initialSection={section}/>; }

@@ -25,7 +25,7 @@ it('checks verified opt-in, paid orders, appointments and assignments at send ti
  `);
  const sql=readFileSync('scripts/migrations/054-member-cart.sql','utf8');
  await db.exec(sql);await db.exec(sql);
- const events=async()=>(await db.query('select kind from ks18_alerts() order by kind')).rows.map(r=>r.kind);
+ const events=async()=>(await db.query<{kind:string}>('select kind from ks18_alerts() order by kind')).rows.map(r=>r.kind);
  expect(await events()).toEqual([]);
  await db.exec("INSERT INTO member_service_alerts SELECT id,'628123456789','abc',created_at FROM platform_users");
  expect(await events()).toEqual(['appointment','assignment','balance','registered']);

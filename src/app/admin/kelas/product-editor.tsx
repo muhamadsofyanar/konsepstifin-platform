@@ -145,11 +145,9 @@ export default function ProductEditor({
   }
 
   const steps = [
-    ["basic", "Dasar"],
-    ["price", "Harga & akses"],
-    ["media", "Media & cover"],
-    ["landing", "Landing page"],
-    ["content", "Access page"],
+    ["basic", kind==="ebook"?"PDF, judul & harga":"Produk & harga"],
+    ["landing", "Deskripsi & sampul"],
+    ["content", "Panduan akses"],
     ...(kind === "course" ? [["materials", "Modul & materi"]] : []),
     ["advanced", "Pemeriksaan"],
   ];
@@ -161,7 +159,7 @@ export default function ProductEditor({
       <Form
         title={p?.id ? "Edit produk #" + p.id : "Tambah produk"}
         actionName="product.save"
-        disabled={uploading || coverUploading}
+        disabled={uploading || coverUploading || (kind==="ebook"&&state==="published"&&!file)}
         onDone={()=>{forget();onDone()}}
         transform={(d) => ({
           ...d,
@@ -232,8 +230,7 @@ export default function ProductEditor({
             </button>
           )}
         </div>
-        <div className="lr-actions">
-          <span>Opsional</span>
+        <details><summary>Opsi promosi dan komisi</summary><div className="lr-actions">
           <button
             type="button"
             className="lr-secondary"
@@ -250,7 +247,7 @@ export default function ProductEditor({
           >
             Marketing kit
           </button>
-        </div>
+        </div></details>
         {panel === "basic" && (
           <p className="lr-muted">
             Pilih Draf untuk menyimpan tanpa menampilkan produk di katalog.
@@ -262,6 +259,33 @@ export default function ProductEditor({
           hidden={panel !== "basic"}
           onInvalidCapture={() => setPanel("basic")}
         >
+                    {kind === "ebook" && (
+            <section className="lr-upload">
+              <span className="lr-eyebrow">FILE EBOOK PRIVAT</span>
+              <h3>Pilih file ebook</h3>
+              <p>
+                PDF atau EPUB, maksimal 20 MB. Pembeli mendapat tombol unduh
+                setelah akses aktif.
+              </p>
+              <label>
+                File ebook
+                <input
+                  type="file"
+                  accept=".pdf,.epub"
+                  disabled={uploading}
+                  onChange={(e) => void upload(e.target.files?.[0])}
+                />
+              </label>
+              {uploading && <p role="status">Mengunggah ebook…</p>}
+              {file && (
+                <p role="status">✓ File siap: {file.split("/").pop()}</p>
+              )}
+              <Notice message={error} error />
+              <p className="lr-muted">
+                Unggah sebelum terbit. Untuk seri 9 PG gunakan Impor 10 ebook di atas. Simpan perubahan
+                untuk menghubungkan file ke produk.
+              </p>
+            </section>)}
           <div className="lr-fields">
             <label>
               Nama produk
@@ -332,8 +356,8 @@ export default function ProductEditor({
           </div>
         </section>
         <section
-          hidden={panel !== "price"}
-          onInvalidCapture={() => setPanel("price")}
+          hidden={panel !== "basic"}
+          onInvalidCapture={() => setPanel("basic")}
         >
           <div className="lr-fields">
             <label>
@@ -462,8 +486,8 @@ export default function ProductEditor({
           )}
         </section>
         <section
-          hidden={panel !== "media"}
-          onInvalidCapture={() => setPanel("media")}
+          hidden={panel !== "landing"}
+          onInvalidCapture={() => setPanel("landing")}
         >
           <label>
             URL cover produk (HTTPS atau hasil unggah)
@@ -652,33 +676,7 @@ export default function ProductEditor({
           hidden={panel !== "content"}
           onInvalidCapture={() => setPanel("content")}
         >
-          {kind === "ebook" ? (
-            <section className="lr-upload">
-              <span className="lr-eyebrow">FILE EBOOK PRIVAT</span>
-              <h3>Unggah buku yang diterima pembeli</h3>
-              <p>
-                PDF atau EPUB, maksimal 20 MB. Pembeli mendapat tombol unduh
-                setelah akses aktif.
-              </p>
-              <label>
-                File ebook
-                <input
-                  type="file"
-                  accept=".pdf,.epub"
-                  disabled={uploading}
-                  onChange={(e) => void upload(e.target.files?.[0])}
-                />
-              </label>
-              {uploading && <p role="status">Mengunggah ebook…</p>}
-              {file && (
-                <p role="status">✓ File siap: {file.split("/").pop()}</p>
-              )}
-              <Notice message={error} error />
-              <p className="lr-muted">
-                File perlu diunggah sebelum produk diterbitkan. Simpan perubahan
-                untuk menghubungkan file ke produk.
-              </p>
-            </section>
+          {kind === "ebook" ? (null
           ) : (
             <p className="lr-inline-notice">
               {kind === "course"

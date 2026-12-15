@@ -8,6 +8,7 @@ export function productReadiness(p: Record<string, unknown>, lessons: readonly R
   if (p.state === 'archived') return issues;
   if (!String(p.description ?? '').trim()) issues.push('Deskripsi kosong');
   const active = lessons.filter(l => String(l.product_id) === String(p.id) && l.state === 'published');
+  if (p.kind === "course" && active.some(l => /^Latihan tambahan /i.test(String(l.title)))) issues.push("Periksa latihan umum dan sesuaikan dengan topik kelas");
   if (!p.source_product_key && p.kind === 'course' && countReadyCourseLessons(active) < 7) issues.push('Kurang dari 7 judul materi terbit berisi');
   if (!p.source_product_key && p.kind === 'ebook' && !active.some(l => l.kind === 'file' && l.file_path)) issues.push('File ebook terbit belum tercatat');
   if (!p.source_product_key && p.kind === 'bundle' && !bundles.some(b => String(b.bundle_id) === String(p.id))) issues.push('Paket belum berisi kelas');
