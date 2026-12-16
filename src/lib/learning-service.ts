@@ -1,5 +1,5 @@
 import { isWorkshop } from './workshop.ts';
-import { countReadyCourseLessons } from './product-readiness.ts';
+import { editorialMarker, countReadyCourseLessons } from './product-readiness.ts';
 import { isUploadedCoverUrl } from './product-cover-url.ts';
 /** One ledger, additive learning module. No external payment or messaging side effects. */
 import { createHash, randomUUID } from 'node:crypto';
@@ -173,6 +173,8 @@ export class LearningService {
         const parent = (await q.query('SELECT * FROM learning_products WHERE id=$1 FOR UPDATE', [productId]))[0];
         if (!parent) throw new LearningError('Produk tidak ditemukan.');
         if (parent.kind === 'ebook' && (kind !== 'file' || input.preview === true || Number(input.unlockDays ?? 0) > 0)) throw new LearningError('Ebook menggunakan file privat tanpa pratinjau atau jadwal modul.');
+        if (state === 'published' && (editorialMarker(args[4]) || (kind === 'text' && !String(args[4]).trim())))
+            throw new LearningError('Lengkapi isi materi dan selesaikan catatan editorial sebelum menerbitkan.');
         if (input.id && (await q.query('SELECT id FROM learning_grants WHERE product_id=$1 UNION ALL SELECT id FROM learning_purchases WHERE product_id=$1 LIMIT 1', [productId])).length) {
             const original = (await q.query('SELECT required FROM learning_lessons WHERE id=$1 AND product_id=$2', [positive(input.id), productId]))[0];
             if (original?.required && state !== 'published' && state !== 'archived') throw new LearningError('Materi wajib sudah digunakan. Gunakan arsip agar pembeli lama tetap dapat menyelesaikannya.');

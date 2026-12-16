@@ -21,7 +21,7 @@ import {
 import { productPath } from "@/lib/product-links";
 import PgImport from "./pg-import";
 import ProductEditor from "./product-editor";
-import { productReadiness } from "@/lib/product-readiness";
+import { editorialMarker, productReadiness } from "@/lib/product-readiness";
 import { isWorkshop } from "@/lib/workshop";
 import { courseDraftBody } from "@/lib/course-draft";
 import { statusLabel } from "@/lib/portal-ui";
@@ -182,6 +182,7 @@ export default function LearningAdmin({
   const [productSort, setProductSort] = useState("default");
   const [reviewOnly, setReviewOnly] = useState(false);
   const [lessonProduct, setLessonProduct] = useState("all");
+  const [flaggedOnly,setFlaggedOnly]=useState(false);
   const [lessonSearch, setLessonSearch] = useState("");
   const [gallery,showGallery]=useState(false);
   const [broken,markBroken]=useState<Record<string,string>>({});
@@ -338,6 +339,11 @@ export default function LearningAdmin({
     setError("");
     let completed = 0;
     let failure = "";
+    if(rows.some(l=>editorialMarker(l.body)||(l.kind==="text"&&!String(l.body??"").trim()))){
+      setError("Pilihan memuat draf editorial atau teks kosong. Tinjau sebelum terbit.");
+      setBusy(false);
+      return;
+    }
     try {
       for (const l of rows) {
         await action({
@@ -939,6 +945,7 @@ export default function LearningAdmin({
     )
     .filter(
       (l) =>
+        (!flaggedOnly || editorialMarker(l.body)) &&
         (lessonProduct === "all" || String(l.product_id) === lessonProduct) &&
         `${l.title} ${l.module}`
           .toLowerCase()
@@ -1969,6 +1976,24 @@ export default function LearningAdmin({
                   </select>
                 </label>
               </div>
+              {lessonEditing?.state==="draft" && lessonEditing.kind==="text" && editorialMarker(lessonEditing.body) &&
+                <button type="button" onClick={async e=>{
+                  const form=e.currentTarget.form;
+                  const field=form?.elements.namedItem("body");
+                  if(!(field instanceof HTMLTextAreaElement))return;
+                  const original=field.value;
+                  try{
+                    const rows=(await import("../../../../scripts/editorial/usulan.json")).default;
+                    const course=products.find(p=>String(p.id)===String(lessonEditing.product_id));
+                    const item=rows.find(r=>r.course===course?.title&&r.title===lessonEditing.title);
+                    if(!item){setError("Belum ada usulan untuk judul ini. Tinjau secara manual.");return;}
+                    if(!field.isConnected||field.value!==original)return;
+                    if(window.confirm("Ganti teks dalam formulir dengan usulan? Periksa isinya sebelum menyimpan sebagai draf.")){
+                      field.value=item.body;
+                      field.focus();
+                    }
+                  }catch{setError("Usulan gagal dimuat. Teks lama tetap tersedia.")}
+                }}>Muat usulan untuk ditinjau</button>}
               <label>
                 Teks materi
                 <textarea
@@ -2027,6 +2052,7 @@ export default function LearningAdmin({
                   }}
                 />
               </label>
+              <label><input type="checkbox" checked={flaggedOnly} onChange={e=>{setFlaggedOnly(e.target.checked);setSelectedLessons([])}}/> Tampilkan hanya materi dengan penanda editorial</label>
               <p>{visibleLessons.length} materi ditemukan</p>
               {lessonProduct !== "all" && (
                 <div className="lr-card">

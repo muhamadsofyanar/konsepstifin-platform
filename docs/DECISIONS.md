@@ -110,3 +110,6 @@ Bekukan pengembangan fitur selama verifikasi. Pemeriksaan ebook khusus superadmi
 
 ## 16 Desember 2026 · V27
 Nomor paket 1.0.0-rc.1 menunjukkan kandidat, bukan keputusan rilis. Gunakan pemulihan WhatsApp yang telah ada dan tautan bantuan ketika metode tidak aktif. Laporan kesalahan tambahan hanya mencatat pola rute, jenis dan kode, tidak mencatat input formulir. Tautan berbagi memerlukan tindakan pengguna. Persyaratan produksi tetap di BACA-V27.md.
+
+## V30 • 16 Desember 2026 • P00/P02–P07/P09
+V29 menjadi basis integrasi karena memuat audit-launch.mjs dan migrasi 056. Pertahankan alur gateway, akun, referral, transaksi dan akses V29. Tambahkan panduan, pemeriksaan editorial dan audit baca saja tanpa migrasi. Usulan dimuat ketika diminta dan tidak disimpan otomatis. Dashboard BM memakai jumlah akun aktif administratif sebagai ilustrasi.

@@ -223,3 +223,7 @@ Perubahan keranjang, admin/pengaturan, API admin/check-books dan scripts/smoke-r
 
 ## 16 Desember 2026 · V27 RC1
 Pembaruan akun, checkout, prioritas kontak, ringkasan BM dan admin, serta pemulihan kesalahan. Build lokal dan uji aplikasi mandiri lulus. Node 275 lulus, Vitest 548 lulus dan 6 dilewati. Produksi, pembayaran nyata dan cadangan asli belum diuji. Lihat BACA-V27.md untuk verifikasi dan cara kembali ke V26.
+
+## V30 • 16 Desember 2026 • P00/P02–P07/P09
+Gabungan dari V29 dan RC16. Komponen action-guide pada tes-stifin, jadi-promotor dan akun/mitra membantu pemilihan dan promosi. Akun/cabang menampilkan pembagian sisa target. Produk/product-checkout dan belajar/portal menautkan pemeriksaan pembelian. Admin/kelas, learning-service dan product-readiness menjaga materi editorial. Audit tambahan scripts/audit-release.mjs dan usulan scripts/editorial. Versi package 1.0.0-rc.4.
+Build produksi lokal lulus. Node 184 lulus, Vitest 557 lulus dan 6 dilewati. Server standalone lokal mengembalikan versi yang sesuai, status 200 dan panduan baru di kedua landing page. Belum diverifikasi pada HEAD GitHub atau data produksi. Lanjutkan pengujian staging menurut MULAI-V30.md. Rollback melalui commit terakhir sebelum V30.

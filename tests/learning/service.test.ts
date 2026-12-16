@@ -161,3 +161,11 @@ it('Moota replay grants one class and a full refund closes it even after another
   vi.doUnmock('@/lib/voucher-store');
  }
 });
+it('keeps editorial text in draft and denies empty publication',async()=>{
+ const p=await product();
+ const body='Draf editorial: periksa isi';
+ await lesson(p.id,{state:'draft',body});
+ await expect(lesson(p.id,{body})).rejects.toThrow(/editorial/);
+ await expect(lesson(p.id,{body:' '})).rejects.toThrow(/Lengkapi/);
+ expect((await db.query("SELECT state FROM learning_lessons WHERE product_id=$1",[p.id])).rows).toEqual([{state:'draft'}]);
+});

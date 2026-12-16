@@ -1,0 +1,7 @@
+.box{box-sizing:border-box;width:min(92%,1080px);margin:24px auto;padding:clamp(16px,3vw,30px);border:1px solid #bbded4;border-radius:20px;background:#f1faf6;color:#123e39;line-height:1.55}
+.box strong{font-size:1.18rem}
+.box div{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.box button{cursor:pointer;padding:10px 15px;min-height:44px;font:inherit;background:white;border:1px solid #72a69c;border-radius:24px;color:#184e45}
+.box button[aria-pressed=true],.box button:hover{background:#11584d;color:white}
+.box p{max-width:78ch;margin:14px 0;color:#214942}
+.box a{color:#095c50;text-decoration:underline;font-weight:700}

@@ -1,4 +1,5 @@
 'use client';
+import {ActionGuide} from '@/app/components/action-guide';
 import MemberMenu from '../components/member-menu';
 
 import Link from 'next/link';
@@ -63,6 +64,7 @@ export default function PartnerHub({ roles, initialTab = 'growth' }: { roles: re
     <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter')?'DASHBOARD PROMOTOR':'DASHBOARD AFFILIATE'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1><p>{instructions[tab]}</p></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/jadi-promotor">Pelajari persyaratan promotor →</Link></section>}
     <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
+    {tab==='growth'&&<ActionGuide mode="kit"/>}
     {tab === 'growth' ? <><GrowthCenter roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }
