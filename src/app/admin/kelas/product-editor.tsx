@@ -601,6 +601,11 @@ export default function ProductEditor({
             open
           >
             <summary>Pratinjau kartu produk dan penawaran</summary>
+ {!service&&<div><strong>Periksa sebelum membagikan</strong>
+ <ul><li>{coverUrl?'Sampul khusus dipilih':'Masih memakai sampul bawaan'}</li>
+ <li>{description.trim()?description.trim().length+' karakter deskripsi':'Tambahkan deskripsi produk'}</li>
+ <li>{pricePreview>0?'Berbayar':'Periksa apakah akses memang gratis'}</li></ul>
+ {owner&&p?.id!=null&&<Link href={'/admin/website?produk='+p.id} target="_blank">Atur manfaat, FAQ dan SEO di tab baru →</Link>}</div>}
             <CourseCover
               key={coverUrl}
               coverUrl={coverUrl}

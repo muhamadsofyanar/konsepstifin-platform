@@ -33,6 +33,7 @@ try{
  await cp(app+'/src/lib/network-domain.ts',image+'/src/lib/network-domain.ts');
  await command(['scripts/identity-admin.mjs','migrate']);
  await command(['scripts/member-preferences.mjs']);
+ await command(['scripts/partner-work.mjs']);await command(['scripts/partner-work.mjs']);
  for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
@@ -96,6 +97,13 @@ try{
  const ownLeads=await fetch(origin+'/api/account/leads',{headers:{Cookie:promoterCookie}});const scoped=await ownLeads.json();check(scoped.total===1&&scoped.items.length===1,'Promoter scoped leads incorrect');
  const promoterPage=await fetch(origin+'/akun',{headers:{Cookie:promoterCookie}});const portalHtml=await promoterPage.text();check(promoterPage.status===200&&portalHtml.includes('Synthetic Promoter 0')&&portalHtml.includes('Klien Uji'),'Promoter portal SSR incorrect');
  const partnerApi=async(endpoint,method='GET',body)=>{const response=await fetch(origin+endpoint,{method,headers:{Cookie:promoterCookie,Origin:origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const json=await response.json();check(response.ok,endpoint+' partner HTTP '+response.status+' '+JSON.stringify(json));return json;};
+ const work23='/api/account/work',day23=(await partnerApi(work23)).day;
+ const mark23=done=>partnerApi(work23,'POST',{day:day23,task:'customer',done});
+ await mark23(true);check((await mark23(true)).items.length===1,'Repeated work duplicated');
+ check((await partnerApi(work23)).items.includes('customer'),'Work not persisted');
+ check(!(await mark23(false)).items.length,'Uncheck failed');
+ check(Array.isArray((await partnerApi('/api/account/leads/'+scoped.items[0].id+'?view=history')).history),'Missing own history');
+ console.log('V23 agenda and CRM OK');
  await partnerApi('/api/account/referral','PATCH',{alias:'synthetic-partner'});
  const ref=await fetch(origin+'/r/synthetic-partner',{redirect:'manual'});check(ref.status===302&&ref.headers.get('set-cookie'),'Referral visit failed');
  const oldRef=await fetch(origin+'/r/'+invite.promoterCode.toLowerCase(),{redirect:'manual'});check(oldRef.status===302&&oldRef.headers.get('set-cookie'),'Historical alias failed');
@@ -289,6 +297,7 @@ try{
  await memberApi('/api/learning','POST',{action:'checkout',productId:trial.id,key:randomUUID(),name:'Learner QA',phone:'081234567891'});
  check((await memberApi('/api/learning?view=classroom&id='+trial.id)).exercise?.work==='Materi rahasia QA','Exercise missing');
  const profileQA=async()=>check((await (await fetch(origin+'/akun/profil',{headers:{Cookie:memberCookie}})).text()).includes('Nama tampilan'),'Profile missing');
+ check((await fetch(origin+work23,{headers:{Cookie:memberCookie}})).status===403,'Member may read promoter work');
  await profileQA();
  await db.query('alter table platform_learning_alerts rename to alerts_qa');
  try{await profileQA()}finally{await db.query('alter table alerts_qa rename to platform_learning_alerts')}
@@ -301,6 +310,10 @@ try{
  for(const [k,v] of Object.entries({name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung'}))f22.set(k,v);
  const saved22=await fetch(origin+'/api/account/profile',{method:'POST',headers:{Origin:origin,Cookie:memberCookie},body:f22});
  check(saved22.ok&&!(await profileText()).includes(hint),'Profile not restored');
+ const grant23={action:'grant',productId:trial.id,userId:(await db.query('select id from platform_users where email=$1',[memberCredentials.email])).rows[0].id,reason:'Uji duplikasi'};
+ const duplicate23=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(grant23)});
+ check(!duplicate23.ok&&(await duplicate23.text()).includes('Akses masih aktif'),'Active grant duplicated');
+ await privatePage('/admin/pengaturan','Diagnostik V23');
  console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){

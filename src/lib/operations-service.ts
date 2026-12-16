@@ -73,7 +73,11 @@ export class OperationsService {
    const roles=target.map(row=>String(row.role));
    const staff=roles.some(role=>role==='admin'||role==='super_admin');
    if(!staff&&!roles.some(role=>['member','affiliate','promoter'].includes(role)))throw new Error('Akun tidak ditemukan.');
-   if(!staff&&change.active!==undefined)throw new Error('Perubahan status hanya tersedia untuk akun admin.');
+   if(!staff&&change.active!==undefined){
+ if(change.active!==true||change.passwordHash||!actorRoles.includes('super_admin')||!roles.includes('member')||roles.some(r=>!['member','affiliate'].includes(r)))throw new Error('Perubahan status hanya untuk aktivasi member biasa oleh superadmin.');
+ if(target[0].active)throw new Error('Member sudah aktif.');
+ await query('UPDATE platform_sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1',[id]);
+ }
    if(target.some(r=>r.role==='super_admin')&&!actorRoles.includes('super_admin'))throw new Error('Akun pemilik hanya dapat diubah oleh pemilik.');
    if(change.active===false&&target[0].active===true){const [{total}]=await query("SELECT count(DISTINCT u.id)::int AS total FROM platform_users u JOIN platform_user_roles r ON r.user_id=u.id WHERE u.active=true AND r.role IN ('admin','super_admin')");if(Number(total)<=1)throw new Error('Minimal satu admin aktif harus tersedia.');}
    if(change.active!==undefined)await query('UPDATE platform_users SET active=$1 WHERE id=$2',[change.active,id]);

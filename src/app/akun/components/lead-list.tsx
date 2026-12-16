@@ -50,11 +50,19 @@ export default function LeadList({leads}:{leads:Lead[]}){
 
 function Report({lead:l}:{lead:Lead}){
  const [busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+ const [history,setHistory]=useState<{created_at:string;note:string}[]|null>(null),[problem,fail]=useState(false);
+ async function loadHistory(){
+  fail(false);setHistory(null);
+  try{const r=await fetch('/api/account/leads/'+l.id+'?view=history',{cache:'no-store'});if(!r.ok)throw Error();setHistory((await r.json()).history)}catch{fail(true)}
+ }
  const local=(value?:string)=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
  const editable=l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
  return <div style={{gridColumn:'1/-1'}}>
   <strong>{[l.contact_result,l.sales_result,l.meeting_result].filter(Boolean).join(' · ')}</strong>
-  {l.follow_up_at&&<p>Tindak lanjut {new Date(l.follow_up_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</p>}
+  <details onToggle={e=>{if(e.currentTarget.open)void loadHistory()}}><summary>Riwayat laporan saya</summary>
+  {problem?'Riwayat belum tersedia.':!history?'Memuat…':history.length?<ol>{history.map((h,i)=><li key={i}>{new Date(h.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB · {h.note}</li>)}</ol>:'Belum ada laporan pribadi.'}</details>
+  {editable&&l.follow_up_at&&Date.parse(l.follow_up_at)<=Date.now()&&<strong>Jadwal sudah tiba · periksa laporan terakhir sebelum menghubungi.</strong>}
+  {editable&&l.follow_up_at&&<p>Tindak lanjut {new Date(l.follow_up_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</p>}
   {editable&&<details><summary>Laporkan tindak lanjut</summary>
    <form style={{display:'grid',gap:10,paddingBlock:12}} onSubmit={async e=>{
     e.preventDefault();if(busy)return;

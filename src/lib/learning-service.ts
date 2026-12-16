@@ -362,7 +362,9 @@ export class LearningService {
             await this.db.query("UPDATE learning_jobs SET attempts=attempts+1,last_error='Rekonsiliasi gagal; periksa akun/database' WHERE order_id=$1", [row.order_id]);
         }
     } return rows.length; }
-    async manualGrant(user: string, productId: number, reason: string, actor: string) { text(reason, 1000); return this.db.transaction(async (q) => { await this.lockUser(q, user); const p = (await q.query('SELECT * FROM learning_products WHERE id=$1', [positive(productId)]))[0]; if (!p)
+    async manualGrant(user: string, productId: number, reason: string, actor: string) { text(reason, 1000); return this.db.transaction(async (q) => { await this.lockUser(q, user);
+ if((await q.query("SELECT id FROM learning_grants WHERE user_id=$1 AND product_id=$2 AND status='active' AND (expires_at IS NULL OR expires_at>now()) LIMIT 1",[user,positive(productId)])).length)throw new LearningError('Akses masih aktif. Periksa daftar akses.');
+ const p = (await q.query('SELECT * FROM learning_products WHERE id=$1', [positive(productId)]))[0]; if (!p)
         throw new LearningError('Produk tidak ditemukan.'); if (p.source_product_key && !isWorkshop(p.source_product_key)) throw new LearningError('Layanan tes dikelola melalui CRM dan pesanan, bukan hak akses kelas.'); const required = (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND required=true AND state='published'", [productId])).map(r => Number(r.id));
         if (isWorkshop(p.source_product_key) && (p.state !== 'published' || !required.length))
             throw new LearningError('Terbitkan workshop dan materi wajib sebelum memberikan akses.');

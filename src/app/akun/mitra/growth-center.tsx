@@ -187,26 +187,25 @@ const work=[
  ['ebook-pg','Bagikan bacaan gratis kepada alumni'],
  ['customer','Rekomendasikan kelas sesuai kebutuhan']
 ];
-function DailyWork({code,choose}:{code:string;choose:(id:string)=>void}){
- const [day,setDay]=useState(''),[items,setItems]=useState<string[]>([]),[local,setLocal]=useState(true);
- const key='ks22.work.'+code;
- useEffect(()=>{
-  let loaded='';
-  function load(){
-   const today=wibDay();if(loaded===today)return;loaded=today;setDay(today);
-   try{const saved=JSON.parse(localStorage.getItem(key)||'null');setItems(work.map(([id])=>id).filter(id=>saved?.day===today&&Array.isArray(saved.items)&&saved.items.includes(id)))}
-   catch{setLocal(false);setItems([])}
-  }
-  load();const timer=setInterval(load,30000);return ()=>clearInterval(timer)
- },[key]);
- if(!day)return null;
+function DailyWork({choose}:{code:string;choose:(id:string)=>void}){
+ const [day,setDay]=useState(''),[items,setItems]=useState<string[]>([]),[busy,lock]=useState(false),[error,setError]=useState(false);
+ async function sync(task?:string,done?:boolean){
+ if(busy)return;
+ lock(true);setError(false);
+ try{
+ const res=await fetch('/api/account/work',task?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day,task,done})}:{cache:'no-store'});
+ if(!res.ok)throw Error();
+ const data=await res.json();setDay(data.day);setItems(data.items);
+ }catch{setError(true)}finally{lock(false)}
+ }
+ useEffect(()=>{void sync()},[]);
+ useEffect(()=>{const refresh=()=>{if(!busy)void sync()};window.addEventListener('focus',refresh);const timer=setInterval(()=>{if(day&&day!==wibDay())refresh()},30000);return()=>{window.removeEventListener('focus',refresh);clearInterval(timer)}},[day,busy]);
  return <section className="lr-card"><h2>Agenda hari ini · {items.length}/{work.length}</h2>
- <small>{day} WIB · {local?'Tersimpan di perangkat ini':'Hanya untuk sesi ini'}. Hubungi orang yang bersedia menerima informasi. Centang setelah dikerjakan.</small>
+ <small>{day} WIB · Centang kegiatan yang sudah dilakukan. Ringkasan aktivitas promotor terlihat oleh pengelola cabang. Hubungi hanya orang yang bersedia.</small>
+ <button type="button" disabled={busy} onClick={()=>sync()}>Muat ulang agenda</button>
+ {error&&<p role="alert">Sinkronisasi belum terkonfirmasi. Muat ulang agenda atau minta admin memeriksa skema 056.</p>}
  {work.map(([id,label])=><div key={id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8,marginTop:12}}>
- <label><input type="checkbox" style={{width:'auto'}} checked={items.includes(id)} onChange={e=>{
- if(wibDay()!==day)return;
- const next=e.target.checked?[...items,id]:items.filter(x=>x!==id);setItems(next);
- try{localStorage.setItem(key,JSON.stringify({day,items:next}))}catch{setLocal(false)}
- }}/> {label}</label><button type="button" className="lr-secondary" onClick={()=>choose(id)}>Siapkan pesan</button></div>)}
+ <label><input type="checkbox" style={{width:'auto'}} disabled={!day||busy||error} checked={items.includes(id)} onChange={e=>sync(id,e.target.checked)}/> {label}</label>
+ <button type="button" className="lr-secondary" onClick={()=>choose(id)}>Siapkan pesan</button></div>)}
  </section>
 }

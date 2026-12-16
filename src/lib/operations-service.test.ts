@@ -87,3 +87,19 @@ describe('admin settings and accounts',()=>{
   }finally{await db.close();}
  });
 });
+it('allows only superadmins to reactivate ordinary members and revokes stale sessions', async()=>{
+ const {db,service,actor}=await setup();
+ try{
+ const id=randomUUID();
+ await db.query("INSERT INTO platform_users(id,email,password_hash,active) VALUES($1,'ordinary@example.test',$2,false)",[id,hash]);
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'member')",[id]);
+ await db.query("INSERT INTO platform_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",['f'.repeat(64),id]);
+ await expect(service.updateAccount(actor,id,{active:true})).rejects.toThrow('superadmin');
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'super_admin')",[actor]);
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'promoter')",[id]);
+ await expect(service.updateAccount(actor,id,{active:true})).rejects.toThrow('superadmin');
+ await db.query("DELETE FROM platform_user_roles WHERE user_id=$1 AND role='promoter'",[id]);
+ await service.updateAccount(actor,id,{active:true});
+ expect((await db.query('select u.active from platform_users u join platform_sessions s on s.user_id=u.id where u.id=$1 and s.revoked_at is not null',[id])).rows).toEqual([{active:true}]);
+ }finally{await db.close()}
+});

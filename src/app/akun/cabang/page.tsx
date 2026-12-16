@@ -1,3 +1,4 @@
+import {getDatabaseClient} from '@/lib/article-store';
 import {dailyPlan} from '@/lib/pace';
 import styles from './growth.module.css';
 import {saveGoals} from './goals';
@@ -31,6 +32,11 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
     store.branchInterests(uid,start,end).catch(()=>null),
     store.branchPartnerActivity(uid,start,end).catch(()=>null)
   ]);
+  const agenda=selected?await getDatabaseClient()`SELECT p.branch_code,p.name,pa.promoter_code,count(w.task)::int as tasks,count(distinct w.work_day)::int as days
+ FROM platform_promoter_profiles p JOIN platform_promoter_accounts pa ON pa.user_id=p.user_id
+ LEFT JOIN ks_partner_work w ON w.user_id=p.user_id AND w.work_day>=${month+'-01'}::date AND w.work_day<${month+'-01'}::date+interval '1 month'
+ WHERE EXISTS(SELECT 1 FROM platform_branch_manager_assignments a WHERE a.active AND a.user_id=${uid} AND a.branch_code=p.branch_code)
+ GROUP BY p.branch_code,p.name,pa.promoter_code ORDER BY tasks,p.name`.catch(()=>null):null;
   const reports=new Map<string,ReturnType<typeof summarizeBranchTests>>();
   // Only fetch detailed reports on explicit request. Never serialize participant rows.
   if(validBranchMonth(bulan)) for(const branch of branches){
@@ -86,7 +92,9 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
             <button>Simpan target</button>
           </form><small>Perubahan berlaku untuk semua pengelola cabang ini dan dicatat dalam riwayat.</small>
         </details>:<p>Target belum dapat dimuat. Minta admin memeriksa migrasi 043.</p>}
-        <h3>Pengajuan dari tautan promotor</h3>
+        <details><summary>Agenda promotor · {month}</summary><small>Centang mandiri dari akun promotor sesuai cabang saat ini. Satu kegiatan dihitung paling banyak sekali per hari. Angka nol tidak menunjukkan aktivitas di luar platform.</small>
+ {agenda?<ul>{agenda.filter(a=>a.branch_code===code).map(a=><li key={String(a.promoter_code)}>{String(a.name)} · {String(a.days)} hari · {String(a.tasks)} kegiatan</li>)}</ul>:<p>Agenda belum tersedia. Periksa periode dan skema 056.</p>}</details>
+ <h3>Pengajuan dari tautan promotor</h3>
         {lead&&lead.profiles!=null&&<div><b>{String(lead.productive)} dari {String(lead.profiles)} promotor menghasilkan pengajuan referral pada periode ini.</b>
         <p>{Number(lead.profiles)-Number(lead.productive)} profil belum menghasilkan pengajuan lewat tautan. Periksa aktivitas mitra sebelum menentukan kebutuhan pendampingan.</p><a href="#aktivitas-mitra">Lihat aktivitas mitra →</a></div>}
         {lead?<p>{String(lead.requests)} permintaan tes · {String(lead.candidates)} pengajuan calon promotor · {String(lead.fresh)} pengajuan berstatus baru.</p>:<p>Data pengajuan belum tersedia.</p>}

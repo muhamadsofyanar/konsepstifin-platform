@@ -8,6 +8,12 @@ export async function GET(_request: Request, context: { params: Promise<{id: str
     const {id} = await context.params;
     const lead = /^\d+$/.test(id) && Number.isSafeInteger(Number(id)) && Number(id) > 0 ? await getScopedLeadStore().detail(principal, Number(id)) : null;
     if (!lead) return Response.json({ message: 'Data tidak ditemukan.' }, { status: 404, headers });
+    if(new URL(_request.url).searchParams.get('view')==='history'){
+      if(!principal.sessionValid||!principal.active||!principal.roles.includes('promoter'))return Response.json({},{status:403,headers});
+      const history=await getDatabaseClient()`SELECT h.created_at,h.note FROM lead_status_history h JOIN public_interest_leads l ON l.id=h.lead_id
+      JOIN platform_promoter_accounts a ON a.promoter_code=l.assigned_promoter_code WHERE l.id=${Number(id)} AND l.consent_to_share AND a.user_id=${principal.userId} AND h.actor=${principal.userId} AND h.event_type='promoter_followup' ORDER BY h.id DESC LIMIT 10`;
+      return Response.json({history},{headers});
+    }
     return Response.json(lead, { headers });
   } catch { return Response.json({ message: 'Layanan sementara tidak tersedia.' }, { status: 503, headers }); }
 }

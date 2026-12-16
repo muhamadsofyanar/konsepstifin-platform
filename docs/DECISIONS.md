@@ -95,3 +95,6 @@ Superadmin menerbitkan konten per halaman dengan pemeriksaan versi, satu revisi 
 
 ## 16 Desember 2026 · V22
 Data pembeli hanya menjadi saran pada profil. Pengguna sendiri memilih untuk mengisi dan menyimpan karena orang yang memesan belum tentu peserta. Agenda mitra bersifat pribadi pada perangkat. Pratinjau gateway tidak menguji pembayaran. Materi baru diterbitkan dengan fitur V21 di produksi, tanpa seeding ulang.
+
+## 16 Desember 2026 · V23
+Gunakan operasi akun dan grant LMS yang sudah diaudit. Batasi aktivasi ulang anggota biasa pada superadmin. Tampilkan riwayat CRM hanya untuk laporan sendiri dengan izin dan penugasan terkini. Agenda lama tetap lokal. Agregat baru menggunakan pemetaan cabang saat ini.

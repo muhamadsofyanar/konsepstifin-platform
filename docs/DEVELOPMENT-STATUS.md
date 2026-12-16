@@ -208,3 +208,6 @@ Build produksi berhasil. Vitest 537 lulus dan 6 dilewati. Smoke standalone denga
 
 ## 16 Desember 2026 · V22 RC1
 Produksi V21 telah menerima 11 latihan pilihan dan inventaris menampilkan 0 temuan otomatis. Paket lokal V22 mengubah akun/profil, admin/kelas/learning-admin, akun/mitra/growth-center, akun/cabang, lib/pace, admin/pengaturan/integration-panel, pengujian dan dokumentasi. Build berhasil. Vitest 540 lulus, 6 dilewati. Smoke standalone PGlite lulus termasuk saran dan penyimpanan profil serta akses sepuluh PDF. Belum menguji transaksi nyata atau tampilan V22 di HP produksi. Pemulihan dan prioritas P01–P04 ada di BACA-V22.md.
+
+## 16 Desember 2026 · V23 RC1
+Paket lokal. Perubahan pengaturan dan direktori member, operations-service, learning-service, editor produk, akun/cabang, mitra/growth-center, API work dan leads, lead-list, serta migrasi 056. Build berhasil, 541 tes lulus dan 6 dilewati. Smoke standalone PGlite termasuk migrasi berulang, agenda, CRM, akses duplikat, profil dan 10 PDF berhasil. Produksi dan perangkat fisik belum diuji. Urutan pemeriksaan dan pemulihan di BACA-V23.md.

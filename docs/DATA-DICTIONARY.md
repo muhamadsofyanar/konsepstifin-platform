@@ -12,3 +12,6 @@ ks_site_copy menyimpan page_key (home atau ID produk dalam teks), body dan previ
 
 ## 16 Desember 2026 · V22
 Tidak ada perubahan skema. Saran profil memakai nama dan nomor dari commerce_orders yang terkait dengan learning_purchases milik pengguna sesi. Agenda lokal ks22.work.<kode mitra> memuat tanggal WIB dan ID empat aktivitas tanpa isi percakapan. Angka kebutuhan harian dihitung dari target dan realisasi periode berjalan.
+
+## 16 Desember 2026 · 056
+ks_partner_work menyimpan user_id UUID yang mengacu pada platform_users, work_day DATE dalam WIB dan task TEXT terbatas pada empat kegiatan. Kombinasi ketiganya menjadi kunci primer. Batal centang menghapus baris terkait. Tidak menyimpan kontak prospek.
