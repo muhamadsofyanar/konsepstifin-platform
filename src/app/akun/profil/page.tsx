@@ -3,11 +3,13 @@ import Link from "next/link";
 import { getDatabaseClient } from "@/lib/article-store";
 import { getAccountPrincipal } from "@/lib/identity/server";
 import { methods } from "@/lib/identity/alternative";
+import MailStop from './mail-stop';
 import Profile from "./profile";
 export default async function Page() {
   const p = await getAccountPrincipal();
   if (!p?.sessionValid || !p.active)
     redirect("/akun/login?next=%2Fakun%2Fprofil");
+  const subscribed=await Promise.resolve().then(async()=> (await getDatabaseClient()`select 1 from ks_mail_opt where user_id=${p.userId} and stopped_at is null`).length>0).catch(()=>false);
   const row = await Promise.resolve()
     .then(async () => {
       const sql = getDatabaseClient();
@@ -61,6 +63,6 @@ export default async function Page() {
         </p>
       )}
       <Link href="/akun/metode-masuk">Kelola metode masuk</Link>
-    </main>
+    {subscribed&&<MailStop/>}</main>
   );
 }

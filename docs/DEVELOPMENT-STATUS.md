@@ -227,3 +227,6 @@ Pembaruan akun, checkout, prioritas kontak, ringkasan BM dan admin, serta pemuli
 ## V30 • 16 Desember 2026 • P00/P02–P07/P09
 Gabungan dari V29 dan RC16. Komponen action-guide pada tes-stifin, jadi-promotor dan akun/mitra membantu pemilihan dan promosi. Akun/cabang menampilkan pembagian sisa target. Produk/product-checkout dan belajar/portal menautkan pemeriksaan pembelian. Admin/kelas, learning-service dan product-readiness menjaga materi editorial. Audit tambahan scripts/audit-release.mjs dan usulan scripts/editorial. Versi package 1.0.0-rc.4.
 Build produksi lokal lulus. Node 184 lulus, Vitest 557 lulus dan 6 dilewati. Server standalone lokal mengembalikan versi yang sesuai, status 200 dan panduan baru di kedua landing page. Belum diverifikasi pada HEAD GitHub atau data produksi. Lanjutkan pengujian staging menurut MULAI-V30.md. Rollback melalui commit terakhir sebelum V30.
+
+## 16 Desember 2026 • V31 • P01/P03/P04/P10
+Pendaftaran email, pilihan sinkronisasi di profil, pengaturan Super Admin, migrasi 057, worker email, Dockerfile dan tes list. Build lokal lulus. Node 184 + 1 uji PGlite, Vitest 557 + 1 uji panel lulus dan 6 dilewati. API Mailketing disimulasikan. Belum di-deploy dan belum ada validasi akun produksi. Uji persetujuan, list uji serta autoresponder dan cara rollback di MULAI-V31.md.

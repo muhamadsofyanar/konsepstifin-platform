@@ -24,6 +24,7 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 # Operator commands run from this exact runner, using Node 24 native TypeScript support.
 COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src/lib/mail-lists.ts ./src/lib/
 COPY --from=builder /app/src/lib/identity ./src/lib/identity
 COPY --from=builder /app/src/lib/network-domain.ts /app/src/lib/network-service.ts ./src/lib/
 COPY --from=builder /app/src/lib/voucher-domain.ts /app/src/lib/voucher-api.ts /app/src/lib/voucher-service.ts ./src/lib/

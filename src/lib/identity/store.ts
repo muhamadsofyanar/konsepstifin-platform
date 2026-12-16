@@ -148,7 +148,11 @@ export class IdentityStore implements SessionReader {
     const [row]=await this.query('SELECT display_name, whatsapp_phone FROM platform_contact_profiles WHERE user_id=$1',[userId]);
     return {name:String(row?.display_name??''),phone:String(row?.whatsapp_phone??'')};
   }
-  async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null, contact?:{name:string;phone:string;province?:string;city?:string;district?:string;readingType?:string}) {
+  async mailOptReady(){
+    const [row]=await this.query("SELECT to_regclass('ks_mail_opt') IS NOT NULL AS ready",[]);
+    return row?.ready===true;
+  }
+  async createAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null, referralToken: string | null = null, contact?:{name:string;phone:string;mailOpt?:boolean;province?:string;city?:string;district?:string;readingType?:string}) {
     email = normalizeEmail(email);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
       || !/^scrypt\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/.test(passwordHash)
@@ -163,7 +167,9 @@ export class IdentityStore implements SessionReader {
     ), roles AS (
       INSERT INTO platform_user_roles(user_id,role)
       SELECT id,jsonb_array_elements_text($4::text::jsonb) FROM account
-    ) ${contact ? `, profile AS (
+    ) ${contact?.mailOpt===true?`, mail_opt AS (
+      INSERT INTO ks_mail_opt(user_id,email) SELECT id,$2 FROM account
+    )`:''} ${contact ? `, profile AS (
       INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone${contact.province?',province,city':''}${contact.province&&contact.district!==undefined?',district,reading_type':''})
       SELECT id,$${referralHash?8:6},$${referralHash?9:7}${contact.province?(referralHash?',$10,$11':',$8,$9'):''}${contact.province&&contact.district!==undefined?(referralHash?',$12,$13':',$10,$11'):''} FROM account
     )` : ''} ${referralHash ? `, referral AS (

@@ -113,3 +113,6 @@ Nomor paket 1.0.0-rc.1 menunjukkan kandidat, bukan keputusan rilis. Gunakan pemu
 
 ## V30 • 16 Desember 2026 • P00/P02–P07/P09
 V29 menjadi basis integrasi karena memuat audit-launch.mjs dan migrasi 056. Pertahankan alur gateway, akun, referral, transaksi dan akses V29. Tambahkan panduan, pemeriksaan editorial dan audit baca saja tanpa migrasi. Usulan dimuat ketika diminta dan tidak disimpan otomatis. Dashboard BM memakai jumlah akun aktif administratif sebagai ilustrasi.
+
+## 16 Desember 2026 • P01/P03/P04/P10
+Pisahkan persetujuan email dari akses akun dan transaksi. Pilihan default nonaktif, cakupan aktivitas baru, kontak minimal tanpa nomor telepon. Pantau pekerjaan sinkronisasi secara terpisah dari email transaksi. Gunakan API v2 dengan token yang sudah ada, validasi list di server, tautkan pengaturan ke sidik token dan batasi ke Super Admin. Autoresponder dan unsubscribe eksternal tetap dikelola Mailketing.

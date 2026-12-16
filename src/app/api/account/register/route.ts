@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const district=typeof d.district==='string'?d.district.trim():'',readingType=typeof d.readingType==='string'?d.readingType:'';
   if(!validChoice(district,readingType))return learningJson({message:'Periksa kecamatan dan pilihan hasil tes.'},400);
   const extra=region&&(district||readingType)&&await store.supportsPreferences()?{district,readingType}:{};
-  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(region?{province,city,...extra}:{})});
+  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(d.mailOpt==='yes'&&await store.mailOptReady()?{mailOpt:true}:{}),...(region?{province,city,...extra}:{})});
   return learningJson({message:'Akun peserta dibuat. Silakan masuk.'});
  }catch(error){
   if(error instanceof SyntaxError)return learningJson({message:'Data pendaftaran tidak valid.'},400);

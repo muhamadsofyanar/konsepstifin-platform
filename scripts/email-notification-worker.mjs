@@ -40,3 +40,12 @@ async function tick() {
 for (const signal of ['SIGINT','SIGTERM']) process.on(signal, async()=>{stopping=true;clearTimeout(timer);try{if(sql)await sql.end({timeout:5});}finally{process.exit(0);}});
 if (!sql) console.info('Email notification worker waiting for DATABASE_URL configuration.');
 await tick();
+
+// Independent polling keeps subscriber API failures out of transactional email.
+async function subscriberLoop(){
+ if(stopping||!sql)return;
+ try{await sync(sql)}catch{console.error('Sinkronisasi list tertunda. Periksa migrasi 057 dan token Mailketing.')}
+ if(!stopping)setTimeout(subscriberLoop,10000).unref();
+}
+import {sync} from './mail-sync.mjs';
+void subscriberLoop();
