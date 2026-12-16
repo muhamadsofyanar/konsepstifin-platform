@@ -276,6 +276,10 @@ try{
      await page.setViewportSize({width:390,height:844});
      const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
      await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
+     if(url==='/admin/kelas?section=products'){
+       await page.locator('td small').filter({hasText:/Katalog Rp/}).first().waitFor({timeout:12000});
+       console.log('PASS V28 public price in inventory');
+     }
      for(const width of [390,320,1440]){
       await page.setViewportSize({width,height:844});
       const view=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,title:document.querySelector('h1')?.textContent?.slice(0,55),bad:document.body.innerText.includes('Application error'),wide:[...document.querySelectorAll('main *')].filter(n=>n.getBoundingClientRect().right>innerWidth+3).slice(0,3).map(n=>n.tagName+'.'+n.className)}));
@@ -342,7 +346,7 @@ try{
  const grant23={action:'grant',productId:trial.id,userId:(await db.query('select id from platform_users where email=$1',[memberCredentials.email])).rows[0].id,reason:'Uji duplikasi'};
  const duplicate23=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(grant23)});
  check(!duplicate23.ok&&(await duplicate23.text()).includes('Akses masih aktif'),'Active grant duplicated');
- await privatePage('/admin/pengaturan','Diagnostik V27');
+ await privatePage('/admin/pengaturan','Diagnostik V28');
  console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){

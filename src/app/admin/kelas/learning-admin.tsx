@@ -108,6 +108,24 @@ export default function LearningAdmin({
       active = false;
     };
   }, []);
+  const [catalog28,setCatalog28]=useState<DataRow[] | "error" | null>(null);
+  useEffect(()=>{
+    if(tab!=="products"||!data.products)return;
+    let active=true;
+    setCatalog28(null);
+    query("view=catalog").then(result=>{
+      if(active)setCatalog28(Array.isArray(result.products)?result.products:"error");
+    }).catch(()=>{if(active)setCatalog28("error")});
+    return ()=>{active=false};
+  },[data.products,tab]);
+  function publicPrice(p:DataRow){
+    if(!p.source_product_key)return null;
+    if(!catalog28)return "Memeriksa katalog…";
+    if(catalog28==="error")return "Harga publik belum terverifikasi";
+    const item=catalog28.find(x=>x.source_product_key===p.source_product_key);
+    if(!item)return "Tidak ditemukan di katalog publik";
+    return "Katalog " + rupiah(Number(item.price)) + (item.price_note?" · "+String(item.price_note):"");
+  }
   const products = data.products ?? [];
   const supportsLessons = (p: DataRow) =>
     !p.source_product_key || isWorkshop(p.source_product_key);
@@ -170,7 +188,7 @@ export default function LearningAdmin({
   const [quality,setQuality]=useState("all");
   const qualityFlags=(p:DataRow)=>p.source_product_key||p.state==="archived"?[]:[
     broken[String(p.id)]&&broken[String(p.id)]===p.cover_url?'Gagal memuat sampul':'',
-    !String(p.cover_url??"").trim()?"Tanpa sampul":"",
+    !String(p.cover_url??"").trim()?"Sampul otomatis":"",
     !String(p.description??"").trim()?"Tanpa deskripsi":"",
     p.kind==="course"&&productLessons(p.id).some(x=>x.state==="draft")?"Ada draf":""
   ].filter(Boolean);
@@ -1672,7 +1690,7 @@ export default function LearningAdmin({
                 Reset filter
               </button>
             </details>
-            <label>Periksa produk digital nonarsip<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="all">Semua produk</option>{["Tanpa sampul","Gagal memuat sampul","Tanpa deskripsi","Ada draf"].map(k=><option value={k} key={k}>{k} ({products.filter(p=>qualityFlags(p).includes(k)).length} di inventaris)</option>)}</select></label>
+            <label>Periksa produk digital nonarsip<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="all">Semua produk</option>{["Sampul otomatis","Gagal memuat sampul","Tanpa deskripsi","Ada draf"].map(k=><option value={k} key={k}>{k} ({products.filter(p=>qualityFlags(p).includes(k)).length} di inventaris)</option>)}</select></label>
             <p role="status">{filteredProducts.length} produk ditemukan</p>
             <div className="lr-actions"><button type="button" aria-expanded={gallery} onClick={()=>showGallery(!gallery)}>{gallery?'Tutup galeri':'Periksa galeri produk'}</button>
             <button type="button" disabled={!filteredProducts.length} onClick={()=>exportInventory(true)}>Unduh CSV hasil filter</button></div>
@@ -1725,7 +1743,7 @@ export default function LearningAdmin({
                   <tr>
                     <th>Produk</th>
                     <th>Jenis</th>
-                    <th>Harga</th>
+                    <th>Harga tersimpan</th>
                     <th>Status</th>
                     <th>Isi / kesiapan</th>
                     <th>Aksi</th>
@@ -1754,7 +1772,7 @@ export default function LearningAdmin({
                       <td>
                         {p.source_product_key ? "Layanan" : statusLabel(p.kind)}
                       </td>
-                      <td className="lr-nowrap">{rupiah(p.price)}</td>
+                      <td className="lr-nowrap">{rupiah(p.price)}{!!p.source_product_key && <small style={{display:"block",whiteSpace:"normal",maxWidth:240}}>{publicPrice(p)}</small>}</td>
                       <td>
                         <StatusBadge value={p.state} />
                       </td>
