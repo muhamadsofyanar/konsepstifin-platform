@@ -164,6 +164,12 @@ export default function LearningAdmin({
   const [reviewOnly, setReviewOnly] = useState(false);
   const [lessonProduct, setLessonProduct] = useState("all");
   const [lessonSearch, setLessonSearch] = useState("");
+  const [quality,setQuality]=useState("all");
+  const qualityFlags=(p:DataRow)=>p.source_product_key||p.state==="archived"?[]:[
+    !String(p.cover_url??"").trim()?"Tanpa sampul":"",
+    !String(p.description??"").trim()?"Tanpa deskripsi":"",
+    p.kind==="course"&&productLessons(p.id).some(x=>x.state==="draft")?"Ada draf":""
+  ].filter(Boolean);
   const [missingOnly, setMissingOnly] = useState(false);
   const [selectedLessons, setSelectedLessons] = useState<string[]>([]);
   const [bulkUrl, setBulkUrl] = useState("");
@@ -954,7 +960,7 @@ export default function LearningAdmin({
   const filteredProducts = products
     .filter(
       (p) =>
-        (!missingOnly ||
+        (quality==="all"||qualityFlags(p).includes(quality)) && (!missingOnly ||
           (!p.source_product_key &&
             p.kind === "course" &&
             draftCount(p.id) < 7)) &&
@@ -1517,7 +1523,7 @@ export default function LearningAdmin({
                   aria-pressed={productFilter === kind}
                   onClick={() => {
                     setProductFilter(kind);
-                    setMissingOnly(false);
+                    setMissingOnly(false); setQuality("all");
                     setSelectedProducts([]);
                   }}
                 >
@@ -1542,7 +1548,7 @@ export default function LearningAdmin({
                 className="lr-secondary"
                 onClick={() => {
                   setProductFilter("all");
-                  setMissingOnly(false);
+                  setMissingOnly(false); setQuality("all");
                   setPublication("all");
                   setProductSearch("");
                   setSelectedProducts([]);
@@ -1653,13 +1659,14 @@ export default function LearningAdmin({
                   setPriceFilter("all");
                   setProductSort("default");
                   setReviewOnly(false);
-                  setMissingOnly(false);
+                  setMissingOnly(false); setQuality("all");
                   setSelectedProducts([]);
                 }}
               >
                 Reset filter
               </button>
             </details>
+            <label>Periksa produk digital nonarsip<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="all">Semua produk</option>{["Tanpa sampul","Tanpa deskripsi","Ada draf"].map(k=><option value={k} key={k}>{k} ({products.filter(p=>qualityFlags(p).includes(k)).length} di inventaris)</option>)}</select></label>
             <p role="status">{filteredProducts.length} produk ditemukan</p>
             <button
               disabled={busy || !incompleteCourses.length}

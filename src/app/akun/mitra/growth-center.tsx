@@ -123,6 +123,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     {notice && <div className="lr-notice" role="status">{notice}</div>}
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
+      <DailyWork key={portal.promoterCode} code={portal.promoterCode} choose={id=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}/>
       <div className="lr-grid" aria-label="Empat peluang bisnis">
         {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><h3>{title}</h3><p>{description}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'});}}>Siapkan promosi</button>{id==='member'&&<button type="button" className="lr-secondary" onClick={()=>{setSelected('ebook-pg');setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}>Bagikan ebook alumni</button>}{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
       </div>
@@ -177,4 +178,35 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
       {roles.includes('promoter') && <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link>}
     </>}
   </section>;
+}
+
+import {wibDay} from '@/lib/pace';
+const work=[
+ ['tes-personal','Tindak lanjuti pertanyaan calon peserta tes'],
+ ['calon-promotor','Ajak alumni berdiskusi tentang jalur promotor'],
+ ['ebook-pg','Bagikan bacaan gratis kepada alumni'],
+ ['customer','Rekomendasikan kelas sesuai kebutuhan']
+];
+function DailyWork({code,choose}:{code:string;choose:(id:string)=>void}){
+ const [day,setDay]=useState(''),[items,setItems]=useState<string[]>([]),[local,setLocal]=useState(true);
+ const key='ks22.work.'+code;
+ useEffect(()=>{
+  let loaded='';
+  function load(){
+   const today=wibDay();if(loaded===today)return;loaded=today;setDay(today);
+   try{const saved=JSON.parse(localStorage.getItem(key)||'null');setItems(work.map(([id])=>id).filter(id=>saved?.day===today&&Array.isArray(saved.items)&&saved.items.includes(id)))}
+   catch{setLocal(false);setItems([])}
+  }
+  load();const timer=setInterval(load,30000);return ()=>clearInterval(timer)
+ },[key]);
+ if(!day)return null;
+ return <section className="lr-card"><h2>Agenda hari ini · {items.length}/{work.length}</h2>
+ <small>{day} WIB · {local?'Tersimpan di perangkat ini':'Hanya untuk sesi ini'}. Hubungi orang yang bersedia menerima informasi. Centang setelah dikerjakan.</small>
+ {work.map(([id,label])=><div key={id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8,marginTop:12}}>
+ <label><input type="checkbox" style={{width:'auto'}} checked={items.includes(id)} onChange={e=>{
+ if(wibDay()!==day)return;
+ const next=e.target.checked?[...items,id]:items.filter(x=>x!==id);setItems(next);
+ try{localStorage.setItem(key,JSON.stringify({day,items:next}))}catch{setLocal(false)}
+ }}/> {label}</label><button type="button" className="lr-secondary" onClick={()=>choose(id)}>Siapkan pesan</button></div>)}
+ </section>
 }

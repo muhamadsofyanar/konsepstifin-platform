@@ -205,3 +205,6 @@ Audit baca produksi V19 menemukan 67 produk, termasuk tiga kelas yang lolos hitu
 ## 16 Desember 2026 · V21 RC1 · Paket lokal
 P01 akun/profil dan api/account/profile toleran terhadap ketidaktersediaan notifikasi. P02 lead-list, growth-center dan akun/cabang untuk tindak lanjut. P03 admin/website, site-copy, site-store, beranda dan detail produk. P04 admin/kelas, api/admin/workbook dan belajar/kelas untuk latihan opsional. P05 member-directory dan cadangan gambar publik di api/learning/covers.
 Build produksi berhasil. Vitest 537 lulus dan 6 dilewati. Smoke standalone dengan PGlite berhasil termasuk CMS, revisi, profil saat tabel notifikasi hilang, latihan dan 10 PDF. Belum deploy atau menguji konkurensi PostgreSQL nyata. Lihat BACA-V21.md untuk batasan, prosedur dan rollback ke V20.
+
+## 16 Desember 2026 · V22 RC1
+Produksi V21 telah menerima 11 latihan pilihan dan inventaris menampilkan 0 temuan otomatis. Paket lokal V22 mengubah akun/profil, admin/kelas/learning-admin, akun/mitra/growth-center, akun/cabang, lib/pace, admin/pengaturan/integration-panel, pengujian dan dokumentasi. Build berhasil. Vitest 540 lulus, 6 dilewati. Smoke standalone PGlite lulus termasuk saran dan penyimpanan profil serta akses sepuluh PDF. Belum menguji transaksi nyata atau tampilan V22 di HP produksi. Pemulihan dan prioritas P01–P04 ada di BACA-V22.md.

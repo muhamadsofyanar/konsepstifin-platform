@@ -92,3 +92,6 @@ Pertahankan katalog dan hak akses yang ada. Perpustakaan menggunakan status gran
 
 ## 16 Desember 2026 · V21
 Superadmin menerbitkan konten per halaman dengan pemeriksaan versi, satu revisi sebelumnya dan catatan learning_audit. Harga dan hak akses tetap melalui LMS. Modul Praktik terpandu ditambahkan secara opsional di dalam transaksi setelah pemeriksaan kelas dan judul. Profil tetap terbaca saat tabel notifikasi tidak tersedia. Tidak ada pengiriman pesan otomatis.
+
+## 16 Desember 2026 · V22
+Data pembeli hanya menjadi saran pada profil. Pengguna sendiri memilih untuk mengisi dan menyimpan karena orang yang memesan belum tentu peserta. Agenda mitra bersifat pribadi pada perangkat. Pratinjau gateway tidak menguji pembayaran. Materi baru diterbitkan dengan fitur V21 di produksi, tanpa seeding ulang.

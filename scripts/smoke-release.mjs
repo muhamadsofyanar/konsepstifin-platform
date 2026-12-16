@@ -292,6 +292,16 @@ try{
  await profileQA();
  await db.query('alter table platform_learning_alerts rename to alerts_qa');
  try{await profileQA()}finally{await db.query('alter table alerts_qa rename to platform_learning_alerts')}
+ const profileText=async()=>await (await fetch(origin+'/akun/profil',{headers:{Cookie:memberCookie}})).text();
+ const hint='Isi kolom kosong dari pesanan terakhir';
+ check(!(await profileText()).includes(hint),'Suggestion shown over completed profile');
+ await db.query("update platform_contact_profiles set display_name='' where user_id=(select id from platform_users where email='learner@example.test')");
+ check((await profileText()).includes(hint),'Missing own order hint');
+ const f22=new FormData();
+ for(const [k,v] of Object.entries({name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung'}))f22.set(k,v);
+ const saved22=await fetch(origin+'/api/account/profile',{method:'POST',headers:{Origin:origin,Cookie:memberCookie},body:f22});
+ check(saved22.ok&&!(await profileText()).includes(hint),'Profile not restored');
+ console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){
   const {createHash}=await import('node:crypto');

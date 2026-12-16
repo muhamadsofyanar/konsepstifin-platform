@@ -1,3 +1,4 @@
+import {dailyPlan} from '@/lib/pace';
 import styles from './growth.module.css';
 import {saveGoals} from './goals';
 type Row=Record<string,unknown>;
@@ -70,7 +71,8 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
         <div className={styles.grid}>{measures.map(([key,label])=>{
           const value=actual[key],limit=Number(goal?.[key]),pct=value==null?null:targetProgress(Number(value),limit||null);
-          return <div key={key} className={styles.metric}><b>{label}</b>
+          const pace=value==null?null:dailyPlan(month,Number(value),limit);
+          return <div key={key} className={styles.metric}><b>{label}</b>{pace&&<small>Rata-rata yang dibutuhkan per hari sampai akhir bulan · {pace} (termasuk hari ini)</small>}
             <strong>{value==null?'—':String(value)}{limit>0&&<small> / {limit}</small>}</strong>
             {pct!==null?<><progress max={limit} value={Math.min(Number(value),limit)} aria-label={label}/><small>{pct}% · {Number(value)>=limit?'Target tercapai':'Kurang '+(limit-Number(value))}</small></>:<small>{value==null?'Data belum tersedia':goals?'Belum ada target':'Target tidak tersedia'}</small>}
           </div>

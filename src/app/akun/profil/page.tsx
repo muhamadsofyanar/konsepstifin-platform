@@ -30,6 +30,7 @@ export default async function Page() {
         );
       return {
         ...r,
+        suggestion: (!r.display_name || !r.whatsapp_phone) ? (await sql`SELECT o.customer_name AS name,o.customer_phone AS phone FROM learning_purchases lp JOIN commerce_orders o ON o.id=lp.order_id WHERE lp.user_id=${p.userId} AND o.customer_name<>'' AND o.customer_phone<>'' ORDER BY lp.created_at DESC LIMIT 1`.catch(()=>[]))[0]??null : null,
         avatar: r.avatar,
         learningReady: !!learning,
         phone: learning?.[0]?.phone || "",

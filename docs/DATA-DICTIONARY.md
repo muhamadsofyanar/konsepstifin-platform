@@ -9,3 +9,6 @@ platform_contact_profiles.district berupa teks kecamatan opsional sampai 100 kar
 
 ## 16 Desember 2026 · V21
 ks_site_copy menyimpan page_key (home atau ID produk dalam teks), body dan previous (JSONB), version dan updated_at. Hanya tujuan latihan ditampilkan di halaman publik. Isi latihan serta evaluasi untuk kelas yang memberikan akses. ks_public_images menyimpan name, content (bytea) dan created_at untuk gambar publik bila penulisan disk gagal. Jangan unggah dokumen privat sebagai sampul.
+
+## 16 Desember 2026 · V22
+Tidak ada perubahan skema. Saran profil memakai nama dan nomor dari commerce_orders yang terkait dengan learning_purchases milik pengguna sesi. Agenda lokal ks22.work.<kode mitra> memuat tanggal WIB dan ID empat aktivitas tanpa isi percakapan. Angka kebutuhan harian dihitung dari target dan realisasi periode berjalan.
