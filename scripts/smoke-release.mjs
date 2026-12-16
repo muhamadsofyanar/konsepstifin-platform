@@ -34,7 +34,7 @@ try{
  await command(['scripts/identity-admin.mjs','migrate']);
  await command(['scripts/member-preferences.mjs']);
  await command(['scripts/partner-work.mjs']);await command(['scripts/partner-work.mjs']);
- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts','mail-lists.ts','email-studio.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));

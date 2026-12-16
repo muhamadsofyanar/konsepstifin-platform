@@ -233,3 +233,5 @@ Pendaftaran email, pilihan sinkronisasi di profil, pengaturan Super Admin, migra
 
 ## 16 Desember 2026 • V32 • P01/P03/P04/P10
 Email layanan untuk empat aktivitas LMS dan empat naskah edukasi untuk diekspor. UI dan API admin email-studio, src/lib/email-studio.ts, scripts/email-studio.mjs, email-notification-worker, Dockerfile dan migrasi 058. Pengujian lokal build dan typecheck lulus, Node 185 + 2, Vitest 558 + 1, enam dilewati. Uji acara PostgreSQL memakai PGlite. Tidak ada kiriman produksi, perubahan list eksternal maupun deployment. Panduan aktivasi, pengujian dan rollback di MULAI-V32.md.
+
+V32 • 16 Desember 2026 • P00/P12. Perbaikan CI di interest-store.integration.test.ts membatasi koneksi uji migrasi 044 menjadi satu agar transaksi utuh. smoke-release.mjs menyertakan modul Mailketing V31 dan V32 sesuai Dockerfile. Uji lokal standalone dengan PGlite lulus. Untuk membatalkan perubahan tes, revert commit CI tanpa mengubah database.
