@@ -12,3 +12,6 @@
 | Staff | Permission eksplisit |
 | Super Admin | Administrasi platform dengan audit |
 Role bersifat aditif tetapi tidak menghapus batas scope. Tidak ada akses data pribadi lintas cabang secara default. Role switcher hanya UI, bukan kontrol keamanan. Hak akses aktual wajib diperiksa di server.
+
+## V33–V35
+Perjalanan Saya: hanya sesi sendiri yang aktif. Pusat Pertumbuhan: hanya Super Admin, tidak ada akses cabang atau admin biasa ke agregat platform. Link/menu bukan otorisasi; rute memeriksa sebelum query. Tidak menambah kewenangan mengirim email/WA, memutuskan role, atau mengubah transaksi.

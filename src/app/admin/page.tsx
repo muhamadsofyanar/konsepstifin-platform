@@ -34,7 +34,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1><p>Periksa antrean, jadwal, dan hasil layanan cabang.</p></div>
  <Link className="portal-primary" href="/admin/leads">Buka CRM →</Link></header>
  <nav aria-label="Tugas harian" className="portal-card" style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:16}}>
- <strong>Tugas harian</strong><Link href="/admin/kelas?section=products">Periksa produk</Link><Link href="/admin/kelas?section=lessons">Edit materi</Link><Link href="/admin/kelas?section=students">Akses member</Link><Link href="/admin/pengaturan#payment-gateway">Gateway</Link><Link href="/admin/kelas?section=system">Status sistem</Link></nav>
+ <strong>Tugas harian</strong>{actor.roles.includes("super_admin")&&<Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link>}<Link href="/admin/kelas?section=products">Periksa produk</Link><Link href="/admin/kelas?section=lessons">Edit materi</Link><Link href="/admin/kelas?section=students">Akses member</Link><Link href="/admin/pengaturan#payment-gateway">Gateway</Link><Link href="/admin/kelas?section=system">Status sistem</Link></nav>
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <section className="ks-totals" aria-label="Total tercatat">{[
  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],

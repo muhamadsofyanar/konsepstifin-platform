@@ -27,3 +27,6 @@ Tidak ada skema baru. /api/admin/check-books mengembalikan count ebook terbit no
 
 ## 16 Desember 2026 · V27
 Tidak ada migrasi. Ringkasan superadmin memakai akun role member yang dibuat selama 168 jam, promotor dengan catatan kegiatan hari ini dan enam hari kalender sebelumnya (WIB), dan produk terbit tanpa source_product_key. Ringkasan prospek fresh dan due dihitung sebelum pembatasan 100 baris, hanya atas penugasan berizin yang masih terbuka.
+
+## 17 Desember 2026 · V33–V35
+Tanpa perubahan skema. Cohort = akun aktif ber-role member tanpa admin/super_admin, dibuat dalam 7/30/90 hari kalender WIB. Progres = last_lesson_id atau learning_progress untuk grant aktif. Permintaan = lead_status_history event created dengan details.requestOwner sama ID sesi, bukan identitas kontak. Referral = keberadaan platform_referral_registrations untuk ID akun. Promotor = role dan pemetaan platform_promoter_accounts. Agenda = ks_partner_work pada tujuh hari WIB. Metrik kampanye = public_interest_leads dengan UTM yang tercatat. Mail health = agregat ks_mail_candidates, ks_mail_jobs pada rule/list/fingerprint aktif, ks_service_mail, serta email_notification_outbox dedupe v32. Seluruhnya query baca saja.

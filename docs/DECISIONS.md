@@ -119,3 +119,6 @@ Pisahkan persetujuan email dari akses akun dan transaksi. Pilihan default nonakt
 
 ## 16 Desember 2026 • P01/P03/P04/P10
 Gunakan antrean transaksi 014 untuk layanan, idempotensi per peristiwa dan pemeriksaan ulang penerima sebelum pengiriman. Aturan 058 nonaktif saat awal. Simpan naskah teks dengan tata letak HTML tetap agar input admin tidak menyisipkan skrip. Uji hanya ke akun Super Admin sendiri. Sinkronisasi list tetap mengikuti persetujuan V31. Edukasi melalui autoresponder penyedia untuk mempertahankan pengelolaan unsubscribe.
+
+## 17 Desember 2026 · V33–V35 · P02/P04/P05/P07/P09/P11/P12/P13
+Pertumbuhan memanfaatkan data akun, entitlement, ledger, progres, histori penciptaan CRM requestOwner, referral dan pekerjaan V32 yang sudah ada. Satu member dihitung sekali per milestone. Milestone independen, bukan funnel wajib; tes selesai adalah status CRM, bukan hasil resmi. Akses member scoped melalui sesi dan dasbor agregat khusus superadmin. UTM kampanye mengukur pengajuan CRM, bukan pengunjung atau pendaftaran. Tidak ada pengiriman pesan baru, import list, perubahan consent, re-enqueue atau skema paralel. Jika data tidak tersedia, tampilkan pesan eksplisit, bukan 0. Versi 1.0.0-rc.7 gabungan, staging dan backup sebelum merge. Batasan dan rollback di MULAI-V35.md.
