@@ -1,4 +1,5 @@
 
+import {LaunchSummary,launchSummary} from './launch-summary';
 import MenuIcon from './menu-icon';
 import PerformanceReport from './performance-report';
 import {reportPeriod} from '@/lib/dashboard-reports';
@@ -18,7 +19,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  const showNetwork=panel==='jaringan';
  const showReport=!showNetwork&&Boolean(period);
  const days=reportPeriod(period);
- const [crmResult,commerceResult,networkResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),showNetwork?getNetworkOverview():Promise.resolve(null)]);
+ const [crmResult,commerceResult,networkResult,summaryResult]=await Promise.allSettled([getCrmLeads({pageSize:5}, true),getCommerceSummary(),showNetwork?getNetworkOverview():Promise.resolve(null),actor.roles.includes("super_admin")?launchSummary():Promise.resolve(null)]);
  const crm=crmResult.status==='fulfilled'?crmResult.value:null,commerce=commerceResult.status==='fulfilled'?commerceResult.value:null;
  const network=networkResult.status==='fulfilled'?networkResult.value:null;
  let schedules:Record<string,unknown>[]=[],scheduleError=false;
@@ -39,6 +40,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],
  ['Menunggu pembayaran',commerce?.awaitingPayment,'/admin/pesanan'],['Pembayaran bersih',commerce?money(commerce.received):undefined,'/admin/pesanan']
  ].map(([label,value,href])=><Link key={label} href={String(href)}><span><MenuIcon href={String(href).split("?")[0]}/> {label} →</span><strong>{value??'Tidak tersedia'}</strong></Link>)}</section>
+ {actor.roles.includes("super_admin")&&<LaunchSummary row={summaryResult.status==='fulfilled'?summaryResult.value:null}/>}
  <section className="portal-card ks-queue"><h2>Prioritas tindak lanjut</h2>
  <table><thead><tr><th scope="col">Antrean</th><th scope="col">Calon klien</th><th scope="col">Calon promotor</th></tr></thead>
  <tbody>{queues.map(([name,filter,key])=><tr key={key}><th scope="row">{name}</th>

@@ -44,6 +44,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
     {Number(data.summary?.[0]?.unpaid)>0&&<Link href="/belajar?tab=orders">{String(data.summary?.[0]?.unpaid)} pesanan belum lunas →</Link>}
    </div>}
    {data&&<Link className="ks-suggest" href={active.some(g=>g.kind==='course')?'/belajar?tab=catalog&jenis=ebook':'/belajar?tab=catalog&jenis=course'}>{active.some(g=>g.kind==='course')?'Cari e-book pendamping kelas':'Temukan kelas untuk dipelajari'} →</Link>}
+   {rows.some(r=>r.started&&!r.finished)&&<p><Link className="portal-primary" href={'/belajar/kelas/'+rows[0].g.product_id+(Number(rows[0].g.last_lesson_id)>0?'?materi='+Number(rows[0].g.last_lesson_id):'')}>Lanjutkan belajar →</Link></p>}
    {rows.length>1&&<div style={{display:'grid',gap:8,marginBlock:12}}><label>Cari akses saya<input type="search" placeholder="Judul buku atau kelas" style={{width:'100%',padding:10}} value={search} onChange={e=>{setSearch(e.target.value);setExpanded(false)}}/></label>
    <label>Jenis materi<select value={format} onChange={e=>{setFormat(e.target.value);setExpanded(false)}}><option value="all">Semua jenis</option><option value="course">Kelas</option><option value="ebook">Ebook</option></select></label>
    <small role="status">{visible.length} akses cocok</small></div>}
@@ -56,7 +57,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    <div className="study-list">
    {failed?<p role="alert">Akses belajar belum termuat. <button onClick={()=>{setFailed(false);setAttempt(v=>v+1)}}>Coba lagi</button></p>
    : !data?<p role="status">Memuat akses belajar…</p>
-   : !rows.length?<><p>Belum ada kelas atau buku aktif. Pilih materi untuk mulai belajar.</p>
+   : !rows.length?<><h3>Mulai dari sini</h3><ol><li><Link href="/akun/profil">Periksa profil dan WhatsApp</Link></li><li><Link href="/akun/ebook">Pilih ebook gratis</Link></li><li>Setelah aktivasi, kembali ke sini untuk melanjutkan bacaan.</li></ol><p>Belum ada kelas atau buku aktif. Pilih materi untuk mulai belajar.</p>
    <Link href="/belajar?tab=catalog&jenis=course">Jelajahi kelas →</Link>
    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
    : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={reset}>Tampilkan semua</button></p>

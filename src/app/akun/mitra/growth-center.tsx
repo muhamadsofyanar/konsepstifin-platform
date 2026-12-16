@@ -108,6 +108,11 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
 
   const links = useMemo(() => portal ? Object.fromEntries(campaigns.map(campaign => [campaign.id, buildPromoterCampaignLink(portal.url, campaign, channel, source,label)])) as Record<string, string> : {}, [portal, channel, source,label]);
 
+  async function share(message:string){
+    if(!navigator.share)return copy(message,'Pesan disalin. Tempel di aplikasi pilihan Anda.');
+    try{await navigator.share({text:message})}
+    catch(e){if((e as Error).name!=='AbortError')setNotice('Menu berbagi belum tersedia. Gunakan Salin pesan.')}
+  }
   async function copy(value: string, success: string) {
     setNotice('');
     try {
@@ -165,6 +170,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
             <p>Tautan referral ditambahkan otomatis. Edit hanya berlaku selama halaman ini terbuka.</p>
             <details><summary>Lihat pesan dan tautan</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">
+              <button type="button" onClick={()=>void share(message)}>Bagikan lewat aplikasi</button>
               <button type="button" onClick={() => void copy(link, `Tautan ${campaign.title} disalin.`)}>Salin tautan</button>
               <button type="button" className="lr-secondary" onClick={() => void copy(message, `Pesan ${campaign.title} disalin.`)}>Salin pesan</button>
               {channel === 'whatsapp' && <a className="lr-button" href={whatsappUrl} target="_blank" rel="noreferrer">Bagikan via WhatsApp ↗</a>}

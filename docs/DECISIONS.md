@@ -107,3 +107,6 @@ Rekomendasi mengikuti topik yang dipilih sendiri, mengutamakan akses aktif. Kore
 
 ## 16 Desember 2026 · V26
 Bekukan pengembangan fitur selama verifikasi. Pemeriksaan ebook khusus superadmin membaca berkas, tidak membuat grant atau log unduhan. Keranjang mengarahkan pemilik ke produk aktif dan mempertahankan satu tagihan per produk. Rilis publik mengikuti verifikasi produksi dan tujuh hari pemakaian nyata.
+
+## 16 Desember 2026 · V27
+Nomor paket 1.0.0-rc.1 menunjukkan kandidat, bukan keputusan rilis. Gunakan pemulihan WhatsApp yang telah ada dan tautan bantuan ketika metode tidak aktif. Laporan kesalahan tambahan hanya mencatat pola rute, jenis dan kode, tidak mencatat input formulir. Tautan berbagi memerlukan tindakan pengguna. Persyaratan produksi tetap di BACA-V27.md.

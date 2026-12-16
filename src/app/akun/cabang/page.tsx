@@ -75,6 +75,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       return <section id={'cabang-'+i} className="portal-card" key={code}>
         <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
+        {agenda&&<p>Agenda bulan ini · {agenda.filter(a=>a.branch_code===code&&Number(a.tasks)>0).length} dari {agenda.filter(a=>a.branch_code===code).length} promotor mencatat kegiatan. {Number(lead?.fresh)>0?String(lead?.fresh)+' pengajuan baru perlu diperiksa.':''}</p>}
         <div className={styles.grid}>{measures.map(([key,label])=>{
           const value=actual[key],limit=Number(goal?.[key]),pct=value==null?null:targetProgress(Number(value),limit||null);
           const pace=value==null?null:dailyPlan(month,Number(value),limit);

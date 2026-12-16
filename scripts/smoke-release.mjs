@@ -269,7 +269,7 @@ try{
    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
    const faults=[];
    page.on('pageerror',e=>faults.push(e.message.slice(0,100)));
-   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/akun/login','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
+   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/akun/login','/akun/pulihkan','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun','/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin','/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
     await page.context().clearCookies();
     if(session)await page.context().addCookies([{name:session.split('=')[0],value:session.split('=')[1],url:origin}]);
     for(const url of urls){
@@ -342,7 +342,7 @@ try{
  const grant23={action:'grant',productId:trial.id,userId:(await db.query('select id from platform_users where email=$1',[memberCredentials.email])).rows[0].id,reason:'Uji duplikasi'};
  const duplicate23=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(grant23)});
  check(!duplicate23.ok&&(await duplicate23.text()).includes('Akses masih aktif'),'Active grant duplicated');
- await privatePage('/admin/pengaturan','Diagnostik V26');
+ await privatePage('/admin/pengaturan','Diagnostik V27');
  console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){
@@ -386,6 +386,11 @@ try{
  const report26=await api('/api/admin/check-books','GET');
  check(report26.count>0&&report26.failed.includes('QA File Missing'),'Missing ebook report');
  console.log('QA26 books',report26.count,'flagged',report26.failed.length);
+ const summary27=await privatePage('/admin','Kesiapan operasional');
+ check(summary27.includes('produk digital terbit')&&!summary27.includes('Ringkasan belum tersedia.'),'Admin metrics missing');
+ const seo27=await (await fetch(origin+'/produk/kelas-uji?checkout=1')).text();
+ check(seo27.includes('noindex'),'Checkout missing noindex');
+ console.log('PASS V27 launch dashboard and checkout robots');
  const updated24='QA-'+randomUUID();
  await api('/api/admin/accounts','PATCH',{id:grant23.userId,password:updated24});
  check(!(await fetch(origin+'/api/learning?view=dashboard',{headers:{Cookie:memberCookie}})).ok,'Previous session still usable after reset');

@@ -148,7 +148,7 @@ function narrativeFor(key: string, service: boolean): ProductNarrative {
   };
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ identifier: string[] }> }): Promise<Metadata> {
+export async function generateMetadata({ params,searchParams }: { params: Promise<{ identifier: string[] }>; searchParams?:Promise<{checkout?:string}> }): Promise<Metadata> {
   const { identifier } = await params;
   const service = identifier.length === 2 && identifier[0] === 'layanan';
   const key = service ? identifier[1] : identifier[0];
@@ -159,7 +159,8 @@ export async function generateMetadata({ params }: { params: Promise<{ identifie
   const title = extra.seoTitle||String(product.title) + ' | KonsepSTIFIn';
   const description = extra.seoDescription||currentPublicCopy(String(product.description ?? '')).slice(0, 160);
   const url = productPath(product);
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website' } };
+  const checkout=(await searchParams)?.checkout==='1';
+  return { title, description, ...(checkout?{robots:{index:false,follow:true}}:{}),alternates:{canonical:url}, openGraph:{title,description,url,type:'website',...(typeof product.cover_url==='string'&&product.cover_url.startsWith('/')&&!product.cover_url.startsWith('//')?{images:[product.cover_url]}:{})} };
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ identifier: string[] }>; searchParams: Promise<{ checkout?: string; paket?: string }> }) {

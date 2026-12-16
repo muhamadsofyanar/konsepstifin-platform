@@ -66,7 +66,7 @@ export function Input({ name, label, type = 'text', required = true, defaultValu
     required?: boolean;
     defaultValue?: string | number;
     maxLength?: number;
-}) { return <label>{label}<input name={name} type={type} defaultValue={defaultValue} required={required} maxLength={maxLength} min={type === 'number' ? 0 : undefined}/></label>; }
+}) { return <label>{label}<input name={name} autoComplete={name==='phone'?'tel':name==='name'?'name':undefined} type={type} defaultValue={defaultValue} required={required} maxLength={maxLength} min={type === 'number' ? 0 : undefined}/></label>; }
 export function Table({ rows, columns }: {
     rows: DataRow[];
     columns: [

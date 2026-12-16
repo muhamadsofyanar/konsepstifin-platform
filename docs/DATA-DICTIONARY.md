@@ -24,3 +24,6 @@ Tidak ada perubahan skema. campaigns pada aktivitas mitra berisi pengelompokan u
 
 ## 16 Desember 2026 · V26
 Tidak ada skema baru. /api/admin/check-books mengembalikan count ebook terbit nonlayanan dan failed berupa daftar judul yang tidak memiliki file terbit atau memiliki file bermasalah. Konten, jalur file dan identitas member tidak dikirim.
+
+## 16 Desember 2026 · V27
+Tidak ada migrasi. Ringkasan superadmin memakai akun role member yang dibuat selama 168 jam, promotor dengan catatan kegiatan hari ini dan enam hari kalender sebelumnya (WIB), dan produk terbit tanpa source_product_key. Ringkasan prospek fresh dan due dihitung sebelum pembatasan 100 baris, hanya atas penugasan berizin yang masih terbuka.

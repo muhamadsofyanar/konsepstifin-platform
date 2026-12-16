@@ -220,3 +220,6 @@ Paket lokal. Detail produk, checkout, shelf dan next-study, classroom, course-co
 
 ## 16 Desember 2026 · V26 RC1
 Perubahan keranjang, admin/pengaturan, API admin/check-books dan scripts/smoke-release.mjs. Build produksi lokal berhasil, 547 tes lulus, 6 dilewati. Chromium lokal memakai data simulasi dan memblokir permintaan keluar. Uji 16 rute di 320/390/1440 px, 10 PDF, satu ebook sengaja tanpa file, penolakan akses member, reset dan pemulihan snapshot PGlite berhasil. Petunjuk dan kriteria produksi di BACA-V26.md. Belum deploy.
+
+## 16 Desember 2026 · V27 RC1
+Pembaruan akun, checkout, prioritas kontak, ringkasan BM dan admin, serta pemulihan kesalahan. Build lokal dan uji aplikasi mandiri lulus. Node 275 lulus, Vitest 548 lulus dan 6 dilewati. Produksi, pembayaran nyata dan cadangan asli belum diuji. Lihat BACA-V27.md untuk verifikasi dan cara kembali ke V26.
