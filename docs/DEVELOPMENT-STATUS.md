@@ -230,3 +230,6 @@ Build produksi lokal lulus. Node 184 lulus, Vitest 557 lulus dan 6 dilewati. Ser
 
 ## 16 Desember 2026 • V31 • P01/P03/P04/P10
 Pendaftaran email, pilihan sinkronisasi di profil, pengaturan Super Admin, migrasi 057, worker email, Dockerfile dan tes list. Build lokal lulus. Node 184 + 1 uji PGlite, Vitest 557 + 1 uji panel lulus dan 6 dilewati. API Mailketing disimulasikan. Belum di-deploy dan belum ada validasi akun produksi. Uji persetujuan, list uji serta autoresponder dan cara rollback di MULAI-V31.md.
+
+## 16 Desember 2026 • V32 • P01/P03/P04/P10
+Email layanan untuk empat aktivitas LMS dan empat naskah edukasi untuk diekspor. UI dan API admin email-studio, src/lib/email-studio.ts, scripts/email-studio.mjs, email-notification-worker, Dockerfile dan migrasi 058. Pengujian lokal build dan typecheck lulus, Node 185 + 2, Vitest 558 + 1, enam dilewati. Uji acara PostgreSQL memakai PGlite. Tidak ada kiriman produksi, perubahan list eksternal maupun deployment. Panduan aktivasi, pengujian dan rollback di MULAI-V32.md.
