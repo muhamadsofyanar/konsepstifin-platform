@@ -54,6 +54,8 @@ export function LaunchSummary({
       )}
       <nav className="ks-jump">
         <Link href="/admin/pengaturan#member-terdaftar">Kelola member</Link>
+        <Link href="/admin/pesanan?doit=outstanding">Periksa sisa pembayaran</Link>
+        <Link href="/admin/pesanan?doit=simulation">Tinjau simulasi</Link>
         <Link href="/admin/kelas?section=products">Audit katalog</Link>
         <Link href="/admin/pengaturan#status">Diagnostik dan file ebook</Link>
       </nav>

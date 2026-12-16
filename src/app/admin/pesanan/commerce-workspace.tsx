@@ -38,7 +38,7 @@ export default function CommerceWorkspace({search='',back,filter='all',initialOr
   {search&&<Link href={orderListUrl(filter,initialLeadId)}>Hapus pencarian</Link>}
  </form>
  {search&&<p role="status">Hasil untuk <strong>{search}</strong> · {total} pesanan</p>}
- <nav aria-label="Filter tagihan Doit.id" className="order-filters">
+ <nav aria-label="Filter pesanan dan tagihan Doit.id" className="order-filters">
   {(Object.keys(orderFilters) as OrderFilter[]).map(key=>
    <Link key={key} href={orderListUrl(key,initialLeadId,1,search)} aria-current={filter===key?'page':undefined}>{orderFilters[key]}</Link>)}
  </nav>

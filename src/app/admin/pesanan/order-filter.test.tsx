@@ -31,3 +31,9 @@ it('retains the search on pagination and clears only the search on reset',()=>{
  expect(screen.getByText('Hapus pencarian').getAttribute('href')).toBe('/admin/pesanan?page=1&leadId=42&doit=paid');
  expect(screen.getByText('Kedaluwarsa').getAttribute('href')).toContain('doit=expired&q=KS-7');
 });
+it('keeps customer search and lead scope for operational views',()=>{
+ render(<CommerceWorkspace initialLeadId="17" search="ABC" page={2}/>);
+ for(const [label,key] of [['Tanpa simulasi','operational'],['Hanya simulasi','simulation'],['Belum lunas · tanpa simulasi','outstanding']]){
+ expect(screen.getByText(label).getAttribute('href')).toBe('/admin/pesanan?page=1&leadId=17&doit='+key+'&q=ABC');
+ }
+});

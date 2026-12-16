@@ -1,5 +1,8 @@
 export const orderFilters = {
   all: 'Semua pesanan',
+  operational:'Tanpa simulasi',
+  simulation:'Hanya simulasi',
+  outstanding:'Belum lunas · tanpa simulasi',
   doit: 'Semua Doit.id',
   new: 'Menyiapkan tagihan',
   pending: 'Menunggu pembayaran',

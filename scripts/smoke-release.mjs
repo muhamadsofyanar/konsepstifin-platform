@@ -206,6 +206,9 @@ try{
  await api('/api/learning','POST',{action:'product.save',id:lp.id,title:'Kelas Uji',slug:'kelas-uji',description:'Sintetis untuk QA',kind:'course',price:150000,state:'published',accessDays:30,commissionBps:0,attributionEnabled:false});
  check((await memberApi('/api/learning?view=dashboard')).purchases.some(p=>p.total===100000||p.total==='100000'),'Original order price changed');
  const summary=await api('/api/admin/orders','GET');check(Boolean(summary),'Order endpoint unavailable after upgrade');
+ await command(['scripts/audit-launch.mjs']);
+ for(const key of ['simulation','operational','outstanding']){const html29=await privatePage('/admin/pesanan?doit='+key,'Pesanan');check(!html29.includes('Daftar pesanan belum dapat dibaca')&&!html29.includes('Filter Doit.id tidak valid'),'Filter '+key)}
+ console.log('PASS V29 order filters and read-only audit');
  await api('/api/admin/orders/'+lo.id,'POST',{action:'refund',amount:100000,reason:'Synthetic refund',reference:'LEARN-RF',key:randomUUID()});
  check((await memberApi('/api/learning?view=dashboard')).grants.some(g=>g.status==='suspended'),'Refund did not suspend original grant');
 
@@ -346,7 +349,7 @@ try{
  const grant23={action:'grant',productId:trial.id,userId:(await db.query('select id from platform_users where email=$1',[memberCredentials.email])).rows[0].id,reason:'Uji duplikasi'};
  const duplicate23=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(grant23)});
  check(!duplicate23.ok&&(await duplicate23.text()).includes('Akses masih aktif'),'Active grant duplicated');
- await privatePage('/admin/pengaturan','Diagnostik V28');
+ await privatePage('/admin/pengaturan','Diagnostik V29');
  console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){

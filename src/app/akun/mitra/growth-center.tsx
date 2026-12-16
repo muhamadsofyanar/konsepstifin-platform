@@ -16,6 +16,15 @@ type Campaign = {
   tip: string;
 };
 
+export function campaignKit(id:string){
+ if(id==='calon-promotor')return ['Pernah terpikir mendampingi orang lain memahami hasil STIFIn? Kenali dulu peran promotor, tahapan belajar, dan biaya yang perlu disiapkan.','Tanyakan apakah calon promotor sudah tes. Bahas WSL 1, WSL 2, lalu kebutuhan ID dan alat sesuai tahapnya.'];
+ if(id==='member')return ['Ingin mulai belajar STIFIn dari rumah? Buat akun gratis untuk memilih bacaan dan menyimpan akses belajar.','Bantu member membuka perpustakaan dan memilih bacaan pertama.'];
+ if(id==='customer')return ['Ingin belajar tentang keluarga, komunikasi, atau karier? Pilih topik dan cek isi kelas serta harganya sebelum mendaftar.','Tanyakan topik yang diminati. Setelah pembelian, arahkan ke Akses saya.'];
+ if(id==='ebook-pg')return ['Sudah tes dan ingin membaca lagi penjelasan hasilnya? Pilih ebook sesuai hasil Anda.','Arahkan pembaca ke perpustakaan ebook.'];
+ if(id==='edukasi')return ['Kebiasaan belajar apa yang paling membantu keluarga Anda? Mari temukan satu ide untuk dicoba pekan ini.','Tanyakan bagian bacaan yang ingin didiskusikan.'];
+ return ['Sedang mempertimbangkan Tes STIFIn? Cek pilihan layanan, lalu sampaikan kota dan jumlah peserta agar jadwal bisa dibahas bersama.','Setelah mendapat izin, tanyakan kota dan jumlah peserta. Catat jadwal tindak lanjut di CRM.'];
+}
+
 const campaigns: Campaign[] = [
   {id:'tes-biaya',title:'Cek biaya dan jadwal tes',audience:'Calon peserta tes',destination:'/cek-biaya-tes',message:'Ingin tahu biaya Tes STIFIn untuk sendiri atau bersama keluarga? Pilih jumlah peserta dan usulkan waktu yang nyaman. Tim akan mengonfirmasi jadwal.',tip:'Gunakan tautan ini di iklan atau status WhatsApp.'},
   {id:'ebook-pg',title:'Ebook gratis untuk alumni',audience:'Alumni tes dan keluarga',destination:'/produk/penjelasan-hasil-tes',message:'Sudah tes STIFIn dan ingin membaca kembali hasilnya? Ada ebook gratis 9 Personaliti Genetik. Masuk sebagai member, buka bab sesuai tipe Anda, lalu catat satu pertanyaan untuk didiskusikan bersama promotor.',tip:'Kirim kepada alumni yang meminta materi. Tawarkan diskusi setelah mereka membaca.'},
@@ -148,7 +157,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
       {activity.campaigns.map((c,i)=><tr key={i}><th scope="row" style={{overflowWrap:'anywhere'}}>{c.campaign}</th><td>{c.channel}</td><td>{c.requests}</td><td>{c.contacted}</td><td>{c.closed}</td><td>{(100*c.closed/c.requests).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>)}</tbody></table></div>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
       </details>
       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
-        <label id="kit18">Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
+        <label id="kit18">Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="status">Status WhatsApp atau Facebook</option><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
@@ -157,7 +166,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         {campaigns.filter(item=>item.id===selected).map(campaign => {
           const link = links[campaign.id];
           const draftKey=campaign.id+'-'+tone;
-          const base=tone==='info'?campaign.message:tone==='ask'?'Apa yang ingin Anda ketahui tentang '+campaign.title+'? Saya siap menjawab pertanyaan Anda.':'Halo, apakah informasi tentang '+campaign.title+' sudah cukup jelas? Jika masih ada pertanyaan, silakan balas pesan ini.';
+          const base=tone==='status'?campaignKit(campaign.id)[0]:tone==='info'?campaign.message:tone==='ask'?'Apa yang ingin Anda ketahui tentang '+campaign.title+'? Saya siap menjawab pertanyaan Anda.':'Halo, apakah informasi tentang '+campaign.title+' sudah cukup jelas? Jika masih ada pertanyaan, silakan balas pesan ini.';
           const custom=drafts[draftKey]??base;
           const message=campaignMessage({...campaign,message:custom.trim()||base},link);
           const followUpText = followUp === 'first' ? `Halo, apakah sudah sempat melihat informasi ${campaign.title}? Jika ada pertanyaan, saya siap membantu. ${link}` : followUp === 'decision' ? `Halo, apakah ada informasi tentang ${campaign.title} yang masih diperlukan sebelum mengambil keputusan? Tidak perlu terburu-buru. ${link}` : `Terima kasih sudah tertarik dengan ${campaign.title}. Jika saat ini belum sesuai kebutuhan, tidak apa-apa. Silakan hubungi saya bila membutuhkan bantuan.`;
@@ -165,9 +174,11 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
           return <article className="lr-card lr-growth-card" key={campaign.id}>
             <span className="lr-tag">{campaign.id==='edukasi'?'EDUKASI':campaign.id === 'calon-promotor' ? 'GET PROMOTOR' : ['member','ebook-pg'].includes(campaign.id) ? 'GET MEMBER' : campaign.id === 'customer' ? 'GET CUSTOMER' : 'GET KLIEN'}</span>
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
+            <p><strong>Setelah mendapat respons</strong> · {campaignKit(campaign.id)[1]}</p>
             <label>Pesan untuk calon peserta<textarea style={{width:'100%',minHeight:120,fontSize:16}} value={custom} maxLength={1200} onChange={e=>edit({...drafts,[draftKey]:e.target.value})}/></label>
             <button type="button" className="lr-secondary" onClick={()=>edit({...drafts,[draftKey]:base})}>Gunakan pesan awal</button>
             <p>Tautan referral ditambahkan otomatis. Edit hanya berlaku selama halaman ini terbuka.</p>
+            <button type="button" className="lr-secondary" disabled={custom===base} onClick={()=>edit({...drafts,[draftKey]:base})}>Pulihkan contoh pesan</button>
             <details><summary>Lihat pesan dan tautan</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
             <div className="lr-actions lr-growth-actions">
               <button type="button" onClick={()=>void share(message)}>Bagikan lewat aplikasi</button>

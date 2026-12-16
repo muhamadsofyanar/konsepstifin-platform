@@ -57,7 +57,10 @@ export class CommerceService {
  async list(options:{page?:number;leadId?:number;q?:string;filter?:import('./order-filter').OrderFilter}={}){
   const page=Math.max(1,Math.min(100000,Math.trunc(options.page||1)));const params:unknown[]=[];const conditions:string[]=[];
   if(options.leadId!==undefined){conditions.push('lead_id=$1');params.push(id(options.leadId));}
-  if(options.filter==='doit') conditions.push('doit IS NOT NULL');
+  if(options.filter==='simulation') conditions.push('is_simulation=true');
+  else if(options.filter==='operational') conditions.push('is_simulation=false');
+  else if(options.filter==='outstanding') conditions.push("is_simulation=false AND state='issued' AND total>COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)");
+  else if(options.filter==='doit') conditions.push('doit IS NOT NULL');
   else if(options.filter==='review') conditions.push(`doit->>'status'='paid' AND total <> COALESCE(
     (SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)`);
   else if(options.filter && options.filter!=='all'){
