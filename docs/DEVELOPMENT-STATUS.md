@@ -214,3 +214,6 @@ Paket lokal. Perubahan pengaturan dan direktori member, operations-service, lear
 
 ## 16 Desember 2026 · V24 RC1
 Paket lokal. Perubahan admin/kelas/learning-admin, belajar/course-cover, akun/components/study-hub dan lead-list, akun/cabang, reminder24 dan smoke-release. Build berhasil. Vitest 544 lulus dan 6 dilewati. Smoke standalone PGlite berhasil termasuk 10 PDF serta login ulang dan akses kelas setelah reset. Galeri produksi, kalender di HP dan transaksi nyata belum diuji. Lihat BACA-V24.md untuk pemulihan dan prioritas.
+
+## 16 Desember 2026 · V25 RC1
+Paket lokal. Detail produk, checkout, shelf dan next-study, classroom, course-cover, API referral/activity dan growth-center. Build berhasil, 546 tes lulus dan 6 dilewati. Smoke PGlite berhasil termasuk kanal kampanye, 10 PDF dan akses setelah reset. Periksa BACA-V25.md untuk langkah instalasi dan pemulihan. Belum deploy, menguji HP fisik atau pembayaran nyata.

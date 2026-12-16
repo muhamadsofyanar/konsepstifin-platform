@@ -42,3 +42,16 @@ it('submits saved contact and only Doit without a selector',async()=>{
  await userEvent.click(screen.getByText('Buat pesanan, bayar nanti'));
  expect(action).toHaveBeenCalledWith(expect.objectContaining({gateway:'doit',name:'Amin',phone:'628123456789'}));
 });
+it('allows changing a rejected coupon but protects uncertain orders',async()=>{
+ action.mockRejectedValueOnce(Error('Kupon tidak berlaku.')).mockRejectedValueOnce(Error('Koneksi terputus'));
+ render(<ProductCheckout {...props} contact={{name:'Amin',phone:'628123456789'}}/>);
+ await userEvent.click(screen.getByText('Punya kupon?'));
+ const field=screen.getByLabelText(/Kode kupon/);
+ const send=screen.getByText('Buat pesanan, bayar nanti');
+ await userEvent.type(field,'A');await userEvent.click(send);
+ await userEvent.type(field,'B');await userEvent.click(send);
+ expect(action).toHaveBeenCalledTimes(2);
+ expect(action.mock.calls[1][0].coupon).toBe('AB');
+ await userEvent.type(field,'C');await userEvent.click(send);
+ expect(action).toHaveBeenCalledTimes(2);
+});

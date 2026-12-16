@@ -101,3 +101,6 @@ Gunakan operasi akun dan grant LMS yang sudah diaudit. Batasi aktivasi ulang ang
 
 ## 16 Desember 2026 · V24
 Galeri memakai komponen sampul yang sama dengan katalog. Status kegagalan gambar disimpan sementara di browser. Pengingat kalender dibuat saat pengguna mengunduh, tanpa kontak atau identitas prospek. Hitungan kegiatan cabang mengikuti lingkup penugasan V23.
+
+## 16 Desember 2026 · V25
+Rekomendasi mengikuti topik yang dipilih sendiri, mengutamakan akses aktif. Koreksi checkout hanya melepaskan kunci pada dua penolakan kupon yang jelas. Laporan kampanye dihitung dari pengajuan layanan milik mitra aktif, bukan kunjungan atau transaksi.

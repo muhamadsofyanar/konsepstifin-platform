@@ -234,6 +234,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <span className="ks-kind">{service ? legacy?.eyebrow || 'Layanan STIFIn' : digital[0]}</span>
           <h1 id="offer-title">{String(product.title)}</h1>
           <p>{summary}</p>
+          {!service&&<div className="ks25-facts">
+          {extra.audience&&<p><b>Cocok untuk</b> · {extra.audience}</p>}
+          {product.kind==='course'&&curriculum.length>0&&<a href="#silabus25">{curriculum.length} materi · Lihat silabus ↓</a>}
+          {Number(product.access_days)>0&&<span>Akses {Number(product.access_days)} hari sejak aktivasi</span>}
+          {owned?<span>Akses aktif di akun ini</span>:<span>{amount===0?'Gratis untuk member':amount!=null?'Akses setelah pembayaran terkonfirmasi':'Hubungi tim untuk rincian'}</span>}</div>}
           <p className="ks-step14">{service?'Ajukan kebutuhan → Konfirmasi dengan tim → Ikuti layanan':product.kind==='ebook'?'Periksa detail → Dapatkan akses → Buka e-book di Akses Saya':product.kind==='course'?'Pelajari silabus → Daftar → Lanjutkan di Akses Saya':product.kind==='bundle'?'Tinjau isi paket → Daftar → Buka kelas dari Akses Saya':''}</p>
           {period && <b className="ks-period">Promo · {period}</b>}
           {familyPromo ? <div className="ks-options">
@@ -264,13 +269,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <article className="lr-card lr-product-main-card">
           {remainingCopy && <LandingCopy copy={remainingCopy}/>}
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
-          {extra.audience&&<section><h2>Untuk siapa?</h2><p>{extra.audience}</p></section>}
+          {service&&extra.audience&&<section><h2>Untuk siapa?</h2><p>{extra.audience}</p></section>}
           {extra.benefits&&<section><h2>Manfaat yang Anda dapatkan</h2><ul>{extra.benefits.split('\n').filter(x=>x.trim()).map((x,i)=><li key={i}>{x}</li>)}</ul></section>}
           {extra.bonus&&<section><h2>Fasilitas tambahan</h2><p>{extra.bonus}</p></section>}
           {extra.question&&<details><summary>{extra.question}</summary><p>{extra.answer}</p></details>}
           {!service&&product.kind==='course'&&(extra.goal||practiceFor(product.title))&&<section><h2>Yang akan Anda praktikkan</h2><p>{extra.goal||practiceFor(product.title)?.goal}.</p></section>}
-          {curriculum.length > 0 && <section aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
-          <div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>
+          {curriculum.length > 0 && <section id="silabus25" aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
+          {!extra.audience&&<div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}
           {!!legacy?.bonuses.length && <section className="lr-inline-notice"><h3>Bonus atau materi pendukung</h3><ul className="lr-benefits">{legacy.bonuses.map(item => <li key={item}>{item}</li>)}</ul></section>}

@@ -35,3 +35,16 @@
   flex:0 0 58px;min-width:58px;font-size:19px;line-height:1;padding:0
 }
 .learning-app.lr-product-detail .ks-art .lr-cover-copy{min-width:0}
+
+.ks25-facts{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.ks25-facts p{flex-basis:100%;margin:0}
+.ks25-facts span,.ks25-facts a{background:#e9f6ef;color:#124f42;padding:.5rem .8rem;border-radius:.85rem;font-size:.92rem}
+#silabus25{scroll-margin-top:6rem}
+@media(max-width:640px){
+#checkout.ks25-checkout{min-width:0;overflow-wrap:anywhere;padding:16px}
+#checkout.ks25-checkout .lr-fields{display:grid;grid-template-columns:minmax(0,1fr)}
+#checkout.ks25-checkout :is(input,select,button){min-height:48px;font-size:16px;max-width:100%;box-sizing:border-box}
+#checkout.ks25-checkout summary{padding:12px 0;line-height:1.5}
+#checkout.ks25-checkout .lr-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#checkout.ks25-checkout button{white-space:normal}
+}

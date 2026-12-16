@@ -18,3 +18,6 @@ ks_partner_work menyimpan user_id UUID yang mengacu pada platform_users, work_da
 
 ## 16 Desember 2026 · V24
 Tanpa perubahan skema. Rincian cabang mengelompokkan ks_partner_work.task per bulan. CSV inventaris menambahkan pemeriksaan visual dan URL produk terbit. Waktu kalender ditulis dalam UTC dari jadwal yang tersimpan.
+
+## 16 Desember 2026 · V25
+Tidak ada perubahan skema. campaigns pada aktivitas mitra berisi pengelompokan utm_campaign dan utm_medium untuk pengajuan 30 hari terakhir dengan source_partner_user_id pengguna sesi. requests menghitung pengajuan, contacted menghitung first_contact_at terisi dan closed menghitung sales_result Closing. Maksimal 30 kelompok, null bila kueri gagal.

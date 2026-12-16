@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 type PortalData = { promoterCode: string; name: string; alias: string; url: string; aliases: string[] };
-type ActivityData = { available?:number|null; target?:number|null; counts: Record<string, number> };
+type ActivityData = { campaigns?:{campaign:string;channel:string;requests:number;contacted:number;closed:number}[]|null; available?:number|null; target?:number|null; counts: Record<string, number> };
 type Channel = 'whatsapp' | 'instagram' | 'facebook' | 'linkedin' | 'offline';
 
 type Campaign = {
@@ -137,6 +137,11 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
        {activity.available!=null&&<p>Komisi tersedia <strong>{activity.available.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0})}</strong></p>}
        <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
       </section>}
+      <details className="lr-card"><summary>Hasil kampanye layanan · 30 hari terakhir</summary>
+      <p>Maksimal 30 kombinasi kampanye dan kanal dengan pengajuan terbanyak. Persentase dihitung dari pengajuan berstatus Closing dibagi seluruh pengajuan di baris yang sama. Status diisi tim dan tidak membuktikan pembayaran.</p>
+      {activity?.campaigns?activity.campaigns.length?<div style={{overflowX:'auto'}}><table><thead><tr>{['Kampanye','Kanal','Pengajuan','Dihubungi','Closing','Konversi'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead><tbody>
+      {activity.campaigns.map((c,i)=><tr key={i}><th scope="row" style={{overflowWrap:'anywhere'}}>{c.campaign}</th><td>{c.channel}</td><td>{c.requests}</td><td>{c.contacted}</td><td>{c.closed}</td><td>{(100*c.closed/c.requests).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>)}</tbody></table></div>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
+      </details>
       <h2>Marketing Kit</h2><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label id="kit18">Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
