@@ -15,3 +15,6 @@ Tidak ada perubahan skema. Saran profil memakai nama dan nomor dari commerce_ord
 
 ## 16 Desember 2026 · 056
 ks_partner_work menyimpan user_id UUID yang mengacu pada platform_users, work_day DATE dalam WIB dan task TEXT terbatas pada empat kegiatan. Kombinasi ketiganya menjadi kunci primer. Batal centang menghapus baris terkait. Tidak menyimpan kontak prospek.
+
+## 16 Desember 2026 · V24
+Tanpa perubahan skema. Rincian cabang mengelompokkan ks_partner_work.task per bulan. CSV inventaris menambahkan pemeriksaan visual dan URL produk terbit. Waktu kalender ditulis dalam UTC dari jadwal yang tersimpan.

@@ -352,6 +352,14 @@ try{
    console.log('PASS PDF '+b.code);
   }
  }
+ const updated24='QA-'+randomUUID();
+ await api('/api/admin/accounts','PATCH',{id:grant23.userId,password:updated24});
+ check(!(await fetch(origin+'/api/learning?view=dashboard',{headers:{Cookie:memberCookie}})).ok,'Previous session still usable after reset');
+ const login24=await fetch(origin+'/api/account/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...memberCredentials,password:updated24})});
+ check(login24.ok,'Unable to sign in after reset');
+ const dash24=await fetch(origin+'/api/learning?view=dashboard',{headers:{Cookie:login24.headers.get('set-cookie').split(';')[0]}});
+ check(dash24.ok&&(await dash24.json()).grants.some(g=>Number(g.product_id)===Number(trial.id)),'Access lost after reset');
+ console.log('PASS V24 reset, fresh login and retained classroom access');
  await api('/api/admin/logout','POST',{});check((await fetch(origin+'/api/admin/orders',{headers:{Cookie:cookie}})).status===401,'Revoked session still accepted');
  console.log('PASS: standalone operators, network import/idempotency, 10 pending promoters+owner, one-use activation, promoter login/scoped leads/admin denial, referral aliases/attribution, own voucher balance, checkout idempotency, payment-triggered test fulfillment, native worker recovery, voucher ownership/SSR, privacy headers, admin login, CSRF, settings, CRM, order issue/payment dedupe, private SSR pages, logout.');
  console.log('Disposable test database only; does not use DATABASE_URL supplied by your environment. No Docker or real PostgreSQL concurrency claim. Browser checks run only when LEARNING_VISUAL_QA_MODULE is supplied.');

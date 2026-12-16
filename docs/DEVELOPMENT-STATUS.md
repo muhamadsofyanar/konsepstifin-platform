@@ -211,3 +211,6 @@ Produksi V21 telah menerima 11 latihan pilihan dan inventaris menampilkan 0 temu
 
 ## 16 Desember 2026 · V23 RC1
 Paket lokal. Perubahan pengaturan dan direktori member, operations-service, learning-service, editor produk, akun/cabang, mitra/growth-center, API work dan leads, lead-list, serta migrasi 056. Build berhasil, 541 tes lulus dan 6 dilewati. Smoke standalone PGlite termasuk migrasi berulang, agenda, CRM, akses duplikat, profil dan 10 PDF berhasil. Produksi dan perangkat fisik belum diuji. Urutan pemeriksaan dan pemulihan di BACA-V23.md.
+
+## 16 Desember 2026 · V24 RC1
+Paket lokal. Perubahan admin/kelas/learning-admin, belajar/course-cover, akun/components/study-hub dan lead-list, akun/cabang, reminder24 dan smoke-release. Build berhasil. Vitest 544 lulus dan 6 dilewati. Smoke standalone PGlite berhasil termasuk 10 PDF serta login ulang dan akses kelas setelah reset. Galeri produksi, kalender di HP dan transaksi nyata belum diuji. Lihat BACA-V24.md untuk pemulihan dan prioritas.

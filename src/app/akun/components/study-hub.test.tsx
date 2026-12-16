@@ -21,3 +21,14 @@ it('filters accessible products and keeps the last lesson link',async()=>{
  fireEvent.click(screen.getByText('Belum mulai (2)'));
  expect(screen.getAllByText('Tanpa batas waktu')).toHaveLength(2);
 });
+it('searches active access and clears a search with no matching results',async()=>{
+ render(<StudyHub/>);
+ const box=await screen.findByPlaceholderText('Judul buku atau kelas');
+ fireEvent.change(box,{target:{value:'produk 5'}});
+ expect(screen.queryByText(/Produk 5/)).toBeNull();
+ fireEvent.click(screen.getByText('Tampilkan semua'));
+ expect(screen.getByText(/Produk 1/)).toBeTruthy();
+ fireEvent.change(box,{target:{value:'produk 2'}});
+ expect(screen.getByText(/Produk 2/)).toBeTruthy();
+ expect(screen.queryByText(/Produk 1/)).toBeNull()
+});

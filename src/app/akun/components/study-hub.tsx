@@ -7,6 +7,7 @@ import { query, type DataRow } from '../../belajar/ui';
 
 export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
  const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[],purchases?:DataRow[],summary?:DataRow[]}|null>(null);
+ const [search,setSearch]=useState(''),[format,setFormat]=useState('all');
  const [filter,setFilter]=useState(-1);
  const [expanded,setExpanded]=useState(false);
  const [failed,setFailed]=useState(false);
@@ -25,7 +26,8 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    const finished=stats.total>0&&stats.done>=stats.total;
    return {g,stats,started,finished,rank:finished?2:started?0:1};
  }).sort((a,b)=>a.rank-b.rank);
- const visible=rows.filter(row=>filter===-1||row.rank===filter);
+ const visible=rows.filter(row=>(filter===-1||row.rank===filter)&&(format==='all'||row.g.kind===format)&&String(row.g.title).toLowerCase().includes(search.trim().toLowerCase()));
+ function reset(){setFilter(-1);setSearch('');setFormat('all');setExpanded(false)}
  return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
@@ -42,6 +44,9 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
     {Number(data.summary?.[0]?.unpaid)>0&&<Link href="/belajar?tab=orders">{String(data.summary?.[0]?.unpaid)} pesanan belum lunas →</Link>}
    </div>}
    {data&&<Link className="ks-suggest" href={active.some(g=>g.kind==='course')?'/belajar?tab=catalog&jenis=ebook':'/belajar?tab=catalog&jenis=course'}>{active.some(g=>g.kind==='course')?'Cari e-book pendamping kelas':'Temukan kelas untuk dipelajari'} →</Link>}
+   {rows.length>1&&<div style={{display:'grid',gap:8,marginBlock:12}}><label>Cari akses saya<input type="search" placeholder="Judul buku atau kelas" style={{width:'100%',padding:10}} value={search} onChange={e=>{setSearch(e.target.value);setExpanded(false)}}/></label>
+   <label>Jenis materi<select value={format} onChange={e=>{setFormat(e.target.value);setExpanded(false)}}><option value="all">Semua jenis</option><option value="course">Kelas</option><option value="ebook">Ebook</option></select></label>
+   <small role="status">{visible.length} akses cocok</small></div>}
    {rows.length>1 && <div className="ks-filters" role="group" aria-label="Filter progres belajar">
     {['Semua','Sedang dipelajari','Belum mulai','Selesai'].map((label,i)=>
       <button type="button" key={label} aria-pressed={filter===i-1}
@@ -54,7 +59,7 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    : !rows.length?<><p>Belum ada kelas atau buku aktif. Pilih materi untuk mulai belajar.</p>
    <Link href="/belajar?tab=catalog&jenis=course">Jelajahi kelas →</Link>
    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
-   : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={()=>setFilter(-1)}>Tampilkan semua</button></p>
+   : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={reset}>Tampilkan semua</button></p>
    : visible.slice(0,expanded?visible.length:3).map(({g,stats,started,finished})=>
     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
      <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>

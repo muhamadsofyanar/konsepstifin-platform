@@ -1,5 +1,6 @@
 'use client';
-import {useState} from 'react';
+import {calendarFile} from '@/lib/reminder24';
+import {useEffect,useState} from 'react';
 import {outcomes} from '@/lib/followup';
 type Lead={contact_result?:string;sales_result?:string;meeting_result?:string;first_contact_at?:string;follow_up_at?:string;updated_at?:string;id:string|number;name:string;phone?:string|null;email?:string|null;city?:string|null;status:string};
 export function whatsappNumber(raw?:string|null){
@@ -8,14 +9,16 @@ export function whatsappNumber(raw?:string|null){
  return /^628\d{8,11}$/.test(digits)?digits:'';
 }
 export default function LeadList({leads}:{leads:Lead[]}){
+ const [clock,tick]=useState(()=>Date.now());
+ useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),30000);return()=>clearInterval(timer)},[]);
  const [query,setQuery]=useState(''),[status,setStatus]=useState(''),[city,setCity]=useState('');
  const [group,selectGroup]=useState('');
  const open=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
  const pending=(l:Lead)=>open(l)&&!l.first_contact_at;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
- const planned=(l:Lead)=>open(l)&&!!l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&today.format(new Date(l.follow_up_at))===today.format(new Date());
+ const planned=(l:Lead)=>open(l)&&!!l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&today.format(new Date(l.follow_up_at))===today.format(new Date(clock));
  const [dueOnly,setDue]=useState(false);
- const due=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status)&&!!l.follow_up_at&&Date.parse(l.follow_up_at)<=Date.now();
+ const due=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status)&&!!l.follow_up_at&&Date.parse(l.follow_up_at)<=clock;
  const statuses=[...new Set(leads.map(l=>l.status))].sort();
  const cities=[...new Set(leads.map(l=>l.city?.trim()).filter((c):c is string=>!!c))].sort();
  const needle=query.trim().toLowerCase();
@@ -23,6 +26,7 @@ export default function LeadList({leads}:{leads:Lead[]}){
  const filtered=leads.filter(l=>(!group||(group==="new"?pending(l):planned(l)))&&(!dueOnly||due(l))&&(!status||l.status===status)&&(!city||l.city?.trim()===city)&&
    ([l.name,l.phone,l.email,l.city].some(v=>(v||'').toLowerCase().includes(needle))||
    (!!phoneQuery&&whatsappNumber(l.phone).includes(phoneQuery))));
+ if(dueOnly||group==='today')filtered.sort((a,b)=>Date.parse(a.follow_up_at!)-Date.parse(b.follow_up_at!));
  return <>
   <div className="portal-actions">
   <button type="button" aria-pressed={group==='new'} onClick={()=>{setDue(false);selectGroup(group==='new'?'':'new')}}>Belum dihubungi · {leads.filter(pending).length}</button>
@@ -36,11 +40,15 @@ export default function LeadList({leads}:{leads:Lead[]}){
   </div>
   <p role="status">{filtered.length} dari {leads.length} kontak yang dimuat</p>
   <div className="v4-leads">{filtered.map(l=>{
-    const wa=l.contact_result==='Jangan hubungi'?'':whatsappNumber(l.phone);
+    const wa=open(l)?whatsappNumber(l.phone):'';
     return <article key={l.id}>
      <div><strong>{l.name}</strong><span>{l.city||'Kota belum diisi'}</span></div>
      <div>{l.phone||'—'}<span>{l.email}</span></div>{open(l)&&l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&<small>Jadwal · {new Date(l.follow_up_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})} WIB</small>}<b>{due(l)?"Waktunya menghubungi · ":""}{l.status}</b>
-     {wa?<a href={'https://wa.me/'+wa} target="_blank" rel="noopener noreferrer" aria-label={'Buka WhatsApp '+l.name}>WhatsApp ↗</a>:<span>{l.contact_result==='Jangan hubungi'?l.contact_result:'Periksa nomor'}</span>}
+     {wa?<a href={'https://wa.me/'+wa} target="_blank" rel="noopener noreferrer" aria-label={'Buka WhatsApp '+l.name}>WhatsApp ↗</a>:<span>{l.contact_result==='Jangan hubungi'?l.contact_result:open(l)?'Periksa nomor':'Kontak ditutup'}</span>}
+    {open(l)&&l.follow_up_at&&Date.parse(l.follow_up_at)>clock&&<div><button type="button" onClick={()=>{
+ const url=URL.createObjectURL(new Blob([calendarFile(l.follow_up_at!,crypto.randomUUID())],{type:'text/calendar;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='agenda-stifin.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }}>Unduh pengingat kalender</button><small>Impor satu kali. Tanpa nama atau nomor. Jika jadwal berubah, hapus pengingat lama.</small></div>}
     {l.updated_at&&<Report lead={l}/>}
     </article>;
   })}</div>

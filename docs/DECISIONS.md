@@ -98,3 +98,6 @@ Data pembeli hanya menjadi saran pada profil. Pengguna sendiri memilih untuk men
 
 ## 16 Desember 2026 · V23
 Gunakan operasi akun dan grant LMS yang sudah diaudit. Batasi aktivasi ulang anggota biasa pada superadmin. Tampilkan riwayat CRM hanya untuk laporan sendiri dengan izin dan penugasan terkini. Agenda lama tetap lokal. Agregat baru menggunakan pemetaan cabang saat ini.
+
+## 16 Desember 2026 · V24
+Galeri memakai komponen sampul yang sama dengan katalog. Status kegagalan gambar disimpan sementara di browser. Pengingat kalender dibuat saat pengguna mengunduh, tanpa kontak atau identitas prospek. Hitungan kegiatan cabang mengikuti lingkup penugasan V23.

@@ -2,10 +2,10 @@
 import { isUploadedCoverUrl } from '@/lib/product-cover-url';
 import {useState} from 'react';
 import { courseCover } from '@/lib/course-cover';
-export default function CourseCover({title,kind,service=false,coverUrl,showTitle=true}:{title:unknown;kind:unknown;service?:boolean;coverUrl?:unknown;showTitle?:boolean}) {
+export default function CourseCover({title,kind,service=false,coverUrl,showTitle=true,onFailure}:{onFailure?:()=>void;title:unknown;kind:unknown;service?:boolean;coverUrl?:unknown;showTitle?:boolean}) {
  const [failedUrl,setFailedUrl]=useState<string | null>(null);
  const url=typeof coverUrl==='string'&&(coverUrl.startsWith('https://') || isUploadedCoverUrl(coverUrl))?coverUrl:'';
- if(url&&failedUrl!==url) return <div className="lr-course-cover lr-image-cover"><img src={url} alt={String(title??'Produk STIFIn')} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailedUrl(url)}/></div>;
+ if(url&&failedUrl!==url) return <div className="lr-course-cover lr-image-cover"><img src={url} alt={String(title??'Produk STIFIn')} loading="lazy" referrerPolicy="no-referrer" onError={()=>{setFailedUrl(url);onFailure?.()}}/></div>;
  const cover=courseCover(title,kind,service);
  return <div className="lr-course-cover" data-theme={cover.theme} data-format={String(kind)}><div className="lr-cover-copy"><span>{cover.label}</span>{showTitle&&<strong>{String(title ?? 'Produk STIFIn')}</strong>}</div><svg className="ks-illustration14" aria-hidden="true" viewBox="0 0 120 100" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
  <circle cx="65" cy="50" r="45" fill="currentColor" opacity=".14" stroke="none"/>

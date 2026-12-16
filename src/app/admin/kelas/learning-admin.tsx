@@ -1,4 +1,5 @@
 "use client";
+import CourseCover from '../../belajar/course-cover';
 import Workbook from './workbook';
 import {practiceFor} from '@/lib/practice20';
 import { useEffect, useState } from "react";
@@ -164,8 +165,11 @@ export default function LearningAdmin({
   const [reviewOnly, setReviewOnly] = useState(false);
   const [lessonProduct, setLessonProduct] = useState("all");
   const [lessonSearch, setLessonSearch] = useState("");
+  const [gallery,showGallery]=useState(false);
+  const [broken,markBroken]=useState<Record<string,string>>({});
   const [quality,setQuality]=useState("all");
   const qualityFlags=(p:DataRow)=>p.source_product_key||p.state==="archived"?[]:[
+    broken[String(p.id)]&&broken[String(p.id)]===p.cover_url?'Gagal memuat sampul':'',
     !String(p.cover_url??"").trim()?"Tanpa sampul":"",
     !String(p.description??"").trim()?"Tanpa deskripsi":"",
     p.kind==="course"&&productLessons(p.id).some(x=>x.state==="draft")?"Ada draf":""
@@ -221,7 +225,7 @@ export default function LearningAdmin({
   }
   const readiness = (p: DataRow) =>
     productReadiness(p, data.lessons ?? [], data.bundleItems ?? []);
-  function exportInventory() {
+  function exportInventory(selectedOnly=false) {
     const cell = (v: unknown) =>
       '"' +
       String(v ?? "")
@@ -229,8 +233,8 @@ export default function LearningAdmin({
         .replace(/"/g, '""') +
       '"';
     const rows = [
-      ["ID", "Produk", "Jenis", "Status", "Harga", "Isi", "Catatan editorial"],
-      ...products.map((p) => [
+      ["ID", "Produk", "Jenis", "Status", "Harga", "Isi", "Catatan editorial","Pemeriksaan visual","Halaman publik"],
+      ...(selectedOnly?filteredProducts:products).map((p) => [
         p.id,
         p.title,
         productKind(p),
@@ -238,6 +242,8 @@ export default function LearningAdmin({
         p.price,
         contentSummary(p),
         readiness(p).join("; "),
+        qualityFlags(p).filter(Boolean).join("; "),
+        p.state==="published"?new URL(productPath(p),window.location.origin).href:"",
       ]),
     ];
     const url = URL.createObjectURL(
@@ -1559,7 +1565,7 @@ export default function LearningAdmin({
               <button
                 className="lr-secondary"
                 disabled={loading}
-                onClick={exportInventory}
+                onClick={()=>exportInventory()}
               >
                 Unduh inventaris CSV
               </button>
@@ -1666,8 +1672,21 @@ export default function LearningAdmin({
                 Reset filter
               </button>
             </details>
-            <label>Periksa produk digital nonarsip<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="all">Semua produk</option>{["Tanpa sampul","Tanpa deskripsi","Ada draf"].map(k=><option value={k} key={k}>{k} ({products.filter(p=>qualityFlags(p).includes(k)).length} di inventaris)</option>)}</select></label>
+            <label>Periksa produk digital nonarsip<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="all">Semua produk</option>{["Tanpa sampul","Gagal memuat sampul","Tanpa deskripsi","Ada draf"].map(k=><option value={k} key={k}>{k} ({products.filter(p=>qualityFlags(p).includes(k)).length} di inventaris)</option>)}</select></label>
             <p role="status">{filteredProducts.length} produk ditemukan</p>
+            <div className="lr-actions"><button type="button" aria-expanded={gallery} onClick={()=>showGallery(!gallery)}>{gallery?'Tutup galeri':'Periksa galeri produk'}</button>
+            <button type="button" disabled={!filteredProducts.length} onClick={()=>exportInventory(true)}>Unduh CSV hasil filter</button></div>
+            {gallery&&<section><p>Gulir untuk memuat sampul. Kegagalan gambar dicatat selama halaman ini terbuka. Sampul bawaan tetap tampil sebagai pengganti.</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:14}}>
+            {filteredProducts.map(p=><article key={String(p.id)} className="lr-card" style={{minWidth:0,overflowWrap:'anywhere'}}>
+            <CourseCover title={p.title} kind={p.kind} coverUrl={p.cover_url} service={!!p.source_product_key} onFailure={()=>markBroken(prev=>({...prev,[String(p.id)]:String(p.cover_url)}))}/>
+            <h3>{String(p.title)}</h3><b>{String(p.state)} · {rupiah(Number(p.price))}</b>
+            <p>{String(p.description||'').slice(0,170)}</p><small>{contentSummary(p)}</small>
+            <p>{[...qualityFlags(p),...readiness(p)].filter(Boolean).join(' · ')}</p>
+            <div className="lr-actions"><button type="button" onClick={()=>openProduct(p)}>Edit produk</button>
+            {p.kind==='course'&&<button type="button" onClick={()=>openLessons(p)}>Materi</button>}
+            {p.state==='published'&&<Link target="_blank" href={productPath(p)}>Lihat halaman ↗</Link>}</div>
+            </article>)}</div></section>}
             <button
               disabled={busy || !incompleteCourses.length}
               onClick={() => void fillCourses(incompleteCourses)}
