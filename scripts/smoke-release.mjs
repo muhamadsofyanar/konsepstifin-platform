@@ -261,6 +261,32 @@ try{
  const lightAccess=await memberApi('/api/learning?view=dashboard&section=classes');check(Array.isArray(lightAccess.grants)&&Array.isArray(lightAccess.progress)&&!('purchases' in lightAccess),'Access library still returns full dashboard');
  console.log('PASS: focused classroom response, protected files, and section-scoped access library.');
  console.log('PASS: canonical service/digital detail, legacy product redirects and shared checkout destination.');
+ if(process.env.LAUNCH_QA_MODULE){
+  const {chromium}=await import(process.env.LAUNCH_QA_MODULE);
+  const browser=await chromium.launch({executablePath:process.env.LAUNCH_CHROMIUM,headless:true,args:['--no-sandbox']});
+  try{
+   const page=await browser.newPage();
+   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const faults=[];
+   page.on('pageerror',e=>faults.push(e.message.slice(0,100)));
+   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/akun/login','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
+    await page.context().clearCookies();
+    if(session)await page.context().addCookies([{name:session.split('=')[0],value:session.split('=')[1],url:origin}]);
+    for(const url of urls){
+     await page.setViewportSize({width:390,height:844});
+     const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
+     await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
+     for(const width of [390,320,1440]){
+      await page.setViewportSize({width,height:844});
+      const view=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,title:document.querySelector('h1')?.textContent?.slice(0,55),bad:document.body.innerText.includes('Application error'),wide:[...document.querySelectorAll('main *')].filter(n=>n.getBoundingClientRect().right>innerWidth+3).slice(0,3).map(n=>n.tagName+'.'+n.className)}));
+      if(width===390||view.overflow>2)console.log('QA26',url,width,res.status(),new URL(page.url()).pathname,JSON.stringify(view));
+      if(!res.ok()||view.bad||view.overflow>2||new URL(page.url()).pathname!==new URL(origin+url).pathname)faults.push(url+' '+width);
+     }
+    }
+   }
+   console.log('QA26 faults',JSON.stringify(faults));check(!faults.length,'Layout or browser errors');
+  }finally{await browser.close()}
+ }
  if(process.env.LEARNING_VISUAL_QA_MODULE){
   const {chromium}=await import(process.env.LEARNING_VISUAL_QA_MODULE);const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try{const page=await browser.newPage({viewport:{width:1440,height:1000}});const browserReads=[];page.on('request',r=>{if(r.url().includes('/api/learning?'))browserReads.push(new URL(r.url()).search);});page.on('pageerror',e=>console.log('Browser script error:',e.message));page.on('requestfailed',r=>{if(r.url().includes('/api/learning'))console.log('Browser read failure:',r.failure()?.errorText);});page.on('response',r=>{if(r.url().includes('/api/learning')&&!r.ok())console.log('Browser read HTTP:',r.status(),new URL(r.url()).pathname+new URL(r.url()).search);});await page.context().addCookies([{name:memberCookie.split('=')[0],value:memberCookie.split('=')[1],url:origin}]);await page.goto(origin+'/belajar?tab=classes');await page.getByRole('heading',{name:'Kelas Uji',exact:true}).first().waitFor();check(browserReads.some(u=>u.includes('section=classes'))&&!browserReads.some(u=>u.includes('view=catalog')),'Access library eagerly fetched catalog or full dashboard');const browserData=await page.evaluate(async()=>{const r=await fetch('/api/learning?view=dashboard');const d=await r.json();return {status:r.status,grants:d.grants?.length,message:d.message};});console.log('Browser dashboard check:',JSON.stringify(browserData));const browserCatalog=await page.evaluate(async()=>{const r=await fetch('/api/learning?view=catalog');const d=await r.json();return {status:r.status,products:d.products?.length,message:d.message};});console.log('Browser catalog check:',JSON.stringify(browserCatalog));check(browserCatalog.status===200,'Browser catalog API failed');await writeFile(process.env.LEARNING_VISUAL_QA_OUTPUT.replace('.png','-initial.txt'),await page.locator('body').innerText());await page.screenshot({path:process.env.LEARNING_VISUAL_QA_OUTPUT.replace('.png','-initial.png'),fullPage:true});await page.getByRole('heading',{name:'Kelas Uji',exact:true}).first().waitFor();await page.screenshot({path:process.env.LEARNING_VISUAL_QA_OUTPUT||image+'/learning.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:(process.env.LEARNING_VISUAL_QA_OUTPUT||image+'/learning.png').replace('.png','-mobile.png'),fullPage:true});
@@ -316,7 +342,7 @@ try{
  const grant23={action:'grant',productId:trial.id,userId:(await db.query('select id from platform_users where email=$1',[memberCredentials.email])).rows[0].id,reason:'Uji duplikasi'};
  const duplicate23=await fetch(origin+'/api/learning',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(grant23)});
  check(!duplicate23.ok&&(await duplicate23.text()).includes('Akses masih aktif'),'Active grant duplicated');
- await privatePage('/admin/pengaturan','Diagnostik V23');
+ await privatePage('/admin/pengaturan','Diagnostik V26');
  console.log('V22 profile suggestion and save OK');
  console.log('V21 CMS, workbook, exercises and profile OK');
  if(process.env.PG19_ZIP){
@@ -355,6 +381,11 @@ try{
    console.log('PASS PDF '+b.code);
   }
  }
+ check((await fetch(origin+'/api/admin/check-books',{headers:{Cookie:memberCookie}})).status===403,'Member can check private inventory');
+ const broken26=(await db.query("INSERT INTO learning_products(slug,title,kind,state,price) VALUES ('qa-missing','QA File Missing','ebook','published',0) returning id")).rows[0];
+ const report26=await api('/api/admin/check-books','GET');
+ check(report26.count>0&&report26.failed.includes('QA File Missing'),'Missing ebook report');
+ console.log('QA26 books',report26.count,'flagged',report26.failed.length);
  const updated24='QA-'+randomUUID();
  await api('/api/admin/accounts','PATCH',{id:grant23.userId,password:updated24});
  check(!(await fetch(origin+'/api/learning?view=dashboard',{headers:{Cookie:memberCookie}})).ok,'Previous session still usable after reset');
@@ -364,6 +395,16 @@ try{
  check(dash24.ok&&(await dash24.json()).grants.some(g=>Number(g.product_id)===Number(trial.id)),'Access lost after reset');
  console.log('PASS V24 reset, fresh login and retained classroom access');
  await api('/api/admin/logout','POST',{});check((await fetch(origin+'/api/admin/orders',{headers:{Cookie:cookie}})).status===401,'Revoked session still accepted');
+ if(!native&&process.env.LAUNCH_RESTORE_QA==='1'){
+  const snapshotQuery='SELECT (SELECT count(*) FROM learning_grants) AS grants,(SELECT count(*) FROM learning_purchases) AS purchases,(SELECT count(*) FROM platform_users) AS users,(SELECT count(*) FROM ks_partner_work) AS work';
+  const expected=(await db.query(snapshotQuery)).rows[0];
+  const copy=await PGlite.create({loadDataDir:await db.dumpDataDir()});
+  try{
+   const actual=(await copy.query(snapshotQuery)).rows[0];
+   check(JSON.stringify(expected)===JSON.stringify(actual)&&Number(actual.grants)>0,'Test snapshot differs');
+   console.log('PASS QA26 synthetic snapshot restore',JSON.stringify(actual));
+  }finally{await copy.close()}
+ }
  console.log('PASS: standalone operators, network import/idempotency, 10 pending promoters+owner, one-use activation, promoter login/scoped leads/admin denial, referral aliases/attribution, own voucher balance, checkout idempotency, payment-triggered test fulfillment, native worker recovery, voucher ownership/SSR, privacy headers, admin login, CSRF, settings, CRM, order issue/payment dedupe, private SSR pages, logout.');
  console.log('Disposable test database only; does not use DATABASE_URL supplied by your environment. No Docker or real PostgreSQL concurrency claim. Browser checks run only when LEARNING_VISUAL_QA_MODULE is supplied.');
 }catch(error){console.error(error instanceof Error?error.message:'Smoke test failed');console.error((await readFile(path.join(image,'smoke.log'),'utf8')).slice(-5000));process.exitCode=1;}

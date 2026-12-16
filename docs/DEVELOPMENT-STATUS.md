@@ -217,3 +217,6 @@ Paket lokal. Perubahan admin/kelas/learning-admin, belajar/course-cover, akun/co
 
 ## 16 Desember 2026 · V25 RC1
 Paket lokal. Detail produk, checkout, shelf dan next-study, classroom, course-cover, API referral/activity dan growth-center. Build berhasil, 546 tes lulus dan 6 dilewati. Smoke PGlite berhasil termasuk kanal kampanye, 10 PDF dan akses setelah reset. Periksa BACA-V25.md untuk langkah instalasi dan pemulihan. Belum deploy, menguji HP fisik atau pembayaran nyata.
+
+## 16 Desember 2026 · V26 RC1
+Perubahan keranjang, admin/pengaturan, API admin/check-books dan scripts/smoke-release.mjs. Build produksi lokal berhasil, 547 tes lulus, 6 dilewati. Chromium lokal memakai data simulasi dan memblokir permintaan keluar. Uji 16 rute di 320/390/1440 px, 10 PDF, satu ebook sengaja tanpa file, penolakan akses member, reset dan pemulihan snapshot PGlite berhasil. Petunjuk dan kriteria produksi di BACA-V26.md. Belum deploy.

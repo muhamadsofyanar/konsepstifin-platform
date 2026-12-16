@@ -104,3 +104,6 @@ Galeri memakai komponen sampul yang sama dengan katalog. Status kegagalan gambar
 
 ## 16 Desember 2026 · V25
 Rekomendasi mengikuti topik yang dipilih sendiri, mengutamakan akses aktif. Koreksi checkout hanya melepaskan kunci pada dua penolakan kupon yang jelas. Laporan kampanye dihitung dari pengajuan layanan milik mitra aktif, bukan kunjungan atau transaksi.
+
+## 16 Desember 2026 · V26
+Bekukan pengembangan fitur selama verifikasi. Pemeriksaan ebook khusus superadmin membaca berkas, tidak membuat grant atau log unduhan. Keranjang mengarahkan pemilik ke produk aktif dan mempertahankan satu tagihan per produk. Rilis publik mengikuti verifikasi produksi dan tujuh hari pemakaian nyata.

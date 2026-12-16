@@ -22,3 +22,10 @@ it('stops on a payment setup problem and points to history',async()=>{
  await submit();expect(action).toHaveBeenCalledTimes(2);
  expect(screen.getByRole('status').textContent).toContain('2 pesanan tercatat');
 });
+it('automatically uses the only configured gateway with saved participant details',async()=>{
+ action.mockResolvedValue({paymentSetupStatus:'ready'});
+ render(<Batch items={[{id:3,title:'Demo',price:15000}]} contact={{name:'Andi',phone:'081234567891'}} methods={['moota']} user="qa"/>);
+ expect(screen.queryByRole('combobox')).toBeNull();
+ await userEvent.click(screen.getByRole('button'));
+ expect(action.mock.calls[0][0]).toMatchObject({gateway:'moota',name:'Andi',phone:'081234567891',preventDuplicate:true})
+});

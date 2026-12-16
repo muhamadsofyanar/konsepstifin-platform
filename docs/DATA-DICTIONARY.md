@@ -21,3 +21,6 @@ Tanpa perubahan skema. Rincian cabang mengelompokkan ks_partner_work.task per bu
 
 ## 16 Desember 2026 · V25
 Tidak ada perubahan skema. campaigns pada aktivitas mitra berisi pengelompokan utm_campaign dan utm_medium untuk pengajuan 30 hari terakhir dengan source_partner_user_id pengguna sesi. requests menghitung pengajuan, contacted menghitung first_contact_at terisi dan closed menghitung sales_result Closing. Maksimal 30 kelompok, null bila kueri gagal.
+
+## 16 Desember 2026 · V26
+Tidak ada skema baru. /api/admin/check-books mengembalikan count ebook terbit nonlayanan dan failed berupa daftar judul yang tidak memiliki file terbit atau memiliki file bermasalah. Konten, jalur file dan identitas member tidak dikirim.
