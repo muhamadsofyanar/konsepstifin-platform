@@ -1,0 +1,15 @@
+.studio{margin:20px 0;padding:clamp(14px,3vw,30px);background:#f5f9f8;border:1px solid #ceded9;border-radius:18px;color:#173c32;line-height:1.55;overflow-wrap:anywhere}
+.studio small{color:#456c89;font-weight:bold}
+.studio h3{margin:5px 0;font-size:23px}
+.studio fieldset{border:none;min-width:0;margin:16px 0;padding:0}
+.studio button{font:inherit;font-weight:600;cursor:pointer;color:#043f2b;background:#fff;padding:10px 14px;border-radius:10px;border:1px solid #94b4a7;margin:4px 5px 4px 0}
+.studio button[aria-pressed=true],.studio .save{color:#fff;background:#043f2b}
+.studio button:disabled{opacity:.6;cursor:wait}
+.studio label{display:block;margin:12px 0;font-size:14px;font-weight:bold}
+.studio textarea,.studio input[type=number]{display:block;box-sizing:border-box;width:100%;padding:10px;border:1px solid #94b4a7;border-radius:8px;font:normal 15px/1.45 Arial,sans-serif;color:#193a32;background:#fff}
+.studio input[type=number]{max-width:150px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:18px 0}
+.grid iframe{width:100%;height:590px;border:0;background:#fff}
+.studio summary{cursor:pointer;padding:10px 0}
+.studio [role=status]{font-weight:bold}
+@media(max-width:840px){.grid{grid-template-columns:minmax(0,1fr)}}

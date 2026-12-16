@@ -116,3 +116,6 @@ V29 menjadi basis integrasi karena memuat audit-launch.mjs dan migrasi 056. Pert
 
 ## 16 Desember 2026 • P01/P03/P04/P10
 Pisahkan persetujuan email dari akses akun dan transaksi. Pilihan default nonaktif, cakupan aktivitas baru, kontak minimal tanpa nomor telepon. Pantau pekerjaan sinkronisasi secara terpisah dari email transaksi. Gunakan API v2 dengan token yang sudah ada, validasi list di server, tautkan pengaturan ke sidik token dan batasi ke Super Admin. Autoresponder dan unsubscribe eksternal tetap dikelola Mailketing.
+
+## 16 Desember 2026 • P01/P03/P04/P10
+Gunakan antrean transaksi 014 untuk layanan, idempotensi per peristiwa dan pemeriksaan ulang penerima sebelum pengiriman. Aturan 058 nonaktif saat awal. Simpan naskah teks dengan tata letak HTML tetap agar input admin tidak menyisipkan skrip. Uji hanya ke akun Super Admin sendiri. Sinkronisasi list tetap mengikuti persetujuan V31. Edukasi melalui autoresponder penyedia untuk mempertahankan pengelolaan unsubscribe.

@@ -1,4 +1,6 @@
 /** Transactional email outbox worker. Marketing consent and campaigns use separate rules. */
+import {prepareMail,stillValid} from './email-studio.mjs';
+let nextStudio=0;
 import postgres from 'postgres';
 import { sendMailketingEmail, mailketingStatus } from '../src/lib/mailketing-client.ts';
 
@@ -12,13 +14,17 @@ async function tick() {
     if (sql && (await mailketingStatus()).configured) {
       const [schema] = await sql`SELECT to_regclass('public.email_notification_outbox') AS email_table`;
       if (!schema?.email_table) throw new Error('Migration 014 belum diterapkan.');
+      if(Date.now()>=nextStudio){
+        nextStudio=Date.now()+15000;
+        try{await prepareMail(sql)}catch{console.error('Periksa skema 058 dan antrean email V32.')}
+      }
       await sql`UPDATE email_notification_outbox SET status='expired',last_error='Link pembayaran kedaluwarsa sebelum email dikirim.',updated_at=now() WHERE status='pending' AND expires_at IS NOT NULL AND expires_at<=now()`;
       await sql`UPDATE email_notification_outbox SET status='unknown',last_error='Worker berhenti saat email sedang diproses; status pengiriman perlu diperiksa.',updated_at=now() WHERE status='sending' AND updated_at<now()-interval '5 minutes'`;
       const [job] = await sql.begin(async tx => {
         const [claimed] = await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
         return claimed ? [claimed] : [];
       });
-      if (job) {
+      if (job && await stillValid(sql,job)) {
         try {
           const result = await sendMailketingEmail({ recipient: String(job.recipient_email), subject: String(job.subject), content: String(job.content) });
           if (result.success) {
