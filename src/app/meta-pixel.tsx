@@ -10,7 +10,7 @@ const validPixelId = pixelId && /^\d+$/.test(pixelId) ? pixelId : '';
 export default function MetaPixel() {
   const pathname = usePathname();
   const firstPageView = useRef(true);
-  const privatePage = pathname === '/admin' || pathname.startsWith('/admin/')
+  const privatePage = pathname === '/login' || pathname === '/admin' || pathname.startsWith('/admin/')
     || pathname === '/akun' || pathname.startsWith('/akun/');
 
   useEffect(() => {
