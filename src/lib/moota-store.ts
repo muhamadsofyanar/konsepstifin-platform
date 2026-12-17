@@ -22,7 +22,7 @@ function escapeHtml(value: string) {
 }
 function validEmail(value: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()); }
 
-async function queueInvoiceNotifications(tx: any, row: Record<string, unknown>, invoice: MootaInvoiceResult, actor: string) {
+async function queueInvoiceNotifications(tx: import("postgres").TransactionSql, row: Record<string, unknown>, invoice: MootaInvoiceResult, actor: string) {
   const orderId = Number(row.id);
   const orderNumber = asString(row.number);
   const customerName = asString(row.customer_name) || 'Bapak/Ibu';

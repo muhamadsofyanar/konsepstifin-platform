@@ -116,3 +116,22 @@ V29 menjadi basis integrasi karena memuat audit-launch.mjs dan migrasi 056. Pert
 
 ## 16 Desember 2026 • P01/P03/P04/P10
 Pisahkan persetujuan email dari akses akun dan transaksi. Pilihan default nonaktif, cakupan aktivitas baru, kontak minimal tanpa nomor telepon. Pantau pekerjaan sinkronisasi secara terpisah dari email transaksi. Gunakan API v2 dengan token yang sudah ada, validasi list di server, tautkan pengaturan ke sidik token dan batasi ke Super Admin. Autoresponder dan unsubscribe eksternal tetap dikelola Mailketing.
+
+## 16 Desember 2026 • P01/P03/P04/P10
+Gunakan antrean transaksi 014 untuk layanan, idempotensi per peristiwa dan pemeriksaan ulang penerima sebelum pengiriman. Aturan 058 nonaktif saat awal. Simpan naskah teks dengan tata letak HTML tetap agar input admin tidak menyisipkan skrip. Uji hanya ke akun Super Admin sendiri. Sinkronisasi list tetap mengikuti persetujuan V31. Edukasi melalui autoresponder penyedia untuk mempertahankan pengelolaan unsubscribe.
+
+## 17 Desember 2026 · V33–V35 · P02/P04/P05/P07/P09/P11/P12/P13
+Pertumbuhan memanfaatkan data akun, entitlement, ledger, progres, histori penciptaan CRM requestOwner, referral dan pekerjaan V32 yang sudah ada. Satu member dihitung sekali per milestone. Milestone independen, bukan funnel wajib; tes selesai adalah status CRM, bukan hasil resmi. Akses member scoped melalui sesi dan dasbor agregat khusus superadmin. UTM kampanye mengukur pengajuan CRM, bukan pengunjung atau pendaftaran. Tidak ada pengiriman pesan baru, import list, perubahan consent, re-enqueue atau skema paralel. Jika data tidak tersedia, tampilkan pesan eksplisit, bukan 0. Versi 1.0.0-rc.7 gabungan, staging dan backup sebelum merge. Batasan dan rollback di MULAI-V35.md.
+
+## 17 Desember 2026 • V36–V40 • P04/P06/P07/P09/P11/P12
+Rangkaian edukasi memakai renderer V32 dan draf lokal sementara, bukan pengirim kedua. Tidak mengasumsikan fitur suppression atau unsubscribe eksternal; harus diverifikasi di Mailketing sebelum aktivasi. Segmentasi eksklusif prioritas status operasional, bukan tipe STIFIn, dan tidak mengubah persetujuan/list. CRM workboard hanya baca (ID, jenis, status, tenggat); tindakan tetap pada CRM terotorisasi. Reuse checklist 056 sebagai sumber tunggal aktivitas, tanpa mencampur angka centang dengan hasil penjualan/tes. Pembinaan BM memeriksa penugasan aktif serta akun dan role promotor aktif pada kueri. Semua rute server memeriksa role sebelum membaca data. Tidak ada migrasi, pengiriman baru atau aksi pada produksi. Lihat MULAI-V40.md.
+
+## 17 Desember 2026 • V41–V50 • P02/P03/P04/P07/P08/P09/P11/P12
+Perluas kalkulator existing, gunakan harga/keterangan kapasitas katalog dan skema promo aktif existing; tanpa tarif baru, kombinasi, estimasi palsu atau checkout paralel. UTM dengan allowlist hanya pada link hero menuju kalkulator. Laporan konversi berangkat dari lead unik dan pesanan issued nyata; ledger per order, refund dan status tidak terhitung lunas salah. Tidak ada atribusi pengunjung anonim atau pemasukan LMS tanpa lead. Follow-up draf manual. Jalur calon promotor memisahkan permintaan CRM, hak akses LMS, dan pemetaan role promotor; tidak menciptakan sertifikasi maupun mengubah role. BM memperluas window checklist 056 menjadi 30 hari untuk pembinaan, tanpa mengubah angka 7 hari atau identitas/penugasan. Lihat MULAI-V50.md.
+
+## 17 Desember 2026 • V51–V55 • P03/P04/P05/P06/P07/P11
+Prioritaskan keandalan alur existing dan pemantauan, bukan modul baru. Pencarian literal berparameter memakai snapshot pesanan, bukan CRM yang mungkin berubah. Status paid filter persis net ledger=total. Rekonsiliasi bundle melengkapi grant snapshot hanya pada order yang memang direkonsiliasi, tidak mengaktifkan ulang grant ditangguhkan/dicabut atau mengimpor pesanan lama. Status member memakai grant per purchase sehingga pembelian lain tidak menyamarkan akses yang belum terbit. Referral tetap scoped, filter lokal 100 terbaru. Panel pemenuhan read-only superadmin memakai relasi purchase/order, job akun/list dan fingerprint saat ini; tidak memberi hak baru, memanggil API eksternal, mengirim email, mengubah kebijakan V31/V32 atau membuat tabel. Batasan dan rollback MULAI-V55.md.
+
+## 2026-12-17 • P01 • 1.1.0-rc.1
+
+Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.

@@ -25,6 +25,9 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  await sql`update ks_mail_rules set fingerprint=${fingerprint('mock')},since=now(),list_id=case event when 'member' then 1 when 'free' then 2 when 'order' then 3 else 4 end`;
  await account('no',false);
  const id=await account('opt',true);
+ const prevSync=process.env.MAILKETING_SYNC_ENABLED;
+ t.after(()=>{if(prevSync===undefined)delete process.env.MAILKETING_SYNC_ENABLED;else process.env.MAILKETING_SYNC_ENABLED=prevSync});
+ process.env.MAILKETING_SYNC_ENABLED='true';
  const sent=[];
  t.mock.method(globalThis,'fetch',async(url,cfg)=>{
  assert.equal(cfg.headers['X-Api-Token'],'mock');
@@ -33,6 +36,10 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  return Response.json({success:true,data:{list_id:b.list_id,status:'already_exists'}});
  });
  assert.deepEqual(await lists('mock'),[{id:1,name:'Member'}]);
+ await sync(sql);assert.equal(sent.length,0);
+ await db.exec("create table ks_mail_control(paused boolean,installed_at timestamptz default now());insert into ks_mail_control(paused) values(true); create view ks_member_index as select id,email,'allowed'::text marketing from platform_users");
+ await sync(sql);assert.equal(sent.length,0);
+ await sql`update ks_mail_control set paused=false`;
  await sync(sql);await sync(sql);
  assert.deepEqual(sent,[{email:'opt@example.org',list_id:1}]);
  await sql`insert into learning_purchases(id,user_id,order_id) values (1,${id},null),(2,${id},2),(3,${id},3)`;
@@ -43,6 +50,15 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  assert.deepEqual(sent.map(x=>x.list_id).sort(),[1,2,3]);
  await sql`insert into commerce_ledger values(3,5)`;
  assert.equal((await sql`select * from ks_mail_candidates where event='paid'`).length,1);
+ let attempts=0;
+ t.mock.method(globalThis,'fetch',async()=>{attempts++;throw new Error('timeout')});
+ await sync(sql);await sync(sql);
+ assert.equal(attempts,1);
+ assert.equal((await sql`select status from ks_mail_jobs where list_id=4`)[0].status,'unknown');
+ await sql`update ks_mail_jobs set status='sending',updated=now()-interval '5 minutes' where list_id=4`;
+ await sync(sql);
+ assert.equal(attempts,1);
+ assert.equal((await sql`select status from ks_mail_jobs where list_id=4`)[0].status,'unknown');
  await sql`update ks_mail_opt set stopped_at=now()`;
  await sync(sql);assert.equal(sent.length,3);
  t.mock.method(globalThis,'fetch',async()=>Response.json({success:false}));

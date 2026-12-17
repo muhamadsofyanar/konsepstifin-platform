@@ -6,7 +6,7 @@ export default function PromoterWorkbench({total,userId}:{total:number;userId:st
  const [count,setCount]=useState('5'); const [price,setPrice]=useState('500000'); const [cost,setCost]=useState('165000'); const [other,setOther]=useState('0');
  const [ready,setReady]=useState(false); const [notice,setNotice]=useState('');
  const storageKey=`konsepstifin:business-plan:v1:${userId}`;
- useEffect(()=>{try {const raw:unknown=JSON.parse(localStorage.getItem(storageKey) ?? 'null'); if(Array.isArray(raw)&&raw.length===4&&raw.every(v=>typeof v==='string')&&estimateTestBusiness(raw.map(v=>v.trim()===''?NaN:Number(v)))){setCount(raw[0]);setPrice(raw[1]);setCost(raw[2]);setOther(raw[3]);}}catch{setNotice('Rencana tersimpan tidak dapat dibaca.');}setReady(true);},[storageKey]);
+ useEffect(()=>{let live=true;queueMicrotask(()=>{if(!live)return;try {const raw:unknown=JSON.parse(localStorage.getItem(storageKey) ?? 'null'); if(Array.isArray(raw)&&raw.length===4&&raw.every(v=>typeof v==='string')&&estimateTestBusiness(raw.map(v=>v.trim()===''?NaN:Number(v)))){setCount(raw[0]);setPrice(raw[1]);setCost(raw[2]);setOther(raw[3]);}}catch{setNotice('Rencana tersimpan tidak dapat dibaca.');}setReady(true);});return()=>{live=false}},[storageKey]);
  function save(){try{localStorage.setItem(storageKey,JSON.stringify([count,price,cost,other]));setNotice('Rencana disimpan pada perangkat ini.');}catch{setNotice('Rencana tidak dapat disimpan.');}}
  function reset(){setCount('5');setPrice('500000');setCost('165000');setOther('0');try{localStorage.removeItem(storageKey);setNotice('Rencana dikembalikan ke contoh awal.');}catch{setNotice('Penyimpanan tidak dapat dihapus.');}}
  const result=estimateTestBusiness([count,price,cost,other].map(v=>v.trim()===''?NaN:Number(v)));

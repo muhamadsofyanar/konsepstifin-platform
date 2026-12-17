@@ -104,13 +104,12 @@ export default function ProductEditor({
   const [pricePreview, setPricePreview] = useState(Number(p?.price ?? 0));
   const [copyStatus, setCopyStatus] = useState("");
   const key18=owner?'product18:'+owner+':'+(p?.id??(p?.copyOf?'copy'+p.copyOf:'new')):'';
-  const [saved,setSaved]=useState(''),[restore,offer]=useState(false);
+  const [saved,setSaved]=useState(''),[restore,offer]=useState(()=>{try{return Boolean(key18&&sessionStorage.getItem(key18))}catch{return false}});
   const skip=useRef(true);
-  useEffect(()=>{try{offer(Boolean(key18&&sessionStorage.getItem(key18)))}catch{}},[key18]);
   useEffect(()=>{
    if(skip.current){skip.current=false;return}
    if(!key18||restore)return;
-   try{sessionStorage.setItem(key18,JSON.stringify({title,slug,description,pricePreview,coverUrl,accessHeading,accessInstructions,kind}));setSaved('Draf teks dan harga tersimpan di tab ini.')}catch{setSaved('Penyimpanan lokal tidak tersedia.')}
+   try{sessionStorage.setItem(key18,JSON.stringify({title,slug,description,pricePreview,coverUrl,accessHeading,accessInstructions,kind}));queueMicrotask(()=>setSaved('Draf teks dan harga tersimpan di tab ini.'))}catch{queueMicrotask(()=>setSaved('Penyimpanan lokal tidak tersedia.'))}
   },[title,slug,description,pricePreview,coverUrl,accessHeading,accessInstructions,kind,key18,restore]);
   function forget(){try{sessionStorage.removeItem(key18)}catch{}}
   function recover(){

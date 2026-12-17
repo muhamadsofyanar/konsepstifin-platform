@@ -16,7 +16,7 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
    setMessage(data.message);if(res.ok){const photo=form.elements.namedItem('photo');if(photo instanceof HTMLInputElement)photo.value='';router.refresh()}
   }catch{setMessage('Koneksi terputus. Periksa kembali profil Anda.')}finally{setBusy(false)}
  }}>
- <div className="ks-identity">{r.avatar?<img src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
+ <div className="ks-identity">{r.avatar?<RcImage unoptimized src={String(r.avatar)} alt="Foto profil" width={76} height={76}/>:<b>{(String(r.display_name||email)||'A')[0].toUpperCase()}</b>}<span>{email}</span></div>
  <div><strong>Kelengkapan profil tersimpan · {fields.length-missing.length}/{fields.length}</strong><progress style={{display:'block',width:'100%'}} max={fields.length} value={fields.length-missing.length}/>{missing.length?'Lengkapi '+missing.map(a=>a[0]).join(', '):'Data dasar lengkap'}</div>
  {suggestion&&(!name.trim()||!phone.trim())&&<div><button type="button" onClick={()=>{if(!name.trim())setName(suggestion.name);if(!phone.trim())setPhone(suggestion.phone);setMessage('Periksa nama dan nomor sebelum menyimpan.')}}>Isi kolom kosong dari pesanan terakhir</button><small>Gunakan hanya bila data pembeli adalah milik Anda.</small></div>}
   <label>Nama tampilan<input name="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} maxLength={120}/></label>
@@ -32,3 +32,5 @@ export default function Profile({initial:r,email,enabled,partner}:{initial:Recor
  {!!r.learningReady&&(enabled||!!r.phone)&&<label><input type="hidden" name="learningOption" value="1"/><input type="checkbox" name="alerts" defaultChecked={!!r.phone}/> Kirim pemberitahuan aktivasi dan pengingat masa akses ke nomor WhatsApp tertaut{r.phone?' ('+String(r.phone)+')':''}.</label>}
  <button disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><p role="status">{message}</p>{message==='Profil tersimpan.'&&<a href="/akun/ebook">Lanjut ke perpustakaan →</a>}</form>;
 }
+
+import RcImage from 'next/image';

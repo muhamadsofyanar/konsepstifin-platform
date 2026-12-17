@@ -262,7 +262,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
         </div>
         <div className="ks-art">
-          {service && !product.cover_url ? <img alt="" src={isPromoterProduct ? '/images/hero-promotor-v3.webp' : key.startsWith('paketKeluarga') ? '/images/keluarga-membaca.webp' : '/images/hero-tes-v3.webp'}/> :
+          {service && !product.cover_url ? <RcImage unoptimized width={640} height={400} alt="" src={isPromoterProduct ? '/images/hero-promotor-v3.webp' : key.startsWith('paketKeluarga') ? '/images/keluarga-membaca.webp' : '/images/hero-tes-v3.webp'}/> :
             <CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>}
         </div>
       </section>
@@ -315,3 +315,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <PublicFooter />
   </div>;
 }
+
+import RcImage from 'next/image';

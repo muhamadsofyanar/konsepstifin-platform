@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffectEvent,useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 type PortalData = { promoterCode: string; name: string; alias: string; url: string; aliases: string[] };
@@ -197,7 +197,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         })}
       </div>
       <p>{activity ? `${activity.counts.visits ?? 0} kunjungan · ${activity.counts.requests ?? 0} permintaan layanan` : 'Ringkasan kunjungan belum tersedia.'} · <Link href="/akun/mitra?tab=activity">Lihat hasil referral</Link></p>
-      {roles.includes('promoter') && <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link>}
+      {roles.includes('promoter') && <p><Link href="/akun/mitra/agenda">Lihat agenda dan ritme kerja 7 hari →</Link> · <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link></p>}
     </>}
   </section>;
 }
@@ -220,8 +220,8 @@ function DailyWork({choose}:{code:string;choose:(id:string)=>void}){
  const data=await res.json();setDay(data.day);setItems(data.items);
  }catch{setError(true)}finally{lock(false)}
  }
- useEffect(()=>{void sync()},[]);
- useEffect(()=>{const refresh=()=>{if(!busy)void sync()};window.addEventListener('focus',refresh);const timer=setInterval(()=>{if(day&&day!==wibDay())refresh()},30000);return()=>{window.removeEventListener('focus',refresh);clearInterval(timer)}},[day,busy]);
+ const backgroundSync=useEffectEvent(()=>{void sync()});useEffect(()=>{queueMicrotask(()=>backgroundSync())},[]);
+ useEffect(()=>{const refresh=()=>{if(!busy)backgroundSync()};window.addEventListener('focus',refresh);const timer=setInterval(()=>{if(day&&day!==wibDay())refresh()},30000);return()=>{window.removeEventListener('focus',refresh);clearInterval(timer)}},[day,busy]);
  return <section className="lr-card"><h2>Agenda hari ini · {items.length}/{work.length}</h2>
  <small>{day} WIB · Centang kegiatan yang sudah dilakukan. Ringkasan aktivitas promotor terlihat oleh pengelola cabang. Hubungi hanya orang yang bersedia.</small>
  <button type="button" disabled={busy} onClick={()=>sync()}>Muat ulang agenda</button>

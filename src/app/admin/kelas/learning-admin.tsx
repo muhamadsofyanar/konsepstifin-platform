@@ -46,7 +46,7 @@ export default function LearningAdmin({
     ["support", "Bantuan peserta"],
     ["system", "Status sistem"],
   ];
-  const [tab, setTab] = useState(
+  const [now]=useState(Date.now); const [tab, setTab] = useState(
       sections.some(([id]) => id === initialSection)
         ? initialSection
         : "overview",
@@ -112,7 +112,7 @@ export default function LearningAdmin({
   useEffect(()=>{
     if(tab!=="products"||!data.products)return;
     let active=true;
-    setCatalog28(null);
+    queueMicrotask(()=>{if(active)setCatalog28(null)});
     query("view=catalog").then(result=>{
       if(active)setCatalog28(Array.isArray(result.products)?result.products:"error");
     }).catch(()=>{if(active)setCatalog28("error")});
@@ -909,7 +909,7 @@ export default function LearningAdmin({
     const moduleName =
       String(l.module ?? "Modul").slice(0, 100) +
       " (salinan " +
-      Date.now() +
+      now +
       ")";
     try {
       for (const x of rows) {
@@ -1346,7 +1346,7 @@ export default function LearningAdmin({
                         (g) =>
                           g.status === "active" &&
                           (!g.expires_at ||
-                            Date.parse(String(g.expires_at)) > Date.now()),
+                            Date.parse(String(g.expires_at)) > now),
                       )
                       .map((g) => g.user_id),
                   ).size,

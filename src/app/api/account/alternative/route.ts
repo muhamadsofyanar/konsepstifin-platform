@@ -1,3 +1,4 @@
+import {readAcquisition} from '@/lib/acquisition';
 import {cookies} from 'next/headers';
 import {getAccountPrincipal} from '@/lib/identity/server';
 import {getDatabaseClient} from '@/lib/article-store';
@@ -60,6 +61,10 @@ export async function POST(request:Request){
   const profile=google?await googleProfile(data.code,verifier):undefined;
   const ref=jar.get(REFERRAL_COOKIE)?.value??null;
   const result=await sql.begin(tx=>finish(async(t,v)=>[...await tx.unsafe(t,v)],challenge,current,ref,profile,typeof data.password==='string'?data.password:undefined,process.env.LEARNING_WA_ALERTS==='true'&&data.alerts===true?String(data.phone??''):undefined));
+  const fields=readAcquisition(jar.get('ks_first')?.value)
+  if(challenge.intent==='register'&&result.session&&Object.keys(fields).length){
+   await sql`update platform_users set acquisition=${JSON.stringify(fields)}::text::jsonb where id=(select user_id from platform_sessions where token_hash=${digest(result.session)}) and acquisition='{}'::jsonb and created_at>now()-interval '1 minute'`.catch(()=>undefined)
+  }
   const response=json({next:result.next});
   if(result.session)response.headers.set('Set-Cookie',cookie(result.session,secure,28800));
   return response;

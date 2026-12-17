@@ -34,7 +34,7 @@ try{
  await command(['scripts/identity-admin.mjs','migrate']);
  await command(['scripts/member-preferences.mjs']);
  await command(['scripts/partner-work.mjs']);await command(['scripts/partner-work.mjs']);
- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts','mail-lists.ts','email-studio.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));
@@ -101,6 +101,9 @@ try{
  const mark23=done=>partnerApi(work23,'POST',{day:day23,task:'customer',done});
  await mark23(true);check((await mark23(true)).items.length===1,'Repeated work duplicated');
  check((await partnerApi(work23)).items.includes('customer'),'Work not persisted');
+ const agenda40=await fetch(origin+'/akun/mitra/agenda',{headers:{Cookie:promoterCookie}});
+ const agendaText40=await agenda40.text();check(agenda40.ok&&agendaText40.includes('Agenda promotor')&&agendaText40.includes('1/7 hari')&&!agendaText40.includes('Agenda belum tersedia'),'Promoter weekly agenda missing: '+JSON.stringify([agenda40.status,agendaText40.includes('Agenda promotor'),agendaText40.includes('1/7 hari'),agendaText40.includes('Agenda belum tersedia')]));
+
  check(!(await mark23(false)).items.length,'Uncheck failed');
  check(Array.isArray((await partnerApi('/api/account/leads/'+scoped.items[0].id+'?view=history')).history),'Missing own history');
  console.log('V23 agenda and CRM OK');
@@ -167,6 +170,38 @@ try{
  const learningReady=await api('/api/learning?view=setup','GET');check(learningReady.ready===true,'Learning readiness reports missing schema after migration');
  const users=await api('/api/learning?view=users&q=learner','GET');check(users.users.some(u=>u.email==='learner@example.test'),'Admin account search failed');
  check((await fetch(origin+'/api/learning?view=users&q=learner',{headers:{Cookie:memberCookie}})).status===403,'Member can search account directory');
+ const growth=await privatePage('/admin/pertumbuhan?hari=30','Pusat pertumbuhan');
+ check(growth.includes('Otomatisasi email V32')&&!growth.includes('Data cohort belum tersedia')&&!growth.includes('Data email tidak tersedia')&&!growth.includes('Laporan kampanye belum tersedia')&&!growth.includes('Data CRM belum tersedia'),'Growth aggregate unavailable');
+ const memberJourney=await fetch(origin+'/akun/perjalanan',{headers:{Cookie:memberCookie}});const journeyHtml=await memberJourney.text();
+ check(memberJourney.ok&&journeyHtml.includes('Perjalanan saya')&&journeyHtml.includes('Pilih materi pertama')&&!journeyHtml.includes('Status perjalanan belum tersedia'),'Member journey unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read growth administration');
+ check(await pageRedirects(await fetch(origin+'/akun/perjalanan',{redirect:'manual'}),'/akun/login',true),'Guest can read own journey');
+ const series40=await privatePage('/admin/pertumbuhan/seri','Seri edukasi 30 hari');check(series40.includes('Mode draf')&&series40.includes('96087'),'Series preview missing');
+ const ops40=await privatePage('/admin/pertumbuhan/operasional','Ruang kerja pertumbuhan');check(ops40.includes('Segmentasi member saat ini')&&!ops40.includes('Data segmentasi belum tersedia')&&!ops40.includes('Antrean CRM belum tersedia'),'Operations data unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/seri',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can view series');
+ const denied40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});check((await denied40.text()).includes('Akses kepala cabang diperlukan'),'Member can access coaching');
+ const member40=(await db.query('SELECT id FROM platform_users WHERE email=$1',[memberCredentials.email])).rows[0].id;
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'branch_manager')",[member40]);
+ await db.query("INSERT INTO platform_branch_manager_assignments VALUES($1,'JML-CAB-62',true)",[member40]);
+ try{
+  const coaching40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});const html40=await coaching40.text();
+  check(coaching40.ok&&html40.includes('Ruang pembinaan cabang')&&html40.includes('Synthetic Promoter 0')&&!html40.includes('Data cabang belum tersedia'),'Scoped branch coaching missing');
+ }finally{
+  await db.query('DELETE FROM platform_branch_manager_assignments WHERE user_id=$1',[member40]);
+  await db.query("DELETE FROM platform_user_roles WHERE user_id=$1 AND role='branch_manager'",[member40]);
+ }
+ console.log('PASS V36–V40 series, segment, CRM, weekly promoter and branch scope');
+ const conv50=await privatePage('/admin/pertumbuhan/konversi?hari=30','Konversi layanan');
+ check(conv50.includes('Penerimaan')||conv50.includes('penerimaan'),'Conversion ledger missing');
+ check(!conv50.includes('Data konversi belum tersedia')&&!conv50.includes('Laporan kampanye belum tersedia'),'Conversion query unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/konversi',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read conversion data');
+ const pathway50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:memberCookie}});const pathwayHtml50=await pathway50.text();
+ check(pathway50.ok&&pathwayHtml50.includes('Jalur calon promotor')&&pathwayHtml50.includes('Aktivasi role promotor belum tercatat')&&!pathwayHtml50.includes('Catatan pengajuan belum dapat dibaca')&&!pathwayHtml50.includes('Data akses belum tersedia'),'Candidate path unavailable');
+ const activated50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:promoterCookie}});check((await activated50.text()).includes('Role dan pemetaan promotor tercatat aktif'),'Promoter mapping not detected');
+ const estimate50=await fetch(origin+'/cek-biaya-tes?utm_source=smoke&utm_campaign=qa');const estimateHtml50=await estimate50.text();check(estimate50.ok&&estimateHtml50.includes('Sesuaikan dengan kebutuhan Anda')&&estimateHtml50.includes('Jumlah calon peserta'),'Calculator unavailable');
+ console.log('PASS V41–V50 estimated packages, conversions, candidate path and guards');
+
+
  const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
  const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');
@@ -181,6 +216,13 @@ try{
  check((await memberApi('/api/learning?view=dashboard')).grants.length===0,'Partial payment opened class');
  await api('/api/admin/orders/'+lo.id,'POST',{action:'receipt',amount:50000,reason:'Bank Uji',reference:'LEARN-P2',key:randomUUID()});
  let learningDash=await memberApi('/api/learning?view=dashboard');check(learningDash.grants.length===1,'Paid class access missing');
+ const order55=learningDash.purchases.find(p=>Number(p.order_id)===Number(lo.id));
+ check(order55?.order_grants?.length===1&&order55.order_grants[0].status==='active','Purchase-specific active grant missing');
+ const status55=await privatePage('/admin/pesanan/'+lo.id,'Akses, notifikasi &amp; referral');
+ check(status55.includes('Akses aktif')&&status55.includes('Mailketing · status list akun')&&!status55.includes('Kontrol pemenuhan pesanan belum dapat dibaca'),'V55 status unavailable');
+ const search55=await privatePage('/admin/pesanan?doit=settled&q='+encodeURIComponent('Peserta Sintetis'),'Daftar pesanan');
+ check(search55.includes('Peserta Sintetis')&&search55.includes('Lunas terverifikasi'),'V55 customer search failed');
+ console.log('PASS V51–V55 purchase-specific entitlement, order diagnostics and search');
  const learnerId=learningDash.grants[0].user_id;
  const download=await fetch(origin+'/api/learning/files/'+ll.id,{headers:{Cookie:memberCookie}});check(download.ok&&(await download.text())==='SYNTHETIC WORKSHEET','Protected worksheet download failed');
  check((await fetch(origin+'/api/learning/files/'+ll.id)).status===401,'Anonymous file access allowed');
@@ -389,7 +431,7 @@ try{
   }
  }
  check((await fetch(origin+'/api/admin/check-books',{headers:{Cookie:memberCookie}})).status===403,'Member can check private inventory');
- const broken26=(await db.query("INSERT INTO learning_products(slug,title,kind,state,price) VALUES ('qa-missing','QA File Missing','ebook','published',0) returning id")).rows[0];
+ void (await db.query("INSERT INTO learning_products(slug,title,kind,state,price) VALUES ('qa-missing','QA File Missing','ebook','published',0) returning id")).rows[0];
  const report26=await api('/api/admin/check-books','GET');
  check(report26.count>0&&report26.failed.includes('QA File Missing'),'Missing ebook report');
  console.log('QA26 books',report26.count,'flagged',report26.failed.length);

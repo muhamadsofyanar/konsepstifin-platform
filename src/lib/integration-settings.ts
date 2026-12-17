@@ -50,10 +50,10 @@ const envConfig = (): IntegrationConfig => ({
   openai: { apiKey: (process.env.OPENAI_API_KEY || '').trim(), model: (process.env.OPENAI_MODEL || 'gpt-4.1-mini').trim() },
 });
 
-function encryptionKey() {
+function encryptionKey(seed=process.env.INTEGRATION_ENCRYPTION_KEY || process.env.DATABASE_URL) {
   // DATABASE_URL is server-only and stable across normal redeploys. If it changes,
   // re-enter the integration secrets from the admin settings screen.
-  const seed = process.env.DATABASE_URL;
+  if(seed===process.env.INTEGRATION_ENCRYPTION_KEY && seed && seed.length<32) throw Error('Kunci integrasi terlalu pendek');
   if (!seed) throw new Error('DATABASE_URL wajib tersedia untuk menyimpan secret integrasi secara terenkripsi.');
   return scryptSync(seed, 'konsepstifin-platform-integrations-v1', 32);
 }
@@ -64,10 +64,16 @@ function encrypt(value: object) {
   return { iv: iv.toString('base64'), ciphertext: ciphertext.toString('base64'), tag: cipher.getAuthTag().toString('base64') };
 }
 function decryptJson(row: Record<string, unknown>): unknown {
-  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), Buffer.from(String(row.iv), 'base64'));
+  for(const seed of new Set([process.env.INTEGRATION_ENCRYPTION_KEY,process.env.LEGACY_INTEGRATION_SEED,process.env.DATABASE_URL])){
+  if(!seed)continue;
+  try{
+  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(seed), Buffer.from(String(row.iv), 'base64'));
   decipher.setAuthTag(Buffer.from(String(row.auth_tag), 'base64'));
   const raw = Buffer.concat([decipher.update(Buffer.from(String(row.ciphertext), 'base64')), decipher.final()]).toString('utf8');
   return JSON.parse(raw);
+  }catch{continue}
+  }
+  throw Error('Tidak dapat membuka konfigurasi integrasi');
 }
 function decrypt(row: Record<string, unknown>): IntegrationConfig {
   const value = decryptJson(row) as Partial<IntegrationConfig>;

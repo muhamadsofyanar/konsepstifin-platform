@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback,useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '@/lib/dashboard-chat-service';
 import './chat.css';
 type Contact={user_id:string;email:string;display_name:string;whatsapp_phone:string;promoter:boolean;unread:number;last_message:string|null; assigned_admin_id?: string | null; assigned_admin_email?: string | null};
@@ -22,7 +22,7 @@ function Conversation({memberId,userId,isAdmin,title,onBack}:{memberId:string;us
  const [messages,setMessages]=useState<ChatMessage[]>([]),[draft,setDraft]=useState(''),[error,setError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false),[older,setOlder]=useState(false),[loadingOlder,setLoadingOlder]=useState(false);
  const readThrough=useRef('');
  const all=useRef<ChatMessage[]>([]),fetched=useRef(''),pending=useRef<{body:string;key:string}|null>(null),live=useRef(true),scroll=useRef<HTMLDivElement>(null),bottom=useRef(true),refresh=useRef<()=>void>(()=>{});
- async function receipt(){const id=fetched.current;if(!live.current||!bottom.current||document.visibilityState==='hidden'||!id||readThrough.current===id)return;readThrough.current=id;try{await post({action:'read',memberId,lastId:id});window.dispatchEvent(new Event('dashboard-chat-read'));}catch{if(live.current)readThrough.current='';}}
+ const receipt=useCallback(async()=>{const id=fetched.current;if(!live.current||!bottom.current||document.visibilityState==='hidden'||!id||readThrough.current===id)return;readThrough.current=id;try{await post({action:'read',memberId,lastId:id});window.dispatchEvent(new Event('dashboard-chat-read'));}catch{if(live.current)readThrough.current='';}},[memberId]);
  function merge(incoming:ChatMessage[]){all.current=join(all.current,incoming);setMessages(all.current);}
  useEffect(()=>{
   live.current=true;let stopped=false,busy=false;const controller=new AbortController();
@@ -38,8 +38,8 @@ function Conversation({memberId,userId,isAdmin,title,onBack}:{memberId:string;us
   const poll=setInterval(()=>{if(document.visibilityState!=='hidden')void load();},10000);
   const visible=()=>{if(document.visibilityState!=='hidden')void load();};document.addEventListener('visibilitychange',visible);
   return()=>{stopped=true;live.current=false;controller.abort();clearInterval(poll);document.removeEventListener('visibilitychange',visible);};
- },[memberId]);
- useEffect(()=>{if(bottom.current&&scroll.current){scroll.current.scrollTop=scroll.current.scrollHeight;void receipt();}},[messages]);
+ },[memberId,receipt]);
+ useEffect(()=>{if(bottom.current&&scroll.current){scroll.current.scrollTop=scroll.current.scrollHeight;void receipt();}},[messages,receipt]);
  async function send(event:React.FormEvent){event.preventDefault();if(!draft.trim()||sending||!ready)return;
   const body=draft;if(!pending.current||pending.current.body!==body)pending.current={body,key:crypto.randomUUID()};
   setSending(true);setError('');

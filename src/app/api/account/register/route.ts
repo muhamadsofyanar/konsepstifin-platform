@@ -1,3 +1,4 @@
+import {readAcquisition,acquisition} from '@/lib/acquisition';
 import {validChoice} from '@/lib/reading-choice';
 import { resolveAccountOrigin } from '@/lib/account-origin';
 import { getIdentityStore } from '@/lib/identity/server';
@@ -17,19 +18,23 @@ export async function POST(request: Request) {
   const rawPhone=typeof d.phone==='string'?d.phone.trim():'';
   const phone=rawPhone.replace(/\D/g,'').replace(/^0/,'62');
   if(name.length<2||name.length>120||!/[\p{L}]/u.test(name))return learningJson({message:'Isi nama lengkap Anda (2–120 karakter).'},400);
-  if(rawPhone.length>40||!/^\+?[\d\s().-]+$/.test(rawPhone)||! /^[1-9]\d{7,14}$/.test(phone))return learningJson({message:'Periksa nomor WhatsApp, misalnya 081234567890.'},400);
+  if(rawPhone&&(rawPhone.length>40||!/^\+?[\d\s().-]+$/.test(rawPhone)||! /^[1-9]\d{7,14}$/.test(phone)))return learningJson({message:'Periksa nomor WhatsApp, misalnya 081234567890.'},400);
   const email=d.email.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return learningJson({message:'Gunakan alamat email yang valid.'},400);
   const store=getIdentityStore();if(!await store.consumeLoginAttempt('register:'+email))return learningJson({message:'Coba kembali nanti.'},429);
   const referralToken=(await cookies()).get(REFERRAL_COOKIE)?.value??null;
   const province=typeof d.province==='string'?d.province.trim():'';
   const city=typeof d.city==='string'?d.city.trim():'';
-  const region=await store.supportsRegion();
+  const region=await store.supportsRegion()&&Boolean(province||city);
   if(region&&[province,city].some(v=>v.length<2||v.length>100))return learningJson({message:'Lengkapi provinsi dan kabupaten/kota. Muat ulang formulir jika kolom belum muncul.'},400);
   const district=typeof d.district==='string'?d.district.trim():'',readingType=typeof d.readingType==='string'?d.readingType:'';
   if(!validChoice(district,readingType))return learningJson({message:'Periksa kecamatan dan pilihan hasil tes.'},400);
   const extra=region&&(district||readingType)&&await store.supportsPreferences()?{district,readingType}:{};
-  await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(d.mailOpt==='yes'&&await store.mailOptReady()?{mailOpt:true}:{}),...(region?{province,city,...extra}:{})});
+  const id=await store.createAccount(email,await hashPassword(d.password),['member'],null,referralToken,{name,phone,...(d.mailOpt==='yes'&&await store.mailOptReady()?{mailOpt:true}:{}),...(region?{province,city,...extra}:{})});
+  if(id){
+    const data={...acquisition(d.utm),...readAcquisition((await cookies()).get('ks_first')?.value)};
+    if(Object.keys(data).length)await store.acquisition(id,data).catch(()=>undefined);
+  }
   return learningJson({message:'Akun peserta dibuat. Silakan masuk.'});
  }catch(error){
   if(error instanceof SyntaxError)return learningJson({message:'Data pendaftaran tidak valid.'},400);

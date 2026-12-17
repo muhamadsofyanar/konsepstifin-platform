@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {prepareMail,stillValid} from '../scripts/email-studio.mjs';
+import {keys,service,education,validLetter,renderLetter} from '../src/lib/email-studio.ts';
+test('email copy uses escaped content and fixed links',()=>{
+ for(const key of keys)for(const letter of [service[key],education[key]]){
+ assert.ok(validLetter(letter));
+ const html=renderLetter(key,{...letter,title:'<script>malicious</script>'},false,'<img src=x>');
+ assert.ok(!html.includes('<script>')&&!html.includes('<img '));
+ assert.match(html,/href="https:\/\/konsepstifin.com\/belajar/);
+ assert.equal(validLetter({...letter,subject:'one\ntwo'}),false);
+ }
+});
+test('V32 preserves cutoff, opt-in separation, delay, dedupe and checks access at send time',async t=>{
+ const db=new PGlite();t.after(()=>db.close());
+ const run=async(s,...args)=>(await db.query(s.reduce((a,x,i)=>a+(i?'$'+i:'')+x,''),args)).rows;
+ const migration=f=>readFileSync('scripts/migrations/'+f+'.sql','utf8');
+ await db.exec(migration('001-identity'));
+ await db.exec(migration('002-commerce'));
+ await db.exec(migration('014-checkout-moota-mailketing').slice(migration('014-checkout-moota-mailketing').indexOf('CREATE TABLE IF NOT EXISTS email_notification_outbox')).replace('COMMIT;',''));
+ await db.exec('create table learning_products(id bigint,title text);create table learning_purchases(id bigint,user_id uuid,created_at timestamptz default now(),order_id bigint,product_id bigint);create table learning_grants(user_id uuid,created_at timestamptz default now(),source text,purchase_id bigint,status text default \'active\',expires_at timestamptz);');
+ await prepareMail(run);
+ await db.exec(migration('058-email-studio'));await db.exec(migration('058-email-studio'));
+ const uid='11111111-1111-1111-1111-111111111111';
+ const member=async()=>{await run`insert into platform_users(id,email,password_hash) values(${uid},'demo@example.org','sample')`;await run`insert into platform_user_roles values(${uid},'member')`};
+ await member();await prepareMail(run);
+ await run`update ks_service_mail set enabled=true,since=clock_timestamp()`;
+ await prepareMail(run);
+ const all=()=>run`select * from email_notification_outbox order by id`;
+ assert.equal((await all()).length,0);
+ await run`update platform_users set created_at=now() where id=${uid}`;
+ await run`insert into learning_products values(1,'Kelas uji')`;
+ await run`insert into commerce_orders(number,lead_id,customer_name,customer_phone,state,lines,total,create_key,create_payload,created_by,is_simulation) values('KS01',1,'Nama','0','issued','[]',100,'o1','a','test',false),('KS02',2,'Nama','0','issued','[]',100,'o2','a','test',true)`;
+ await run`insert into learning_purchases(id,user_id,order_id,product_id) values(1,${uid},null,1),(2,${uid},1,1),(3,${uid},2,1)`;
+ await run`insert into learning_grants(user_id,source,purchase_id) values(${uid},'free',1),(${uid},'payment',2),(${uid},'payment',3)`;
+ await run`update ks_service_mail set delay_minutes=30 where event='free'`;
+ await prepareMail(run);await prepareMail(run);
+ assert.deepEqual((await all()).map(x=>x.event_type).sort(),['v32_member','v32_order']);
+ await run`update ks_service_mail set delay_minutes=0`;
+ await prepareMail(run);
+ const free=(await all()).find(x=>x.event_type==='v32_free');
+ assert.ok(await stillValid(run,free));
+ await run`update learning_grants set status='suspended' where source='free'`;
+ assert.equal(await stillValid(run,free),false);
+ await run`insert into commerce_ledger(order_id,kind,amount,reason,actor) values(1,'receipt',100,'pay','test')`;
+ await prepareMail(run);
+ assert.equal((await all()).filter(x=>x.event_type==='v32_paid').length,1);
+ assert.equal(await stillValid(run,(await all()).find(x=>x.event_type==='v32_order')),false);
+ assert.equal(await stillValid(run,{created_by:'legacy'}),true);
+});

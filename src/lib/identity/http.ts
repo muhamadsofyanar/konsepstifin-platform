@@ -32,7 +32,7 @@ export async function handleLogin(request: Request, store: Pick<IdentityStore, '
     return json({ message: 'Email dan kata sandi diperlukan.' }, 400);
   try {
     const session = await store.login(input.email, input.password, adminOnly);
-    if (!session) return json({ message: 'Email atau kata sandi tidak sesuai.' }, 401);
+    if (!session) return json({ message: 'Email atau kata sandi tidak sesuai. Jika mendaftar melalui Google atau WhatsApp, gunakan metode tersebut.' }, 401);
     const response = json({ ok: true });
     response.headers.set('Set-Cookie', cookie(session.token, secure, Math.max(0, Math.floor((session.expiresAt-Date.now())/1000))));
     return response;

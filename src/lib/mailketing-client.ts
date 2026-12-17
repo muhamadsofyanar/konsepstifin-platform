@@ -13,9 +13,9 @@ export async function testMailketingConnection() {
   const c = (await getIntegrationConfig()).mailketing;
   if (!c.apiToken) throw new Error('API token Mailketing belum dikonfigurasi.');
   const creditsUrl = c.apiUrl.replace(/\/send\/?$/i, '/credits');
-  const response = await fetch(creditsUrl, { headers: { Accept: 'application/json', 'X-Api-Token': c.apiToken }, signal: AbortSignal.timeout(12000), cache: 'no-store' });
+  const response = await fetch(creditsUrl, { headers: { Accept: 'application/json', 'X-Api-Token': c.apiToken }, signal: AbortSignal.timeout(12000), redirect:'error',cache: 'no-store' });
   const data = obj(parse(await response.text()));
-  if (!response.ok || data.success === false) {
+  if (!response.ok || data.success !== true) {
     const msg = typeof data.message === 'string' ? data.message : `HTTP ${response.status}`;
     throw new Error(`Tes koneksi Mailketing gagal: ${msg}`);
   }
@@ -32,7 +32,7 @@ export async function sendMailketingEmail(input: { recipient: string; subject: s
   const response = await fetch(c.apiUrl, {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Api-Token': c.apiToken },
     body: JSON.stringify({ from_name: c.fromName, from_email: c.fromEmail, recipient, subject: input.subject, content: input.content }),
-    signal: AbortSignal.timeout(20000), cache: 'no-store',
+    signal: AbortSignal.timeout(20000), redirect:'error',cache: 'no-store',
   });
   const data = obj(parse(await response.text()));
   const success = response.ok && data.success === true;

@@ -225,7 +225,7 @@ export default function Editor({
             {item?.title || v.headline || "Kenali diri,"}{" "}
             {!item && (v.accent || "pahami keluarga.")}
           </h2>
-          {image && <img src={image} alt={v.alt || ""} />}
+          {image && <RcImage unoptimized width={640} height={400} src={image} alt={v.alt || ""} />}
           <p>{v.intro || v.audience}</p>
           <p>{v.benefits}</p>
           <p>{v.bonus}</p>
@@ -270,3 +270,5 @@ export default function Editor({
     </div>
   );
 }
+
+import RcImage from 'next/image';

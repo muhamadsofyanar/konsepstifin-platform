@@ -32,10 +32,11 @@ export default function StudyHub({promoter=false, branch=false}:{promoter?:boole
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
+   {data&&!rows.length&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
    <nav aria-label="Pintasan belajar">
      <Link href="/belajar?tab=classes">Akses saya</Link><Link href="/akun/ebook">Perpustakaan ebook</Link>
      <Link href="/belajar?tab=catalog">Katalog</Link>
-     <Link href="/belajar?tab=orders">Pembelian</Link>
+     <Link href="/belajar?tab=orders">Pembelian</Link><Link href="/belajar?tab=support">Bantuan akses</Link>
 
 
    </nav>

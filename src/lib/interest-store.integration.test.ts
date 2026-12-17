@@ -6,7 +6,7 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 const suite = databaseUrl ? describe : describe.skip;
 
 suite('interest-store PostgreSQL integration', () => {
-  const sql = postgres(databaseUrl || 'postgres://invalid:invalid@127.0.0.1:1/invalid');
+  const sql = postgres(databaseUrl || 'postgres://invalid:invalid@127.0.0.1:1/invalid',{max:1});
   const key = '123e4567-e89b-42d3-a456-426614174001';
   let store: typeof import('./interest-store');
 

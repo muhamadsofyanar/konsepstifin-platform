@@ -1,0 +1,154 @@
+.rc {
+  --ink: #12354a;
+  --teal: #086957;
+  color: var(--ink);
+  background: #f4f7f8;
+  border-radius: 18px;
+  margin: 18px auto;
+  max-width: 1220px;
+  padding: clamp(12px, 3vw, 36px);
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.rc * {
+  box-sizing: border-box;
+}
+.rc h1,
+.rc h2,
+.rc h3 {
+  color: var(--ink);
+  line-height: 1.22;
+  margin: 8px 0 16px;
+  letter-spacing: -0.025em;
+}
+.rc h1 {
+  font-size: clamp(26px, 4vw, 38px);
+}
+.rc h2 {
+  font-size: 21px;
+}
+.rc small,
+.rc .muted {
+  color: #486477;
+}
+.rc a {
+  color: var(--teal);
+  text-decoration: underline;
+}
+.rc section,
+.rc details,
+.rc article {
+  background: white;
+  border: 1px solid #dbe6e9;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 24px);
+  margin: 14px 0;
+}
+.rc summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.rc label {
+  display: block;
+  margin: 10px 0;
+  font-weight: 550;
+}
+.rc :is(input, select, textarea, button) {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid #b7cbd1;
+  font: inherit;
+  color: inherit;
+  background: white;
+  max-width: 100%;
+}
+.rc :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+.rc input[type="checkbox"] {
+  min-height: 0;
+  accent-color: var(--teal);
+}
+.rc button {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 3px;
+}
+.rc button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.rc .primary,
+.rc button[aria-pressed="true"] {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.rc .danger {
+  color: #9e3225;
+}
+.rc :focus-visible {
+  outline: 3px solid #dd9b36;
+  outline-offset: 2px;
+}
+.rc .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.rc .grid > * {
+  min-width: 0;
+}
+.rc .stat {
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+}
+.rc .stat b {
+  display: block;
+  font-size: 26px;
+}
+.rc [role="status"]:not(:empty) {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  padding: 14px;
+  border-left: 4px solid var(--teal);
+  background: #e3f4ef;
+  color: #174539;
+}
+.rc .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  border-bottom: 1px solid #e0ebed;
+  padding: 12px 0;
+}
+.rc .line:last-child {
+  border: 0;
+}
+.rc .line > * {
+  min-width: 0;
+}
+.rc .tabs {
+  display: flex;
+  overflow: auto;
+  gap: 4px;
+  padding: 6px 0;
+}
+.rc .tabs button {
+  white-space: nowrap;
+}
+.rc.compact {
+  max-width: 680px;
+}
+.rc p {
+  margin: 10px 0 16px;
+}

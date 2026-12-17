@@ -80,7 +80,7 @@ export default function Shelf({
       <div className="shelf-grid">
         {visible.map((b) => (
           <article key={b.id}>
-            {b.cover && <img src={b.cover} alt="" loading="lazy" />}
+            {b.cover && <RcImage unoptimized width={640} height={400} src={b.cover} alt="" loading="lazy" />}
             <small>
               {b.owned
                 ? "AKSES AKTIF"
@@ -112,3 +112,5 @@ export default function Shelf({
     </section>
   );
 }
+
+import RcImage from 'next/image';

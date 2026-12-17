@@ -21,7 +21,7 @@ export function GoogleReturn(){
   const url=new URL(location.href);
   history.replaceState(null,'','/akun/google');
   const code=url.searchParams.get('code');
-  if(!code){setError('Verifikasi Google dibatalkan.');return;}
+  if(!code){queueMicrotask(()=>setError('Verifikasi Google dibatalkan.'));return;}
   void submit({action:'finish',provider:'google',state:url.searchParams.get('state'),code}).catch(e=>setError(message(e)));
  },[]);
  return <main className="ks-connect"><h1>Verifikasi Google</h1><p role="status">{error||'Memeriksa akun Anda…'}</p>

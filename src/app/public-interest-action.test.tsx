@@ -7,7 +7,7 @@ configure({asyncUtilTimeout:3500});
 
 
 function mockSubmissionResponse(payload: unknown, status = 201) {
-  const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetcher = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => { void _init;
     if (String(input).includes('/api/account/me')) {
       return new Response(JSON.stringify({ message: 'Silakan masuk.' }), { status: 401 });
     }
@@ -45,6 +45,17 @@ describe('PublicInterestAction dua funnel', () => {
     expect(screen.queryByRole('option', { name: 'WSL 1' })).not.toBeInTheDocument();
   });
 
+  it('mengisi catatan kalkulator yang dapat disunting tanpa mengirim otomatis', async () => {
+    const mock=mockSubmissionResponse({reference:'KSF-1'});
+    render(<PublicInterestAction leadType="test_service" linkKey="tesPersonal" label="Konsultasi" service="Bantuan memilih layanan STIFIn" initialNotes="Perkiraan 3 peserta."/>);
+    await userEvent.click(screen.getByRole('button',{name:'Konsultasi'}));
+    const notes=screen.getByLabelText('Jadwal atau kebutuhan tambahan (opsional)');
+    expect(notes).toHaveValue('Perkiraan 3 peserta.');
+    fireEvent.change(notes,{target:{value:'Perkiraan 4 peserta.'}});
+    expect(notes).toHaveValue('Perkiraan 4 peserta.');
+    expect(mock.mock.calls.filter(c=>String(c[0]).includes('/api/interests')).length).toBe(0);
+  });
+
   it('menawarkan consent berbagi opsional tanpa checkout pada calon promotor', async () => {
     mockSubmissionResponse({ ok: true, reference: 'KSF-41', status: 'baru', match: null });
     render(<PublicInterestAction leadType="promoter_candidate" linkKey="wsl1" checkoutUrl="https://app.konsepstifin.com/product/wsl-1/" label="WSL" service="WSL 1" />);
@@ -61,7 +72,7 @@ describe('PublicInterestAction dua funnel', () => {
 
   it('menyimpan attribution dan referensi tanpa mengarahkan checkout lama', async () => {
     const navigateToCheckout = vi.fn();
-    const fetcher = mockSubmissionResponse({ ok: true, reference: 'KSF-42', status: 'ditawarkan', match: { method: 'area', promoter: { code: 'P-1', name: 'Promotor Aman', branchCode: 'BDG-CAB-1', area: 'Bandung', province: 'Jawa Barat' } }, checkoutUrl: 'https://app.konsepstifin.com/product/tes-stifin-personal/' });
+    mockSubmissionResponse({ ok: true, reference: 'KSF-42', status: 'ditawarkan', match: { method: 'area', promoter: { code: 'P-1', name: 'Promotor Aman', branchCode: 'BDG-CAB-1', area: 'Bandung', province: 'Jawa Barat' } }, checkoutUrl: 'https://app.konsepstifin.com/product/tes-stifin-personal/' });
     render(<PublicInterestAction leadType="test_service" linkKey="tesPersonal" checkoutUrl="https://app.konsepstifin.com/product/tes-stifin-personal/" label="Pesan" service="Tes STIFIn Personal" requirePrecheckout navigateToCheckout={navigateToCheckout} />);
     await userEvent.click(screen.getByRole('button', { name: 'Pesan' }));
     await fillRequiredFields();
@@ -144,7 +155,7 @@ it('does not announce a successful save when the response has no stored referenc
 });
 
 it('membedakan akun promotor dan menyediakan mode pengajuan atas nama calon klien', async () => {
-  const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetcher = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => { void _init;
     if (String(input).includes('/api/account/me')) return new Response(JSON.stringify({
       registered: true, userId:'mock', contact:{phone:'628123456789',city:'Bandung'}, email: 'promotor@example.test', displayName: 'Promotor Uji', roles: ['promoter'],
       promoterCode: 'P-01', accountType: 'promoter', accountLabel: 'Promotor', isBranchManager: false,

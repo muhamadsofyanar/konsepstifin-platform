@@ -187,6 +187,9 @@ export class IdentityStore implements SessionReader {
       [id, email, passwordHash, JSON.stringify([...new Set(roles)]), promoterCode, ...(referralHash ? [referralHash, NETWORK_BRANCH.code] : []), ...(contact?[contact.name,contact.phone]:[]), ...(contact?.province?[contact.province,contact.city??"",...(contact.district!==undefined?[contact.district,contact.readingType??""]:[])]:[])]);
     return id;
   }
+  async acquisition(id:string,data:Record<string,string>){
+    await this.query("UPDATE platform_users SET acquisition=$2::text::jsonb WHERE id=$1 AND acquisition='{}'::jsonb" ,[id,JSON.stringify(data)])
+  }
   async consumeLoginAttempt(email: string): Promise<boolean> {
     const rows = await this.query(`INSERT INTO platform_login_attempts(key_hash,attempts,reset_at)
       VALUES($1,1,now()+interval '15 minutes') ON CONFLICT(key_hash) DO UPDATE SET
@@ -217,6 +220,7 @@ export class IdentityStore implements SessionReader {
     ) INSERT INTO platform_sessions(token_hash,user_id,expires_at)
       SELECT $1,id,$2::timestamptz FROM locked_user RETURNING token_hash`,
       [digest(token), new Date(expiresAt).toISOString(), String(user.id), String(user.password_hash), adminOnly ? 1 : 0]);
+    if(rows.length) await this.query('DELETE FROM platform_login_attempts WHERE key_hash=$1',[digest(email)]).catch(()=>[]);
     return rows.length ? { token, expiresAt } : null;
   }
   /** Operator credential check: applies the shared throttle, never issues a session. */
@@ -227,7 +231,11 @@ export class IdentityStore implements SessionReader {
     const [user] = await this.query(`SELECT id,password_hash,active FROM platform_users u WHERE email=$1
       AND ($2=0 OR EXISTS (SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role IN ('admin','super_admin')))`, [email, adminOnly ? 1 : 0]);
     const valid = await verifyPassword(password, user ? String(user.password_hash) : dummyHash);
-    return valid && user?.active === true ? String(user.id) : null;
+    if(valid && user?.active === true){
+      await this.query('DELETE FROM platform_login_attempts WHERE key_hash=$1',[digest(email)]).catch(()=>[]);
+      return String(user.id);
+    }
+    return null;
   }
   /** Repeated deploy/provision never resets a password, reactivates, or elevates an existing user. */
   async provisionAccount(email: string, passwordHash: string, roles: string[], promoterCode: string | null = null) {

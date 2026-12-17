@@ -63,6 +63,6 @@ export default async function Page() {
         </p>
       )}
       <Link href="/akun/metode-masuk">Kelola metode masuk</Link>
-    {subscribed&&<MailStop/>}</main>
+    <a href="/akun/keamanan">Keamanan dan preferensi email</a>{subscribed&&<MailStop/>}</main>
   );
 }

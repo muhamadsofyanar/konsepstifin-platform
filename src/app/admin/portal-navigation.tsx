@@ -43,7 +43,7 @@ const groups: MenuGroup[] = [
     {href:'/admin/kelas?section=students',label:'Peserta dan akses'},
     {href:'/admin/kelas?section=support',label:'Tiket bantuan'},
   ] },
-  { href: '/admin/pengaturan', label: 'Pengaturan' },
+  {href:'/admin/member',label:'Member & email'}, { href: '/admin/pengaturan', label: 'Pengaturan' },
 ];
 
 
@@ -87,11 +87,11 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
 
   const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
-  accountLinks.splice(2, 0, {href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/ebook",label:"Perpustakaan ebook"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
+  accountLinks.splice(2, 0,{href:'/akun/keamanan',label:'Keamanan & preferensi'}, {href:"/akun/perjalanan",label:"Perjalanan saya"},{href:"/akun/jalur-promotor",label:"Jalur promotor"},{href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/ebook",label:"Perpustakaan ebook"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
   const menu: MenuGroup[] = admin && !accountMode
-    ? [...groups,{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
+    ? [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
     : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
   const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
   const currentItem = current?.items?.filter(item => match(path, item.href))

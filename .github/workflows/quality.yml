@@ -12,6 +12,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run test:scripts
       - run: npm run test:unit:node
       - run: npm run test:identity
       - run: npm run test:network
