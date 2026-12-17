@@ -93,8 +93,10 @@ export default function PublicInterestAction({
   regencyName = '',
   familyPromo,
   initialScheme,
+  initialNotes,
 }: {
   initialScheme?: string;
+  initialNotes?: string;
   linkKey: ProductKey;
   label: string;
   service: string;
@@ -369,8 +371,8 @@ export default function PublicInterestAction({
                 {familyDraft.some(n=>n.trim())&&<label className="interest-consent"><input name="familyConsent" type="checkbox" required/>Saya mendapat izin peserta atau walinya untuk memberikan nama kepada tim layanan.</label>}
               </>}
             </div>}
-            <details className="interest-optional-fields"><summary>Pilih tanggal, waktu, atau tambahkan catatan</summary>
- {effectiveLeadType==='test_service'&&<div key={requestMode}><label>Usulan tanggal tes<input name="preferredDate" type="date" min={new Date(Date.now()+7*3600000).toISOString().slice(0,10)}/></label><label>Waktu setempat<select name="preferredTime"><option value="">Fleksibel</option><option>Pagi</option><option>Siang</option><option>Sore</option></select></label><p>Jadwal berlaku setelah konfirmasi tim.</p></div>}<label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
+            <details className="interest-optional-fields" open={initialNotes?true:undefined}><summary>Pilih tanggal, waktu, atau tambahkan catatan</summary>
+ {effectiveLeadType==='test_service'&&<div key={requestMode}><label>Usulan tanggal tes<input name="preferredDate" type="date" min={new Date(Date.now()+7*3600000).toISOString().slice(0,10)}/></label><label>Waktu setempat<select name="preferredTime"><option value="">Fleksibel</option><option>Pagi</option><option>Siang</option><option>Sore</option></select></label><p>Jadwal berlaku setelah konfirmasi tim.</p></div>}<label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} defaultValue={initialNotes?.slice(0,500)} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
             <label className="interest-consent"><input type="checkbox" name="consentToContact" required /> {requestMode === 'client' ? 'Calon peserta mengizinkan tim menghubunginya via WhatsApp untuk permintaan ini.' : 'Saya setuju dihubungi tim via WhatsApp untuk permintaan ini.'}</label>
             <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Calon peserta mengizinkan kontaknya dibagikan kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor saya dibagikan kepada promotor yang ditugaskan.' : 'Opsional · Saya setuju data kontak dibagikan kepada mitra pengundang untuk pendampingan.'}</label>
             <label className="interest-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>

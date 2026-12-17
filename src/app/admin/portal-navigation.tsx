@@ -87,7 +87,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
 
   const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
-  accountLinks.splice(2, 0, {href:"/akun/perjalanan",label:"Perjalanan saya"},{href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/ebook",label:"Perpustakaan ebook"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
+  accountLinks.splice(2, 0, {href:"/akun/perjalanan",label:"Perjalanan saya"},{href:"/akun/jalur-promotor",label:"Jalur promotor"},{href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/ebook",label:"Perpustakaan ebook"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
   if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
   const menu: MenuGroup[] = admin && !accountMode

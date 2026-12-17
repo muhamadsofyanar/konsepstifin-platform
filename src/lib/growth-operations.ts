@@ -22,12 +22,14 @@ ORDER BY work_day DESC,task`;
 // Only active managers, scoped assignments and mapped, active promoter-role accounts.
 export const branchWeekQuery=`
 SELECT p.branch_code,b.name AS branch,p.name,pa.promoter_code,
- count(DISTINCT w.work_day)::int AS days,
- count(w.task) FILTER(WHERE w.task='tes-personal')::int AS clients,
- count(w.task) FILTER(WHERE w.task='calon-promotor')::int AS recruits,
- count(w.task) FILTER(WHERE w.task='ebook-pg')::int AS members,
- count(w.task) FILTER(WHERE w.task='customer')::int AS customers,
- count(w.task)::int AS tasks
+ count(DISTINCT w.work_day) FILTER(WHERE w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS days,
+ count(DISTINCT w.work_day)::int AS days30,
+ to_char(max(w.work_day),'YYYY-MM-DD') AS latest,
+ count(w.task) FILTER(WHERE w.task='tes-personal' AND w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS clients,
+ count(w.task) FILTER(WHERE w.task='calon-promotor' AND w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS recruits,
+ count(w.task) FILTER(WHERE w.task='ebook-pg' AND w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS members,
+ count(w.task) FILTER(WHERE w.task='customer' AND w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS customers,
+ count(w.task) FILTER(WHERE w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS tasks
 FROM platform_promoter_profiles p
 JOIN platform_branches b ON b.code=p.branch_code
 JOIN platform_users u ON u.id=p.user_id AND u.active
@@ -37,7 +39,7 @@ JOIN platform_branch_manager_assignments a ON a.branch_code=p.branch_code AND a.
 JOIN platform_users m ON m.id=a.user_id AND m.active
 JOIN platform_user_roles mr ON mr.user_id=m.id AND mr.role='branch_manager'
 LEFT JOIN ks_partner_work w ON w.user_id=p.user_id
- AND w.work_day BETWEEN (now() AT TIME ZONE 'Asia/Jakarta')::date-6 AND (now() AT TIME ZONE 'Asia/Jakarta')::date
+ AND w.work_day BETWEEN (now() AT TIME ZONE 'Asia/Jakarta')::date-29 AND (now() AT TIME ZONE 'Asia/Jakarta')::date
 GROUP BY p.branch_code,b.name,p.name,pa.promoter_code
 ORDER BY p.branch_code,tasks,p.name,pa.promoter_code`;
 // No contact PII on workboard; CRM retains record ownership and action checks.

@@ -6,3 +6,6 @@ Tambahkan fixture PGlite dan tes halaman: akun lain tidak terhitung sebagai peng
 
 ## V36–V40
 Uji tepat empat list dan 20 subjek unik, hari setelah email V32, validasi HTML dan sandbox editor, tidak ada fetch saat edit; segmentasi eksklusif dan jumlah consent, queue hanya lead berizin dan belum ditutup, urutan tenggat, status data tidak tersedia. Agenda tanggal WIB lintas bulan, scope user, batas tujuh hari, duplikasi checklist tidak dihitung, BM aktif hanya cabang penugasan aktif, akun nonaktif tidak dihitung, server menolak role salah. Uji smoke rute baru dan regresi lama; staging sesuai MULAI-V40.md.
+
+## V41–V50
+Uji kapasitas tepat, promo dan harga tidak pasti, UTM allowlist, catatan editable tanpa submit otomatis. Agregasi satu lead meski beberapa order, tidak menghitung simulated/cancelled/refunded sebagai lunas, receipt net; cek status data gagal. Role guard superadmin, owner scope calon promotor, grant/refund, role+mapping, BM 30 hari dan scope lama. Smoke HTTP kalkulator, konversi, jalur member/promo dan regresi. Staging sesuai MULAI-V50.md.

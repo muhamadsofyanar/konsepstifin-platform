@@ -27,7 +27,7 @@ test('promoter own week and branch scope exclude inactive, out of window and oth
  await db.query("INSERT INTO platform_branch_manager_assignments VALUES($1,'A',true),($1,'B',false),($2,'B',true)",[manager,otherManager]);
  await db.query("INSERT INTO ks_partner_work VALUES($1,(now() AT TIME ZONE 'Asia/Jakarta')::date,'tes-personal'),($1,(now() AT TIME ZONE 'Asia/Jakarta')::date-6,'customer'),($1,(now() AT TIME ZONE 'Asia/Jakarta')::date-7,'customer'),($2,(now() AT TIME ZONE 'Asia/Jakarta')::date,'calon-promotor'),($3,(now() AT TIME ZONE 'Asia/Jakarta')::date,'ebook-pg')",[a,b,c]);
  const own=(await db.query(ownWeekQuery,[a])).rows;assert.equal(own.length,2);assert.ok(own.every(r=>['tes-personal','customer'].includes(r.task)));
- const branch=(await db.query(branchWeekQuery,[manager])).rows;assert.equal(branch.length,1);assert.equal(branch[0].promoter_code,'A-1');assert.equal(branch[0].tasks,2);assert.equal(branch[0].days,2);
+ const branch=(await db.query(branchWeekQuery,[manager])).rows;assert.equal(branch.length,1);assert.equal(branch[0].promoter_code,'A-1');assert.equal(branch[0].tasks,2);assert.equal(branch[0].days,2);assert.equal(branch[0].days30,3);assert.ok(branch[0].latest);
  assert.deepEqual((await db.query(branchWeekQuery,[otherManager])).rows.map(r=>r.promoter_code),['B-1']);
  assert.equal((await db.query(branchWeekQuery,[a])).rows.length,0);
 });

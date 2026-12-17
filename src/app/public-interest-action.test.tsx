@@ -45,6 +45,17 @@ describe('PublicInterestAction dua funnel', () => {
     expect(screen.queryByRole('option', { name: 'WSL 1' })).not.toBeInTheDocument();
   });
 
+  it('mengisi catatan kalkulator yang dapat disunting tanpa mengirim otomatis', async () => {
+    const mock=mockSubmissionResponse({reference:'KSF-1'});
+    render(<PublicInterestAction leadType="test_service" linkKey="tesPersonal" label="Konsultasi" service="Bantuan memilih layanan STIFIn" initialNotes="Perkiraan 3 peserta."/>);
+    await userEvent.click(screen.getByRole('button',{name:'Konsultasi'}));
+    const notes=screen.getByLabelText('Jadwal atau kebutuhan tambahan (opsional)');
+    expect(notes).toHaveValue('Perkiraan 3 peserta.');
+    fireEvent.change(notes,{target:{value:'Perkiraan 4 peserta.'}});
+    expect(notes).toHaveValue('Perkiraan 4 peserta.');
+    expect(mock.mock.calls.filter(c=>String(c[0]).includes('/api/interests')).length).toBe(0);
+  });
+
   it('menawarkan consent berbagi opsional tanpa checkout pada calon promotor', async () => {
     mockSubmissionResponse({ ok: true, reference: 'KSF-41', status: 'baru', match: null });
     render(<PublicInterestAction leadType="promoter_candidate" linkKey="wsl1" checkoutUrl="https://app.konsepstifin.com/product/wsl-1/" label="WSL" service="WSL 1" />);
