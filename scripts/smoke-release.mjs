@@ -166,19 +166,6 @@ try{
  const brokenReferral=await fetch(origin+'/r/no-such-affiliate',{redirect:'manual'});check(brokenReferral.status===404,'Invalid affiliate silently loses attribution');
  const signupLink=await fetch(origin+'/r/synthetic-partner?to=/akun/daftar',{redirect:'manual'});check(signupLink.headers.get('location')==='/akun/daftar','Signup referral destination is not available');
  const memberLogin=await fetch(origin+'/api/account/login',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(memberCredentials)});check(memberLogin.ok,'Learner login failed');const memberCookie=memberLogin.headers.get('set-cookie').split(';')[0];
- const unifiedLogin = await fetch(origin+'/login');
- check(unifiedLogin.ok && (await unifiedLogin.text()).includes('Masuk ke akun Anda'),'Unified login unavailable');
- for (const [path,session,target] of [
-   ['/admin/login',null,'/login'],
-   ['/akun/login?next=%2Fakun',null,'/login'],
-   ['/akun/login?next=%2Fakun%2Fprofil',null,'/login?next=%2Fakun%2Fprofil'],
-   ['/akun/tujuan',null,'/login'],
-   ['/akun/tujuan',memberCookie,'/akun'],
-   ['/akun/tujuan',cookie,'/admin']
- ]) {
-   const res=await fetch(origin+path,{redirect:'manual',headers:session?{Cookie:session}:{}});
-   check(await pageRedirects(res,target),'Unexpected login redirect from '+path+' to '+res.headers.get('location')+', expected '+target);
- }
  const memberApi=async(endpoint,method='GET',body)=>{const r=await fetch(origin+endpoint,{method,headers:{Cookie:memberCookie+'; '+refCookie,Origin:origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const json=await r.json();check(r.ok,endpoint+' learner HTTP '+r.status+' '+JSON.stringify(json));return json;};
  const learningReady=await api('/api/learning?view=setup','GET');check(learningReady.ready===true,'Learning readiness reports missing schema after migration');
  const users=await api('/api/learning?view=users&q=learner','GET');check(users.users.some(u=>u.email==='learner@example.test'),'Admin account search failed');

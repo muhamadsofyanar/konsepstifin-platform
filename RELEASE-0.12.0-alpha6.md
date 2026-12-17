@@ -1,0 +1,4 @@
+# Alpha 6 — UI/UX & Content Edition
+Changes: shared focus, placeholder, reduced motion, typography; opaque public navigation and photo captions; learning cards, classroom text, mobile controls; account cards and admin navigation; fallback CSS synchronized.
+Migration 028 adds 40 draft courses and 5 draft bundles, without overwriting existing slugs. Prices are proposals. No lesson content or bundle entitlements are created. Existing learning service explicitly blocks publishing bundles; do not bypass it. Apply only after backup and migration 027, with DATABASE_URL pointing to intended DB and IDENTITY_ADMIN_CONFIRM=yes: `npm run migration:apply -- 028-education-catalog-drafts.sql`. Migration is not automatic.
+Validation: 75 existing Node unit tests passed. No database execution, browser screenshots, full typecheck or production build. Subdomain-specific rendering and contrast across all screens remain unverified.

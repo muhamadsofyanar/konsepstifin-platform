@@ -1,0 +1,1 @@
+Baseline RC16 Hotfix. Added role-specific next actions, responsive action cards, business-plan anchor, GitHub Actions quality gate (Node 24, unit tests, typecheck, build). 74 Node tests passed. Offline npm ci failed: missing cached dependencies; full typecheck/build not run. No migration or API changes. Do not deploy before CI passes.

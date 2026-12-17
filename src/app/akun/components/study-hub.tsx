@@ -1,12 +1,11 @@
 'use client';
-import ui from '../../components/growth.module.css';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { purchaseState,statusLabel,groupLearningGrants, learningAccess } from '@/lib/portal-ui';
 import { lessonSummary } from '@/lib/learning-presentation';
 import { query, type DataRow } from '../../belajar/ui';
 
-export default function StudyHub({promoter=false, branch=false,guidance}:{guidance?:string[];promoter?:boolean;branch?:boolean}) {
+export default function StudyHub({promoter=false, branch=false}:{promoter?:boolean;branch?:boolean}) {
  const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[],purchases?:DataRow[],summary?:DataRow[]}|null>(null);
  const [search,setSearch]=useState(''),[format,setFormat]=useState('all');
  const [filter,setFilter]=useState(-1);
@@ -32,10 +31,6 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
  return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
-   {data&&guidance&&<aside className={ui.board}>
-    <small>LANGKAH BERIKUTNYA</small>
-    {rows[0]?.started&&!rows[0].finished?<><h3>{String(rows[0].g.title)}</h3><p>Teruskan dari materi yang terakhir dibuka.</p><Link className={ui.cta} href={'/belajar/kelas/'+rows[0].g.product_id+(Number(rows[0].g.last_lesson_id)>0?'?materi='+rows[0].g.last_lesson_id:'')}>Kembali ke materi</Link></>:<><h3>{guidance[0]}</h3><p>{guidance[1]}</p><Link href={guidance[2]}>Buka sekarang →</Link></>}
-    </aside>}
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
    {data&&!rows.length&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
    <nav aria-label="Pintasan belajar">

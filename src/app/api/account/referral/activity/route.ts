@@ -17,12 +17,6 @@ export async function GET(request: Request) {
  count(*) FILTER(WHERE sales_result='Closing')::int AS closed
  FROM public_interest_leads WHERE source_partner_user_id=${id} AND created_at>=now()-interval '30 days'
  GROUP BY 1,2 ORDER BY requests DESC,campaign,channel LIMIT 30`).catch(()=>null);
-  const paid=await Promise.resolve().then(()=>getDatabaseClient()`with sales as (
-  select distinct o.id,p.user_id,o.total from learning_purchases p join commerce_orders o on o.id=p.order_id
-  where p.partner_user_id=${id} and o.state='issued' and o.total>0 and not o.is_simulation
-  and (select sum(amount) from commerce_ledger where order_id=o.id)>=o.total
-  and not exists(select 1 from commerce_ledger where order_id=o.id and kind='refund'))
-  select count(distinct id)::int orders,count(distinct user_id)::int buyers,coalesce(sum(total),0) net from sales`).then(r=>r[0]).catch(()=>null);
-  return learningJson({...data,paid,campaigns,available:balance?.available??null,target:profile?.referral_target??null});
+  return learningJson({...data,campaigns,available:balance?.available??null,target:profile?.referral_target??null});
  } catch(error){return learningFailure(error);}
 }

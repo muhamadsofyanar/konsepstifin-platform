@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     const fields=acquisition(Object.fromEntries(request.nextUrl.searchParams));
     if(Object.keys(fields).length)outgoing.cookies.set('ks_first',JSON.stringify(fields),{httpOnly:true,sameSite:'lax',maxAge:2592000,secure:request.nextUrl.protocol==='https:',path:'/'})
   }
-  if (!/^\/(?:login|admin|akun|api\/(?:admin|account))(?:\/|$)/.test(request.nextUrl.pathname)) return outgoing;
+  if (!/^\/(?:admin|akun|api\/(?:admin|account))(?:\/|$)/.test(request.nextUrl.pathname)) return outgoing;
   const headers:Record<string,string> = { 'Cache-Control': 'no-store', 'Referrer-Policy':'no-referrer' };
   if(['/akun/aktivasi','/akun/konfirmasi'].includes(request.nextUrl.pathname))headers['Content-Security-Policy']="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-src 'none'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'";
   if (request.nextUrl.pathname.startsWith('/api/') && !['GET','HEAD','OPTIONS'].includes(request.method)) {

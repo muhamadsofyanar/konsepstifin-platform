@@ -1,5 +1,3 @@
-import ui from '../components/growth.module.css';
-import {conversion} from '@/lib/growth-insights';
 
 import {LaunchSummary,launchSummary} from './launch-summary';
 import MenuIcon from './menu-icon';
@@ -32,27 +30,10 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
    ['Tindak lanjut hari ini (WIB)', 'overdue=today', 'today'],
    ['Kontak baru', 'status=baru', 'baru'],
  ] as const;
- const overview=actor.roles.includes('super_admin')?await Promise.resolve().then(()=>getDatabaseClient()`
- select count(*)::int accounts,count(*) filter(where verified_at is not null)::int verified,
- count(*) filter(where marketing='allowed')::int optin,
- (select count(*) from public_interest_leads where created_at>=now()-interval '30 days')::int leads,
- (select count(*) from public_interest_leads where created_at>=now()-interval '30 days' and sales_result='Closing')::int won,
- (select count(*) from email_notification_outbox where status in ('failed','unknown'))::int attention
- from ks_member_index where not roles && array['admin','super_admin','branch_manager','instructor']`).then(r=>r[0]).catch(()=>null):null;
  return <main className="portal-page ks-overview">
  <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1><p>Periksa antrean, jadwal, dan hasil layanan cabang.</p></div>
  <Link className="portal-primary" href="/admin/leads">Buka CRM →</Link></header>
- {actor.roles.includes('super_admin')&&<section className={ui.board}>
- <small>SUPER ADMIN · KUALITAS LAYANAN</small><h2>Perlu ditinjau</h2>
- {overview?<><div className={ui.grid}>
- <Link className={ui.tile} href="/admin/member"><strong>{overview.verified} / {overview.accounts}</strong>Member terverifikasi</Link>
- <Link className={ui.tile} href="/admin/member"><strong>{overview.optin}</strong>Member dengan izin email</Link>
- <Link className={ui.tile} href="/admin/leads"><strong>{conversion(overview.won,overview.leads)}</strong>{overview.won} closing dari {overview.leads} pengajuan 30 hari terakhir</Link>
- <Link className={ui.tile} href="/admin/member?segment=mail"><strong>{overview.attention}</strong>Email gagal atau belum pasti</Link>
- </div><small>Closing mengikuti status CRM. Pembayaran tercatat terpisah. Data member mencakup seluruh periode.</small></>:<p>Ringkasan layanan belum tersedia. Buka daftar member untuk memeriksa data.</p>}
- <div className={ui.actions}><Link className={ui.cta} href="/admin/member?segment=access">Periksa lunas tanpa akses</Link><Link href="/admin/member?segment=review">Belum verifikasi</Link><Link href="/admin/member?segment=promoter">Potensi promotor</Link></div>
- </section>}
- <nav aria-label="Tugas harian"  className="portal-card" style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:16}}>
+ <nav aria-label="Tugas harian" className="portal-card" style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:16}}>
  <strong>Tugas harian</strong>{actor.roles.includes("super_admin")&&<Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link>}<Link href="/admin/kelas?section=products">Periksa produk</Link><Link href="/admin/kelas?section=lessons">Edit materi</Link><Link href="/admin/kelas?section=students">Akses member</Link><Link href="/admin/pengaturan#payment-gateway">Gateway</Link><Link href="/admin/kelas?section=system">Status sistem</Link></nav>
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <section className="ks-totals" aria-label="Total tercatat">{[

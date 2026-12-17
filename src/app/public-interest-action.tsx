@@ -315,7 +315,6 @@ export default function PublicInterestAction({
         </section>:state === 'sent' ? <div className="interest-success">
           <span>✓</span>
           <h2 id={titleId}>Permintaan berhasil dikirim</h2>
-          {effectiveLeadType==='test_service'&&<p>Jadwal tes masih berupa usulan. Tunggu konfirmasi waktu, lokasi dan biaya dari tim sebelum datang. Gunakan nomor referensi yang sama bila ingin mengubah jadwal.</p>}
           {accountInfo&&<Link href="/akun/aktivitas#permintaan">Lihat status permintaan →</Link>}
           {saveMessage&&<p role="status">{saveMessage}</p>}
           <p>Simpan nomor referensi <b>{result?.reference}</b>. Tim akan menggunakan nomor ini untuk mengonfirmasi permintaan dan menjelaskan langkah selanjutnya.</p>

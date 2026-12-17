@@ -8,16 +8,16 @@ export function whatsappNumber(raw?:string|null){
  const digits=raw.replace(/\D/g,'').replace(/^0/,'62');
  return /^628\d{8,11}$/.test(digits)?digits:'';
 }
-export default function LeadList({leads,initial}:{leads:Lead[];initial?:string}){
+export default function LeadList({leads}:{leads:Lead[]}){
  const [clock,tick]=useState(()=>Date.now());
  useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),30000);return()=>clearInterval(timer)},[]);
  const [query,setQuery]=useState(''),[status,setStatus]=useState(''),[city,setCity]=useState('');
- const [group,selectGroup]=useState<string>(initial==='new'?'new':'');
+ const [group,selectGroup]=useState('');
  const open=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
  const pending=(l:Lead)=>open(l)&&!l.first_contact_at;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
  const planned=(l:Lead)=>open(l)&&!!l.follow_up_at&&Number.isFinite(Date.parse(l.follow_up_at))&&today.format(new Date(l.follow_up_at))===today.format(new Date(clock));
- const [dueOnly,setDue]=useState(initial==='due');
+ const [dueOnly,setDue]=useState(false);
  const due=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status)&&!!l.follow_up_at&&Date.parse(l.follow_up_at)<=clock;
  const statuses=[...new Set(leads.map(l=>l.status))].sort();
  const cities=[...new Set(leads.map(l=>l.city?.trim()).filter((c):c is string=>!!c))].sort();

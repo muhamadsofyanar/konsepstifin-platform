@@ -253,18 +253,3 @@ Hasil lokal final rc.10: Node unit 193 lulus; Vitest 586 lulus, 6 dilewati (153 
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
 Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
-
-## 2026-12-17 · P01/P04 · Implemented
-Satukan halaman masuk agar pengguna tidak perlu memilih portal sebelum autentikasi. Berkas terkait src/lib/role-navigation.ts, src/app/akun/tujuan/page.tsx, src/app/login/page.tsx, src/app/akun/login/page.tsx, src/app/admin/login/page.tsx, src/lib/product-links.ts, src/proxy.ts, src/app/admin/portal-navigation.tsx, src/app/akun/cabang/page.tsx, tests/login-home.test.mjs, docs/DECISIONS.md. Dua pengujian Node lokal lulus untuk urutan peran dan validasi tujuan. Periksa CI pada commit terkait, lalu uji di staging dengan akun multiperan, Google/WA terkonfigurasi, checkout, reset, dan penolakan akses admin bagi member. Produksi belum diverifikasi. Batalkan dengan revert commit ini dan deploy ulang tanpa mengubah database.
-P01/P04 · 2026-12-17 · src/app/meta-pixel.tsx mengecualikan /login seperti halaman akun lama. scripts/smoke-release.mjs menguji rute lama dan tujuan berdasarkan sesi pada build standalone. Lihat CI untuk hasil. Batalkan bersama perubahan P01 di atas.
-<<<<<<< HEAD
-
-## 17 Desember 2026 — 1.2.0-rc.1 — kandidat lokal
-
-P01–P07 dan P09. Dasar 908009f3a2a6f7b89de5ee8bf8da2a8b09587145. Perubahan di src/app/akun, admin, components, public-interest-action, API referral dan members, src/lib, tests dan versi npm. Tanpa migrasi tambahan. Belum ada commit atau rilis produksi dari paket ini.
-
-Build Next.js, TypeScript dan ESLint selesai dengan kode 0. Lint mengeluarkan pesan parser AwaitExpression. Vitest 587 lulus dan 6 dilewati. Node unit 212, identitas 79, jaringan 7 dan skrip 8 lulus. Uji HTTP lokal memakai build standalone, akun sintetis dan PGlite dengan beberapa koneksi. Pengujian mencakup login, tujuan peran, halaman mitra dan cabang, penolakan akses admin untuk member, segmen, monitor email dan pembacaan hasil ekspor XLSX. Klien uji mengizinkan cookie Secure melalui HTTP loopback hanya saat pengujian.
-
-Uji lanjutan di staging mencakup PostgreSQL asli, HTTPS, antarmuka ponsel, alur pesanan, isolasi antarcabang dan berhenti berlangganan di penyedia. Belum diuji dengan transaksi atau pengiriman produksi. Jika gagal, kembalikan commit gabungan dan deploy versi sebelumnya.
-=======
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145

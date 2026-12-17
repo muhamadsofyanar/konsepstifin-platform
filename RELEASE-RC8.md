@@ -1,0 +1,2 @@
+# RC8
+Cumulative RC7 plus resilient article status polling. Temporary network and HTTP failures retry GET only, not POST. Each status request has a 15-second timeout; cancellation stops monitoring, not the server job. Timeout returns job ID. No new migration; RC6/RC7 migrations remain required. Durable worker, full build, database integration and production testing remain outstanding. Rollback to RC7 code does not require dropping tables.
