@@ -60,6 +60,7 @@ export class CommerceService {
   if(options.filter==='simulation') conditions.push('is_simulation=true');
   else if(options.filter==='operational') conditions.push('is_simulation=false');
   else if(options.filter==='outstanding') conditions.push("is_simulation=false AND state='issued' AND total>COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)");
+  else if(options.filter==='settled') conditions.push("is_simulation=false AND state='issued' AND total>0 AND total=COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)");
   else if(options.filter==='doit') conditions.push('doit IS NOT NULL');
   else if(options.filter==='review') conditions.push(`doit->>'status'='paid' AND total <> COALESCE(
     (SELECT sum(amount) FROM commerce_ledger WHERE order_id=commerce_orders.id),0)`);
@@ -68,9 +69,14 @@ export class CommerceService {
     conditions.push("doit->>'status'=$"+params.length);
   }
   if(options.q){
-    params.push(options.q);
+    if(options.q.length>128||/[\u0000-\u001f\u007f]/.test(options.q))throw new CommerceError('Pencarian pesanan tidak valid.');
+    params.push(options.q.trim());
     const param='$'+params.length;
-    conditions.push(`(strpos(lower(number),lower(${param}::text))>0 OR strpos(lower(doit->>'id'),lower(${param}::text))>0)`);
+    conditions.push(`(strpos(lower(number),lower(${param}::text))>0 OR strpos(lower(doit->>'id'),lower(${param}::text))>0
+      OR strpos(lower(customer_name),lower(${param}::text))>0
+      OR strpos(lower(customer_email),lower(${param}::text))>0
+      OR strpos(customer_phone,${param}::text)>0
+      OR EXISTS(SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(lines)='array' THEN lines ELSE '[]'::jsonb END) item WHERE strpos(lower(item->>'name'),lower(${param}::text))>0))`);
   }
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   const total=Number((await this.db.query('SELECT count(*) AS count FROM commerce_orders'+where,params))[0].count);
