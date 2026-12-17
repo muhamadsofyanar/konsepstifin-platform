@@ -191,6 +191,16 @@ try{
   await db.query("DELETE FROM platform_user_roles WHERE user_id=$1 AND role='branch_manager'",[member40]);
  }
  console.log('PASS V36–V40 series, segment, CRM, weekly promoter and branch scope');
+ const conv50=await privatePage('/admin/pertumbuhan/konversi?hari=30','Konversi layanan');
+ check(conv50.includes('Penerimaan')||conv50.includes('penerimaan'),'Conversion ledger missing');
+ check(!conv50.includes('Data konversi belum tersedia')&&!conv50.includes('Laporan kampanye belum tersedia'),'Conversion query unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/konversi',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read conversion data');
+ const pathway50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:memberCookie}});const pathwayHtml50=await pathway50.text();
+ check(pathway50.ok&&pathwayHtml50.includes('Jalur calon promotor')&&pathwayHtml50.includes('Aktivasi role promotor belum tercatat')&&!pathwayHtml50.includes('Catatan pengajuan belum dapat dibaca')&&!pathwayHtml50.includes('Data akses belum tersedia'),'Candidate path unavailable');
+ const activated50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:promoterCookie}});check((await activated50.text()).includes('Role dan pemetaan promotor tercatat aktif'),'Promoter mapping not detected');
+ const estimate50=await fetch(origin+'/cek-biaya-tes?utm_source=smoke&utm_campaign=qa');const estimateHtml50=await estimate50.text();check(estimate50.ok&&estimateHtml50.includes('Sesuaikan dengan kebutuhan Anda')&&estimateHtml50.includes('Jumlah calon peserta'),'Calculator unavailable');
+ console.log('PASS V41–V50 estimated packages, conversions, candidate path and guards');
+
 
  const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
  const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');

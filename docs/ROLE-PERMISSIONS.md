@@ -18,3 +18,6 @@ Perjalanan Saya: hanya sesi sendiri yang aktif. Pusat Pertumbuhan: hanya Super A
 
 ## V36–V40
 Seri edukasi serta operasi segmentasi/CRM: Super Admin saja, draf tidak memanggil pengiriman. Agenda 7 hari: promotor aktif, user ID hanya dari sesi. Pembinaan cabang: BM aktif, relasi penugasan aktif dan role/pemetaan promotor aktif di SQL. Tidak ada akses identitas kontak klien dari laporan BM; tidak menambah role atau hak tindakan CRM.
+
+## V41–V50
+Kalkulator publik, pengajuan tetap consent dan validasi intake. Konversi dan draf CRM hanya Super Admin. Jalur promotor hanya session aktif, query ID pemilik dari sesi, catatan pribadi; tidak mengubah role maupun kelulusan. Pembinaan BM 30 hari mengikuti scope V40, tanpa data kontak peserta.

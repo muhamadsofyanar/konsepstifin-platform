@@ -26,6 +26,7 @@ export default async function JourneyPage(){
  {title:'Jalur promotor',state:j.promoter?'Akun promotor aktif':j.candidateOpen?'Dalam proses':j.candidateRequested?'Pernah mengajukan':'Pilihan terbuka',done:j.promoter,body:'Pelajari tahap tes, workshop, dan verifikasi resmi. Tidak wajib mengikuti jalur ini.',href:j.promoter?links.business:j.candidateOpen?links.requests:links.promoter,action:j.promoter?'Pusat bisnis':j.candidateOpen?'Lihat pengajuan':'Pelajari tahapan'}
  ].map(s=><article key={s.title} className={styles.card}><span className={styles.pill+' '+(s.done?'':styles.mutedPill)}>{s.state}</span><h3>{s.title}</h3><p>{s.body}</p><Link className={styles.link} href={s.href}>{s.action} →</Link></article>)}
  </section>
+ <section className={styles.card}><h2>Kenali jalur promotor</h2><p>Tinjau tahapan tes, Preview, WSL 1, WSL 2 dan aktivasi sesuai catatan akun Anda, tanpa mengubah role.</p><Link className={styles.link} href="/akun/jalur-promotor">Buka jalur pribadi →</Link></section>
  <section className={styles.card}><h2>Preferensi email edukasi</h2><p>{j.opted?'Persetujuan sinkronisasi email tercatat aktif. Untuk berhenti dari list eksternal, gunakan tautan berhenti berlangganan pada email Mailketing.':'Tidak ada persetujuan email edukasi yang aktif pada akun ini. Email transaksi tetap terpisah.'}</p><Link href={links.profile} className={styles.link}>Kelola preferensi di profil →</Link></section>
  </>}
  </div></main>

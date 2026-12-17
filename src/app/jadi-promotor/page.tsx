@@ -52,6 +52,7 @@ export default async function PromoterLandingPage() {
       <section className="promoter-role"><div><span>SEBENARNYA, APA YANG DIKERJAKAN PROMOTOR?</span><h2>Promotor menjalankan tes dan membantu peserta memahami hasilnya.</h2></div><div className="role-grid"><article><b>01</b><h3>Menjalankan tes dengan benar</h3><p>Melakukan pemindaian secara langsung dan menjaga proses sesuai perangkat, alur, serta ketentuan yang berlaku.</p></article><article><b>02</b><h3>Membuat hasil lebih mudah dipahami</h3><p>Menjelaskan Mesin Kecerdasan peserta dengan bahasa yang dekat, tanpa memberi label atau membuat janji berlebihan.</p></article><article><b>03</b><h3>Menumbuhkan layanan dan jaringan</h3><p>Menjaga komunikasi, jadwal, tindak lanjut, serta hubungan baik agar manfaat STIFIn menjangkau lebih banyak orang.</p></article></div></section>
 
       <ActionGuide mode="partner"/>
+      <section className="section"><h2>Sudah memiliki akun?</h2><p>Pantau catatan pengajuan dan akses belajar Anda dari tes hingga tahapan promotor. Aktivasi tetap mengikuti verifikasi resmi.</p><Link className="public-cta" href="/akun/jalur-promotor">Buka jalur promotor saya →</Link></section>
       <section id="tahapan" className="section promoter-section">
         <div className="section-heading"><span>PROGRAM, MANFAAT & BIAYA</span><h2>Tahapan pelatihan dan aktivasi promotor</h2><p>Pilih tahap yang sesuai. Tim akan membantu mengonfirmasi jadwal, biaya, dan syarat pendaftaran.</p></div>
         <div className="promoter-path">{promoterSteps.map((step, index) => {

@@ -5,6 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
 import {ownJourneyQuery,cohortQuery,mailHealthQuery,crmGrowthQuery,campaignGrowthQuery,memberSegmentQuery} from '../src/lib/growth-query.ts';
+import {campaignConversionQuery,candidateRequestsQuery,candidateAccessQuery,candidateActivationQuery} from '../src/lib/conversion-query.ts';
 import {priorityQueueQuery} from '../src/lib/growth-operations.ts';
 import {nextJourneyAction,toJourney,toCohort,shareOfCohort} from '../src/lib/growth-journey.ts';
 test('next action prioritizes pending orders and in-progress requests; no automatic role upgrade',()=>{
@@ -27,7 +28,7 @@ test('cohort distinct accounts, owner isolation, real paid grants, consent & mai
  await db.exec(migration('056-partner-work'));
  await db.exec(migration('014-checkout-moota-mailketing').slice(migration('014-checkout-moota-mailketing').indexOf('CREATE TABLE IF NOT EXISTS email_notification_outbox')).replace('COMMIT;',''));
  await db.exec(migration('057-mail-lists'));await db.exec(migration('058-email-studio'));
- await db.exec(`CREATE TABLE public_interest_leads(id bigint PRIMARY KEY, lead_type text, status text, created_at timestamptz DEFAULT now(), utm_source text DEFAULT '',utm_medium text DEFAULT '',utm_campaign text DEFAULT '', consent_to_contact boolean DEFAULT true, contact_result text DEFAULT '',sales_result text DEFAULT '',first_contact_at timestamptz,response_due_at timestamptz,follow_up_at timestamptz);
+ await db.exec(`CREATE TABLE public_interest_leads(id bigint PRIMARY KEY, lead_type text, product_key text DEFAULT '', status text, created_at timestamptz DEFAULT now(), utm_source text DEFAULT '',utm_medium text DEFAULT '',utm_campaign text DEFAULT '', consent_to_contact boolean DEFAULT true, contact_result text DEFAULT '',sales_result text DEFAULT '',first_contact_at timestamptz,response_due_at timestamptz,follow_up_at timestamptz);
  CREATE TABLE lead_status_history(lead_id bigint,event_type text,details jsonb);CREATE TABLE platform_referral_registrations(user_id uuid PRIMARY KEY,partner_user_id uuid);`);
  const [a,b,c,d,e]=[1,2,3,4,5].map(x=>'11111111-1111-1111-1111-11111111111'+x);
  for(const [i,id] of [a,b,c,d,e].entries()){
@@ -79,4 +80,22 @@ test('cohort distinct accounts, owner isolation, real paid grants, consent & mai
  await db.exec("INSERT INTO commerce_ledger(order_id,kind,amount,reason,actor) VALUES(1,'refund',-100,'refund','test')");
  assert.equal((await one(a)).paid,false);
  await db.query("UPDATE ks_mail_opt SET stopped_at=now() WHERE user_id=$1",[a]);assert.equal((await one(a)).opted,false);
+ // Conversion measurement: one lead even with multiple linked paid orders.
+ await db.exec("UPDATE commerce_orders SET lead_id=CASE id WHEN 1 THEN 1 WHEN 2 THEN 2 ELSE 2 END");
+ await db.exec("INSERT INTO commerce_orders(id,number,lead_id,customer_name,customer_phone,state,lines,total,create_key,create_payload,created_by) VALUES(4,'o4',1,'n','0','issued','[]',100,'k4','x','test'),(5,'o5',1,'n','0','issued','[]',100,'k5','x','test'),(6,'o6',2,'n','0','cancelled','[]',100,'k6','x','test')");
+ await db.exec("INSERT INTO commerce_ledger(order_id,kind,amount,reason,actor) VALUES(4,'receipt',100,'x','test'),(5,'receipt',100,'x','test'),(6,'receipt',100,'x','test')");
+ const sales=(await db.query(campaignConversionQuery,[30])).rows;
+ const summary=sales.find(r=>r.summary===1&&r.lead_type==='test_service');
+ assert.equal(summary.requests,2);assert.equal(summary.ordered_leads,2);assert.equal(summary.paid_leads,1);assert.equal(Number(summary.net_receipts),200);assert.equal(summary.finished,1);
+ assert.equal(sales.find(r=>r.summary===1&&r.lead_type==='promoter_candidate').paid_leads,0);
+ // Explicit own-account creation history, accessible course not proof of certification.
+ await db.exec("UPDATE public_interest_leads SET product_key='wsl1' WHERE id=3; ALTER TABLE learning_products ADD COLUMN source_product_key text; UPDATE learning_products SET source_product_key=CASE id WHEN 1 THEN 'previewPromotor' ELSE 'wsl1' END");
+ const requests=(await db.query(candidateRequestsQuery,[a])).rows;
+ assert.deepEqual(requests.map(r=>Number(r.id)).sort(),[1,3]);
+ assert.deepEqual((await db.query(candidateRequestsQuery,[b])).rows.map(r=>Number(r.id)),[2]);
+ assert.deepEqual((await db.query(candidateAccessQuery,[a])).rows.map(r=>r.product),['previewPromotor']);
+ assert.equal((await db.query(candidateAccessQuery,[b])).rows.length,0);
+ assert.equal((await db.query(candidateActivationQuery,[a])).rows[0].active,true);
+ assert.equal((await db.query(candidateActivationQuery,[b])).rows[0].active,false);
+
 });
