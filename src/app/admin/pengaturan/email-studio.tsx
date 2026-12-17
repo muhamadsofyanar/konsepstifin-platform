@@ -27,7 +27,11 @@ export default function EmailStudio(){
  const res=await fetch(api,action==='load'?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,event:key,letter:row?.letter,education:row?.education,enabled:row?.enabled,delay:row?.delay_minutes})});
  const data=await res.json();if(!res.ok)throw Error(data.message);
  if(action==='load'){
+<<<<<<< HEAD
  set(data.rules.map((r:Rule)=>({...r,letter:service[r.event],education:r.education??education[r.event]})));
+=======
+ set(data.rules.map((r:Rule)=>({...r,letter:r.letter??service[r.event],education:r.education??education[r.event]})));
+>>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
  history(data.jobs);ready(data.configured);change(false);
  }else{say(data.message);if(action==='save')change(false)}
  }catch(e){say(e instanceof Error?e.message:'Koneksi gagal.')}finally{lock(false)}
@@ -43,12 +47,21 @@ export default function EmailStudio(){
  <p>List V31 · {Number(row.list_id)>0?row.label+' #'+row.list_id:'Belum dipilih'}</p>
  <button type="button" aria-pressed={!promo} onClick={()=>mode(false)}>Layanan otomatis</button>
  <button type="button" aria-pressed={promo} onClick={()=>mode(true)}>Edukasi untuk Mailketing</button>
+<<<<<<< HEAD
  {promo?<p>Draf edukasi. Jangan aktifkan pengiriman sebelum penghentian eksternal teruji. Saran jeda {delays[key]} jam sejak bergabung. Kecualikan kontak lama dan pastikan tautan berhenti berlangganan tersedia. Aplikasi tidak mengirim naskah ini.</p>:<>
  <p>{({member:'Saat akun member baru dibuat.',free:'Saat akses Rp0 diberikan, termasuk kupon penuh.',order:'Saat pesanan LMS belum dibayar. Dilewati bila instruksi Moota sudah masuk antrean.',paid:'Saat pelunasan dan akses LMS telah dikonfirmasi. Bukti pembayaran tetap terpisah.'})[key]} Naskah layanan dikunci agar tidak digunakan untuk promosi. Jeda tetap dapat diubah.</p>
  <label><input type="checkbox" checked={row.enabled} onChange={e=>edit({enabled:e.target.checked})}/> Aktifkan layanan untuk {titles[key]}</label>
  <label>Jeda pengiriman layanan (menit, 0–1440)<input type="number" min="0" max="1440" value={row.delay_minutes} onChange={e=>edit({delay_minutes:Number(e.target.value)})}/></label></>}
  <div className={css.grid}><div>
  {(Object.keys(labels) as (keyof Letter)[]).map(k=><label key={k}>{labels[k]}<textarea readOnly={!promo} rows={k==='body'?12:2} maxLength={{subject:150,title:110,body:3500,cta:60}[k]} value={x[k]} onChange={e=>edit({[field]:{...x,[k]:k==='body'?e.target.value:e.target.value.replace(/[\n\r]/g,' ')}})}/></label>)}
+=======
+ {promo?<p>Salin subjek dan HTML ke Autoresponder. Saran jeda {delays[key]} jam sejak bergabung. Kecualikan kontak lama dan pastikan tautan berhenti berlangganan tersedia. Aplikasi tidak mengirim naskah ini.</p>:<>
+ <p>{({member:'Saat akun member baru dibuat.',free:'Saat akses Rp0 diberikan, termasuk kupon penuh.',order:'Saat pesanan LMS belum dibayar. Dilewati bila instruksi Moota sudah masuk antrean.',paid:'Saat pelunasan dan akses LMS telah dikonfirmasi. Bukti pembayaran tetap terpisah.'})[key]} Email layanan tidak bergantung pada izin promosi.</p>
+ <label><input type="checkbox" checked={row.enabled} onChange={e=>edit({enabled:e.target.checked})}/> Aktifkan layanan untuk {titles[key]}</label>
+ <label>Jeda pengiriman layanan (menit, 0–1440)<input type="number" min="0" max="1440" value={row.delay_minutes} onChange={e=>edit({delay_minutes:Number(e.target.value)})}/></label></>}
+ <div className={css.grid}><div>
+ {(Object.keys(labels) as (keyof Letter)[]).map(k=><label key={k}>{labels[k]}<textarea rows={k==='body'?12:2} maxLength={{subject:150,title:110,body:3500,cta:60}[k]} value={x[k]} onChange={e=>edit({[field]:{...x,[k]:k==='body'?e.target.value:e.target.value.replace(/[\n\r]/g,' ')}})}/></label>)}
+>>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
  <button type="button" onClick={()=>{if(confirm('Ganti naskah ini dengan contoh awal?'))edit({[field]:(promo?education:service)[key]})}}>Pulihkan contoh</button>
  </div><iframe title="Pratinjau email" sandbox="" srcDoc={html}/></div>
  <button type="button" className={css.save} onClick={()=>run('save')}>Simpan kedua naskah · {titles[key]}</button>

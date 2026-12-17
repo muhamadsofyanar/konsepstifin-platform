@@ -35,7 +35,11 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
         {stage&&!stage.verified_at&&<p className="portal-card">Verifikasi email untuk memulihkan akun. <Link href="/akun/keamanan">Periksa atau kirim ulang</Link></p>}
         <StudyHub/>
         <section className="portal-card"><h2>Perjalanan saya</h2><p>Lihat status belajar, pengajuan tes dan jalur promotor. Pilih langkah berikutnya sesuai kebutuhan Anda.</p><Link className="portal-primary" href="/akun/perjalanan">Buka perjalanan saya →</Link></section>
+<<<<<<< HEAD
         {stage?.test_state==='yes'?<section className="portal-card"><h2>Setelah Tes STIFIn</h2><Link href="/akun/jalur-promotor">Kenali workshop dan tahapan promotor</Link></section>:<NextActions/>}
+=======
+        <NextActions/>
+>>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
         <details className="portal-card ks-more"><summary>Latihan dan rencana pengembangan</summary>
           <Practice/><DevelopmentPlan/>
         </details>
