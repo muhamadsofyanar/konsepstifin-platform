@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import Link from 'next/link';
 import {keys,service,education,titles,delays,renderLetter,type Letter,type Key} from '@/lib/email-studio';
 import css from './email-studio.module.css';
 
@@ -34,7 +35,7 @@ export default function EmailStudio(){
  async function copy(s:string){try{await navigator.clipboard.writeText(s);say('Disalin.')}catch{say('Salin manual dari kolom kode HTML.')}} 
  return <section className={css.studio}>
  <small>STIFIn Mulia · V32</small><h3>Email otomatis &amp; edukasi</h3>
- <p>Atur email layanan berdasarkan aktivitas akun. Naskah edukasi hanya untuk pelanggan yang memberi izin.</p>
+ <p>Atur email layanan berdasarkan aktivitas akun. Naskah edukasi hanya untuk pelanggan yang memberi izin.</p><p><Link href="/admin/pertumbuhan/seri">Buka seri edukasi 30 hari →</Link> (draf terpisah, tidak mengubah layanan otomatis.)</p>
  <button type="button" disabled={busy} onClick={()=>run()}>{busy?'Memproses…':row?'Muat ulang dan cek riwayat':'Buka pengaturan email'}</button>
  {row&&x&&<fieldset disabled={busy}>
  {!configured&&<p>Lengkapi pengirim dan token di konfigurasi Mailketing.</p>}

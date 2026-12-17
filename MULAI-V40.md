@@ -1,0 +1,20 @@
+# V36–V40 · Growth Operations · 1.0.0-rc.8
+Basis main V35 yang telah di-merge: 9bd26956636d9ccb6e1a665a99cad933e26682b7 (tree identik dengan PR #7). Paket kumulatif: tidak perlu redeploy V35 terlebih dahulu bila belum dilakukan, namun verifikasi V32–V40 harus tuntas.
+
+## Fitur
+- V36 · P11: /admin/pertumbuhan/seri (juga dari Email Studio). Dua puluh draft lanjutan, lima per list untuk Member Baru 96087, Produk Gratis 96088, Semua Pemesan 95072, Pembeli Lunas 95073. Hari 3–30 dihitung sejak subscriber bergabung dan setelah email edukasi V32 yang pertama. Sender dan HTML visual STIFIn Mulia menggunakan renderer V32. Pilih hari, sunting sementara, preview iframe sandbox, salin subject/HTML. Tidak ada penyimpanan suntingan di DB dan tidak ada kiriman/aktivasi API.
+- V37 · P04/P11: /admin/pertumbuhan/operasional. Segmentasi eksklusif dari seluruh akun member aktif, bukan cohort: promotor, kandidat terbuka, tes terbuka, tagihan belum dibayar, akses berbayar aktif, progres belajar, akses aktif belum mulai, lainnya. Prioritas sesuai urutan tersebut; hitungan izin email aktif terpisah. Tidak ada export kontak dan tidak boleh digunakan untuk mengimpor akun lama.
+- V38 · P07/P11: workboard maksimal 25 pengajuan yang paling awal jatuh tempo dan berizin. Hanya tipe tes dan calon promotor, tidak pernah menyertakan nomor/email. Link membuka lead di CRM existing untuk pengecekan dan tindak lanjut. Tidak mengubah penugasan, status atau jadwal, dan tidak mengirim pesan. Prioritas response pertama bila tenggat telah lewat, jika tidak maka follow-up. Count total mempertimbangkan seluruh antrean.
+- V39 · P06/P07: /akun/mitra/agenda. Empat jalur kerja 7 hari kalender WIB dari checklist existing 056. Hanya akun promotor sesi aktif; satu centang per jalur per tanggal, bukan jumlah klien, penjualan, atau tes. Edit melalui agenda hari ini yang sudah ada; tidak ada tabel aktivitas baru.
+- V40 · P09: /akun/cabang/pembinaan. Hanya role BM aktif, penugasan aktif dan promotor aktif ber-role serta pemetaan terkini. Agregat personal kerja tujuh hari dan bahan diskusi; tidak ada data klien, kinerja tes resmi, kontak pribadi atau tindakan otomatis. Nol sekadar belum tercatat.
+
+## Pagar operasional
+Empat list yang sudah diset di V31 dan layanan V32 tidak disentuh. Tidak ada perubahan worker/token/gateway, pengiriman, impor, perubahan consent, jadwal atau migrasi tambahan. Naskah pendidikan bukan diagnosis atau bukti tipe/kemampuan. Pastikan aturan Mailketing: hanya subscriber baru berizin, native unsubscribe (mailto fallback saja), prioritaskan satu seri sesuai tahap saat ini, hentikan seri sebelumnya bila maju tahap. Jika fungsi exclusion/suppression lintas-list tak dapat diverifikasi, jangan aktifkan empat seri sekaligus. Periksa preview dan approval pemilik sebelum membuat atau mengaktifkan pesan di Mailketing. Draf UI sendiri tidak menjamin aturan pengiriman tersebut.
+
+## Uji sebelum aktivasi
+1. CI semua quality gate dan smoke. Backup DB dan storage; verifikasi pemulihan. Gunakan staging dengan salinan DB tanpa token pengiriman produksi, schema hingga 058.
+2. Cek V35 Perjalanan Saya/Pusat Pertumbuhan dan empat rute baru, responsif pada 320/390/1440 px. Uji guest, admin biasa, member, promotor dan BM dengan penugasan berbeda. Cocokkan angka dengan data DB. Periksa query segmentasi terhadap volume nyata (belum ada uji beban).
+3. Pastikan queue hanya persetujuan aktif CRM, kontak belum selesai/ditutup/ditolak, dan tab membuka detail yang sesuai. Uji kegagalan query menunjukkan tidak tersedia.
+4. Pastikan state draft antar list dan hari terisolasi, HTML lolos preview dan unsubscribe native Mailketing diperiksa. Tidak mengaktifkan seri atau mengirim pada staging.
+5. Setelah staging dan CI lulus, merge satu paket lalu sekali redeploy. /api/health harus 1.0.0-rc.8. Pastikan 057/058 yang sudah dipasang tetap ada dan email V32 tidak berubah.
+6. Rollback kode/image ke merge V35 9bd26956636d9ccb6e1a665a99cad933e26682b7 (atau versi produksi terakhir yang sehat jika belum deploy V35). Tidak ada schema baru, tidak ada pemindahan data; rollback aplikasi tidak mengubah konfigurasi Mailketing.

@@ -1,0 +1,12 @@
+import {renderToStaticMarkup} from 'react-dom/server';
+import {beforeEach,expect,it,vi} from 'vitest';
+import GrowthOperationsPage from './page';
+import EducationSeriesPage from '../seri/page';
+const mocks=vi.hoisted(()=>({actor:vi.fn(),segments:vi.fn(),queue:vi.fn()}));
+vi.mock('@/lib/admin-auth',()=>({getAdminPrincipal:mocks.actor}));
+vi.mock('@/lib/growth-operations-store',()=>({readSegments:mocks.segments,readPriorityQueue:mocks.queue}));
+vi.mock('../seri/series-editor',()=>({default:()=>null}));
+vi.mock('next/navigation',()=>({redirect:(s:string)=>{throw new Error('redirect:'+s)}}));
+beforeEach(()=>{vi.clearAllMocks();mocks.actor.mockResolvedValue({roles:['super_admin']});mocks.segments.mockResolvedValue([{segment:'member',members:2,opted:1}]);mocks.queue.mockResolvedValue([{id:5,lead_type:'test_service',status:'baru',reason:'response',due_wib:'17/12/2026 07:00',total:1}])});
+it('protects both pages and avoids querying before authorization',async()=>{mocks.actor.mockResolvedValue({roles:['admin']});await expect(GrowthOperationsPage()).rejects.toThrow('redirect:/admin');await expect(EducationSeriesPage()).rejects.toThrow('redirect:/admin');expect(mocks.segments).not.toHaveBeenCalled();expect(mocks.queue).not.toHaveBeenCalled()});
+it('renders actionable lead link and indicates unavailable data',async()=>{const html=renderToStaticMarkup(await GrowthOperationsPage());expect(html).toContain('leadId=5');expect(html).toContain('1 dengan izin edukasi aktif');mocks.segments.mockRejectedValue(Error());expect(renderToStaticMarkup(await GrowthOperationsPage())).toContain('Data segmentasi belum tersedia')});

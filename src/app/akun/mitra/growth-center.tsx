@@ -197,7 +197,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
         })}
       </div>
       <p>{activity ? `${activity.counts.visits ?? 0} kunjungan · ${activity.counts.requests ?? 0} permintaan layanan` : 'Ringkasan kunjungan belum tersedia.'} · <Link href="/akun/mitra?tab=activity">Lihat hasil referral</Link></p>
-      {roles.includes('promoter') && <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link>}
+      {roles.includes('promoter') && <p><Link href="/akun/mitra/agenda">Lihat agenda dan ritme kerja 7 hari →</Link> · <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link></p>}
     </>}
   </section>;
 }

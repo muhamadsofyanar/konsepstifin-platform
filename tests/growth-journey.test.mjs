@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
-import {ownJourneyQuery,cohortQuery,mailHealthQuery,crmGrowthQuery,campaignGrowthQuery} from '../src/lib/growth-query.ts';
+import {ownJourneyQuery,cohortQuery,mailHealthQuery,crmGrowthQuery,campaignGrowthQuery,memberSegmentQuery} from '../src/lib/growth-query.ts';
+import {priorityQueueQuery} from '../src/lib/growth-operations.ts';
 import {nextJourneyAction,toJourney,toCohort,shareOfCohort} from '../src/lib/growth-journey.ts';
 test('next action prioritizes pending orders and in-progress requests; no automatic role upgrade',()=>{
  const make=(patch={})=>toJourney(patch);
@@ -59,6 +60,15 @@ test('cohort distinct accounts, owner isolation, real paid grants, consent & mai
  try{const result=await sql.unsafe(cohortQuery,[30]);assert.equal(toCohort(result[0]).members,2); await sql.unsafe(mailHealthQuery);await sql.unsafe(crmGrowthQuery,[30]);await sql.unsafe(campaignGrowthQuery,[30]);}finally{await sql.end();await socket.stop();}
  const counts=toCohort((await db.query(cohortQuery,[30])).rows[0]);
  assert.equal(counts.members,2);assert.equal(counts.access,1);assert.equal(counts.testRequested,2);assert.equal(counts.testFinished,1);assert.equal(counts.paid,1);assert.equal(counts.promoter,1);assert.equal(counts.opted,1);assert.equal(counts.referred,1);
+ const segments=(await db.query(memberSegmentQuery)).rows;
+ assert.equal(segments.reduce((n,r)=>n+r.members,0),3);
+ assert.equal(segments.find(r=>r.segment==='promoter').members,1);
+ assert.equal(segments.find(r=>r.segment==='test').members,1);
+ assert.equal(segments.find(r=>r.segment==='member').members,1);
+ assert.equal(segments.reduce((n,r)=>n+r.opted,0),1);
+ const priority=(await db.query(priorityQueueQuery)).rows;
+ assert.deepEqual(priority.map(r=>Number(r.id)).sort(),[2,3]);
+ assert.ok(priority.every(r=>r.reason==='response'&&r.total===2));
  const mail=(await db.query(mailHealthQuery)).rows;
  assert.equal(mail[0].synced,1);assert.equal(mail[0].service_sent,1);assert.equal(mail[1].failed,1);assert.equal(mail[3].service_review,1);
  const crm=(await db.query(crmGrowthQuery,[30])).rows;

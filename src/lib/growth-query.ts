@@ -93,3 +93,22 @@ SELECT left(coalesce(nullif(trim(utm_source),''),'(tidak diketahui)'),80) AS sou
 FROM public_interest_leads
 WHERE created_at BETWEEN (((now() AT TIME ZONE 'Asia/Jakarta')::date - ($1::int-1))::timestamp AT TIME ZONE 'Asia/Jakarta') AND now()
 GROUP BY 1,2 ORDER BY total DESC,1,2 LIMIT 20`;
+
+// Exclusive planning segments across active members (not a Mailketing export).
+export const memberSegmentQuery=factQuery(`SELECT u.id,u.created_at,u.email FROM platform_users u
+ WHERE u.active AND EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role='member')
+ AND NOT EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role IN ('admin','super_admin'))`)+`
+, segments AS (
+ SELECT opted, CASE
+ WHEN promoter THEN 'promoter'
+ WHEN "candidateOpen" THEN 'candidate'
+ WHEN "testOpen" THEN 'test'
+ WHEN unpaid THEN 'payment'
+ WHEN paid THEN 'paid'
+ WHEN started THEN 'learning'
+ WHEN access THEN 'access'
+ ELSE 'member' END AS segment
+ FROM facts
+)
+SELECT segment, count(*)::int AS members,count(*) FILTER(WHERE opted)::int AS opted FROM segments GROUP BY segment
+`;
