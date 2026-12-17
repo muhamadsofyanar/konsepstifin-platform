@@ -138,6 +138,7 @@ Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ul
 
 ## 2026-12-17 · P01/P04 · Satu halaman masuk
 /login memakai sesi dan API akun yang sudah ada. Kedua alamat lama meneruskan ke halaman ini. Tujuan eksplisit dari daftar izin tetap didahulukan. Untuk masuk umum, /akun/tujuan membaca sesi di server dan memilih admin, cabang, promotor, afiliasi, lalu akun pribadi. Beralih Peran hanya membuka ruang kerja. Otorisasi per halaman dan API, cakupan cabang, serta hak belajar tetap berlaku. Tidak ada migrasi.
+<<<<<<< HEAD
 
 ## 17 Desember 2026 — Business & Growth 1.2.0-rc.1
 
@@ -146,3 +147,5 @@ P01, P02, P03, P04, P05, P06, P07 dan P09. Gunakan satu login dan halaman akun, 
 Karena tindak lanjut dan pembinaan tersebar, hubungkan empat jalur pemasaran ke aktivitas dan kontak. Gunakan catatan aktivitas sebagai petunjuk awal pembinaan. Ketiadaan catatan belum membuktikan promotor tidak bekerja. Pisahkan ringkasan afiliasi dan laporan cabang.
 
 Hitung segmen CRM saat dibuka. Batasi ekspor Excel untuk super admin dengan alasan, konfirmasi dan audit hingga 5.000 hasil. Pertahankan persetujuan dan kontrol pengiriman. Saran draf perlu diperiksa manusia. Tidak mengubah izin, struktur database, harga atau status pengiriman.
+=======
+>>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145

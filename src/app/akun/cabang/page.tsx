@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import Coaching from './coaching';
+=======
+>>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
 import MemberMenu from '../components/member-menu';
 import {getDatabaseClient} from '@/lib/article-store';
 import {dailyPlan} from '@/lib/pace';
@@ -51,7 +54,11 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
   return <main className="portal-shell">
     <MemberMenu roles={principal.roles} active="/akun/cabang"/>
+<<<<<<< HEAD
     <header className="portal-header"><Link href="/belajar?tab=classes">Ruang belajar</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
+=======
+    <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
+>>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
