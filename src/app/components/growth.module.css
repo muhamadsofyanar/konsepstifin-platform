@@ -1,0 +1,102 @@
+.board {
+  --ink: #153c33;
+  --green: #086454;
+  color: var(--ink);
+  background: linear-gradient(120deg, #f1faf6, #fffdf6);
+  border: 1px solid #cfe5db;
+  border-radius: 18px;
+  padding: clamp(14px, 2.2vw, 26px);
+  margin: 16px 0;
+  line-height: 1.55;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.board h2,
+.board h3,
+.board p {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+.board small {
+  display: block;
+  font-size: 0.82rem;
+  color: #44655b;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.tile,
+.board a.tile {
+  background: white;
+  border: 1px solid #cfe5db;
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+  min-width: 0;
+}
+.tile strong {
+  display: block;
+  font-size: 1.34rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.board a.tile:hover,
+.board a.tile:focus-visible {
+  border-color: var(--green);
+  box-shadow: 0 2px 6px #08392b13;
+}
+.board a {
+  color: var(--green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.board button,
+.board a.cta {
+  display: inline-block;
+  background: var(--green);
+  border: 0;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 0.91rem;
+  text-decoration: none;
+}
+.board summary {
+  font-weight: bold;
+  cursor: pointer;
+  padding: 9px 0;
+}
+.board details {
+  border-top: 1px solid #cfe5db;
+  padding: 4px 0;
+}
+.board textarea,
+.board select {
+  box-sizing: border-box;
+  width: 100%;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid #93b6aa;
+  border-radius: 9px;
+  padding: 9px;
+}
+.board output {
+  display: block;
+  font-weight: 600;
+}

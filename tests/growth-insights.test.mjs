@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {conversion,studyChoice,coach} from '../src/lib/growth-insights.ts';
+test('No phantom conversion',()=>{assert.equal(conversion(0,0),'—');assert.equal(conversion(2,4),'50%')});
+test('Coaching distinguishes no records from sales',()=>{assert.match(coach(0,0,0)[0],/Belum/);assert.match(coach(2,1,0)[0],/promotor/);assert.match(coach(3,1,2)[0],/Tinjau/)});
+test('Recommendations follow declared test state and verification',()=>{assert.equal(studyChoice('yes',false,['Promotor'])[2],'/akun/keamanan');assert.equal(studyChoice('yes',true,['Promotor'])[2],'/akun/jalur-promotor');assert.equal(studyChoice('no',true,[])[2],'/cek-biaya-tes')});
+import {educationDraft} from '../src/lib/growth-insights.ts';
+const base={active:true,verified_at:'2026',marketing:'allowed',roles:['member'],interests:['Promotor'],test_state:'yes'};
+test('Draft disabled without active consent',()=>{for(const change of [{active:false},{verified_at:null},{marketing:'waiting'},{marketing:'stopped'},{marketing:'none'}])assert.equal(educationDraft({...base,...change}),null)});
+test('Do not recruit existing promoters',()=>{assert.equal(educationDraft(base).topic,'Promotor');assert.equal(educationDraft({...base,roles:['promoter']}).topic,'Alumni');assert.equal(educationDraft({...base,test_state:'no'}).topic,'Tes')});

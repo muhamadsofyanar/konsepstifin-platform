@@ -1,3 +1,4 @@
+import { memberWorkbook } from "@/lib/member-workbook";
 import { recordMailEvent } from "@/lib/mail-event";
 import { getAdminPrincipal } from "@/lib/admin-auth";
 import { requireAdminRequest } from "@/lib/admin-request";
@@ -23,6 +24,40 @@ const staff = (roles: readonly string[]) =>
   roles.some((x) =>
     ["super_admin", "admin", "branch_manager", "instructor"].includes(x),
   );
+function memberRows(
+  db: ReturnType<typeof getDatabaseClient>,
+  params: URLSearchParams,
+  page: number,
+  limit: number,
+) {
+  const get = (k: string) => (params.get(k) || "").slice(0, 128);
+  const search = "%" + get("q") + "%";
+  return db`select id,email,test_state,display_name,created_at,active,verified_at,marketing,access_kind,last_login_at,count(*) over() matches from ks_member_index
+ where not roles && array['admin','super_admin','branch_manager','instructor'] and (email ilike ${search} or display_name ilike ${search} or whatsapp_phone ilike ${search})
+ and (${get("status")}='' or active::text=${get("status")})
+ and (${get("verified")}='' or (verified_at is not null)::text=${get("verified")})
+ and (${get("access")}='' or access_kind=${get("access")})
+ and (${get("mail")}='' or marketing=${get("mail")})
+ and (${get("method")}='' or ${get("method")}=any(methods) or (${get("method")}='password' and password_ready))
+ and (${get("interest")}='' or ${get("interest")}=any(interests))
+ and (${get("test")}='' or test_state=${get("test")})
+ and coalesce(alias,'') ilike ${"%" + get("ref") + "%"}
+ and created_at>=coalesce(nullif(${get("from")},'')::date::timestamp at time zone 'Asia/Jakarta','-infinity'::timestamptz)
+ and created_at<coalesce((nullif(${get("until")},'')::date+1)::timestamp at time zone 'Asia/Jakarta','infinity'::timestamptz)
+ and (${get("last")}='' or last_login_at>=nullif(${get("last")},'')::date::timestamp at time zone 'Asia/Jakarta')
+ and (${get("segment")}='' or case ${get("segment")}
+ when 'access' then exists(select 1 from learning_purchases p join commerce_orders o on o.id=p.order_id
+   where p.user_id=ks_member_index.id and not o.is_simulation and o.state='issued' and o.total>0
+   and (select sum(amount) from commerce_ledger where order_id=o.id)=o.total
+   and p.snapshot->>'kind'<>'service' and not exists(select from learning_grants g where g.purchase_id=p.id))
+ when 'welcome' then active and verified_at is not null and access_kind='none'
+ when 'test' then active and marketing='allowed' and test_state='no'
+ when 'promoter' then active and marketing='allowed' and test_state='yes' and 'Promotor'=any(interests) and not 'promoter'=any(roles)
+ when 'inactive' then active and last_login_at is not null and last_login_at<now()-interval '30 days'
+ when 'review' then active and verified_at is null
+ else false end)
+ order by case when ${get("sort")}='name' then lower(display_name) end,case when ${get("sort")}='last' then last_login_at end desc nulls last,created_at desc,id limit ${limit} offset ${(page - 1) * 20}`;
+}
 export async function GET(req: Request) {
   const actor = await getAdminPrincipal();
   if (!actor) return denied();
@@ -98,8 +133,14 @@ export async function GET(req: Request) {
         await db`select email,reason,created_at from ks_suppression where confirmed_at is null and resolved_at is null order by created_at limit 100`;
       const sync =
         await db`select status,count(*) n from ks_mail_jobs group by status`;
+      const journey =
+        await db`select s.event,s.delay_minutes,case when s.enabled then 'Aktif' else 'Nonaktif' end state,
+        (select count(*) from ks_service_ready r where r.event=s.event and not exists(select 1 from email_notification_outbox n where n.dedupe_key=r.dedupe)) ready,
+        (select count(distinct c.user_id) from ks_mail_candidates c where c.event=s.event and not exists(select 1 from ks_mail_jobs j where j.user_id=c.user_id and j.list_id=c.list_id)) eligible
+        from ks_service_mail s order by case s.event when 'member' then 1 when 'free' then 2 when 'order' then 3 else 4 end`;
       const config = (await getIntegrationConfig()).mailketing;
       return reply({
+        journey,
         control,
         queue,
         failures,
@@ -111,23 +152,8 @@ export async function GET(req: Request) {
     }
     const [metrics] =
       await db`select count(*) total,count(*) filter(where created_at>=date_trunc('day',now(),'Asia/Jakarta')) today,count(*) filter(where created_at>=date_trunc('month',now(),'Asia/Jakarta')) as "month",count(*) filter(where active) active,count(*) filter(where not active) inactive,count(*) filter(where verified_at is null) unverified,count(*) filter(where access_kind='paid') paid,count(*) filter(where access_kind='free') free,count(*) filter(where test_state='yes') tested,count(*) filter(where test_state='no') untested,count(*) filter(where marketing='allowed') allowed,count(*) filter(where marketing='stopped') stopped from ks_member_index where not roles && array['admin','super_admin','branch_manager','instructor']`;
-    const page = Math.max(1, Math.min(100000, parseInt(get("page")) || 1)),
-      search = "%" + get("q") + "%";
-    const rows =
-      await db`select id,email,display_name,created_at,active,verified_at,marketing,access_kind,last_login_at,count(*) over() matches from ks_member_index
- where not roles && array['admin','super_admin','branch_manager','instructor'] and (email ilike ${search} or display_name ilike ${search} or whatsapp_phone ilike ${search})
- and (${get("status")}='' or active::text=${get("status")})
- and (${get("verified")}='' or (verified_at is not null)::text=${get("verified")})
- and (${get("access")}='' or access_kind=${get("access")})
- and (${get("mail")}='' or marketing=${get("mail")})
- and (${get("method")}='' or ${get("method")}=any(methods) or (${get("method")}='password' and password_ready))
- and (${get("interest")}='' or ${get("interest")}=any(interests))
- and (${get("test")}='' or test_state=${get("test")})
- and coalesce(alias,'') ilike ${"%" + get("ref") + "%"}
- and created_at>=coalesce(nullif(${get("from")},'')::date::timestamp at time zone 'Asia/Jakarta','-infinity'::timestamptz)
- and created_at<coalesce((nullif(${get("until")},'')::date+1)::timestamp at time zone 'Asia/Jakarta','infinity'::timestamptz)
- and (${get("last")}='' or last_login_at>=nullif(${get("last")},'')::date::timestamp at time zone 'Asia/Jakarta')
- order by case when ${get("sort")}='name' then lower(display_name) end,case when ${get("sort")}='last' then last_login_at end desc nulls last,created_at desc,id limit 20 offset ${(page - 1) * 20}`;
+    const page = Math.max(1, Math.min(100000, parseInt(get("page")) || 1));
+    const rows = await memberRows(db, params, page, 20);
     return reply({ metrics, rows, owner, page });
   } catch {
     return reply(
@@ -149,6 +175,36 @@ export async function POST(req: Request) {
         .slice(0, 400),
       n = Number(b.item);
     if (reason.length < 4 || !b.confirmed) return fail();
+    if (action === "workbook") {
+      if (typeof b.filters !== "string" || b.filters.length > 4096)
+        return fail();
+      const rows = await memberRows(
+        db,
+        new URLSearchParams(b.filters),
+        1,
+        5001,
+      );
+      if (rows.length > 5000)
+        return reply(
+          {
+            message:
+              "Lebih dari 5.000 hasil. Persempit rentang tanggal lalu ekspor kembali.",
+          },
+          422,
+        );
+      if (!rows.length)
+        return reply({ message: "Tidak ada member yang cocok." }, 422);
+      const bytes = memberWorkbook(rows);
+      await db`insert into platform_admin_audit(actor_id,action,target,details) values(${actor.userId},'growth.export','member-filter',${JSON.stringify({ reason, count: rows.length })}::text::jsonb)`;
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Cache-Control": "private, no-store",
+          "Content-Disposition": "attachment; filename=member.xlsx",
+        },
+      });
+    }
     const fp =
       action === "sync"
         ? fingerprint((await getIntegrationConfig()).mailketing.apiToken)

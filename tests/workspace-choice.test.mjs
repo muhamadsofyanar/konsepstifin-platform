@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {allowedWorkspace,preferredHome,workspaceTitle} from '../src/lib/role-navigation.ts';
+const roles=['admin','branch_manager','affiliate','promoter','member'];
+test('Pilihan cabang mendahului tujuan admin',()=>assert.equal(preferredHome(roles,'/akun/cabang'),'/akun/cabang'));
+test('Tanpa pilihan, aturan awal dipakai',()=>assert.equal(preferredHome(roles),'/admin'));
+test('Cabang dicabut',()=>assert.equal(preferredHome(['member'],'/akun/cabang'),'/akun'));
+test('Tidak ada peningkatan akses',()=>assert.equal(allowedWorkspace(['member'],'/admin'),undefined));
+test('Tolak tujuan bebas',()=>{for (const value of ['//evil.invalid','/admin?role=admin','javascript:void(0)',null])assert.equal(allowedWorkspace(roles,value),undefined)});
+test('Label afiliasi untuk akun multiperan',()=>assert.equal(workspaceTitle(roles,'/akun/mitra','/akun/mitra?tab=links'),'Afiliasi'));
+test('Label promotor dan cabang',()=>{assert.equal(workspaceTitle(roles,'/akun/mitra','/akun/mitra'),'Promotor');assert.equal(workspaceTitle(roles,'/akun/cabang'),'Cabang')});
+test('Tujuan belajar tetap tersedia',()=>assert.equal(preferredHome(roles,'/belajar?tab=classes'),'/belajar?tab=classes'));

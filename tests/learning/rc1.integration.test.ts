@@ -79,7 +79,18 @@ it("RC1 real SQL routes, owner boundaries, one-use reset and subscription histor
           ...extra,
         }),
       );
+    for(const segment of ["access","review","welcome","test","promoter","inactive"]) {
+      const response=await GET(new Request("https://example.test/?segment="+segment));
+      expect(response.status).toBe(200);
+      expect((await response.json()).rows).toHaveLength(segment==="review"?1:0);
+    }
+    const sheet=await post("workbook",{filters:"segment=review"});
+    expect(sheet.status).toBe(200);
+    expect(sheet.headers.get("Content-Type")).toContain("spreadsheetml");
+    expect(new Uint8Array(await sheet.arrayBuffer()).slice(0,2)).toEqual(new Uint8Array([80,75]));
+    expect((await post("workbook",{filters:"segment=access"})).status).toBe(422);
     ctx.role = "admin";
+    expect((await post("workbook",{filters:""})).status).toBe(403);
     expect((await post("suspend")).status).toBe(403);
     ctx.role = "super_admin";
     for (const action of ["note", "suspend", "restore", "tags", "profile"])
