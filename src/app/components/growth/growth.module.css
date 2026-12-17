@@ -29,3 +29,12 @@
 .copyRow{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
 .copyRow input{flex:1 1 220px}
 .copyRow button{background:#104b35;color:white;border:0;padding:9px 16px;border-radius:8px;font-weight:650;cursor:pointer}
+.choice,.primary{padding:9px 13px;border:1px solid #c8dace;border-radius:9px;background:#f4f8f5;color:#133e2c;font-weight:650;cursor:pointer;text-align:left;font:inherit}
+.choice[aria-pressed=true],.primary{background:#104b35;color:#fff;border-color:#104b35;font-weight:650}
+.primary:disabled{opacity:.6;cursor:not-allowed}
+.editorGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.editor{display:grid;gap:12px;min-width:0}
+.editor label{display:grid;gap:5px;font-weight:650;font-size:.94rem}
+.editor textarea,.rawHtml{box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:10px;border-radius:8px;border:1px solid #b9cbbf;background:white;color:#173d31;font:inherit}
+.emailPreview{width:100%;height:650px;border:1px solid #d4e3dc;border-radius:10px;background:#edf3f0}
+@media(max-width:850px){.editorGrid{grid-template-columns:minmax(0,1fr)}.emailPreview{height:620px}}

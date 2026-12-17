@@ -54,6 +54,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
       {selected&&<a href="#aktivitas-mitra">Aktivitas mitra</a>}
       <a href="#pengembangan">Jaringan</a>
+      <Link href="/akun/cabang/pembinaan">Pembinaan pekanan</Link>
       <a href="#ruang-belajar">Ruang belajar</a>
     </nav>
     {!branches.length?<section className="portal-card">Belum ada penugasan cabang aktif. Hubungi admin.</section>:

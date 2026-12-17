@@ -15,3 +15,6 @@ Role bersifat aditif tetapi tidak menghapus batas scope. Tidak ada akses data pr
 
 ## V33–V35
 Perjalanan Saya: hanya sesi sendiri yang aktif. Pusat Pertumbuhan: hanya Super Admin, tidak ada akses cabang atau admin biasa ke agregat platform. Link/menu bukan otorisasi; rute memeriksa sebelum query. Tidak menambah kewenangan mengirim email/WA, memutuskan role, atau mengubah transaksi.
+
+## V36–V40
+Seri edukasi serta operasi segmentasi/CRM: Super Admin saja, draf tidak memanggil pengiriman. Agenda 7 hari: promotor aktif, user ID hanya dari sesi. Pembinaan cabang: BM aktif, relasi penugasan aktif dan role/pemetaan promotor aktif di SQL. Tidak ada akses identitas kontak klien dari laporan BM; tidak menambah role atau hak tindakan CRM.

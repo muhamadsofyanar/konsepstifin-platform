@@ -34,6 +34,7 @@ export default async function GrowthAdmin({searchParams}:{searchParams:Promise<{
  const campaigns=await getGrowthCampaigns(String(days)).catch(()=>null);
  return <main className="portal-page"><div className={styles.workspace}>
  <header className={styles.hero}><div><h1>Pusat pertumbuhan</h1><p>Pantau perjalanan member, pembelajaran, konversi layanan, dan kesiapan otomatisasi STIFIn Mulia dalam satu dashboard.</p></div><Link href="/admin/leads">Buka CRM →</Link></header>
+ <nav className={styles.filters} aria-label="Alat pertumbuhan"><Link href="/admin/pertumbuhan/seri">Seri edukasi 30 hari →</Link><Link href="/admin/pertumbuhan/operasional">Segmentasi &amp; prioritas CRM →</Link></nav>
  <nav className={styles.filters} aria-label="Periode cohort">{reportPeriods.map(d=><Link key={d} href={'/admin/pertumbuhan?hari='+d} aria-current={days===d?'page':undefined}>{d} hari</Link>)}</nav>
  <section className={styles.card}><h2>Perjalanan member baru · {days} hari WIB</h2>
  {c?<><p><strong className={styles.metric}>{c.members}</strong> akun member aktif yang dibuat pada periode terpilih. {c.opted} memiliki persetujuan email aktif · {c.referred} terhubung melalui referral pendaftaran yang valid.</p><p className={styles.caption}>Setiap tahap dihitung sebagai jumlah akun unik dari kelompok yang sama berdasarkan status saat ini. Tahap dapat tumpang tindih atau dilewati; bukan funnel berurutan dan bukan jumlah semua pengunjung situs.</p>

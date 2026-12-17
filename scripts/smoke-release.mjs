@@ -101,6 +101,9 @@ try{
  const mark23=done=>partnerApi(work23,'POST',{day:day23,task:'customer',done});
  await mark23(true);check((await mark23(true)).items.length===1,'Repeated work duplicated');
  check((await partnerApi(work23)).items.includes('customer'),'Work not persisted');
+ const agenda40=await fetch(origin+'/akun/mitra/agenda',{headers:{Cookie:promoterCookie}});
+ const agendaText40=await agenda40.text();check(agenda40.ok&&agendaText40.includes('Agenda promotor')&&agendaText40.includes('1/7 hari')&&!agendaText40.includes('Agenda belum tersedia'),'Promoter weekly agenda missing: '+JSON.stringify([agenda40.status,agendaText40.includes('Agenda promotor'),agendaText40.includes('1/7 hari'),agendaText40.includes('Agenda belum tersedia')]));
+
  check(!(await mark23(false)).items.length,'Uncheck failed');
  check(Array.isArray((await partnerApi('/api/account/leads/'+scoped.items[0].id+'?view=history')).history),'Missing own history');
  console.log('V23 agenda and CRM OK');
@@ -173,6 +176,22 @@ try{
  check(memberJourney.ok&&journeyHtml.includes('Perjalanan saya')&&journeyHtml.includes('Pilih materi pertama')&&!journeyHtml.includes('Status perjalanan belum tersedia'),'Member journey unavailable');
  check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read growth administration');
  check(await pageRedirects(await fetch(origin+'/akun/perjalanan',{redirect:'manual'}),'/akun/login',true),'Guest can read own journey');
+ const series40=await privatePage('/admin/pertumbuhan/seri','Seri edukasi 30 hari');check(series40.includes('Mode draf')&&series40.includes('96087'),'Series preview missing');
+ const ops40=await privatePage('/admin/pertumbuhan/operasional','Ruang kerja pertumbuhan');check(ops40.includes('Segmentasi member saat ini')&&!ops40.includes('Data segmentasi belum tersedia')&&!ops40.includes('Antrean CRM belum tersedia'),'Operations data unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/seri',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can view series');
+ const denied40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});check((await denied40.text()).includes('Akses kepala cabang diperlukan'),'Member can access coaching');
+ const member40=(await db.query('SELECT id FROM platform_users WHERE email=$1',[memberCredentials.email])).rows[0].id;
+ await db.query("INSERT INTO platform_user_roles VALUES($1,'branch_manager')",[member40]);
+ await db.query("INSERT INTO platform_branch_manager_assignments VALUES($1,'JML-CAB-62',true)",[member40]);
+ try{
+  const coaching40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});const html40=await coaching40.text();
+  check(coaching40.ok&&html40.includes('Ruang pembinaan cabang')&&html40.includes('Synthetic Promoter 0')&&!html40.includes('Data cabang belum tersedia'),'Scoped branch coaching missing');
+ }finally{
+  await db.query('DELETE FROM platform_branch_manager_assignments WHERE user_id=$1',[member40]);
+  await db.query("DELETE FROM platform_user_roles WHERE user_id=$1 AND role='branch_manager'",[member40]);
+ }
+ console.log('PASS V36–V40 series, segment, CRM, weekly promoter and branch scope');
+
  const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
  const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');
