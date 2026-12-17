@@ -167,6 +167,12 @@ try{
  const learningReady=await api('/api/learning?view=setup','GET');check(learningReady.ready===true,'Learning readiness reports missing schema after migration');
  const users=await api('/api/learning?view=users&q=learner','GET');check(users.users.some(u=>u.email==='learner@example.test'),'Admin account search failed');
  check((await fetch(origin+'/api/learning?view=users&q=learner',{headers:{Cookie:memberCookie}})).status===403,'Member can search account directory');
+ const growth=await privatePage('/admin/pertumbuhan?hari=30','Pusat pertumbuhan');
+ check(growth.includes('Otomatisasi email V32')&&!growth.includes('Data cohort belum tersedia')&&!growth.includes('Data email tidak tersedia')&&!growth.includes('Laporan kampanye belum tersedia')&&!growth.includes('Data CRM belum tersedia'),'Growth aggregate unavailable');
+ const memberJourney=await fetch(origin+'/akun/perjalanan',{headers:{Cookie:memberCookie}});const journeyHtml=await memberJourney.text();
+ check(memberJourney.ok&&journeyHtml.includes('Perjalanan saya')&&journeyHtml.includes('Pilih materi pertama')&&!journeyHtml.includes('Status perjalanan belum tersedia'),'Member journey unavailable');
+ check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read growth administration');
+ check(await pageRedirects(await fetch(origin+'/akun/perjalanan',{redirect:'manual'}),'/akun/login',true),'Guest can read own journey');
  const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
  const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');

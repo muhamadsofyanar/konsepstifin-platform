@@ -31,6 +31,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     if (!principal.roles.includes('promoter') && !isAffiliate)
         return <main className="portal-shell">{header}<h1 className="ks-title">Ruang belajar saya</h1>
         <StudyHub/>
+        <section className="portal-card"><h2>Perjalanan saya</h2><p>Lihat status belajar, pengajuan tes dan jalur promotor. Pilih langkah berikutnya sesuai kebutuhan Anda.</p><Link className="portal-primary" href="/akun/perjalanan">Buka perjalanan saya →</Link></section>
         <NextActions/>
         <details className="portal-card ks-more"><summary>Latihan dan rencana pengembangan</summary>
           <Practice/><DevelopmentPlan/>
