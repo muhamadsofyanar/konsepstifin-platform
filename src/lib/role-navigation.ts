@@ -18,7 +18,6 @@ export function loginHome(roles: readonly string[]) {
   const first = roleDestinations(roles)[0];
   return first && !first.href.startsWith('/belajar') ? first.href : '/akun';
 }
-<<<<<<< HEAD
 
 export function allowedWorkspace(roles: readonly string[], requested: unknown) {
   return roleDestinations(roles).find(d => d.href === requested)?.href;
@@ -42,5 +41,3 @@ export function workspaceTitle(roles: readonly string[], path: string, active?: 
   }
   return 'Akun pribadi';
 }
-=======
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145

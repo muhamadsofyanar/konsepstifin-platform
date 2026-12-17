@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import MailLists from "../pengaturan/mail-lists";
+import { educationDraft } from "@/lib/growth-insights";
+import ui from "../../components/growth.module.css";
 import EmailStudio from "../pengaturan/email-studio";
 import "../../rc.css";
 type Row = Record<string, string>;
@@ -21,6 +23,7 @@ type Data = {
   };
   enabled: boolean;
   configured: boolean;
+  journey?: Row[];
   queue: Row[];
   failures: Row[];
   blocked: Row[];
@@ -173,9 +176,19 @@ function Rows({ rows }: { rows: Row[] }) {
     <p>Belum ada catatan.</p>
   );
 }
-export default function Console({ owner }: { owner: boolean }) {
-  const [view, setView] = useState(""),
-    [filters, filter] = useState(""),
+export default function Console({
+  owner,
+  initialSegment = "",
+}: {
+  owner: boolean;
+  initialSegment?: string;
+}) {
+  const [view, setView] = useState(initialSegment === "mail" ? "mail" : ""),
+    [filters, filter] = useState(
+      initialSegment && initialSegment !== "mail"
+        ? "segment=" + initialSegment
+        : "",
+    ),
     [page, go] = useState(1),
     [tab, choose] = useState(0),
     [data, set] = useState<Data>(),
@@ -239,6 +252,17 @@ export default function Console({ owner }: { owner: boolean }) {
           ...extra,
         }),
       });
+      if (action === "workbook" && r.ok) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(await r.blob());
+        link.download = "Member-KonsepSTIFIn.xlsx";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+        say(
+          "File Excel disiapkan sesuai filter yang diterapkan. Izin email harus diperiksa lagi sebelum pengiriman.",
+        );
+        return;
+      }
       const result = await r.json();
       say(result.message);
       if (!r.ok) return;
@@ -270,6 +294,7 @@ export default function Console({ owner }: { owner: boolean }) {
   }
   const d = data,
     m = d?.me;
+  const draft = owner && m ? educationDraft(m) : null;
   const button = (
     key: string,
     title: string,
@@ -307,6 +332,7 @@ export default function Console({ owner }: { owner: boolean }) {
       </p>
       {!view && (
         <form
+          key={filters}
           onSubmit={(e) => {
             e.preventDefault();
             const params = new URLSearchParams();
@@ -319,8 +345,31 @@ export default function Console({ owner }: { owner: boolean }) {
           }}
         >
           <label>
+            Segmen otomatis
+            <select
+              name="segment"
+              defaultValue={new URLSearchParams(filters).get("segment") || ""}
+            >
+              <option value="">Semua member</option>
+              <option value="access">Lunas tanpa akses</option>
+              <option value="review">Aktif, belum verifikasi</option>
+              <option value="welcome">Terverifikasi, tanpa akses</option>
+              <option value="test">Belum tes · izin email aktif</option>
+              <option value="promoter">
+                Sudah tes · minat promotor · izin aktif
+              </option>
+              <option value="inactive">
+                Login terakhir lebih dari 30 hari
+              </option>
+            </select>
+          </label>
+          <label>
             Cari member
-            <input name="q" placeholder="Nama, email, atau nomor WhatsApp" />
+            <input
+              name="q"
+              defaultValue={new URLSearchParams(filters).get("q") || ""}
+              placeholder="Nama, email, atau nomor WhatsApp"
+            />
           </label>
           <details>
             <summary>Filter dan urutkan</summary>
@@ -368,7 +417,10 @@ export default function Console({ owner }: { owner: boolean }) {
               }).map(([k, [title, ...items]]) => (
                 <label key={k}>
                   {title}
-                  <select name={k}>
+                  <select
+                    name={k}
+                    defaultValue={new URLSearchParams(filters).get(k) || ""}
+                  >
                     <option value="">
                       {k === "sort" ? "Registrasi terbaru" : "Semua"}
                     </option>
@@ -382,25 +434,40 @@ export default function Console({ owner }: { owner: boolean }) {
               ))}
               <label>
                 Sejak
-                <input name="from" type="date" />
+                <input
+                  defaultValue={new URLSearchParams(filters).get("from") || ""}
+                  name="from"
+                  type="date"
+                />
               </label>
               <label>
                 Sampai
-                <input name="until" type="date" />
+                <input
+                  defaultValue={new URLSearchParams(filters).get("until") || ""}
+                  name="until"
+                  type="date"
+                />
               </label>
               <label>
                 Login sejak
-                <input name="last" type="date" />
+                <input
+                  defaultValue={new URLSearchParams(filters).get("last") || ""}
+                  name="last"
+                  type="date"
+                />
               </label>
               <label>
                 Referral
-                <input name="ref" />
+                <input
+                  defaultValue={new URLSearchParams(filters).get("ref") || ""}
+                  name="ref"
+                />
               </label>
             </div>
           </details>
           <button className="primary">Terapkan pencarian</button>
           <button
-            type="reset"
+            type="button"
             onClick={() => {
               filter("");
               go(1);
@@ -430,9 +497,32 @@ export default function Console({ owner }: { owner: boolean }) {
             </div>
           </details>
           <section>
+            {new URLSearchParams(filters).get("segment") && (
+              <p className={ui.board}>
+                {
+                  (
+                    {
+                      access:
+                        "Periksa transaksi dan riwayat hak akses sebelum melakukan pemulihan.",
+                      review:
+                        "Dampingi verifikasi akun. Hindari mengirim promosi.",
+                      welcome:
+                        "Tawarkan panduan membuka bacaan pertama melalui saluran yang diizinkan.",
+                      test: "Status belum tes berasal dari deklarasi. Periksa ulang izin sebelum menawarkan konsultasi.",
+                      promoter:
+                        "Tanyakan minat mengikuti workshop. Jangan menyimpulkan kehadiran dari riwayat pembelian.",
+                      inactive:
+                        "Data hanya mencakup akun yang pernah mencatat login sejak migrasi.",
+                    } as Record<string, string>
+                  )[new URLSearchParams(filters).get("segment") || ""]
+                }
+              </p>
+            )}
             <div className="line">
               <b>{d.rows[0]?.matches || 0} hasil</b>
               {!!d.rows.length && button("export", "Ekspor halaman ini")}
+              {!!d.rows.length &&
+                button("workbook", "Excel · seluruh hasil filter", { filters })}
             </div>
             {d.rows.map((r) => (
               <div className="line" key={r.id}>
@@ -465,6 +555,55 @@ export default function Console({ owner }: { owner: boolean }) {
         <section>
           <h2>{m.display_name || m.email}</h2>
           <p>{m.email}</p>
+          {owner && tab === 0 && (
+            <section className={ui.board}>
+              <small>REKOMENDASI OTOMATIS · EMAIL</small>
+              {draft ? (
+                <>
+                  <h3>
+                    {draft.topic} · {draft.subject}
+                  </h3>
+                  <p>{draft.body}</p>
+                  <Link href={draft.path}>Buka halaman tujuan →</Link>
+                  <p>
+                    <small>
+                      Pratinjau untuk ditinjau. Periksa lagi izin dan tautan
+                      berhenti berlangganan di penyedia sebelum mengirim.
+                    </small>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          [
+                            draft.subject,
+                            "",
+                            draft.body,
+                            new URL(draft.path, window.location.origin).href,
+                            "",
+                            "Atur preferensi email di " +
+                              window.location.origin +
+                              "/akun/keamanan",
+                          ].join("\n"),
+                        );
+                        say("Draf disalin. Belum ada email yang dikirim.");
+                      } catch {
+                        say("Salin draf secara manual.");
+                      }
+                    }}
+                  >
+                    Salin draf
+                  </button>
+                </>
+              ) : (
+                <p>
+                  Promosi tidak disiapkan. Akun harus aktif, terverifikasi dan
+                  memiliki izin email yang berlaku.
+                </p>
+              )}
+            </section>
+          )}
           <nav className="tabs">
             {tabs.map((x, i) => (
               <button
@@ -833,6 +972,42 @@ export default function Console({ owner }: { owner: boolean }) {
             ))}
           </details>
           <MailLists />
+          <section className={ui.board}>
+            <small>OTOMATISASI · PEMANTAUAN</small>
+            <h2>Perjalanan email member</h2>
+            <p>
+              Aturan layanan yang aktif diproses oleh worker email. Pesan
+              promosi mengikuti izin terpisah. Jumlah kandidat dapat berubah
+              sebelum pengiriman.
+            </p>
+            <div className={ui.grid}>
+              {d.journey?.map((row) => (
+                <div className={ui.tile} key={row.event}>
+                  <b>
+                    {
+                      (
+                        {
+                          member: "Pendaftaran",
+                          free: "Akses gratis",
+                          order: "Pesanan baru",
+                          paid: "Pembelian lunas",
+                        } as Record<string, string>
+                      )[row.event]
+                    }
+                  </b>
+                  <strong>{row.ready}</strong>layanan menunggu antrean
+                  <small>
+                    {row.state} · jeda {row.delay_minutes} menit
+                  </small>
+                  <small>{row.eligible} kandidat daftar berizin</small>
+                </div>
+              ))}
+            </div>
+            <p>
+              Gunakan daftar uji internal dahulu. Periksa penerimaan dan
+              penghentian di Mailketing sebelum membuka sinkronisasi.
+            </p>
+          </section>
           <EmailStudio />
         </>
       )}
