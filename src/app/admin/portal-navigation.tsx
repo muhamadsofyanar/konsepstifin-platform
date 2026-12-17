@@ -1,11 +1,7 @@
 'use client';
 
-<<<<<<< HEAD
 import { rememberWorkspace } from '../akun/tujuan/preference';
 import { roleDestinations, workspaceTitle } from '@/lib/role-navigation';
-=======
-import { roleDestinations } from '@/lib/role-navigation';
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
 import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -103,7 +99,6 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   if (destinationsByRole.length > 1) {
     menu.unshift({ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole });
   }
-<<<<<<< HEAD
   const title = workspaceTitle(roles, path, activeHref);
   const choose = (href: string) => async (event: { preventDefault(): void }) => {
     event.preventDefault();
@@ -118,8 +113,6 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       setError('Pilihan belum tersimpan. Coba lagi atau muat ulang halaman.');
     }
   };
-=======
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
   const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
@@ -155,11 +148,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu utama">
         <input ref={search} aria-keyshortcuts="Control+k Meta+k" className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu  ·  Ctrl K" value={query} onChange={e => setQuery(e.target.value)} />
         {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
-<<<<<<< HEAD
         {term ? results.map(item => <Link key={item.href + item.label} href={item.href} onClick={closeMenu} onNavigate={item.label.startsWith('Beralih Peran · ') ? choose(item.href) : undefined}>{item.label}</Link>) : menu.map(item => item.items ?
-=======
-        {term ? results.map(item => <Link key={item.href + item.label} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => item.items ?
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
           <details className="ks-group" key={item.href} open={current===item}>
             <summary><MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}</summary>
             {item.items.map(child=><Link key={child.href} href={child.href} onClick={closeMenu}

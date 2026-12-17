@@ -7,11 +7,7 @@ export function oldProductPath(identifier: string, kind?: string) {
 }
 export function safeReturnPath(value: unknown) {
   if(typeof value !== 'string' || value.length > 600 || /[\\\x00-\x1f\x7f]/.test(value)) return '/akun';
-<<<<<<< HEAD
   if (['/','/cek-biaya-tes','/akun','/akun/tujuan','/akun/mitra/agenda','/akun/cabang/pembinaan','/akun/ebook','/akun/keranjang','/akun/aktivitas','/akun/metode-masuk','/akun/keamanan','/akun/profil','/akun/cabang','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
-=======
-  if (['/','/cek-biaya-tes','/akun','/akun/tujuan','/akun/ebook','/akun/keranjang','/akun/aktivitas','/akun/metode-masuk','/akun/keamanan','/akun/profil','/akun/cabang','/tes-stifin','/sudah-tes','/affiliate','/jadi-promotor','/kontak','/edukasi','/belajar'].includes(value)) return value;
->>>>>>> 908009f3a2a6f7b89de5ee8bf8da2a8b09587145
   if(/^\/produk\/(?:layanan\/)?[a-zA-Z0-9-]+(?:\?checkout=1)?$/.test(value)) return value;
   if(/^\/akun\/mitra(?:\?tab=(?:growth|products|commissions|links|activity))?$/.test(value)) return value;
   if(/^\/belajar\/kelas\/[1-9][0-9]*(?:\?materi=[1-9][0-9]*)?$/.test(value)) return value;
