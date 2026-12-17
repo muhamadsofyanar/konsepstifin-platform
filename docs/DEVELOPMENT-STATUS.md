@@ -253,3 +253,6 @@ Hasil lokal final rc.10: Node unit 193 lulus; Vitest 586 lulus, 6 dilewati (153 
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
 Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
+
+## 2026-12-17 · P01/P04 · Implemented
+Satukan halaman masuk agar pengguna tidak perlu memilih portal sebelum autentikasi. Berkas terkait src/lib/role-navigation.ts, src/app/akun/tujuan/page.tsx, src/app/login/page.tsx, src/app/akun/login/page.tsx, src/app/admin/login/page.tsx, src/lib/product-links.ts, src/proxy.ts, src/app/admin/portal-navigation.tsx, src/app/akun/cabang/page.tsx, tests/login-home.test.mjs, docs/DECISIONS.md. Dua pengujian Node lokal lulus untuk urutan peran dan validasi tujuan. Periksa CI pada commit terkait, lalu uji di staging dengan akun multiperan, Google/WA terkonfigurasi, checkout, reset, dan penolakan akses admin bagi member. Produksi belum diverifikasi. Batalkan dengan revert commit ini dan deploy ulang tanpa mengubah database.

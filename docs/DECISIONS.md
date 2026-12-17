@@ -135,3 +135,6 @@ Prioritaskan keandalan alur existing dan pemantauan, bukan modul baru. Pencarian
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
 Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
+
+## 2026-12-17 · P01/P04 · Satu halaman masuk
+/login memakai sesi dan API akun yang sudah ada. Kedua alamat lama meneruskan ke halaman ini. Tujuan eksplisit dari daftar izin tetap didahulukan. Untuk masuk umum, /akun/tujuan membaca sesi di server dan memilih admin, cabang, promotor, afiliasi, lalu akun pribadi. Beralih Peran hanya membuka ruang kerja. Otorisasi per halaman dan API, cakupan cabang, serta hak belajar tetap berlaku. Tidak ada migrasi.
