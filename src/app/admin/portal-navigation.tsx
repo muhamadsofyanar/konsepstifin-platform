@@ -1,5 +1,6 @@
 'use client';
 
+import { roleDestinations } from '@/lib/role-navigation';
 import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -93,7 +94,11 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const menu: MenuGroup[] = admin && !accountMode
     ? [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
     : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
-  const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => match(path, group.href) || group.items?.some(item => match(path, item.href)));
+  const destinationsByRole = roleDestinations(roles);
+  if (destinationsByRole.length > 1) {
+    menu.unshift({ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole });
+  }
+  const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
   const currentItem = current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;
@@ -109,7 +114,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       const response = await fetch(accountMode ? '/api/account/logout' : '/api/admin/logout', { method: 'POST' });
       if (!response.ok) throw new Error('Keluar belum berhasil. Coba lagi.');
       closeMenu();
-      router.replace(accountMode ? '/akun/login' : '/admin/login');
+      router.replace('/login');
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Keluar gagal.');
@@ -128,7 +133,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       <nav id="admin-primary-menu" className={`portal-links${expanded ? ' is-open' : ''}`} aria-label="Menu utama">
         <input ref={search} aria-keyshortcuts="Control+k Meta+k" className="workspace-search" type="search" aria-label="Cari menu" placeholder="Cari menu  ·  Ctrl K" value={query} onChange={e => setQuery(e.target.value)} />
         {term && !results.length && <p role="status">Menu tidak ditemukan.</p>}
-        {term ? results.map(item => <Link key={item.href} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => item.items ?
+        {term ? results.map(item => <Link key={item.href + item.label} href={item.href} onClick={closeMenu}>{item.label}</Link>) : menu.map(item => item.items ?
           <details className="ks-group" key={item.href} open={current===item}>
             <summary><MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}</summary>
             {item.items.map(child=><Link key={child.href} href={child.href} onClick={closeMenu}

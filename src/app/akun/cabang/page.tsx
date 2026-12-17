@@ -1,3 +1,4 @@
+import MemberMenu from '../components/member-menu';
 import {getDatabaseClient} from '@/lib/article-store';
 import {dailyPlan} from '@/lib/pace';
 import styles from './growth.module.css';
@@ -48,6 +49,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
   }
   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
   return <main className="portal-shell">
+    <MemberMenu roles={principal.roles} active="/akun/cabang"/>
     <header className="portal-header"><Link href="/akun">Akun saya</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
     <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
