@@ -249,10 +249,7 @@ Kandidat kumulatif 1.0.0-rc.9 dari merge V40 b5b9ce6495f976a95f4ea5a4a0da90a23b8
 Basis main fb65fceade0411a5fc9ba0acafe183588902dff5 tree 47f780d7eef71c84ac87013aec916590f573ac51; 1306 dari 1307 blob source lokal cocok (beda cache tsconfig.tsbuildinfo hasil kompilasi, tidak akan diikutkan dalam perubahan). Log Coolify menunjukkan healthy dan rolling selesai; health live rc.9. Kandidat rc.10: order-filter, commerce-service, admin/pesanan, learning-service, purchase-access, portal belajar, study-hub, aktivitas dan hub mitra; panel pemenuhan baca saja per order (superadmin). Uji lokal dan deployment kandidat dicatat sesudah gate. Migrasi tetap 058; tidak ada perubahan Mailketing, aktivitas nyata, role, tarif atau komisi. Rollback kode/image rc.9. Lihat MULAI-V55.md.
 
 Hasil lokal final rc.10: Node unit 193 lulus; Vitest 586 lulus, 6 dilewati (153 file lulus, 3 dilewati) setelah koreksi kompatibilitas query literal Doit.id; typecheck dan build Next/Turbopack lulus. Smoke standalone HTTP disposable PGlite lulus termasuk order-specific grant, admin status panel dan pencarian nama pelanggan. Tidak ada panggilan pengiriman nyata. Native PostgreSQL CI, perangkat nyata dan transaksi produksi kandidat belum diverifikasi. Jangan merge sebelum CI lulus.
-<<<<<<< HEAD
 
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
 Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
-=======
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b

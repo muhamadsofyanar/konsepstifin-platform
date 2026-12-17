@@ -2,11 +2,7 @@ import {getAdminPrincipal} from '@/lib/admin-auth';
 import {requireAdminRequest} from '@/lib/admin-request';
 import {readAdminJson} from '@/lib/admin-json';
 import {getDatabaseClient} from '@/lib/article-store';
-<<<<<<< HEAD
 import {service,keys,renderLetter,validLetter,type Key} from '@/lib/email-studio';
-=======
-import {keys,renderLetter,validLetter,type Key} from '@/lib/email-studio';
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
 import {mailketingStatus,sendMailketingEmail} from '@/lib/mailketing-client';
 const reply=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const forbidden=()=>reply({message:'Khusus Super Admin.'},403);
@@ -41,11 +37,7 @@ export async function POST(request:Request){
  return result.success?reply({message:'Mailketing menerima email uji. Cek inbox akun admin.'}):reply({message:'Uji ditolak. Periksa token, pengirim dan kuota.'},502);
  }catch{return reply({message:'Status uji belum pasti. Periksa inbox dan log penyedia sebelum mencoba lagi.'},502)}
  }
-<<<<<<< HEAD
  const {education,enabled,delay}=body;const letter=service[key];
-=======
- const {letter,education,enabled,delay}=body;
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
  if(body.action!=='save'||typeof enabled!=='boolean'||!validLetter(education)||typeof delay!=='number'||!Number.isInteger(delay)||delay<0||delay>1440)return reply({message:'Lengkapi kedua naskah dan jeda 0–1440 menit.'},400);
  if(enabled&&!(await mailketingStatus()).configured)return reply({message:'Konfigurasikan token dan pengirim dahulu.'},400);
  await db.begin(async q=>{

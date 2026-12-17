@@ -6,11 +6,7 @@ export async function prepareMail(sql){
  (SELECT FROM email_notification_outbox o WHERE o.dedupe_key=r.dedupe)
  ORDER BY happened LIMIT 10`;
  for(const row of batch){
-<<<<<<< HEAD
  const letter=service[row.event];
-=======
- const letter=row.letter??service[row.event];
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
  if(!validLetter(letter))continue;
  const html=renderLetter(row.event,letter,false,row.detail);
  await sql`INSERT INTO email_notification_outbox(event_type,order_id,recipient_email,subject,content,dedupe_key,created_by,expires_at)

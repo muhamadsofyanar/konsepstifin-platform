@@ -131,10 +131,7 @@ Perluas kalkulator existing, gunakan harga/keterangan kapasitas katalog dan skem
 
 ## 17 Desember 2026 • V51–V55 • P03/P04/P05/P06/P07/P11
 Prioritaskan keandalan alur existing dan pemantauan, bukan modul baru. Pencarian literal berparameter memakai snapshot pesanan, bukan CRM yang mungkin berubah. Status paid filter persis net ledger=total. Rekonsiliasi bundle melengkapi grant snapshot hanya pada order yang memang direkonsiliasi, tidak mengaktifkan ulang grant ditangguhkan/dicabut atau mengimpor pesanan lama. Status member memakai grant per purchase sehingga pembelian lain tidak menyamarkan akses yang belum terbit. Referral tetap scoped, filter lokal 100 terbaru. Panel pemenuhan read-only superadmin memakai relasi purchase/order, job akun/list dan fingerprint saat ini; tidak memberi hak baru, memanggil API eksternal, mengirim email, mengubah kebijakan V31/V32 atau membuat tabel. Batasan dan rollback MULAI-V55.md.
-<<<<<<< HEAD
 
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
 Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
-=======
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b

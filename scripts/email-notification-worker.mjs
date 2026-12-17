@@ -1,6 +1,5 @@
 import { deliver, deadlines } from "./rc1-mail.mjs";
 /** Transactional email outbox worker. Marketing consent and campaigns use separate rules. */
-<<<<<<< HEAD
 import { prepareMail, stillValid } from "./email-studio.mjs";
 let nextStudio = 0;
 import postgres from "postgres";
@@ -8,12 +7,6 @@ import {
   sendMailketingEmail,
   mailketingStatus,
 } from "../src/lib/mailketing-client.ts";
-=======
-import {prepareMail,stillValid} from './email-studio.mjs';
-let nextStudio=0;
-import postgres from 'postgres';
-import { sendMailketingEmail, mailketingStatus } from '../src/lib/mailketing-client.ts';
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
 
 let stopping = false;
 let timer;
@@ -28,7 +21,6 @@ const sql = process.env.DATABASE_URL
 async function tick() {
   if (stopping) return;
   try {
-<<<<<<< HEAD
     const rc =
       sql &&
       Boolean(
@@ -44,22 +36,6 @@ async function tick() {
         throw new Error("Migration 014 belum diterapkan.");
       if (Date.now() >= nextStudio) {
         nextStudio = Date.now() + 15000;
-=======
-    if (sql && (await mailketingStatus()).configured) {
-      const [schema] = await sql`SELECT to_regclass('public.email_notification_outbox') AS email_table`;
-      if (!schema?.email_table) throw new Error('Migration 014 belum diterapkan.');
-      if(Date.now()>=nextStudio){
-        nextStudio=Date.now()+15000;
-        try{await prepareMail(sql)}catch{console.error('Periksa skema 058 dan antrean email V32.')}
-      }
-      await sql`UPDATE email_notification_outbox SET status='expired',last_error='Link pembayaran kedaluwarsa sebelum email dikirim.',updated_at=now() WHERE status='pending' AND expires_at IS NOT NULL AND expires_at<=now()`;
-      await sql`UPDATE email_notification_outbox SET status='unknown',last_error='Worker berhenti saat email sedang diproses; status pengiriman perlu diperiksa.',updated_at=now() WHERE status='sending' AND updated_at<now()-interval '5 minutes'`;
-      const [job] = await sql.begin(async tx => {
-        const [claimed] = await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
-        return claimed ? [claimed] : [];
-      });
-      if (job && await stillValid(sql,job)) {
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
         try {
           await prepareMail(sql);
           if (rc) await deadlines(sql);

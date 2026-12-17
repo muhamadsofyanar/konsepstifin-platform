@@ -1,10 +1,6 @@
 {
   "name": "konsepstifin-platform",
-<<<<<<< HEAD
   "version": "1.1.0-rc.1",
-=======
-  "version": "1.0.0-rc.10",
->>>>>>> 148fa8c22877880666e1c9203d6b390a77f50a6b
   "private": true,
   "scripts": {
     "dev": "next dev",
