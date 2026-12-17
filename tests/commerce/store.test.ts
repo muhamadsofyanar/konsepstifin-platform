@@ -19,3 +19,20 @@ it('idempotently creates drafts and retains snapshot when source contact changes
 it('deduplicates concurrent identical payments and permits cancelling only unpaid orders',async()=>{const id=await issued();const command={action:'receipt' as const,amount:50000,reason:'Bank',reference:'A',key:'same'};await Promise.all([service.command(id,command,actor),service.command(id,command,actor)]);expect((await service.get(id))?.ledger).toHaveLength(1);const draft=await service.create({leadId:1,lines:[{name:'Cancel',unitPrice:1,quantity:1}],key:'cancel-draft'},actor);await service.command(draft.id,{action:'cancel',key:'cancel'},actor);expect((await service.get(draft.id))?.state).toBe('cancelled');await expect(service.command(draft.id,{action:'issue',key:'later-issue'},actor)).rejects.toThrow();});
 it('migration is repeatable and summary excludes draft balances from outstanding',async()=>{await db.exec(readFileSync('scripts/migrations/002-commerce.sql','utf8'));const id=await issued();await service.create({leadId:1,lines:[{name:'Draft',unitPrice:1,quantity:1}],key:'draft'},actor);await service.command(id,{action:'receipt',amount:50000,reason:'Bank',reference:'A',key:'receipt'},actor);expect(await service.summary()).toEqual({awaitingPayment:1,outstanding:150000,received:50000});expect((await service.list()).total).toBe(2);expect(await service.lead(1)).toMatchObject({name:'Ayu'});});
 it('includes all lead orders beyond first page for CRM and validates lead references',async()=>{await expect(service.create({leadId:2,lines:[{name:'X',unitPrice:1,quantity:1}],key:'absent'},actor)).rejects.toThrow(/Lead/);for(let i=0;i<26;i++)await service.create({leadId:1,lines:[{name:'Item',unitPrice:1,quantity:1}],key:'order-'+i},actor);expect((await service.list()).orders).toHaveLength(25);expect(await service.leadOrders(1)).toHaveLength(26);});
+it('searches customer and product snapshots literally, keeping filter and CRM scope',async()=>{
+ await db.exec("ALTER TABLE commerce_orders ADD COLUMN doit JSONB; UPDATE public_interest_leads SET name='Siti Aminah',phone='+62812345678',email='siti@example.test' WHERE id=1; INSERT INTO public_interest_leads VALUES(2,'Siti Aminah','082','other@example.test');");
+ const id=await issued();
+ await service.create({leadId:2,lines:[{name:'Kelas Belajar',unitPrice:1,quantity:1}],key:'other'},actor);
+ for(const q of ['siti aminah','siti@example.test','812345','tes']){
+  expect((await service.list({q,leadId:1})).orders.map(o=>o?.id)).toEqual([id]);
+ }
+ expect((await service.list({q:'Kelas Belajar'})).total).toBe(1);
+ expect((await service.list({q:'Siti_Aminah'})).total).toBe(0);
+ expect((await service.list({q:'%'})).total).toBe(0);
+ await expect(service.list({q:'x'.repeat(129)})).rejects.toThrow();
+ expect((await service.list({filter:'settled'})).total).toBe(0);
+ await service.command(id,{action:'receipt',key:'receipt-search',amount:200000,reason:'Bank',reference:'PAY'},actor);
+ expect((await service.list({filter:'settled',q:'Siti'})).total).toBe(1);
+ await db.query('UPDATE commerce_orders SET is_simulation=true WHERE id=$1',[id]);
+ expect((await service.list({filter:'settled'})).total).toBe(0);
+});

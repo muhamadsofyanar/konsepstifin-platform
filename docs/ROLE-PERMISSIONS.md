@@ -21,3 +21,6 @@ Seri edukasi serta operasi segmentasi/CRM: Super Admin saja, draf tidak memanggi
 
 ## V41–V50
 Kalkulator publik, pengajuan tetap consent dan validasi intake. Konversi dan draf CRM hanya Super Admin. Jalur promotor hanya session aktif, query ID pemilik dari sesi, catatan pribadi; tidak mengubah role maupun kelulusan. Pembinaan BM 30 hari mengikuti scope V40, tanpa data kontak peserta.
+
+## V51–V55
+Pencarian pesanan memakai kewenangan admin existing. Rincian kontrol akses, komisi, outbox dan status list hanya superadmin; tanpa alamat, rahasia atau isi email tambahan. Hak kelas pada Pembelian saya milik user sesi dan purchase sendiri, bukan hak dari identitas kontak. Referral tetap user sesi dengan role mitra; filter lokal. Tidak ada perubahan role.

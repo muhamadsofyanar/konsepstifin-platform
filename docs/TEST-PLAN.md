@@ -9,3 +9,6 @@ Uji tepat empat list dan 20 subjek unik, hari setelah email V32, validasi HTML d
 
 ## V41–V50
 Uji kapasitas tepat, promo dan harga tidak pasti, UTM allowlist, catatan editable tanpa submit otomatis. Agregasi satu lead meski beberapa order, tidak menghitung simulated/cancelled/refunded sebagai lunas, receipt net; cek status data gagal. Role guard superadmin, owner scope calon promotor, grant/refund, role+mapping, BM 30 hari dan scope lama. Smoke HTTP kalkulator, konversi, jalur member/promo dan regresi. Staging sesuai MULAI-V50.md.
+
+## V51–V55
+Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settlement net dan simulasi. Uji bundle parsial, replay, refund, hak pembelian terpisah dari pembelian lain dan akun lain. Uji order detail superadmin vs admin biasa/tamu, email scoped order dan list status per akun. Uji filter referral dan akses komisi, status data hilang/consent dicabut. Gate staging/produksi MULAI-V55.md.

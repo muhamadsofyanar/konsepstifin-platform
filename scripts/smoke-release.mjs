@@ -216,6 +216,13 @@ try{
  check((await memberApi('/api/learning?view=dashboard')).grants.length===0,'Partial payment opened class');
  await api('/api/admin/orders/'+lo.id,'POST',{action:'receipt',amount:50000,reason:'Bank Uji',reference:'LEARN-P2',key:randomUUID()});
  let learningDash=await memberApi('/api/learning?view=dashboard');check(learningDash.grants.length===1,'Paid class access missing');
+ const order55=learningDash.purchases.find(p=>Number(p.order_id)===Number(lo.id));
+ check(order55?.order_grants?.length===1&&order55.order_grants[0].status==='active','Purchase-specific active grant missing');
+ const status55=await privatePage('/admin/pesanan/'+lo.id,'Akses, notifikasi &amp; referral');
+ check(status55.includes('Akses aktif')&&status55.includes('Mailketing · status list akun')&&!status55.includes('Kontrol pemenuhan pesanan belum dapat dibaca'),'V55 status unavailable');
+ const search55=await privatePage('/admin/pesanan?doit=settled&q='+encodeURIComponent('Peserta Sintetis'),'Daftar pesanan');
+ check(search55.includes('Peserta Sintetis')&&search55.includes('Lunas terverifikasi'),'V55 customer search failed');
+ console.log('PASS V51–V55 purchase-specific entitlement, order diagnostics and search');
  const learnerId=learningDash.grants[0].user_id;
  const download=await fetch(origin+'/api/learning/files/'+ll.id,{headers:{Cookie:memberCookie}});check(download.ok&&(await download.text())==='SYNTHETIC WORKSHEET','Protected worksheet download failed');
  check((await fetch(origin+'/api/learning/files/'+ll.id)).status===401,'Anonymous file access allowed');
