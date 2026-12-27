@@ -16,7 +16,7 @@ const db=native?.db??await PGlite.create();
 const socket=native?null:new PGLiteSocketServer({db,port:0,host:'127.0.0.1',maxConnections:48});
 await socket?.start();
 const origin='http://127.0.0.1:'+freePort;
-const env={...process.env,MOOTA_API_BASE_URL:origin,MOOTA_API_TOKEN:'synthetic',MOOTA_BANK_ACCOUNT_ID:'test',MOOTA_WEBHOOK_SECRET:'synthetic-token',DOIT_MODE:'off',LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:native?.url??'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
+const env={...process.env,POSTHOG_ENABLED:'false',POSTHOG_PROJECT_TOKEN:'',POSTHOG_HOST:'',MOOTA_API_BASE_URL:origin,MOOTA_API_TOKEN:'synthetic',MOOTA_BANK_ACCOUNT_ID:'test',MOOTA_WEBHOOK_SECRET:'synthetic-token',DOIT_MODE:'off',LEARNING_STORAGE_PATH:image+'/storage/learning',DATABASE_URL:native?.url??'postgresql://postgres:postgres@'+socket.getServerConn()+'/postgres',PLATFORM_ORIGIN:origin,PORT:String(freePort),HOSTNAME:'127.0.0.1',NODE_ENV:'production',STIFIN_PROMOTER_MODE:'manual',STIFIN_PROMOTERS_JSON:'[]',IDENTITY_ADMIN_CONFIRM:'yes',STIFIN_VOUCHER_MODE:'test',STIFIN_VOUCHER_USER_ID:'synthetic-only'};
 const logs=createWriteStream(path.join(image,'smoke.log'));
 function command(args,input){return new Promise((resolve,reject)=>{const child=spawn(process.execPath,args,{cwd:image,env,stdio:['pipe','pipe','pipe']});let output='';child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>logs.write(d));child.on('exit',code=>code===0?resolve(output):reject(new Error('Operator command failed: '+args.join(' '))));child.stdin.end(input||'');});}
 let server;
@@ -204,6 +204,9 @@ try{
  await db.query("INSERT INTO platform_user_roles VALUES($1,'branch_manager')",[member40]);
  await db.query("INSERT INTO platform_branch_manager_assignments VALUES($1,'JML-CAB-62',true)",[member40]);
  try{
+  const branchHome=await fetch(origin+'/akun/cabang',{headers:{Cookie:memberCookie}});
+  const branchHtml=await branchHome.text();
+  check(branchHome.ok && branchHtml.includes('Fokus cabang') && /href="#(pengajuan|pembinaan)-0"/.test(branchHtml),'Missing branch priority link');
   const coaching40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});const html40=await coaching40.text();
   check(coaching40.ok&&html40.includes('Ruang pembinaan cabang')&&html40.includes('Synthetic Promoter 0')&&!html40.includes('Data cabang belum tersedia'),'Scoped branch coaching missing');
  }finally{
@@ -341,6 +344,9 @@ try{
      await page.setViewportSize({width:390,height:844});
      const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
      await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
+     if(url==='/akun/mitra?tab=growth'){
+       await page.getByRole('region',{name:'Prioritas hari ini'}).waitFor({state:'visible'});
+     }
      if(url==='/admin/kelas?section=products'){
        await page.locator('#admin-primary-menu a[aria-current="page"][href="/admin/kelas?section=products"]').waitFor({state:'attached'});
        await page.locator('td small').filter({hasText:/Katalog Rp/}).first().waitFor({timeout:12000});

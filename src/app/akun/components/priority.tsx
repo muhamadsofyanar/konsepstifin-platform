@@ -1,0 +1,51 @@
+'use client';
+import Link from 'next/link';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { promoterPriority, type Action } from '@/lib/priority';
+import css from './priority.module.css';
+
+const Analytics = createContext(false);
+export function PrioritySettings({enabled,children}:{enabled:boolean;children:ReactNode}) {
+  return <Analytics.Provider value={enabled}>{children}</Analytics.Provider>;
+}
+
+type Props={label:string;title:string;detail:string;href:string;cta:string;action:Action;children?:ReactNode};
+export function Priority({label,title,detail,href,cta,action,children}:Props){
+  const enabled=useContext(Analytics);
+  const [allow,setAllow]=useState(false);
+  const sent=useRef(false);
+  function report(){
+    if(!enabled || !allow || sent.current || navigator.doNotTrack==='1'
+      || (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl) return;
+    sent.current=true;
+    void fetch('/api/account/priority',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action,consent:true}),keepalive:true}).catch(()=>{});
+  }
+  return <section className={css.panel} aria-label={label}>
+    <div className={css.main}>
+      <div><span className={css.label}>{label}</span><h3>{title}</h3><p>{detail}</p></div>
+      <Link className={css.cta} href={href} onClick={report}>{cta}<span aria-hidden>→</span></Link>
+    </div>
+    {children && <div className={css.links}>{children}</div>}
+    {enabled && <label className={css.opt}><input type="checkbox" checked={allow} onChange={e=>setAllow(e.target.checked)}/>
+      Izinkan PostHog menghitung klik tombol utama ini tanpa identitas akun.</label>}
+  </section>;
+}
+
+const contacts='/akun?ruang=pribadi';
+export function PromoterFocus({pipeline}:{pipeline?:{due:number;fresh:number}|null}){
+  const action=promoterPriority(pipeline);
+  const due=contacts+'&kontak=due#my-leads', fresh=contacts+'&kontak=new#my-leads', agenda='/akun/mitra/agenda';
+  const [title,href,cta]={
+    promoter_due:[pipeline?.due+' tindak lanjut jatuh tempo',due,'Tindak lanjuti'],
+    promoter_new:[pipeline?.fresh+' kontak belum dihubungi',fresh,'Hubungi kontak'],
+    promoter_agenda:['Susun agenda berikutnya',agenda,'Buka agenda'],
+    promoter_contacts:['Periksa daftar kontak',contacts+'#my-leads','Buka kontak'],
+  }[action];
+  return <Priority label="Prioritas hari ini" {...{title,href,cta,action}}
+    detail={!pipeline?'Ringkasan belum tersedia. Buka daftar kontak untuk memeriksa penugasan.':action==='promoter_agenda'?'Tidak ada tindak lanjut jatuh tempo atau kontak baru. Pilih kegiatan untuk tujuh hari ke depan.':'Hanya kontak yang diizinkan untuk dibagikan. Satu kontak dapat masuk kedua kelompok.'}>
+    {pipeline && action!=='promoter_due' && <Link href={due}>Jatuh tempo · {pipeline.due}</Link>}
+    {pipeline && action!=='promoter_new' && <Link href={fresh}>Belum dihubungi · {pipeline.fresh}</Link>}
+    {action!=='promoter_agenda' && <Link href={agenda}>Agenda tujuh hari</Link>}
+  </Priority>;
+}

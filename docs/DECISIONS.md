@@ -160,3 +160,9 @@ Gunakan riwayat Git pada ca33e2f untuk paket distribusi lama, hasil uji per vers
 ## 27 Desember 2026 · P00/P12 · Dokumentasi dan konfigurasi uji
 
 Simpan panduan per modul di docs/panduan, bahan perencanaan di docs/perencanaan dan latihan di docs/isi. Riwayat Git menyimpan bukti pengujian lama, checksum paket dan gambar versi terdahulu. Alat outline dipindahkan bersama panduannya karena mode simulasi dan penulisan berbeda meski menggunakan isi SQL 050 yang sama. Pertahankan vitest.config.mts yang dipakai perintah npm. Hapus konfigurasi kosong 0.2.6 dan pemasang artikel yang memerlukan patch yang sudah diarsipkan.
+
+## 27 Desember 2026 · P01/P04/P07/P09/P12 · Prioritas per peran
+
+Tampilkan satu langkah utama berdasarkan data yang sudah tersedia untuk tiap cabang, promotor atau peserta. Hindari hitung ganda kontak dan sembunyikan rekomendasi belajar selama pencarian atau filter aktif. Pertahankan akses ke daftar lengkap.
+
+Pengukuran klik bersifat sukarela dan nonaktif secara bawaan. Server memeriksa sesi, hak akses, asal permintaan dan persetujuan sebelum meneruskan tindakan dengan pengenal acak per klik. Hindari profil pengguna dan rekaman sesi. Batas lokal per proses membantu mengendalikan penggunaan. Lihat [panduan dan batas pengukuran](panduan/PRIORITAS-DASHBOARD.md).

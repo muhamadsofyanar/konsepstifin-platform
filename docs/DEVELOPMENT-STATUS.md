@@ -287,3 +287,9 @@ Delapan tes skrip dan tujuh tes Vitest terkait lulus. Lima tes navigasi yang sam
 ## 27 Desember 2026 · P00/P12 · Folder utama
 
 Basis 1751e2e. AGENTS.md sudah mencakup seluruh AGENTS-ADDENDUM.md. Gabungkan BACA-DULU-DASHBOARD.md ke README.md dan sesuaikan rujukan AGENTS.md. Keluarkan next-env.d.ts dari Git dan konteks Docker melalui .gitignore serta .dockerignore. Akar repositori kini memuat 14 berkas terlacak. npm run typecheck membuat ulang deklarasi yang dihapus dan lulus. Pemeriksaan 27 tautan relatif dan 13 rujukan arsip lulus. Tanpa perubahan aplikasi, skema atau deployment. Untuk membatalkan, revert commit ini.
+
+## 27 Desember 2026 · P01/P04/P07/P09/P12 · Prioritas dashboard
+
+Basis 2cce2f2. Perubahan mencakup layout akun, cabang, hub mitra, study-hub, komponen priority dan CSS, modul priority dan priority-analytics, API account/priority, privasi, konfigurasi contoh, paket posthog-node, tes dan smoke-release. [Panduan pemeriksaan dan rollback](panduan/PRIORITAS-DASHBOARD.md).
+
+Build lokal lulus. Lulus 30 tes Vitest terkait, 212 tes unit Node, 8 tes skrip dan 6 tes integrasi PostgreSQL sementara. Uji alur pada hasil build lulus dengan data simulasi, termasuk pemeriksaan peran cabang dan promotor. Chromium melaporkan nol kesalahan tata letak pada 19 pemeriksaan. Pengiriman PostHog dimatikan selama uji alur. Belum ada verifikasi penerimaan klik di staging atau deployment produksi. Tanpa migrasi dan tanpa perubahan harga.
