@@ -1,5 +1,7 @@
 # Tahap 7 | Aktivasi di staging
 
+> Arsip tahap 7. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-07) tersedia dalam riwayat Git.
+
 Paket kumulatif berbasis Dashboard 06. Pakai isi ZIP lengkap di branch pengujian. Pertahankan konfigurasi, volume dan data lama. Jangan menjalankan arsip patch atau migrasi lama. Untuk audit berkas, jalankan `sha256sum -c docs/dashboard-07/source.sha256` dari akar proyek.
 
 ## 1. Persiapan

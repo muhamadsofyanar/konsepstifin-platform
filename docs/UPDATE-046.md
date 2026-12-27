@@ -1,1 +1,0 @@
-Apply 041 explicitly after backup. Adds optional preview lessons to native courses and bundles with fewer than seven visible lessons. No product publication or grant changes. PostgreSQL integration not tested.

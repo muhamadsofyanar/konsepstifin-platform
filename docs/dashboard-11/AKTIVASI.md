@@ -1,4 +1,6 @@
 # Dashboard 11 · Pencarian pesanan admin
+
+> Arsip tahap 11. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-11) tersedia dalam riwayat Git.
 13 Desember 2026 · P03 dan P12 · 0.12.0-beta.3
 
 Sumber lengkap dari KonsepSTIFIn-Dashboard-10.zip dengan SHA-256 404e9d70693bd8dfcf604e26815af46bfc2d14055d85cd311f5759a83b33ed4a. Seluruh 17 checksum tahap 10 sesuai sebelum perubahan.
