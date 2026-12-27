@@ -11,4 +11,4 @@ Mulai dari [status pengembangan](docs/DEVELOPMENT-STATUS.md) dan [audit 27 Desem
 
 ## Riwayat
 
-[Catatan dan bukti tahap awal](https://github.com/muhamadsofyanar/konsepstifin-platform/blob/ca33e2f626f2fc0276b14fd1a1a9c337e622d9acBACA-DULU-DASHBOARD.md) serta [paket dashboard lama](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs) tersedia melalui Git. Untuk materi workshop lihat [catatan tahap 12](docs/dashboard-12/AKTIVASI.md) dan cocokkan dengan skema saat ini.
+[Catatan dan bukti tahap awal](https://github.com/muhamadsofyanar/konsepstifin-platform/blob/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/BACA-DULU-DASHBOARD.md) dan [arsip dashboard](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/2aaf25f4611821c4c452b5b978574374e28a938b/docs) tersedia di Git. Untuk workshop lihat [panduan P05](docs/panduan/P05-AKTIVASI.md) dan cocokkan dengan skema saat ini.

@@ -14,7 +14,17 @@ Gunakan Node 24 dan `npm ci`. Urutan pengujian mengikuti [.github/workflows/qual
 - [Deployment staging](docs/DEPLOYMENT-GUIDE.md), [migrasi](docs/MIGRATION-GUIDE.md) dan [pemulihan](docs/ROLLBACK-GUIDE.md)
 - [Hak akses](docs/ROLE-PERMISSIONS.md) dan [pengujian](docs/TEST-PLAN.md)
 
+## Operasional dan materi
+
+- [Operasional member, CRM dan Mailketing](docs/panduan/PANDUAN-RC1.md) mencakup backup dan pemulihan. Periksa versi sebelum menggunakan langkah instalasi.
+- [Artikel](docs/panduan/PANDUAN_ARTIKEL.md), [pustaka](docs/panduan/PANDUAN_PUSTAKA_STIFIN.md), [halaman produk](docs/panduan/BACA-LANDING-PAGE.md) dan [promotor](docs/panduan/OPERASIONAL_PROMOTOR_NASIONAL.md).
+- [Materi latihan](docs/isi/Materi-11.md) dan [alat simulasi outline](docs/panduan/outline/BACA-DULU.txt). Alat ini memakai isi migrasi 050. Jangan menerapkan ulang pada database yang sudah diproses.
+- [Panduan per modul](docs/panduan) dan [rencana serta referensi terdahulu](docs/perencanaan) memuat konteks sesuai versi asal. Ikuti status pengembangan terkini sebelum mengambil keputusan.
+
 ## Riwayat versi
+
+[Log pengujian, gambar pratinjau, manifest dan rancangan lama](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/2aaf25f4611821c4c452b5b978574374e28a938b) tersimpan di Git. Untuk memulihkan satu berkas gunakan `git restore --source=2aaf25f -- nama-berkas` pada salinan kerja bersih.
+
 
 Petunjuk instalasi ZIP lama, patch, laporan pengujian terdahulu dan catatan serah terima tersedia di [arsip sebelum pembersihan](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac). Nama berkas lama dalam catatan keputusan dan status merujuk ke arsip tersebut. Manifest dan checksum paket lama hanya berlaku untuk paket asalnya.
 

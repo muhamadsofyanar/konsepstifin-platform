@@ -254,7 +254,7 @@ Hasil lokal final rc.10: Node unit 193 lulus; Vitest 586 lulus, 6 dilewati (153 
 
 ## 2026-12-17 • P01 • 1.1.0-rc.1
 
-Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](../PANDUAN-RC1.md). Belum dipasang di produksi.
+Kandidat staging member dan CRM. Sinkronisasi mati untuk mencegah pendaftaran ulang sebelum penghentian eksternal terbukti. Migrasi 059 aditif. Lihat [pengujian, batasan dan rollback](panduan/PANDUAN-RC1.md). Belum dipasang di produksi.
 
 ## 2026-12-17 · P01/P04 · Implemented
 Satukan halaman masuk agar pengguna tidak perlu memilih portal sebelum autentikasi. Berkas terkait src/lib/role-navigation.ts, src/app/akun/tujuan/page.tsx, src/app/login/page.tsx, src/app/akun/login/page.tsx, src/app/admin/login/page.tsx, src/lib/product-links.ts, src/proxy.ts, src/app/admin/portal-navigation.tsx, src/app/akun/cabang/page.tsx, tests/login-home.test.mjs, docs/DECISIONS.md. Dua pengujian Node lokal lulus untuk urutan peran dan validasi tujuan. Periksa CI pada commit terkait, lalu uji di staging dengan akun multiperan, Google/WA terkonfigurasi, checkout, reset, dan penolakan akses admin bagi member. Produksi belum diverifikasi. Batalkan dengan revert commit ini dan deploy ulang tanpa mengubah database.
@@ -277,3 +277,9 @@ Commit 1ff1a80 pada fix/audit-platform-20261227. Perbaikan preferensi saat menda
 Basis main ca33e2f, branch chore/cleanup-docs-20261227. Hapus 172 Markdown, 65 TXT dan 47 patch historis (2.120.816 byte). Jumlah tiga jenis berkas ini di akar proyek turun dari 240 menjadi 31. README, BACA-DULU-DASHBOARD, panduan migrasi dan pengujian, catatan keputusan, status dan enam panduan aktivasi dashboard diperbarui. Daftar tepat tersedia melalui `git diff --name-status ca33e2f HEAD` pada commit pembersihan.
 
 Validasi lokal meliputi 31 tautan relatif, pemeriksaan rujukan nama berkas dalam kode, git diff --check dan 8 tes skrip yang lulus. Tidak ada perubahan runtime, pengujian, migrasi, dependensi, kredensial atau data produksi. Tidak ada deployment. Pulihkan satu berkas dengan `git restore --source=ca33e2f -- nama-berkas` pada salinan kerja bersih atau revert commit pembersihan untuk seluruh paket.
+
+## 27 Desember 2026 · P00/P12 · Pembersihan tahap kedua
+
+Basis main 2aaf25f sesudah PR #13. Branch chore/cleanup-arsip-20261227 menghapus 106 berkas historis atau tidak terpakai dan memindahkan 32 berkas. Akar proyek turun dari 48 menjadi 17 berkas. Perbaiki tautan arsip di BACA-DULU-DASHBOARD.md dan TEST-PLAN.md, rujukan panduan RC1 serta indeks README. Daftar lengkap melalui `git diff --name-status 2aaf25f HEAD` pada commit ini.
+
+Delapan tes skrip dan tujuh tes Vitest terkait lulus. Lima tes navigasi yang sama juga lulus tanpa argumen konfigurasi. Tidak ada perubahan aplikasi, skema, aset publik atau data produksi. Tidak menjalankan build penuh atau deployment. Untuk rollback gunakan revert commit ini atau ambil berkas tertentu dari [arsip sebelum tahap kedua](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/2aaf25f4611821c4c452b5b978574374e28a938b).
