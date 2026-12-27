@@ -14,6 +14,7 @@ export default async function PromoterProfile({ params, searchParams }: {
   if (!await isAdminAuthenticated()) redirect('/admin/login');
   const code = (await params).code.trim().toUpperCase();
   if (!code || code.length > 80) notFound();
+  const reportParams = await searchParams;
   const snapshot = await loadPromoterSnapshot().catch(() => null);
   if (!snapshot || snapshot.status.source === 'none') return <main className="branch-network">
     <Link href="/admin/promotor">← Direktori Nasional</Link>
@@ -33,7 +34,7 @@ export default async function PromoterProfile({ params, searchParams }: {
       <p>Kode promotor {promoter.code} · {promoter.active ? 'Aktif' : 'Nonaktif'}</p>
       <p>{[promoter.area, promoter.province].filter(Boolean).join(' · ') || 'Wilayah belum tercatat'}</p>
     </section>
-    {promoter.branchCode ? <ProfileTestReport path={path} branch={promoter.branchCode} promoter={promoter.code} params={await searchParams} />
+    {promoter.branchCode ? <ProfileTestReport path={path} branch={promoter.branchCode} promoter={promoter.code} params={reportParams} />
       : <p>Cabang promotor belum tercatat di katalog STIFIn.</p>}
   </main>;
 }

@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 vi.mock('@/lib/identity/server',()=>({getAccountPrincipal:vi.fn()}));
 vi.mock('@/lib/network-store',()=>({getPromoterPortal:vi.fn()}));
-vi.mock('next/navigation',()=>({usePathname:()=>'/akun',useRouter:()=>({}),redirect:vi.fn((url:string)=>{throw new Error('redirect:'+url);})}));
+vi.mock('next/navigation',()=>({usePathname:()=>'/akun',useSearchParams:()=>new URLSearchParams(),useRouter:()=>({}),redirect:vi.fn((url:string)=>{throw new Error('redirect:'+url);})}));
 vi.mock('./logout-button',()=>({default:()=> <button>Keluar</button>}));
 import {getAccountPrincipal} from '@/lib/identity/server';
 import {getPromoterPortal} from '@/lib/network-store';

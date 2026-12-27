@@ -1,3 +1,17 @@
+# KonsepSTIFIn Platform
+
+Versi paket **1.2.0-rc.1**. Periksa `package.json`, lockfile, dan `/api/health` pada lingkungan tujuan. Nomor versi saja tidak membuktikan commit atau skema yang aktif.
+
+- [Audit 27 Desember 2026](docs/AUDIT-2026-12-27.md)
+- [Status dan bukti pengujian](docs/DEVELOPMENT-STATUS.md)
+- [Keputusan](docs/DECISIONS.md) dan [roadmap](docs/ROADMAP.md)
+
+Gunakan Node 24 dan `npm ci`. Urutan pengujian mengikuti [.github/workflows/quality.yml](.github/workflows/quality.yml). Jalankan uji integrasi pada klaster sementara melalui `SMOKE_PG_BIN`. Untuk pemeriksaan tata letak opsional saat `npm run test:smoke`, isi `LAUNCH_QA_MODULE` dengan lokasi modul Playwright dan `LAUNCH_CHROMIUM` dengan lokasi Chromium.
+
+## Arsip rilis
+
+Bagian berikut merekam rilis terdahulu. Cocokkan migrasi dengan skema tujuan sebelum memakai petunjuk historis.
+
 # KonsepSTIFIn 0.10.24
 
 Bank konten, lampiran personal/grup, dan pilihan massal. Baca **UPGRADE-KONSEPSTIFIN-0.10.24.md**. Dari versi 0.10.23, terapkan **018-whatsapp-content-media.sql**. Rancangan lanjutan tersedia pada **RANCANGAN-CRM-INBOUND-FUNNEL-FLYWHEEL.md**.

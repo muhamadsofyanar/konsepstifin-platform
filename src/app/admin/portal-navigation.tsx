@@ -4,7 +4,7 @@ import { rememberWorkspace } from '../akun/tujuan/preference';
 import { roleDestinations, workspaceTitle } from '@/lib/role-navigation';
 import MenuIcon from './menu-icon';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { memberLinks } from '@/lib/portal-ui';
 import ChatUnreadBadge from '@/app/components/dashboard-chat/unread-badge';
@@ -41,8 +41,13 @@ const groups: MenuGroup[] = [
     {href:'/admin/kelas',label:'Ringkasan produk'},
     {href:'/admin/kelas?section=products',label:'Produk digital'},
     {href:'/admin/produk',label:'Layanan dan harga'},
+    {href:'/admin/kelas?section=courses',label:'E-course'},
     {href:'/admin/kelas?section=lessons',label:'Modul dan materi'},
     {href:'/admin/kelas?section=students',label:'Peserta dan akses'},
+    {href:'/admin/kelas?section=promotions',label:'Kupon'},
+    {href:'/admin/kelas?section=finance',label:'Komisi dan pencairan'},
+    {href:'/admin/kelas?section=certificates',label:'Sertifikat'},
+    {href:'/admin/kelas?section=system',label:'Status sistem'},
     {href:'/admin/kelas?section=support',label:'Tiket bantuan'},
   ] },
   {href:'/admin/member',label:'Member & email'}, { href: '/admin/pengaturan', label: 'Pengaturan' },
@@ -55,6 +60,7 @@ const match = (path: string, href: string) => path === href || (!['/admin','/aku
 export default function PortalNavigation({ email, roles, accountMode = false, activeHref }: { activeHref?:string; email: string; roles: readonly string[]; accountMode?: boolean }) {
   const path = usePathname();
   const router = useRouter();
+  const params = useSearchParams();
   const [openedPath, setOpenedPath] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -113,14 +119,19 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       setError('Pilihan belum tersimpan. Coba lagi atau muat ulang halaman.');
     }
   };
-  const current = menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
-  const currentItem = current?.items?.filter(item => match(path, item.href))
+  const section = params.get('section');
+  const tab = params.get('tab');
+  const selected = path === '/admin/kelas' && section
+    ? path + '?section=' + section
+    : tab ? path + '?tab=' + tab : activeHref;
+  const current = menu.find(item=>item.href===selected) ?? menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
+  const currentItem = current?.items?.find(item => item.href === selected) ?? current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;
   const closeMenu = () => { setOpenedPath(null); setQuery(''); };
   const term = query.trim().toLocaleLowerCase('id');
   const destinations = menu.flatMap(group => group.items?.map(item => ({...item,label:group.label+' · '+item.label})) ?? [group]);
-  const results = destinations.filter(item => (item.label + (item.href === '/admin/kelas' ? ' layanan harga kelas modul komisi' : '')).toLocaleLowerCase('id').includes(term));
+  const results = destinations.filter(item => (item.label + (item.href === '/admin/kelas' ? ' kelas' : '')).toLocaleLowerCase('id').includes(term));
 
   async function logout() {
     setBusy(true);

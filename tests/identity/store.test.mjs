@@ -118,3 +118,16 @@ test('session issuance locks the current user row before insertion to serialize 
     await db.exec('DROP TRIGGER session_requires_user_lock ON platform_sessions; DROP FUNCTION assert_login_user_lock();');
   }
 });
+
+test('optional reading preference survives registration without an address', async () => {
+  for (const migration of ['019-dashboard-chat','053-member-region','055-member-preferences']) {
+    await db.exec(await readFile(new URL('../../scripts/migrations/'+migration+'.sql', import.meta.url), 'utf8'));
+  }
+  const hash = await hashPassword('Long-password-123');
+  for (const [i, province, city] of [[1, '', ''], [2, 'Jawa Barat', 'Bandung']]) {
+    const id = await store.createAccount('profile'+i+'@example.test', hash, ['member'], null, null,
+      {name:'Peserta', phone:'', ...(province ? {province,city} : {}), readingType:'Ti'});
+    const {rows} = await db.query('SELECT province, city, district, reading_type FROM platform_contact_profiles WHERE user_id=$1',[id]);
+    assert.deepEqual(rows,[{province, city, district:'', reading_type:'Ti'}]);
+  }
+});
