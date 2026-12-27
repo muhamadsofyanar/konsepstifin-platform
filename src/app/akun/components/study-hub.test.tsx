@@ -26,8 +26,10 @@ it('searches active access and clears a search with no matching results',async()
  const box=await screen.findByPlaceholderText('Judul buku atau kelas');
  fireEvent.change(box,{target:{value:'produk 5'}});
  expect(screen.queryByText(/Produk 5/)).toBeNull();
+ expect(screen.queryByRole('link',{name:'Kembali ke materi'})).toBeNull();
  fireEvent.click(screen.getByText('Tampilkan semua'));
- expect(screen.getByText(/Produk 1/)).toBeTruthy();
+ expect(screen.getByRole('link',{name:/Produk 1/})).toHaveAttribute('href','/belajar/kelas/1?materi=9');
+ expect(screen.getByRole('link',{name:'Kembali ke materi'})).toHaveAttribute('href','/belajar/kelas/1?materi=9');
  fireEvent.change(box,{target:{value:'produk 2'}});
  expect(screen.getByText(/Produk 2/)).toBeTruthy();
  expect(screen.queryByText(/Produk 1/)).toBeNull()

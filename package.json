@@ -34,6 +34,7 @@
     "next": "16.2.10",
     "pdf-lib": "^1.17.1",
     "postgres": "^3.4.7",
+    "posthog-node": "^6.13.5",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",

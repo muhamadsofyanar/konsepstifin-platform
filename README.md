@@ -2,6 +2,7 @@
 
 Versi paket **1.2.0-rc.1**. Periksa `package.json`, lockfile, dan `/api/health` pada lingkungan tujuan. Nomor versi saja tidak membuktikan commit atau skema yang aktif.
 
+- [Prioritas dashboard dan pengukuran opsional](docs/panduan/PRIORITAS-DASHBOARD.md)
 - [Audit 27 Desember 2026](docs/AUDIT-2026-12-27.md)
 - [Status dan bukti pengujian](docs/DEVELOPMENT-STATUS.md)
 - [Keputusan](docs/DECISIONS.md) dan [roadmap](docs/ROADMAP.md)

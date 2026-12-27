@@ -1,3 +1,4 @@
+import { Priority } from '../components/priority';
 import Coaching from './coaching';
 import MemberMenu from '../components/member-menu';
 import {getDatabaseClient} from '@/lib/article-store';
@@ -79,7 +80,12 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       return <section id={'cabang-'+i} className="portal-card" key={code}>
         <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
-        {agenda&&<p>Agenda bulan ini · {agenda.filter(a=>a.branch_code===code&&Number(a.tasks)>0).length} dari {agenda.filter(a=>a.branch_code===code).length} promotor mencatat kegiatan. {Number(lead?.fresh)>0?String(lead?.fresh)+' pengajuan baru perlu diperiksa.':''}</p>}
+        {selected && <Priority label={'Fokus cabang · '+month}
+          title={lead == null ? 'Data pengajuan belum tersedia' : Number(lead.fresh)>0 ? lead.fresh+' pengajuan baru' : 'Tinjau pembinaan promotor'}
+          detail={agenda ? agenda.filter(a=>a.branch_code===code && Number(a.tasks)>0).length+' dari '+agenda.filter(a=>a.branch_code===code).length+' promotor mencatat kegiatan pada periode ini.' : 'Agenda promotor belum dapat dimuat.'}
+          action={!lead || Number(lead.fresh)>0?'branch_review':'branch_coach'}
+          cta={!lead || Number(lead.fresh)>0?'Periksa pengajuan':'Tinjau pembinaan'}
+          href={(!lead || Number(lead.fresh)>0?'#pengajuan-':'#pembinaan-')+i}/>}
         <div className={styles.grid}>{measures.map(([key,label])=>{
           const value=actual[key],limit=Number(goal?.[key]),pct=value==null?null:targetProgress(Number(value),limit||null);
           const pace=value==null?null:dailyPlan(month,Number(value),limit);
@@ -98,10 +104,10 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
             <button>Simpan target</button>
           </form><small>Perubahan berlaku untuk semua pengelola cabang ini dan dicatat dalam riwayat.</small>
         </details>:<p>Target belum dapat dimuat. Minta admin memeriksa migrasi 043.</p>}
-        {agenda?<Coaching key={code+month} month={month} rows={agenda.filter(a=>a.branch_code===code).map(a=>({name:String(a.name),code:String(a.promoter_code),last:String(a.last_day||''),tasks:Number(a.tasks),clients:Number(a.clients),recruits:Number(a.recruits)}))}/>:<p>Agenda belum dapat dimuat. Prioritas pembinaan belum tersedia.</p>}
+        <div id={'pembinaan-'+i} style={{scrollMarginTop:100}}>{agenda?<Coaching key={code+month} month={month} rows={agenda.filter(a=>a.branch_code===code).map(a=>({name:String(a.name),code:String(a.promoter_code),last:String(a.last_day||''),tasks:Number(a.tasks),clients:Number(a.clients),recruits:Number(a.recruits)}))}/>:<p>Agenda belum dapat dimuat. Prioritas pembinaan belum tersedia.</p>}</div>
         <details><summary>Agenda promotor · {month}</summary><small>Centang mandiri dari akun promotor sesuai cabang saat ini. Satu kegiatan dihitung paling banyak sekali per hari. Angka nol tidak menunjukkan aktivitas di luar platform.</small>
  {agenda?<ul>{agenda.filter(a=>a.branch_code===code).map(a=><li key={String(a.promoter_code)}>{String(a.name)} · {String(a.days)} hari · {String(a.tasks)} kegiatan<br/><small>Prospek tes {String(a.clients)} · Rekrutmen {String(a.recruits)} · Berbagi ebook {String(a.reading)} · Penawaran kelas {String(a.customers)}</small></li>)}</ul>:<p>Agenda belum tersedia. Periksa periode dan skema 056.</p>}</details>
- <h3>Pengajuan dari tautan promotor</h3>
+ <h3 id={'pengajuan-'+i} style={{scrollMarginTop:100}}>Pengajuan dari tautan promotor</h3>
         {lead&&lead.profiles!=null&&<div><b>{String(lead.productive)} dari {String(lead.profiles)} promotor menghasilkan pengajuan referral pada periode ini.</b>
         <p>{Number(lead.profiles)-Number(lead.productive)} profil belum menghasilkan pengajuan lewat tautan. Periksa aktivitas mitra sebelum menentukan kebutuhan pendampingan.</p><a href="#aktivitas-mitra">Lihat aktivitas mitra →</a></div>}
         {lead?<p>{String(lead.requests)} permintaan tes · {String(lead.candidates)} pengajuan calon promotor · {String(lead.fresh)} pengajuan berstatus baru.</p>:<p>Data pengajuan belum tersedia.</p>}

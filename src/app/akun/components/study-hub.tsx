@@ -1,5 +1,5 @@
 'use client';
-import ui from '../../components/growth.module.css';
+import { Priority } from './priority';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { purchaseState,statusLabel,groupLearningGrants, learningAccess } from '@/lib/portal-ui';
@@ -32,12 +32,15 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
  return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
-   {data&&guidance&&<aside className={ui.board}>
-    <small>LANGKAH BERIKUTNYA</small>
-    {rows[0]?.started&&!rows[0].finished?<><h3>{String(rows[0].g.title)}</h3><p>Teruskan dari materi yang terakhir dibuka.</p><Link className={ui.cta} href={'/belajar/kelas/'+rows[0].g.product_id+(Number(rows[0].g.last_lesson_id)>0?'?materi='+rows[0].g.last_lesson_id:'')}>Kembali ke materi</Link></>:<><h3>{guidance[0]}</h3><p>{guidance[1]}</p><Link href={guidance[2]}>Buka sekarang →</Link></>}
-    </aside>}
+   {data && !branch && !promoter && filter===-1 && format==='all' && !search.trim() && (rows[0]?.started && !rows[0].finished ?
+     <Priority label="Sedang dipelajari" title={String(rows[0].g.title)}
+       detail={rows[0].stats.total ? rows[0].stats.done+' dari '+rows[0].stats.total+' materi wajib selesai.' : 'Teruskan dari materi yang terakhir dibuka.'}
+       action="study_resume" cta="Kembali ke materi" href={'/belajar/kelas/'+Number(rows[0].g.product_id)+(Number(rows[0].g.last_lesson_id)>0?'?materi='+Number(rows[0].g.last_lesson_id):'')}/>
+     : rows[0] && !rows[0].finished ?
+     <Priority label="Siap dipelajari" title={String(rows[0].g.title)} detail="Akses sudah aktif. Buka materi pertama saat Anda siap." action="study_start" cta="Mulai belajar" href={'/belajar/kelas/'+Number(rows[0].g.product_id)}/>
+     : guidance && <Priority label="Langkah berikutnya" title={guidance[0]} detail={guidance[1]} action="study_guide" cta="Buka sekarang" href={guidance[2]}/>)}
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
-   {data&&!rows.length&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
+   {data&&!rows.length&&!guidance&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
    <nav aria-label="Pintasan belajar">
      <Link href="/belajar?tab=classes">Akses saya</Link><Link href="/akun/ebook">Perpustakaan ebook</Link>
      <Link href="/belajar?tab=catalog">Katalog</Link>
@@ -50,7 +53,7 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
     {Number(data.summary?.[0]?.unpaid)>0&&<Link href="/belajar?tab=orders">{String(data.summary?.[0]?.unpaid)} pesanan belum lunas →</Link>}
    </div>}
    {data&&<Link className="ks-suggest" href={active.some(g=>g.kind==='course')?'/belajar?tab=catalog&jenis=ebook':'/belajar?tab=catalog&jenis=course'}>{active.some(g=>g.kind==='course')?'Cari e-book pendamping kelas':'Temukan kelas untuk dipelajari'} →</Link>}
-   {rows.some(r=>r.started&&!r.finished)&&<p><Link className="portal-primary" href={'/belajar/kelas/'+rows[0].g.product_id+(Number(rows[0].g.last_lesson_id)>0?'?materi='+Number(rows[0].g.last_lesson_id):'')}>Lanjutkan belajar →</Link></p>}
+   {(branch||promoter)&&rows.some(r=>r.started&&!r.finished)&&<p><Link className="portal-primary" href={'/belajar/kelas/'+rows[0].g.product_id+(Number(rows[0].g.last_lesson_id)>0?'?materi='+Number(rows[0].g.last_lesson_id):'')}>Lanjutkan belajar →</Link></p>}
    {rows.length>1&&<div style={{display:'grid',gap:8,marginBlock:12}}><label>Cari akses saya<input type="search" placeholder="Judul buku atau kelas" style={{width:'100%',padding:10}} value={search} onChange={e=>{setSearch(e.target.value);setExpanded(false)}}/></label>
    <label>Jenis materi<select value={format} onChange={e=>{setFormat(e.target.value);setExpanded(false)}}><option value="all">Semua jenis</option><option value="course">Kelas</option><option value="ebook">Ebook</option></select></label>
    <small role="status">{visible.length} akses cocok</small></div>}
