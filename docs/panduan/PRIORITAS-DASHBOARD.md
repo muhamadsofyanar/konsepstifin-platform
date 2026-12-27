@@ -37,3 +37,25 @@ Batas aplikasi adalah 200 percobaan pengiriman per hari UTC per proses. Penghitu
 Untuk menonaktifkan, set POSTHOG_ENABLED=false dan muat ulang konfigurasi aplikasi. Untuk pemulihan kode, revert commit fitur. Tidak ada migrasi database.
 
 Referensi teknis [PostHog untuk Next.js](https://posthog.com/docs/libraries/next-js).
+
+## Dari prioritas ke tindakan
+
+[Contoh layar lanjutan](https://www.figma.com/design/GdJIN7TCwzVSsdDLsBffLg?node-id=4-2) memakai data ilustrasi. Gunakan akun simulasi yang berbeda untuk memeriksa batas akses sebelum rilis.
+
+### Branch Manager
+
+Buka **Dashboard cabang → Tinjau pembinaan** atau gulir ke bagian **Siapa yang perlu didampingi?** Cari nama atau kode promotor. Angka pada pilihan prioritas mengikuti hasil pencarian di cabang dan periode tersebut. Promotor tanpa catatan agenda perlu dikonfirmasi terlebih dahulu.
+
+Ubah teks pesan, ganti filter, lalu pilih **Tampilkan semua promotor**. Draf masih tersedia selama komponen yang sama terbuka. Memuat ulang halaman atau berpindah periode menghapus draf lokal. Tombol salin tidak mengirim pesan.
+
+### Promotor
+
+Buka **Jatuh tempo** atau **Belum dihubungi**. Jika daftar melebihi 100 kontak, pilih kelompok lalu gunakan **Berikutnya**. Kelompok mencakup semua kontak milik promotor yang memiliki persetujuan berbagi. Pencarian nama, status dan kota hanya menyaring halaman yang sedang dibuka. Mengganti halaman mengatur ulang filter lokal.
+
+Contoh pengujian dengan data tetap terdiri dari 101 kontak jatuh tempo yang pernah dihubungi, satu kontak baru, satu kontak ditutup dan satu kontak yang meminta agar tidak dihubungi. Halaman kedua jatuh tempo memuat satu kontak. Kelompok belum dihubungi memuat satu kontak baru. Kontak yang ditutup dan yang menolak komunikasi hanya muncul di daftar umum tanpa tombol WhatsApp. Kelompok hari ini memakai WIB. Muat ulang halaman untuk memperbarui kelompok setelah perubahan jadwal atau pergantian hari.
+
+### Klien
+
+Di **Ruang belajar saya**, pilih **Berakhir dalam 7 hari**. Tombol muncul saat ada akses aktif dengan sisa waktu paling lama 168 jam. Urutan mengikuti tenggat terdekat. Tanggal ditampilkan dalam WIB. Pilih **Kembali ke semua akses** untuk mereset filter. Akses tanpa batas waktu tidak diberi peringatan. Jika terdapat beberapa akses aktif untuk produk yang sama, aplikasi memakai masa akses terpanjang.
+
+Peringatan hanya tampil di dashboard. Tidak ada email, WhatsApp, perpanjangan atau tagihan otomatis. Pemeriksaan masa akses di server tetap berlaku.

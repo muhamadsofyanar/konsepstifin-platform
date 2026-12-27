@@ -1,3 +1,4 @@
+import ContactPages,{contactUrl} from './components/contact-pages';
 import {studyChoice} from '@/lib/growth-insights';
 import {getDatabaseClient} from '@/lib/article-store';
 import AccountShortcuts from './components/shortcuts';
@@ -15,7 +16,7 @@ import { getPromoterPortal } from '@/lib/network-store';
 import MemberMenu from './components/member-menu';
 
 export const dynamic = 'force-dynamic';
-export default async function PromoterPortalPage({searchParams}:{searchParams?:Promise<{ruang?:string;kontak?:string}>}) {
+export default async function PromoterPortalPage({searchParams}:{searchParams?:Promise<{ruang?:string;kontak?:string;halaman?:string}>}) {
     let principal;
     try {
         principal = await getAccountPrincipal();
@@ -47,9 +48,14 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     }
     if (isAffiliate && !principal.roles.includes('promoter'))
         return <main className="portal-shell">{header}<StudyHub/><Practice/><section className="portal-welcome"><span className="portal-eyebrow">RUANG AFFILIATE</span><h1>Selamat datang di pusat mitra.</h1><p>Akun Anda terdaftar sebagai affiliate. Gunakan tautan dan materi promosi sesuai ketentuan kerja sama. Aktivitas affiliate tidak otomatis memberikan status promotor aktif. Ajukan peningkatan peran melalui akun ini; tidak perlu mendaftar akun baru.</p></section><section className="member-shortcuts" aria-label="Akses cepat affiliate"><Link href="/akun/mitra"><strong>Pusat bisnis affiliate</strong><span>Dapatkan klien, Rekrut promotor, Undang member dan Jual produk digital.</span><small>Pilih layanan →</small></Link><Link href="/akun/tautan"><strong>Tautan saya</strong><span>Buat dan salin tautan referral.</span><small>Kelola tautan →</small></Link><Link href="/tes-stifin#layanan"><strong>Layanan STIFIn</strong><span>Lihat layanan yang dapat Anda rekomendasikan.</span><small>Lihat layanan →</small></Link><Link href="/belajar?tab=support"><strong>Bantuan</strong><span>Hubungi tim untuk pertanyaan akun atau kerja sama.</span><small>Ajukan bantuan →</small></Link></section></main>;
+    const params=await searchParams;
+    const group=params?.kontak;
+    const initialContact=group==='due'||group==='new'||group==='today'?group:'';
+    const raw=params?.halaman;
+    const page=typeof raw==='string' && /^[1-9][0-9]{0,7}$/.test(raw) && Number(raw)<=21474837 ? Number(raw):1;
     let portal;
     try {
-        portal = await getPromoterPortal(principal.userId);
+        portal = initialContact || page>1 ? await getPromoterPortal(principal.userId,initialContact,page) : await getPromoterPortal(principal.userId);
     }
     catch {
         return <main className="portal-shell">{header}<section className="portal-card"><h1>Data cabang belum tersedia</h1><p>Hubungi kepala cabang untuk memeriksa konfigurasi dan impor jaringan.</p></section></main>;
@@ -57,12 +63,13 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     if (!portal)
         return <main className="portal-shell">{header}<section className="portal-card"><h1>Keanggotaan cabang belum tersedia</h1><p>Akun Anda belum dipetakan ke jaringan cabang. Hubungi kepala cabang untuk memeriksa keanggotaan.</p></section></main>;
     const { profile, leads } = portal;
-    const initialContact=(await searchParams)?.kontak;
+    const paged=portal.total>100;
     return <main className="portal-shell">{header}
 
     <section className="portal-welcome"><span className="portal-eyebrow">{profile.isManager ? "RUANG BRANCH MANAGER" : "RUANG PROMOTOR"}</span><h1>Halo, {profile.name}.</h1><p>{profile.isManager?'Pantau kegiatan cabang, dampingi promotor, dan periksa kebutuhan layanan.':'Tinjau kontak yang ditugaskan, siapkan sesi, atau lanjutkan kelas.'}</p></section>
     <nav className="ks-jump" aria-label="Kerja hari ini">
-      <a href="#my-leads">{portal.due??0} jatuh tempo · {portal.fresh??0} belum dihubungi</a>
+      <Link href={contactUrl('due')}>{portal.due} jatuh tempo</Link>
+      <Link href={contactUrl('new')}>{portal.fresh} belum dihubungi</Link>
       <Link href="/akun/mitra?tab=growth">Agenda dan Marketing Kit</Link>
       <Link href="/akun/mitra?tab=commissions">Komisi</Link>
     </nav>
@@ -77,9 +84,10 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     
     <section className="portal-card"><h2>Ringkasan pekerjaan promotor</h2><p>{portal.total} kontak ditugaskan. Rincian berikut hanya dari {leads.length} kontak yang dimuat.</p><ul className="portal-status-summary">{Object.entries(leads.reduce<Record<string,number>>((acc,lead)=>{acc[lead.status]=(acc[lead.status]||0)+1;return acc;},{})).map(([status,count])=><li key={status}><b>{count}</b>{status}</li>)}</ul><Link href="/akun/tautan">Siapkan tautan promosi →</Link></section><details><summary>Profil, cabang, dan tautan pribadi</summary><div className="portal-profile-grid"><section className="portal-card"><span className="portal-eyebrow">PROFIL ANDA</span><h2>{profile.name}</h2><dl className="portal-details"><dt>Kode promotor</dt><dd>{profile.promoterCode}</dd><dt>Email</dt><dd>{profile.email}</dd><dt>Area layanan</dt><dd>{profile.area || 'Belum ditentukan'}</dd><dt>Peran cabang</dt><dd>{profile.isManager ? 'Kepala Cabang' : 'Promotor'}</dd></dl></section>
     <section id="voucher-cabang" className="portal-card"><span className="portal-eyebrow">CABANG RESMI</span><h2>{profile.branchName}</h2><p>Kode cabang: <strong>{profile.branchCode}</strong></p><h3>Voucher tes STIFIn</h3><p>Beli voucher melalui cabang dan pantau saldo akun STIFIn Anda.</p><p><Link href="/akun/voucher">Cek saldo dan beli voucher →</Link></p><h3>Tautan referral pribadi</h3><p>Bagikan tautan produk atau pendaftaran dari pusat affiliate. Lihat akun baru yang terhubung di tab Aktivitas referral.</p><p><Link href="/akun/tautan">Atur dan salin tautan saya →</Link></p></section></div></details>
-    <section id="my-leads" className="portal-card portal-leads"><div className="portal-section-title"><div><span className="portal-eyebrow">LEAD ANDA</span><h2>Kontak yang ditugaskan</h2></div><span className="portal-count">{portal.total} lead</span></div><p>Hanya lead yang ditugaskan kepada Anda dan telah memberikan persetujuan untuk dihubungi.</p>
-    {portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead berdasarkan prioritas tindak lanjut dari {portal.total} lead.</p>}
-    {!leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList key={initialContact} initial={initialContact} leads={leads}/>}
+    <section style={{scrollMarginTop:100}} id="my-leads" className="portal-card portal-leads"><div className="portal-section-title"><div><span className="portal-eyebrow">LEAD ANDA</span><h2>Kontak yang ditugaskan</h2></div><span className="portal-count">{portal.total} lead</span></div><p>Hanya lead yang ditugaskan kepada Anda dan telah memberikan persetujuan untuk dihubungi.</p>
+    {paged && <ContactPages counts={portal} group={initialContact} page={page}/>}
+    {!initialContact && portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead berdasarkan prioritas tindak lanjut dari {portal.total} lead.</p>}
+    {!leads.length && paged ? <p role="status">Tidak ada kontak pada halaman ini. <Link href={contactUrl()}>Lihat semua kontak</Link></p> : !leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList key={initialContact+page} paged={paged} initial={paged?'':initialContact} leads={leads}/>}
     </section>
   <StudyHub promoter/><FirstClientPlan key={principal.userId} userId={principal.userId}/><PromoterWorkbench key={principal.userId} total={portal.total} userId={principal.userId}/>
 </main>;
