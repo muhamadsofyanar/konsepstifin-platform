@@ -283,3 +283,7 @@ Validasi lokal meliputi 31 tautan relatif, pemeriksaan rujukan nama berkas dalam
 Basis main 2aaf25f sesudah PR #13. Branch chore/cleanup-arsip-20261227 menghapus 106 berkas historis atau tidak terpakai dan memindahkan 32 berkas. Akar proyek turun dari 48 menjadi 17 berkas. Perbaiki tautan arsip di BACA-DULU-DASHBOARD.md dan TEST-PLAN.md, rujukan panduan RC1 serta indeks README. Daftar lengkap melalui `git diff --name-status 2aaf25f HEAD` pada commit ini.
 
 Delapan tes skrip dan tujuh tes Vitest terkait lulus. Lima tes navigasi yang sama juga lulus tanpa argumen konfigurasi. Tidak ada perubahan aplikasi, skema, aset publik atau data produksi. Tidak menjalankan build penuh atau deployment. Untuk rollback gunakan revert commit ini atau ambil berkas tertentu dari [arsip sebelum tahap kedua](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/2aaf25f4611821c4c452b5b978574374e28a938b).
+
+## 27 Desember 2026 · P00/P12 · Folder utama
+
+Basis 1751e2e. AGENTS.md sudah mencakup seluruh AGENTS-ADDENDUM.md. Gabungkan BACA-DULU-DASHBOARD.md ke README.md dan sesuaikan rujukan AGENTS.md. Keluarkan next-env.d.ts dari Git dan konteks Docker melalui .gitignore serta .dockerignore. Akar repositori kini memuat 14 berkas terlacak. npm run typecheck membuat ulang deklarasi yang dihapus dan lulus. Pemeriksaan 27 tautan relatif dan 13 rujukan arsip lulus. Tanpa perubahan aplikasi, skema atau deployment. Untuk membatalkan, revert commit ini.
