@@ -20,7 +20,7 @@ Satu paket berisi aplikasi, seluruh migrasi, pengujian dan panduan. Pertahankan 
 | Mailketing | Verifikasi format respons credits, cek alamat pada daftar sender, kontrol sinkronisasi, riwayat izin dan pencabutan, input kejadian manual dan endpoint relay terautentikasi. Penerimaan API tidak dianggap delivery. |
 | Worker | Pemantauan heartbeat, status antrean, backoff 429, timeout dan hasil ambigu masuk unknown. Konfirmasi penerimaan membutuhkan bukti. Jeda subscriber tidak menghentikan email akun. |
 | Infrastruktur | Kunci integrasi independen dengan fallback lama. CI mencakup lint dan tes script. Dockerfile dan arsitektur entrypoint tetap. Tidak memerlukan Redis atau layanan antrean baru. |
-| Kualitas | Perbaikan lint pada hook, nilai waktu render, tipe transaksi, elemen gambar, pengujian dan nama helper. Daftar perubahan terperinci ada di FILES-RC1.txt. |
+| Kualitas | Perbaikan lint pada hook, nilai waktu render, tipe transaksi, elemen gambar, pengujian dan nama helper. Daftar perubahan terperinci ada di [FILES-RC1.txt](https://github.com/muhamadsofyanar/konsepstifin-platform/blob/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/FILES-RC1.txt). |
 
 ### Batasan yang masih perlu diselesaikan
 
@@ -187,7 +187,7 @@ Referensi penyedia yang digunakan adalah [API v2 Mailketing](https://api.mailket
 - 1, 2, 4, 9, 17 sampai 20 lulus dalam batas pengujian lokal. Verifikasi dan pemulihan memakai simulasi pengantaran.
 - 3, 5, 6, 7, 8 dan 16 memerlukan pengujian akun lama, konflik identitas, hak cabang, refund, cicilan, webhook ganda dan perbandingan progres sebelum serta sesudah migrasi. Gunakan salinan tersamarkan. Tolak rilis jika muncul hak akses tambahan atau progres hilang.
 - 10 sampai 15 memerlukan bukti penghentian eksternal, pengujian pergantian token dan daftar, restart dua worker bersamaan serta penerimaan layanan oleh alamat internal. Pastikan satu kejadian menghasilkan paling banyak satu penerimaan, timeout ambigu menunggu pemeriksaan dan akun yang menarik izin tetap menerima reset tanpa masuk daftar promosi.
-- Jangan lanjut ke RC2 sampai pemeriksaan tersebut lulus. Berkas MANIFEST lama merupakan catatan historis. Gunakan FILES-RC1.txt untuk daftar perubahan paket ini.
+- Jangan lanjut ke RC2 sampai pemeriksaan tersebut lulus. Berkas MANIFEST lama merupakan catatan historis. Gunakan [FILES-RC1.txt](https://github.com/muhamadsofyanar/konsepstifin-platform/blob/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/FILES-RC1.txt) untuk daftar perubahan paket ini.
 
 ## 6. Revisi 2 | 17 Desember 2026
 

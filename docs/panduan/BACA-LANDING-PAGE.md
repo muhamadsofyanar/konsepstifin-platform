@@ -1,6 +1,4 @@
-# Pembaruan landing page Konsep STIFIn
-
-Paket berisi source lengkap dari ZIP pengguna. Letakkan isi folder utama di root repositori yang sama, periksa perbedaan terhadap main terkini sebelum merge. Gunakan konfigurasi Coolify dan variabel lingkungan sebelumnya. Tidak ada migrasi baru dalam perubahan ini. Verifikasi di staging sebelum produksi.
+# Halaman produk KonsepSTIFIn
 
 ## Halaman yang perlu diperiksa
 
