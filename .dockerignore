@@ -23,3 +23,6 @@ storage
 # Historical diffs are kept in Git for rollback and review only.
 *.patch
 **/*.patch
+
+# Generate the type declarations inside the builder
+next-env.d.ts
