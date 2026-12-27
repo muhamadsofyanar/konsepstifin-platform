@@ -162,6 +162,11 @@ export class IdentityStore implements SessionReader {
     // One statement: duplicate role/mapping/email failure rolls back the entire account.
     // Cast serialized JSON through text so postgres.js does not JSON-encode the string again.
     const referralHash = referralToken && /^[a-f0-9]{64}$/.test(referralToken) ? digest(referralToken) : null;
+    const profile = contact ? [contact.name, contact.phone] : [];
+    const hasPreferences = contact?.district !== undefined || contact?.readingType !== undefined;
+    if (contact?.province) profile.push(contact.province, contact.city ?? '');
+    if (hasPreferences) profile.push(contact?.district ?? '', contact?.readingType ?? '');
+    const profileParams = profile.map((_, i) => '$' + (i + (referralHash ? 8 : 6)));
     await this.query(`WITH account AS (
       INSERT INTO platform_users(id,email,password_hash) VALUES($1,$2,$3) RETURNING id
     ), roles AS (
@@ -170,8 +175,8 @@ export class IdentityStore implements SessionReader {
     ) ${contact?.mailOpt===true?`, mail_opt AS (
       INSERT INTO ks_mail_opt(user_id,email) SELECT id,$2 FROM account
     )`:''} ${contact ? `, profile AS (
-      INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone${contact.province?',province,city':''}${contact.province&&contact.district!==undefined?',district,reading_type':''})
-      SELECT id,$${referralHash?8:6},$${referralHash?9:7}${contact.province?(referralHash?',$10,$11':',$8,$9'):''}${contact.province&&contact.district!==undefined?(referralHash?',$12,$13':',$10,$11'):''} FROM account
+      INSERT INTO platform_contact_profiles(user_id,display_name,whatsapp_phone${contact.province?',province,city':''}${hasPreferences?',district,reading_type':''})
+      SELECT id,${profileParams.join(',')} FROM account
     )` : ''} ${referralHash ? `, referral AS (
       INSERT INTO platform_referral_registrations(user_id,partner_user_id,alias,attribution_expires_at)
       SELECT account.id,u.id,v.alias,v.expires_at FROM account
@@ -184,7 +189,7 @@ export class IdentityStore implements SessionReader {
         OR EXISTS(SELECT 1 FROM platform_promoter_profiles p WHERE p.user_id=u.id AND p.branch_code=$7))
     )` : ''} INSERT INTO platform_promoter_accounts(user_id,promoter_code)
       SELECT id,$5 FROM account WHERE $5::text IS NOT NULL`,
-      [id, email, passwordHash, JSON.stringify([...new Set(roles)]), promoterCode, ...(referralHash ? [referralHash, NETWORK_BRANCH.code] : []), ...(contact?[contact.name,contact.phone]:[]), ...(contact?.province?[contact.province,contact.city??"",...(contact.district!==undefined?[contact.district,contact.readingType??""]:[])]:[])]);
+      [id, email, passwordHash, JSON.stringify([...new Set(roles)]), promoterCode, ...(referralHash ? [referralHash, NETWORK_BRANCH.code] : []), ...profile]);
     return id;
   }
   async acquisition(id:string,data:Record<string,string>){

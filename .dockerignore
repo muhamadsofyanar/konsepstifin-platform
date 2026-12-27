@@ -19,3 +19,7 @@ src - Salin/
 !.env.example
 storage
 *.tsbuildinfo
+
+# Historical diffs are kept in Git for rollback and review only.
+*.patch
+**/*.patch

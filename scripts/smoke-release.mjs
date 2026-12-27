@@ -162,6 +162,13 @@ try{
  const memberCredentials={email:'learner@example.test',password:'Learner-'+randomUUID()};
  const register=await fetch(origin+'/api/account/register',{method:'POST',headers:{Cookie:refCookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...memberCredentials,name:'Peserta Uji',phone:'081234567810',province:'Jawa Barat',city:'Bandung',district:'Cibiru',readingType:'Ti'})});check(register.ok,'Learner registration failed '+register.status);
  check((await db.query("select 1 from platform_contact_profiles where district='Cibiru' and reading_type='Ti' and display_name='Peserta Uji'")).rows.length===1,'Registration preferences missing');
+ const signup = body => fetch(origin+'/api/account/register', {
+   method:'POST', headers:{Origin:origin,'Content-Type':'application/json'}, body:JSON.stringify(body)
+ });
+ check((await signup({padding:'x'.repeat(17000)})).status===413,'Oversized registration accepted');
+ const profileOnly = await signup({email:'reader-only@example.test',password:randomUUID(),name:'Pembaca Uji',readingType:'Se'});
+ check(profileOnly.ok,'Registration without address failed');
+ check((await db.query("SELECT 1 FROM platform_contact_profiles WHERE display_name='Pembaca Uji' AND reading_type='Se' AND province='' AND city=''")).rows.length===1,'Preference lost without address');
  const referralActivity=await partnerApi('/api/account/referral/activity');check(referralActivity.counts.registrations===1&&referralActivity.registrations.length===1,'Registration missing from affiliate activity');check(!JSON.stringify(referralActivity).includes(memberCredentials.email),'Partner can read participant email');
  const brokenReferral=await fetch(origin+'/r/no-such-affiliate',{redirect:'manual'});check(brokenReferral.status===404,'Invalid affiliate silently loses attribution');
  const signupLink=await fetch(origin+'/r/synthetic-partner?to=/akun/daftar',{redirect:'manual'});check(signupLink.headers.get('location')==='/akun/daftar','Signup referral destination is not available');
@@ -327,7 +334,7 @@ try{
    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
    const faults=[];
    page.on('pageerror',e=>faults.push(e.message.slice(0,100)));
-   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/akun/login','/akun/pulihkan','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun','/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin','/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
+   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/login','/akun/pulihkan','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun','/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin','/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
     await page.context().clearCookies();
     if(session)await page.context().addCookies([{name:session.split('=')[0],value:session.split('=')[1],url:origin}]);
     for(const url of urls){
@@ -335,6 +342,7 @@ try{
      const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
      await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
      if(url==='/admin/kelas?section=products'){
+       await page.locator('#admin-primary-menu a[aria-current="page"][href="/admin/kelas?section=products"]').waitFor({state:'attached'});
        await page.locator('td small').filter({hasText:/Katalog Rp/}).first().waitFor({timeout:12000});
        console.log('PASS V28 public price in inventory');
      }

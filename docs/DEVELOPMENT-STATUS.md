@@ -265,3 +265,7 @@ P01–P07 dan P09. Dasar 908009f3a2a6f7b89de5ee8bf8da2a8b09587145. Perubahan di 
 Build Next.js, TypeScript dan ESLint selesai dengan kode 0. Lint mengeluarkan pesan parser AwaitExpression. Vitest 587 lulus dan 6 dilewati. Node unit 212, identitas 79, jaringan 7 dan skrip 8 lulus. Uji HTTP lokal memakai build standalone, akun sintetis dan PGlite dengan beberapa koneksi. Pengujian mencakup login, tujuan peran, halaman mitra dan cabang, penolakan akses admin untuk member, segmen, monitor email dan pembacaan hasil ekspor XLSX. Klien uji mengizinkan cookie Secure melalui HTTP loopback hanya saat pengujian.
 
 Uji lanjutan di staging mencakup PostgreSQL asli, HTTPS, antarmuka ponsel, alur pesanan, isolasi antarcabang dan berhenti berlangganan di penyedia. Belum diuji dengan transaksi atau pengiriman produksi. Jika gagal, kembalikan commit gabungan dan deploy versi sebelumnya.
+
+## 27 Desember 2026 · P00/P01/P02/P03/P04/P05/P06/P07/P09/P11/P12
+
+Commit 1ff1a80 pada fix/audit-platform-20261227. Perbaikan preferensi saat mendaftar, pembatasan input, navigasi dan cleanup konteks Docker. Daftar berkas, alasan dan langkah pemulihan di [laporan audit](AUDIT-2026-12-27.md). Lokal lulus 592 Vitest, 6 integrasi PostgreSQL, 307 Node, lint, tipe, build, smoke HTTP, 19 skenario browser dan restore sintetis. Uji produksi terbatas halaman publik dan pengalihan login. Verifikasi akun resmi, data, penyedia dan pemulihan server masih terbuka. Belum deploy.

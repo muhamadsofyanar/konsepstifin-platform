@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 type AccountLinkState = { href: string; label: string };
-const guest: AccountLinkState = { href: '/akun/login?next=%2Fakun', label: 'Masuk' };
+const guest: AccountLinkState = { href: '/login', label: 'Masuk' };
 
 export default function PublicAccountLink() {
   const [account, setAccount] = useState<AccountLinkState>(guest);

@@ -146,3 +146,7 @@ P01, P02, P03, P04, P05, P06, P07 dan P09. Gunakan satu login dan halaman akun, 
 Karena tindak lanjut dan pembinaan tersebar, hubungkan empat jalur pemasaran ke aktivitas dan kontak. Gunakan catatan aktivitas sebagai petunjuk awal pembinaan. Ketiadaan catatan belum membuktikan promotor tidak bekerja. Pisahkan ringkasan afiliasi dan laporan cabang.
 
 Hitung segmen CRM saat dibuka. Batasi ekspor Excel untuk super admin dengan alasan, konfirmasi dan audit hingga 5.000 hasil. Pertahankan persetujuan dan kontrol pengiriman. Saran draf perlu diperiksa manusia. Tidak mengubah izin, struktur database, harga atau status pengiriman.
+
+## 27 Desember 2026 · P01/P02/P04/P12
+
+Preferensi bacaan dan alamat bersifat independen. Simpan kolom yang dipilih dalam pernyataan SQL pembuatan akun yang sama, termasuk saat ada referral. Jika skema belum mendukung pilihan yang dikirim, tampilkan kesalahan sebelum membuat akun. Gunakan daftar bidang atribusi yang sudah ada. Parameter URL mengatur penanda navigasi saja. Hak akses tetap ditentukan di server. Pertahankan arsip patch di Git dan keluarkan dari konteks Docker.

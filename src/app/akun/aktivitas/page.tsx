@@ -10,6 +10,7 @@ const date=(v:Date)=>new Date(v).toLocaleString('id-ID',{dateStyle:'medium',time
 export default async function Activity({searchParams}:{searchParams:Promise<{bantuan?:string}>}){
  const p=await getAccountPrincipal();
  if(!p?.active||!p.sessionValid)redirect('/akun/login?next=%2Fakun%2Faktivitas');
+  const openSupport = (await searchParams).bantuan==='alat';
  const sql=getDatabaseClient(),user=p.userId,partner=p.roles.includes('promoter')||p.roles.includes('branch_manager');
  const [requests,alerts,tickets,orders]=await Promise.all([
  sql`SELECT l.id,l.service,l.status,l.created_at,l.scheduled_at FROM public_interest_leads l
@@ -36,7 +37,7 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  {!alerts?<p>Notifikasi belum dapat dimuat.</p>:!alerts.length?<p>Belum ada notifikasi belajar.</p>:alerts.map(n=><article key={n.id}><strong>{n.message}</strong><small>{date(n.created_at)}</small></article>)}
  <Link href="/belajar?tab=classes">Buka produk saya →</Link>
  <h2 id="bantuan">Bantuan dan balasan</h2>
- {partner?<details open={(await searchParams).bantuan==='alat'}><summary>Bantuan ID, alat dan voucher promotor</summary><Support/></details>:<Link href="/belajar?tab=support">Ajukan bantuan →</Link>}
+ {partner?<details open={openSupport}><summary>Bantuan ID, alat dan voucher promotor</summary><Support/></details>:<Link href="/belajar?tab=support">Ajukan bantuan →</Link>}
  {!tickets?<p>Daftar tiket belum dapat dimuat.</p>:tickets.map(t=><article key={t.id}><strong>#{t.id} · {t.subject}</strong><small>{date(t.created_at)}</small><p>{t.reply||'Menunggu balasan admin'}</p></article>)}
  </section></main>;
 }
