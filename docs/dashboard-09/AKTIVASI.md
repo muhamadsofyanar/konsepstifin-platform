@@ -1,4 +1,6 @@
 # Dashboard 9 · Pembelian dan Doit.id
+
+> Arsip tahap 9. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-09) tersedia dalam riwayat Git.
 Paket lengkap 0.12.0-beta.3 untuk staging, berbasis ZIP commit 3f04cc5663eb26510cf8dd5719588727540f7110. Gunakan isi paket sekali. Versi aplikasi mengikuti tahap 8.
 
 ## Instalasi

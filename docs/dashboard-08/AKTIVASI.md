@@ -1,5 +1,7 @@
 # Konsep STIFIn | Tahap 8
-Paket kumulatif untuk staging. Gunakan isi ZIP lengkap pada salinan kerja terpisah. Jangan menerapkan update.patch di atas ZIP ini. Versi aplikasi tetap 0.12.0-beta.3. Jalankan sha256sum -c docs/dashboard-08/source.sha256 dari akar proyek untuk memeriksa berkas perubahan.
+
+> Arsip tahap 8. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-08) tersedia dalam riwayat Git.
+Paket tahap 8 dibuat untuk versi 0.12.0-beta.3.
 
 ## Akun dan profil
 Buka /akun/profil untuk mengelola nama, biodata, foto dan kontak. Foto JPG, PNG atau WebP maksimal 2 MB dan 16 megapiksel. Server memproses ulang gambar menjadi WebP 192 × 192. Kontak profil tidak menetapkan nomor untuk pemulihan. Akun mitra dapat menentukan target pendaftaran kumulatif.

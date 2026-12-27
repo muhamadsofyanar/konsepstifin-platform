@@ -1,4 +1,6 @@
 # Dashboard 10 · Pemeriksaan pembayaran admin
+
+> Arsip tahap 10. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-10) tersedia dalam riwayat Git.
 13 Desember 2026 · P03 dan P12 · 0.12.0-beta.3
 
 Paket sumber lengkap dari ZIP commit 12e9d456ec9c3c4e0ca51272c4bff3c39d8bc7bb. Manifest tahap 9 sesuai untuk 25 dari 26 berkas sebelum perubahan. Hanya log docs/dashboard-09/build9 berbeda. Log asli dipertahankan. Gunakan manifest tahap 10 untuk perubahan terbaru.

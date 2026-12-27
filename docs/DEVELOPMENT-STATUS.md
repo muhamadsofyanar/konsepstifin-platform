@@ -1,3 +1,5 @@
+> Nama berkas rilis lama merujuk ke [arsip Git sebelum pembersihan 27 Desember 2026](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac).
+
 # Status baseline
 Bukti dari screenshot/log pengguna, bukan pemeriksaan langsung server: commit af7b628999412db2c771dcaa9e06c936a4fa7dda; versi 0.12.0-beta.1; healthcheck OK; migrasi 031 applied; 80 tabel, missing required none; 40 deskripsi dan 120 isi materi cocok dengan audit, seluruhnya draft. Dashboard monitoring menampilkan 12 bulan cabang JML-CAB-62. Januari–Desember: 1,0,1,3,3,2,1,1,1,4,25,1 = 43; Desember sementara. Data agregat saja, bukan validasi detail promotor atau kelengkapan sumber resmi.
 
@@ -269,3 +271,9 @@ Uji lanjutan di staging mencakup PostgreSQL asli, HTTPS, antarmuka ponsel, alur 
 ## 27 Desember 2026 · P00/P01/P02/P03/P04/P05/P06/P07/P09/P11/P12
 
 Commit 1ff1a80 pada fix/audit-platform-20261227. Perbaikan preferensi saat mendaftar, pembatasan input, navigasi dan cleanup konteks Docker. Daftar berkas, alasan dan langkah pemulihan di [laporan audit](AUDIT-2026-12-27.md). Lokal lulus 592 Vitest, 6 integrasi PostgreSQL, 307 Node, lint, tipe, build, smoke HTTP, 19 skenario browser dan restore sintetis. Uji produksi terbatas halaman publik dan pengalihan login. Verifikasi akun resmi, data, penyedia dan pemulihan server masih terbuka. Belum deploy.
+
+## 27 Desember 2026 · P00/P12 · Pembersihan dokumentasi
+
+Basis main ca33e2f, branch chore/cleanup-docs-20261227. Hapus 172 Markdown, 65 TXT dan 47 patch historis (2.120.816 byte). Jumlah tiga jenis berkas ini di akar proyek turun dari 240 menjadi 31. README, BACA-DULU-DASHBOARD, panduan migrasi dan pengujian, catatan keputusan, status dan enam panduan aktivasi dashboard diperbarui. Daftar tepat tersedia melalui `git diff --name-status ca33e2f HEAD` pada commit pembersihan.
+
+Validasi lokal meliputi 31 tautan relatif, pemeriksaan rujukan nama berkas dalam kode, git diff --check dan 8 tes skrip yang lulus. Tidak ada perubahan runtime, pengujian, migrasi, dependensi, kredensial atau data produksi. Tidak ada deployment. Pulihkan satu berkas dengan `git restore --source=ca33e2f -- nama-berkas` pada salinan kerja bersih atau revert commit pembersihan untuk seluruh paket.

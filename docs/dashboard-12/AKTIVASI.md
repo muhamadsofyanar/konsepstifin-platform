@@ -1,6 +1,8 @@
 # Dashboard 12 revisi • P05 • 13 Desember 2026
 
-Basis ZIP da94b360083ffd5902ff2f486df379e81aef616e. Gunakan cabang bersih dari versi tersebut. Ekstrak paket di luar repositori. Dari akar repositori jalankan git apply --index --check /lokasi/dashboard12-coolify.patch lalu git apply --index /lokasi/dashboard12-coolify.patch dengan lokasi sebenarnya. Patch memuat penghapusan sumber lama termasuk bank soal. Simpan secara internal. Commit perubahan termasuk berkas baru.
+> Arsip tahap 12. Ikuti [panduan dashboard saat ini](../../BACA-DULU-DASHBOARD.md) untuk pekerjaan baru. [Bukti pengujian versi ini](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/docs/dashboard-12) tersedia dalam riwayat Git.
+
+Dokumen ini menjelaskan integrasi workshop tahap 12. Kode sudah tersedia dalam repositori. Jangan menerapkan kembali patch lama.
 
 1. Buat snapshot database staging. Gunakan skema sampai 047. Migrasi 048 lama tidak diperlukan untuk materi dan tidak perlu dihapus jika sudah diterapkan. Jangan jalankan preview-only.sql. Nonaktifkan AKADEMI_PREVIEW pada versi lama.
 2. Jalankan psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/migrations/049-workshop-lms.sql pada salinan staging. Impor menambahkan materi teks wajib privat sebagai draf. Produk arsip atau hilang menghentikan transaksi. Impor melewati judul atau isi yang sama dalam modul yang sama. Periksa duplikat jika keduanya sudah diubah.

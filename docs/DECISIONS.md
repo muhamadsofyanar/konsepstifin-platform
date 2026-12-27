@@ -1,3 +1,5 @@
+> Nama berkas rilis lama merujuk ke [arsip Git sebelum pembersihan 27 Desember 2026](https://github.com/muhamadsofyanar/konsepstifin-platform/tree/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac).
+
 # Keputusan dan pertanyaan terbuka
 Disepakati dalam percakapan: fokus pelanggan dan edukasi; affiliate/promotor/BM satu akun; role BM berbeda; multi-cabang; update gabungan; referensi UX Averion/Darmutiara; 12 perbaikan monitoring.
 Usulan menunggu persetujuan: struktur fase, ID master data, scope staff/trainer, prosedur merge, gate rilis. Belum ditentukan: kebijakan komisi antar cabang, kewenangan API detail, aturan refund/payout, metode verifikasi identitas, harga/publikasi 40 draft, SLA scheduler, cakupan final Beta.2.
@@ -150,3 +152,7 @@ Hitung segmen CRM saat dibuka. Batasi ekspor Excel untuk super admin dengan alas
 ## 27 Desember 2026 · P01/P02/P04/P12
 
 Preferensi bacaan dan alamat bersifat independen. Simpan kolom yang dipilih dalam pernyataan SQL pembuatan akun yang sama, termasuk saat ada referral. Jika skema belum mendukung pilihan yang dikirim, tampilkan kesalahan sebelum membuat akun. Gunakan daftar bidang atribusi yang sudah ada. Parameter URL mengatur penanda navigasi saja. Hak akses tetap ditentukan di server. Pertahankan arsip patch di Git dan keluarkan dari konteks Docker.
+
+## 27 Desember 2026 · P00/P12 · Arsip rilis
+
+Gunakan riwayat Git pada ca33e2f untuk paket distribusi lama, hasil uji per versi dan berkas patch. Pertahankan panduan operasional, catatan keputusan, lisensi, materi pembelajaran, skrip serta bukti yang masih dirujuk. Status penerapan tiap patch lama tidak disimpulkan dari nama berkas. Kode dan migrasi pada branch tujuan tetap menjadi acuan.
