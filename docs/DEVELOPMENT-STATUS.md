@@ -301,3 +301,11 @@ Basis 52731e4. Perubahan 27–28 Desember pada halaman akun, komponen coaching, 
 Daftar yang melebihi 100 kontak dapat menyembunyikan kontak baru di luar halaman pertama. Pengelompokan kini dilakukan sebelum pembagian halaman untuk daftar besar. Uji 104 kontak mencakup halaman kedua, kontak baru, penolakan dan penutupan. Pencarian BM mempertahankan draf saat filter berubah. Klien dapat meninjau akses yang akan berakhir dalam tujuh hari.
 
 Lint, pemeriksaan tipe, build dan uji alur lokal lulus. Sebanyak 46 tes terkait akun, 7 tes jaringan, 212 tes unit Node, 8 tes skrip dan 6 tes integrasi PostgreSQL sementara lulus. Tidak ditemukan kesalahan tata letak dalam uji browser dengan akun simulasi. Belum ada pengujian staging atau penerapan produksi. Sebelum rilis, periksa ketiga alur pada akun uji di staging. Untuk membatalkan perubahan, revert commit fitur. Tidak ada migrasi atau perubahan harga.
+
+## 28 Desember 2026 · P09/P10-04/P10-06/P10-07/P12 · Evaluasi BM
+
+Basis 20552e2 sesudah PR #17. Berkas utama di src/app/akun/cabang meliputi page.tsx, trend.tsx, coaching.tsx dan growth.module.css. Riwayat terotorisasi di src/lib/identity/store.ts dan pembulatan di branch-metrics.ts. Tambahkan tes komponen, branch-metrics, branch-growth dan scripts/smoke-release.mjs. [Panduan membaca grafik](panduan/PRIORITAS-DASHBOARD.md).
+
+BM dapat meninjau enam bulan tanpa menarik data peserta tambahan dan menyaring aktivitas digital dalam daftar pembinaan. Riwayat kosong berbeda dari jumlah nol. Bulan berjalan dikecualikan dari evaluasi akhir. Target yang belum tercapai tidak lagi dibulatkan menjadi 100%.
+
+Lokal lulus 213 tes unit Node, 80 tes identitas dan 5 tes komponen BM. Lint dan build lulus. Uji alur dengan PGlite sementara dan Chromium 131 lulus, termasuk grafik pada 320, 390 dan 1440 piksel serta pencarian promotor. Belum diverifikasi pada staging atau produksi. Di staging periksa histori sinkronisasi, target terakhir dan batas cabang dengan akun uji. Batalkan dengan revert commit fitur. Tanpa migrasi. P10-12 tetap menunggu sumber data dan izin.

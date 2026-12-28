@@ -207,6 +207,26 @@ try{
   const branchHome=await fetch(origin+'/akun/cabang',{headers:{Cookie:memberCookie}});
   const branchHtml=await branchHome.text();
   check(branchHome.ok && branchHtml.includes('Fokus cabang') && /href="#(pengajuan|pembinaan)-0"/.test(branchHtml),'Missing branch priority link');
+  check(branchHtml.includes('Tren tes enam bulan') && branchHtml.includes('Ada agenda tanpa pendaftaran referral'),'Branch evaluation missing');
+  if(process.env.LAUNCH_QA_MODULE){
+    const {chromium}=await import(process.env.LAUNCH_QA_MODULE);
+    const browser=await chromium.launch({executablePath:process.env.LAUNCH_CHROMIUM,headless:true,args:['--no-sandbox']});
+    try{
+      const page=await browser.newPage({viewport:{width:390,height:844}});
+      await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+      await page.context().addCookies([{name:memberCookie.split('=')[0],value:memberCookie.split('=')[1],url:origin}]);
+      await page.goto(origin+'/akun/cabang');
+      const trend=page.getByRole('region',{name:'Tren tes cabang'}).first();
+      await trend.waitFor();
+      for(const width of [320,390,1440]){
+        await page.setViewportSize({width,height:844});
+        check(await trend.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Branch chart overflow '+width);
+      }
+      await page.getByLabel('Cari promotor').first().fill('Synthetic Promoter 0');
+      await page.getByText('Tampilkan semua promotor',{exact:true}).first().click({timeout:5000});
+      console.log('PASS BM chart and search 320/390/1440');
+    }finally{await browser.close()}
+  }
   const coaching40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});const html40=await coaching40.text();
   check(coaching40.ok&&html40.includes('Ruang pembinaan cabang')&&html40.includes('Synthetic Promoter 0')&&!html40.includes('Data cabang belum tersedia'),'Scoped branch coaching missing');
  }finally{

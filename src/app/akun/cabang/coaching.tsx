@@ -10,6 +10,9 @@ type Entry = {
   clients: number;
   recruits: number;
   last: string;
+  days?: number;
+  registrations?: number | null;
+  orders?: number | null;
 };
 export default function Coaching({
   rows,
@@ -30,16 +33,37 @@ export default function Coaching({
       value.toLocaleLowerCase("id-ID").includes(needle),
     ),
   );
+  const categories = [
+    { key: "all", label: "Semua · catatan terlama dahulu", test: () => true },
+    { key: "empty", label: "Belum ada catatan", test: (r: Entry) => !r.tasks },
+    {
+      key: "clients",
+      label: "Belum mencatat prospek tes",
+      test: (r: Entry) => r.tasks > 0 && !r.clients,
+    },
+    {
+      key: "recruits",
+      label: "Sudah prospek tes, belum rekrutmen",
+      test: (r: Entry) => r.clients > 0 && !r.recruits,
+    },
+    {
+      key: "review",
+      label: "Ada agenda tanpa pendaftaran referral",
+      test: (r: Entry) => r.tasks > 0 && r.registrations === 0,
+    },
+    {
+      key: "referral",
+      label: "Ada pendaftaran referral",
+      test: (r: Entry) => Number(r.registrations) > 0,
+    },
+    {
+      key: "orders",
+      label: "Ada penerimaan digital",
+      test: (r: Entry) => Number(r.orders) > 0,
+    },
+  ];
   const list = matching
-    .filter(
-      (r) =>
-        filter === "all" ||
-        (filter === "empty"
-          ? !r.tasks
-          : filter === "clients"
-            ? r.tasks && !r.clients
-            : r.clients && !r.recruits),
-    )
+    .filter((categories.find((c) => c.key === filter) ?? categories[0]).test)
     .sort(
       (a, b) =>
         a.last.localeCompare(b.last) ||
@@ -58,6 +82,17 @@ export default function Coaching({
       <p>
         <Link href="/akun/cabang/pembinaan">Lihat pembinaan mingguan →</Link>
       </p>
+      <p>
+        Bandingkan agenda mandiri dengan pendaftaran referral dan pesanan
+        digital yang menerima pembayaran. Pesanan bisa baru dibayar sebagian.
+        Jumlah tes per promotor belum tersedia.
+      </p>
+      {rows.some((r) => r.registrations == null || r.orders == null) && (
+        <p role="status">
+          Sebagian data digital belum tersedia (—). Filter digital hanya
+          menghitung data yang tersedia.
+        </p>
+      )}
       <label>
         Cari promotor
         <input
@@ -79,18 +114,11 @@ export default function Coaching({
             say("");
           }}
         >
-          <option value="all">Semua · catatan terlama dahulu</option>
-          <option value="empty">
-            Belum ada catatan · {matching.filter((r) => !r.tasks).length}
-          </option>
-          <option value="clients">
-            Belum mencatat prospek tes ·{" "}
-            {matching.filter((r) => r.tasks && !r.clients).length}
-          </option>
-          <option value="recruits">
-            Sudah prospek tes, belum rekrutmen ·{" "}
-            {matching.filter((r) => r.clients && !r.recruits).length}
-          </option>
+          {categories.map((c) => (
+            <option key={c.key} value={c.key}>
+              {c.label} · {matching.filter(c.test).length}
+            </option>
+          ))}
         </select>
       </label>
       <output>{message || list.length + " promotor"}</output>
@@ -115,10 +143,19 @@ export default function Coaching({
         return (
           <details key={r.code}>
             <summary>
-              {r.name} · {title} <small>{r.code}</small>
+              {r.name} · {title}
+              <small>
+                {r.code} · {r.days ?? "—"} hari kegiatan ·{" "}
+                {r.registrations ?? "—"} pendaftaran · {r.orders ?? "—"} pesanan
+                dengan penerimaan
+              </small>
             </summary>
             <p>
               {r.tasks} kegiatan · Terakhir {r.last || "belum tercatat"}
+            </p>
+            <p>
+              Prospek tes · {r.clients} kegiatan. Rekrutmen · {r.recruits}{" "}
+              kegiatan.
             </p>
             <textarea
               aria-label={"Pesan untuk " + r.name}

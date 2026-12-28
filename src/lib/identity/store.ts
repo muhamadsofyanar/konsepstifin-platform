@@ -52,6 +52,25 @@ export class IdentityStore implements SessionReader {
       FROM platform_branch_goals WHERE period=$2 AND branch_code IN (${scope}) ORDER BY branch_code,id DESC`,[user,month]);
   }
 
+  // The current period comes from branchGrowth or the explicitly requested report.
+  async branchHistory(user:string,month:string) {
+    return this.query(`WITH periods AS (
+      SELECT to_char(($2||'-01')::date - n * interval '1 month','YYYY-MM') AS period
+      FROM generate_series(1,5) AS months(n)
+    )
+    SELECT a.branch_code,m.period,c.total,g.tests
+    FROM platform_branch_manager_assignments a
+    JOIN platform_users u ON u.id=a.user_id AND u.active
+    JOIN platform_user_roles r ON r.user_id=u.id AND r.role='branch_manager'
+    CROSS JOIN periods m
+    LEFT JOIN platform_stifin_monthly_counts c ON c.branch=a.branch_code AND c.month=m.period
+    LEFT JOIN LATERAL (
+      SELECT tests FROM platform_branch_goals
+      WHERE branch_code=a.branch_code AND period=m.period ORDER BY id DESC LIMIT 1
+    ) g ON true
+    WHERE a.user_id=$1 AND a.active ORDER BY a.branch_code,m.period`,[user,month]);
+  }
+
   async branchGrowth(user:string,month:string) {
     return this.query(`WITH period AS (
       SELECT ($2||'-01')::date::timestamp AT TIME ZONE 'Asia/Jakarta' AS lo,

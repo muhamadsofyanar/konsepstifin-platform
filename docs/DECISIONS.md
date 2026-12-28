@@ -172,3 +172,9 @@ Pengukuran klik bersifat sukarela dan nonaktif secara bawaan. Server memeriksa s
 Ringkasan promotor menghitung seluruh kontak yang boleh dilihat, sedangkan daftar terdahulu berhenti pada 100 hasil. Terapkan kelompok kontak di server sebelum pembatasan halaman untuk daftar besar. Gunakan cakupan kode promotor dari sesi dan persetujuan berbagi pada sumber data yang sama. Pertahankan filter lokal untuk daftar kecil. Urutan memakai ID sebagai pembeda terakhir. Perubahan data di antara dua permintaan dapat menggeser posisi kontak.
 
 Batasi pencarian BM pada data cabang yang telah diotorisasi. Simpan draf dalam memori selama tampilan yang sama terbuka. Tampilkan pengingat masa akses tujuh hari dari data akses aktif yang sudah tersedia. Tidak menambahkan penyimpanan, layanan berbayar, pelacakan atau pengiriman pesan.
+
+## 28 Desember 2026 · P09/P10-04/P10-06/P10-07/P12 · Riwayat dan pembinaan BM
+
+Grafik memakai lima bulan tersimpan dan laporan bulan pilihan. Satu kueri riwayat dibatasi pengguna aktif, peran BM serta penugasan aktif. Ambil versi target terakhir untuk setiap cabang dan bulan. Tanpa permintaan API tambahan, identitas peserta atau perubahan skema. Ringkasan mengecualikan periode yang masih berjalan, masa depan dan data yang tidak tersedia.
+
+Satukan aktivitas digital dan agenda di server berdasarkan cabang serta kode promotor. Teruskan hanya jumlah pendaftaran dan pesanan dengan penerimaan ke komponen pembinaan. P10-12 tetap menunggu sumber tes per promotor dan verifikasi izin. Pencatatan agenda saja tidak membuktikan terlaksananya tes.
