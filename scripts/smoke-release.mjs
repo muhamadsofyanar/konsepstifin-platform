@@ -257,8 +257,10 @@ try{
  console.log('PASS V41–V50 estimated packages, conversions, candidate path and guards');
 
 
- const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Tes, program dan pendampingan')&&!learnerHtml.includes('href="/akun/voucher"'),'Member navigation includes promoter-only menu');
- const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="lr-heading v3-study-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
+ const learnerPage=await fetch(origin+'/akun',{headers:{Cookie:memberCookie}});const learnerHtml=await learnerPage.text();check(learnerPage.ok&&learnerHtml.includes('Kelas, tes dan pendampingan'),'Member services panel missing');
+ check(!learnerHtml.includes('href="/akun/voucher"')&&!learnerHtml.includes('href="/admin/whatsapp"'),'Member navigation includes promoter-only menu');
+ const learningHtml=await (await fetch(origin+'/belajar',{headers:{Cookie:memberCookie}})).text();check(learningHtml.includes('class="ks-learning-title"')&&!learningHtml.includes('class="hero"'),'Learning header shares public hero styling');
+ check(!learningHtml.includes('class="lr-member-summary"')&&!learningHtml.includes('aria-label="Jalan pintas"')&&!learningHtml.includes('aria-label="Ruang belajar"'),'Duplicate learning navigation or purchase summary');
  check((await fetch(origin+'/api/learning?view=admin',{headers:{Cookie:memberCookie}})).status===403,'Learner can read admin learning data');
  await memberApi("/api/account/cart","POST",{operation:"add",id:lp.id});const basket=await fetch(origin+"/akun/keranjang",{headers:{Cookie:memberCookie}});check(basket.ok&&(await basket.text()).includes("Kelas Uji"),"Cart missing saved course");
  const checkoutInput={action:'checkout',productId:lp.id,key:randomUUID(),name:'Peserta Sintetis',phone:'0812345678'};

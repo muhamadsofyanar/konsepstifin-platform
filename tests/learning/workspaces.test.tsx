@@ -10,7 +10,27 @@ import Portal from '../../src/app/belajar/portal';
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 beforeEach(() => { api.query.mockImplementation(async (v: string) => v === 'view=admin' ? { products: [], lessons: [], grants: [], users: [{ id: 'u', email: 'client@example.test', active: true }], commissions: [], payouts: [], tickets: [], jobs: [], coupons: [] } : v === 'view=catalog' ? { products: [] } : { grants: [], progress: [], purchases: [], certificates: [], notifications: [], tickets: [] }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ settings: {} }) }))); });
 it('admin starts with compact overview and switches to one workspace at a time', async () => { render(<Admin />); await screen.findByRole('button', { name: 'Semua produk' }); expect(screen.queryByRole('heading', { name: 'Kupon' })).not.toBeInTheDocument(); await userEvent.click(screen.getByRole('button', { name: 'Semua produk' })); expect(screen.getByText('Tambah produk',{selector:'summary'})).toBeVisible(); expect(screen.queryByRole('heading', { name: 'Pencairan manual' })).not.toBeInTheDocument(); });
-it('student sees one learning section and never sees partner commission navigation', async () => { render(<Portal signedIn roles={['member']}/>); await screen.findByRole('button', { name: 'Pembelian' }); expect(screen.queryByRole('link', { name: 'Komisi' })).not.toBeInTheDocument(); await userEvent.click(screen.getByRole('button', { name: 'Pembelian' })); expect(screen.getByRole('heading', { name: 'Pembelian saya' })).toBeVisible(); expect(screen.queryByRole('heading', { name: 'Sertifikat saya' })).not.toBeInTheDocument(); });
+it('keeps a single navigation and scopes the member library to classes', async () => {
+ const {rerender}=render(<Portal signedIn roles={['member']}/>);
+ const purchases=await screen.findByRole('link',{name:'Pembelian'});
+ expect(purchases).toHaveAttribute('href','/belajar?tab=orders');
+ expect(screen.queryByRole('link',{name:'Komisi'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('link',{name:'Voucher'})).not.toBeInTheDocument();
+ expect(api.query).toHaveBeenCalledWith('view=dashboard&section=classes');
+ expect(screen.queryByText('Total pembelian')).not.toBeInTheDocument();
+ rerender(<Portal key="orders" initialTab="orders" signedIn roles={['member']}/>);
+ expect(screen.getByRole('heading',{name:'Pembelian saya'})).toBeVisible();
+ expect(screen.queryByRole('heading',{name:'Sertifikat saya'})).not.toBeInTheDocument();
+});
+it('keeps each course once, including for accounts with several roles',async()=>{
+ api.query.mockResolvedValueOnce({grants:[{product_id:9,title:'Contoh kelas',kind:'course',last_lesson_id:11,required_lessons:[11],status:'active'}],progress:[]});
+ render(<Portal signedIn roles={['member','admin','promoter']}/>);
+ expect(await screen.findByRole('heading',{name:'Contoh kelas'})).toBeVisible();
+ expect(screen.getByRole('link',{name:/Lanjutkan belajar/})).toHaveAttribute('href','/belajar/kelas/9?materi=11');
+ expect(screen.getByRole('link',{name:'Kelas dan e-book saya'})).toHaveAttribute('aria-current','page');
+ expect(screen.queryByRole('navigation',{name:'Jalan pintas'})).toBeNull();
+ expect(screen.queryByText('Area member · Produk saya')).toBeNull();
+});
 it('keeps admin setup guidance out of member failure screens', async () => { api.query.mockRejectedValue(new Error('Periksa database dan migrasi')); render(<Portal signedIn roles={['member']}/>); expect(await screen.findByText('Data akun belum dapat dimuat. Coba kembali atau masuk ulang.')).toBeVisible(); expect(screen.queryByText(/IDENTITY_ADMIN_CONFIRM/)).not.toBeInTheDocument(); expect(screen.queryByText('Mulai perjalanan belajar Anda')).not.toBeInTheDocument(); });
 it('finds older accounts outside the initial admin account list', async () => { const { AccountSelect } = await import('../../src/app/belajar/ui'); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ users: [{ id: 'old-user', email: 'older@example.test' }] }) }))); render(<AccountSelect name="userId" rows={[]}/>); await userEvent.type(screen.getByLabelText('Cari email peserta'), 'older'); expect(await screen.findByRole('option', { name: 'older@example.test' })).toBeInTheDocument(); });
 it('reports a failed form save as an alert instead of a success message', async () => { const { Form } = await import('../../src/app/belajar/ui'); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({ message: 'Tidak dapat menyimpan' }) }))); render(<Form title="Form uji" actionName="ticket" onDone={() => { }}><input name="subject" defaultValue="Uji"/></Form>); await userEvent.click(screen.getByText('Form uji')); await userEvent.click(screen.getByRole('button', { name: 'Simpan' })); expect(await screen.findByRole('alert')).toHaveTextContent('Tidak dapat menyimpan'); });
@@ -30,7 +50,7 @@ it('ebook editor exposes file delivery and generates the slug as the title is ty
  await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
 });
 it('does not fetch the catalog while loading owned classes, and isolates a later catalog failure',async()=>{
- api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();await userEvent.click(screen.getByRole('button',{name:'Katalog'}));expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
+ api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});const {rerender}=render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();expect(screen.getByRole('link',{name:'Katalog'})).toHaveAttribute('href','/belajar?tab=catalog');rerender(<Portal key='catalog' signedIn roles={['member']} initialTab='catalog'/>);expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
 });
 it('reports an unavailable payment link and lets the buyer retry', async () => {
   api.query.mockResolvedValue({ purchases: [{

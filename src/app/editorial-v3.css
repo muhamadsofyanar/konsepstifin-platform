@@ -343,3 +343,8 @@ body main.learning-app.lr-commerce-portal header.v3-study-title :is(a,button){ba
  body main.learning-app.lr-commerce-portal header.v3-study-title>div{flex:1 0 100%!important}
  body main.learning-app.lr-commerce-portal header.v3-study-title>div p{font-size:15px;line-height:1.45}
 }
+/* Shared rail: keep accordion labels readable inside the learning workspace. */
+body header.ks-rail #admin-primary-menu details.ks-group{background:transparent!important;border:0;box-shadow:none;padding:0;margin:0;min-width:0;color:white}
+body header.ks-rail #admin-primary-menu details.ks-group summary{background:transparent;color:white}
+body header.ks-rail #admin-primary-menu details.ks-group summary:hover{background:#21584e}
+body header.ks-rail #admin-primary-menu details.ks-group summary span{color:inherit}

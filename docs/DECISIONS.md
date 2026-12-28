@@ -222,3 +222,9 @@ Gunakan hook useStudyShelf yang sama dengan StudyHub dan API learning overview m
 Simpan tanda belajar terpisah dari hak akses, jurnal dan progres resmi. Pemilik berasal dari sesi aktif. Penulisan catatan dan penanda baru memerlukan akses belajar aktif serta materi yang sudah terbuka. Gunakan penanda nomor halaman manual karena aplikasi tidak menerima posisi gulir iframe PDF bawaan. Tautan halaman tergantung dukungan pembaca. Konten latihan berganti menurut WIB dalam siklus tujuh hari. Pilihan tipe dipakai sebagai inspirasi bacaan saja.
 
 Dasarkan rekomendasi pada kelas terbit yang memiliki materi, maksimal 150 calon kelas per pemuatan. Utamakan layanan terjadwal dan pesanan tertunda, periksa minat serta bacaan, prioritaskan akses yang sudah ada di antara pilihan yang relevan. Gunakan event dashboard_priority_clicked dan action study_recommend dengan izin per kartu. Jangan kirim judul, URL, isi catatan, tipe atau identitas ke PostHog. Klik bukan bukti pembelian.
+
+## 28 Desember 2026 WIB · P04/P05/P12 · Satu navigasi di ruang belajar
+
+Gunakan MemberMenu untuk semua akun yang masuk ke /belajar. Urutan tujuan pribadi tetap sama untuk akun dengan beberapa peran. Simpan tautan kerja berizin di Ruang kerja dan pemilihan tujuan tersimpan di Beralih Peran. Label admin dan rute ringkasan pribadi mengikuti aturan akun lama. Perubahan menu tidak memberikan akses API.
+
+Gunakan parameter tab dari halaman Next sebagai sumber pilihan halaman. Hindari dua salinan status antara history.pushState dan komponen. Koleksi hanya meminta section=classes. Hitung akses dari daftar yang dimuat dan tampilkan kelas berjalan satu kali di awal daftar jika lolos filter. Riwayat dan nilai transaksi tetap di Pembelian. Gunakan bantuan kontekstual di bawah daftar.
