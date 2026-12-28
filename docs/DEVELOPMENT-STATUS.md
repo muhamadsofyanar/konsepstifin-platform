@@ -335,3 +335,11 @@ Basis e09dc7d setelah PR #20. Navigasi bersama, pencarian tujuan dan judul halam
 Lokal lulus build, typecheck dan lint. Selama pengerjaan 639 tes Vitest lulus, enam tes integrasi dilewati dan 213 tes Node lulus. Setelah penyesuaian terakhir, 18 tes terkait lulus. Uji Chromium pada 22 URL memakai lebar 320, 390, 768, 1024, 1366 dan 1440 piksel. Periksa menu, pencarian, fokus bagian, panduan, jumlah peserta, serta UTM dari tautan kalkulator. Data wilayah memakai simulasi Jawa Barat dan Kota Bandung karena sumber eksternal tidak terjangkau. Kondisi data kosong diperiksa terpisah.
 
 Belum diterapkan ke staging atau produksi. Periksa dengan CMS, katalog aktif, etalase mitra, profil promotor dan data wilayah sebenarnya setelah integrasi. Tidak ada perubahan skema, tarif atau pemrosesan pembayaran. Untuk membatalkan, revert commit paket.
+
+## 28 Desember 2026 · P02/P03/P12 · Paket, foto dan testimoni
+
+Basis 636b13d setelah PR #21. Beranda dan tes-stifin menampilkan perbandingan dua opsi katalog serta galeri enam foto yang dapat difilter dan diperbesar. Berkas utama di src/app meliputi page, tes-stifin/page, activity-gallery, components/compare-tests, package-picker, stories dan admin/website/editor, termasuk gaya terkait. src/lib/site-copy memvalidasi kutipan dan konfirmasi izin melalui jalur editor yang sama. Lihat panduan superadmin di panduan/PRIORITAS-DASHBOARD.md.
+
+Lokal lulus build, lint, typecheck dan 38 tes terarah, termasuk components/visitor-proof.test.tsx. Chromium memeriksa beranda dan halaman Tes STIFIn pada 320, 390, 768 dan 1440 piksel, pilihan skema, filter foto, tombol sebelumnya dan berikutnya serta Escape. Uji editor memakai data sintetis. Belum menguji penyimpanan pada basis data produksi atau melakukan deploy. Belum ada kutipan peserta yang dipublikasikan.
+
+Periksa penerbitan serta penarikan kutipan dengan akun superadmin di staging. Tanpa migrasi atau perubahan harga. Untuk membatalkan, kosongkan semua kutipan melalui editor sebelum revert commit agar revisi aktif tetap cocok dengan validator lama.
