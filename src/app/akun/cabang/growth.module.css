@@ -10,3 +10,26 @@
 .table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .table :is(th,td){padding:12px;text-align:right;border-bottom:1px solid #dae5e1;white-space:nowrap}
 .table :is(th,td):first-child{text-align:left}
+.trend{
+  margin:18px 0;
+  padding:clamp(12px,2vw,22px);
+  border:1px solid #cde1da;
+  border-radius:18px;
+  color:#153e39;
+  font-variant-numeric:tabular-nums;
+  container-type:inline-size;
+}
+.trend h3{margin:0 0 12px}
+.trendSummary{display:flex;flex-wrap:wrap;gap:4px 18px;background:#eef7f3;border-radius:12px;padding:12px;margin-bottom:12px}
+.trend small{display:block;font-size:.82rem;color:#415f59;line-height:1.55}
+.trend>small{margin-top:8px}
+.line{display:grid;grid-template-columns:5.5rem 1fr 9rem;align-items:center;gap:12px;min-height:36px;font-size:.94rem}
+.line>:last-child{text-align:right}
+.track{height:10px;border-radius:8px;background:#e7efec;position:relative}
+.fill{height:100%;border-radius:inherit;background:#087564}
+.track i{position:absolute;width:3px;top:-4px;height:18px;transform:translateX(-50%);background:#ae7112;box-shadow:0 0 0 1px white}
+@container(max-width:400px){
+  .line{grid-template-columns:auto 1fr;gap:6px;font-size:.86rem;margin-bottom:12px}
+  .line small:nth-child(2){display:none}
+  .track{grid-column:1/-1;grid-row:2}
+}

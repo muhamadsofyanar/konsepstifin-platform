@@ -59,3 +59,14 @@ Contoh pengujian dengan data tetap terdiri dari 101 kontak jatuh tempo yang pern
 Di **Ruang belajar saya**, pilih **Berakhir dalam 7 hari**. Tombol muncul saat ada akses aktif dengan sisa waktu paling lama 168 jam. Urutan mengikuti tenggat terdekat. Tanggal ditampilkan dalam WIB. Pilih **Kembali ke semua akses** untuk mereset filter. Akses tanpa batas waktu tidak diberi peringatan. Jika terdapat beberapa akses aktif untuk produk yang sama, aplikasi memakai masa akses terpanjang.
 
 Peringatan hanya tampil di dashboard. Tidak ada email, WhatsApp, perpanjangan atau tagihan otomatis. Pemeriksaan masa akses di server tetap berlaku.
+
+## Evaluasi bulanan Branch Manager
+
+Buka **Akun → Dashboard cabang**. Pilih periode dan periksa laporan. Baca grafik di bawah angka pencapaian cabang yang dipilih.
+
+- Setiap baris menunjukkan tes tercatat dan target bersama. Semua batang memakai skala yang sama. Garis emas menunjukkan besarnya target. Simulasi pribadi tidak mengubah grafik.
+- Lima bulan sebelumnya memakai hasil sinkronisasi yang tersimpan. Untuk bulan pilihan, perhatikan keterangan sumber dan waktu pembaruan di atas grafik. Jika laporan langsung memuat baris yang tidak valid, jumlah bulan itu ditandai tidak tersedia.
+- Angka 0 berarti ada data dengan nilai nol. Tanda — berarti belum ada data. Jika Desember belum berakhir, ringkasan membandingkan November dengan Oktober. Tanpa data salah satu bulan, selisih tidak dihitung.
+- Jumlah bulan yang mencapai target hanya mencakup bulan yang sudah berakhir dengan data tes dan target bersama. Pembulatan persentase dibatasi hingga 99% selama masih ada kekurangan.
+
+Di **Siapa yang perlu didampingi?**, pilih **Ada agenda tanpa pendaftaran referral** untuk meninjau promotor yang mencatat kegiatan tetapi belum menghasilkan pendaftaran melalui tautan. Buka nama promotor, periksa kegiatan prospek tes dan rekrutmen, lalu sesuaikan draf pesan. Pendaftaran referral, pesanan dengan penerimaan, dan agenda mandiri mengukur kegiatan yang berbeda. Ketiganya tidak dapat dipakai untuk menyimpulkan jumlah tes per promotor. Data digital yang gagal dimuat tidak dikelompokkan sebagai nol.

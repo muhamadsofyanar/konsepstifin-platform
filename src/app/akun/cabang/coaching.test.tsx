@@ -41,3 +41,32 @@ it("searches within the branch and keeps edited drafts through filters", () => {
   fireEvent.click(screen.getByText("Tampilkan semua promotor"));
   expect(screen.getByLabelText("Pesan untuk Ayu")).toHaveValue("Apa kabar?");
 });
+it("keeps missing referral data out of zero counts and matches paid orders separately", () => {
+  const row = {
+    tasks: 2,
+    clients: 1,
+    recruits: 0,
+    days: 1,
+    last: "2026-12-02",
+  };
+  render(
+    <Coaching
+      month="2026-12"
+      rows={[
+        { ...row, code: "CA", name: "Ayu", registrations: 0, orders: 0 },
+        { ...row, code: "CB", name: "Siti", registrations: null, orders: null },
+        { ...row, code: "CC", name: "Umar", registrations: 1, orders: 2 },
+      ]}
+    />,
+  );
+  const choose = (value: string) =>
+    fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+  choose("review");
+  expect(screen.getByLabelText("Pesan untuk Ayu")).toBeTruthy();
+  expect(screen.queryByLabelText("Pesan untuk Siti")).toBeNull();
+  expect(screen.queryByLabelText("Pesan untuk Umar")).toBeNull();
+  choose("orders");
+  expect(screen.getByLabelText("Pesan untuk Umar")).toBeTruthy();
+  expect(screen.queryByLabelText("Pesan untuk Ayu")).toBeNull();
+  expect(screen.getByText(/2 pesanan dengan penerimaan/)).toBeTruthy();
+});

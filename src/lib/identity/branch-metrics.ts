@@ -12,5 +12,7 @@ export function parsePlanningTarget(value: unknown): number | null {
   return Number(value);
 }
 export function targetProgress(actual: number, target: number | null) {
-  return target && Number.isFinite(actual) && actual >= 0 ? Math.round(actual / target * 100) : null;
+  if (!target || target < 0 || !Number.isFinite(target) || !Number.isFinite(actual) || actual < 0) return null;
+  const rounded = Math.round(actual / target * 100);
+  return actual < target ? Math.min(99, rounded) : rounded;
 }

@@ -1,3 +1,4 @@
+import Trend from './trend';
 import { Priority } from '../components/priority';
 import Coaching from './coaching';
 import MemberMenu from '../components/member-menu';
@@ -23,17 +24,19 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
   try { branches = await getIdentityStore().branchDashboard(principal.userId); }
   catch { return <main className="portal-shell"><h1>Data cabang belum tersedia</h1><p>Hubungi admin untuk memeriksa konfigurasi penugasan cabang.</p><Link href="/akun">Kembali</Link></main>; }
   const { bulan, target, hasil } = await searchParams;
-  const month = validBranchMonth(bulan) ? bulan : currentBranchReportMonth();
+  const currentMonth=currentBranchReportMonth();
+  const month = validBranchMonth(bulan) ? bulan : currentMonth;
 
   const selected=bulan===undefined||validBranchMonth(bulan);
   const planningTarget=parsePlanningTarget(target);
   const store=getIdentityStore(), uid=principal.userId;
   const {start,end}=branchReportMonthRange(month);
-  const [growth,goals,leads,activity]=await Promise.all([
+  const [growth,goals,leads,activity,history]=await Promise.all([
     store.branchGrowth(uid,month).catch(()=>null),
     store.branchGoals(uid,month).catch(()=>null),
     store.branchInterests(uid,start,end).catch(()=>null),
-    store.branchPartnerActivity(uid,start,end).catch(()=>null)
+    store.branchPartnerActivity(uid,start,end).catch(()=>null),
+    store.branchHistory(uid,month).catch(()=>null)
   ]);
   const agenda=selected?await getDatabaseClient()`SELECT p.branch_code,p.name,pa.promoter_code,count(w.task) FILTER (WHERE w.task='tes-personal')::int AS clients,count(w.task) FILTER (WHERE w.task='calon-promotor')::int AS recruits,count(w.task) FILTER (WHERE w.task='ebook-pg')::int AS reading,count(w.task) FILTER (WHERE w.task='customer')::int AS customers,count(w.task)::int as tasks,count(distinct w.work_day)::int as days,max(w.work_day)::text as last_day
  FROM platform_promoter_profiles p JOIN platform_promoter_accounts pa ON pa.user_id=p.user_id
@@ -77,6 +80,14 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
     {branches.map((branch,i)=>{
       const code=String(branch.code),g=find(growth,code),goal=find(goals,code),lead=find(leads,code),live=reports.get(code);
       const actual:Row={...g,tests:live?.skippedRows?null:live?.total??g?.total};
+      const previous=history?.filter(row=>row.branch_code===code);
+      const digital=new Map(activity?.filter(a=>a.branch_code===code).map(a=>[String(a.promoter_code),a]));
+      const team=agenda?.filter(a=>a.branch_code===code).map(a=>{
+        const partner=digital.get(String(a.promoter_code));
+        return {name:String(a.name),code:String(a.promoter_code),last:String(a.last_day||''),tasks:Number(a.tasks),
+          clients:Number(a.clients),recruits:Number(a.recruits),days:Number(a.days),
+          registrations:partner?Number(partner.registrations):null,orders:partner?Number(partner.receipt_orders):null};
+      });
       return <section id={'cabang-'+i} className="portal-card" key={code}>
         <small>{code} · {String(branch.regency_name)}</small><h2>{String(branch.name)}</h2>
         <p>{String(branch.active_count)} dari {String(branch.promoter_count)} akun promotor aktif secara administratif.</p>
@@ -95,7 +106,11 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
           </div>
         })}</div>
         <p>{live?live.skippedRows?'Laporan belum lengkap. '+live.total+' tes terbaca, '+live.skippedRows+' baris tidak valid.':'Laporan tes diperiksa langsung.':(validBranchMonth(bulan)?'Pemeriksaan langsung gagal. ':'')+(g?.updated_at?'Sinkronisasi tes terakhir '+new Date(String(g.updated_at)).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.':'Laporan tes belum tersedia.')}</p>
-        {goal&&actual.tests!=null&&Number(goal.tests)>Number(actual.tests)&&<div className="lr-card"><strong>Rencana pendampingan · {month}</strong><p>Selisih target {Number(goal.tests)-Number(actual.tests)} tes. {Number(branch.active_count)>0?'Jika dibagi rata, sekitar '+Math.ceil((Number(goal.tests)-Number(actual.tests))/Number(branch.active_count))+' tes per akun promotor aktif, dibulatkan ke atas. Konfirmasikan kesediaan tiap promotor.':'Periksa penugasan promotor sebelum membagi target.'}</p><details><summary>Agenda rapat pekan ini</summary><ol><li>Tanyakan siapa yang siap melayani dan kapan.</li><li>Sepakati jumlah percakapan dengan calon klien yang bersedia.</li><li>Catat jadwal yang disepakati dan tinjau hasil pekan depan.</li></ol></details></div>}
+        {previous?.length===5?<Trend currentMonth={currentMonth} points={[
+          ...previous.map(row=>({period:String(row.period),total:row.total==null?null:Number(row.total),target:row.tests==null?null:Number(row.tests)})),
+          {period:month,total:actual.tests==null?null:Number(actual.tests),target:goal?Number(goal.tests):null}
+        ]}/>:<p>Riwayat tes enam bulan belum dapat dimuat.</p>}
+        {goal&&month>=currentMonth&&actual.tests!=null&&Number(goal.tests)>Number(actual.tests)&&<div className="lr-card"><strong>Rencana pendampingan · {month}</strong><p>Selisih target {Number(goal.tests)-Number(actual.tests)} tes. {Number(branch.active_count)>0?'Jika dibagi rata, sekitar '+Math.ceil((Number(goal.tests)-Number(actual.tests))/Number(branch.active_count))+' tes per akun promotor aktif, dibulatkan ke atas. Konfirmasikan kesediaan tiap promotor.':'Periksa penugasan promotor sebelum membagi target.'}</p><details><summary>Agenda rapat pekan ini</summary><ol><li>Tanyakan siapa yang siap melayani dan kapan.</li><li>Sepakati jumlah percakapan dengan calon klien yang bersedia.</li><li>Catat jadwal yang disepakati dan tinjau hasil pekan depan.</li></ol></details></div>}
         {planningTarget&&actual.tests!=null&&<p>Simulasi pribadi · {planningTarget} tes · {targetProgress(Number(actual.tests),planningTarget)}% tercapai. Simulasi tidak disimpan.</p>}
         {goals?<details><summary style={{cursor:'pointer'}}>Atur target bersama cabang · {month}</summary>
           <form action={saveGoals} className={styles.form} key={month+String(goal?.created_at)}>
@@ -104,7 +119,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
             <button>Simpan target</button>
           </form><small>Perubahan berlaku untuk semua pengelola cabang ini dan dicatat dalam riwayat.</small>
         </details>:<p>Target belum dapat dimuat. Minta admin memeriksa migrasi 043.</p>}
-        <div id={'pembinaan-'+i} style={{scrollMarginTop:100}}>{agenda?<Coaching key={code+month} month={month} rows={agenda.filter(a=>a.branch_code===code).map(a=>({name:String(a.name),code:String(a.promoter_code),last:String(a.last_day||''),tasks:Number(a.tasks),clients:Number(a.clients),recruits:Number(a.recruits)}))}/>:<p>Agenda belum dapat dimuat. Prioritas pembinaan belum tersedia.</p>}</div>
+        <div id={'pembinaan-'+i} style={{scrollMarginTop:100}}>{team?<Coaching key={code+month} month={month} rows={team}/>:<p>Agenda belum dapat dimuat. Prioritas pembinaan belum tersedia.</p>}</div>
         <details><summary>Agenda promotor · {month}</summary><small>Centang mandiri dari akun promotor sesuai cabang saat ini. Satu kegiatan dihitung paling banyak sekali per hari. Angka nol tidak menunjukkan aktivitas di luar platform.</small>
  {agenda?<ul>{agenda.filter(a=>a.branch_code===code).map(a=><li key={String(a.promoter_code)}>{String(a.name)} · {String(a.days)} hari · {String(a.tasks)} kegiatan<br/><small>Prospek tes {String(a.clients)} · Rekrutmen {String(a.recruits)} · Berbagi ebook {String(a.reading)} · Penawaran kelas {String(a.customers)}</small></li>)}</ul>:<p>Agenda belum tersedia. Periksa periode dan skema 056.</p>}</details>
  <h3 id={'pengajuan-'+i} style={{scrollMarginTop:100}}>Pengajuan dari tautan promotor</h3>
