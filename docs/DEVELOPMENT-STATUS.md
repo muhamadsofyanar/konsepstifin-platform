@@ -381,3 +381,9 @@ Lokal lulus lint, typecheck, build produksi, 224 tes Vitest terarah dan 213 tes 
 Basis be7296d. Beranda akun, member-home, portal-navigation, study/profile dan recommend memisahkan tujuan pribadi dari pekerjaan, mengurangi pengulangan dan menyaring rekomendasi. ebook/shelf, study/reader, api/account/study, classroom dan CSS terkait memudahkan baca ulang, favorit serta mode malam. Periksa riwayat WSL1 yang memakai singkatan lain secara manual. PDF mengikuti dukungan browser untuk #page.
 
 Lokal lulus lint, typecheck, build, 213 tes Node dan 228 tes Vitest terarah. Setelah penambahan tes favorit, uji ulang 30 tes terkait lulus termasuk cegah pintasan jadwal ganda. Simulasi Chromium dengan data contoh menguji beranda serta perpustakaan di 320, 390, 1024 dan 1440 piksel. Belum merge, staging atau deploy. Periksa CI lalu uji staging dengan akun terpisah, periksa akses PDF dan referral hingga checkout serta event dengan izin. Tidak ada perubahan skema atau konfigurasi layanan. Batalkan dengan revert commit dan deploy ulang.
+
+### 29 Desember 2026 WIB · P04/P05/P12 · Beranda member biasa
+
+Basis 29aca5a. member-home.tsx, member-home.module.css, member-home.test.tsx dan study/coach.tsx mengutamakan satu materi, menampilkan dua pilihan lain dan memisahkan pencarian dari daftar ringkas. Riwayat baca membantu mengenali e-book yang sudah dibuka. Latihan diringkas dan riwayat pembelian hanya di menu Pembelian. Dashboard kerja promotor tetap.
+
+Lokal lulus 81 tes akun, ESLint berkas terkait dan typecheck. Simulasi Chromium pada 320, 390, 1024 dan 1440 piksel menguji akun baru, aktif dan bertagihan, cari, reset serta membuka latihan. Belum merge, staging atau deploy. Periksa CI dan uji staging dengan akun member biasa sebelum rilis. Tanpa perubahan basis data. Batalkan dengan revert commit dan deploy ulang.

@@ -128,3 +128,61 @@ it("tidak menggandakan jadwal atau menawarkan pesanan baru", async () => {
   ).toHaveLength(1);
   expect(screen.queryByText("Untuk Anda")).toBeNull();
 });
+it("menampilkan dua materi lain tanpa mengulang kelas utama", async () => {
+  query.mockResolvedValue({
+    grants: [
+      course,
+      ...[5, 6, 7].map((product_id) => ({
+        ...course,
+        product_id,
+        title: "Buku " + product_id,
+        kind: "ebook",
+        last_lesson_id: null,
+      })),
+    ],
+  });
+  render(<MemberHome {...props} />);
+  await screen.findByText("Kembali ke materi");
+  expect(screen.getByRole("link", { name: /Buku 5/ })).toHaveAttribute(
+    "href",
+    "/belajar/kelas/5",
+  );
+  expect(screen.getAllByRole("link", { name: /Buku [567]/ })).toHaveLength(2);
+  expect(
+    screen.getAllByRole("link", { name: /Kembali ke materi|Cara belajar/ }),
+  ).toHaveLength(1);
+});
+it("mendahulukan tagihan untuk akun tanpa akses", async () => {
+  query.mockResolvedValue({ grants: [], summary: [{ unpaid: 1 }] });
+  render(<MemberHome {...props} />);
+  await screen.findByText(/1 pesanan/);
+  expect(screen.queryByText("Pilih e-book gratis")).toBeNull();
+  expect(screen.queryByText("Untuk Anda")).toBeNull();
+});
+it("mengenali e-book yang pernah dibaca tanpa progres materi wajib", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({ marks: [{ kind: "read", target: "4", value: "1" }] }),
+    ),
+  );
+  try {
+    query.mockResolvedValue({
+      grants: [
+        {
+          ...course,
+          kind: "ebook",
+          last_lesson_id: null,
+          required_lessons: [],
+        },
+      ],
+    });
+    render(<MemberHome {...props} />);
+    expect(await screen.findByText("Lanjutkan membaca")).toHaveAttribute(
+      "href",
+      "/belajar/kelas/4",
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

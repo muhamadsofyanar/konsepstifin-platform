@@ -135,7 +135,7 @@ export function Daily({
   return (
     <section className={css.panel}>
       <small>
-        STIFIn DAILY ·{" "}
+        LATIHAN HARI INI ·{" "}
         {new Date(day).toLocaleDateString("id-ID", {
           day: "numeric",
           month: "long",
@@ -144,46 +144,47 @@ export function Daily({
         WIB
       </small>
       <h2>{title}</h2>
-      <label>
-        Fokus hari ini{" "}
-        <select
-          value={goal}
-          disabled={store.state !== "ready" || store.busy}
-          onChange={(e) => void store.save("goal", "primary", e.target.value)}
-        >
-          {goals.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-      </label>
-      <p>
-        {tip} {task}
-      </p>
-      {Object.hasOwn(cues, code) && (
+      <p>{tip}</p>
+      <details>
+        <summary>
+          {done ? "✓ Sudah dicoba" : "Buka latihan"} · {goal}
+        </summary>
+        <label>
+          Fokus hari ini{" "}
+          <select
+            value={goal}
+            disabled={store.state !== "ready" || store.busy}
+            onChange={(e) => void store.save("goal", "primary", e.target.value)}
+          >
+            {goals.map((g) => (
+              <option key={g}>{g}</option>
+            ))}
+          </select>
+        </label>
+        <p>{task}</p>
+        {Object.hasOwn(cues, code) && (
+          <p>
+            <strong>Ide untuk {code}</strong> · {cues[code]}
+          </p>
+        )}
         <p>
-          <strong>Ide untuk {code}</strong> · {cues[code]}
+          <b>Refleksi</b> · {question}
         </p>
-      )}
-      <p>
-        <b>Refleksi</b> · {question}
-      </p>
-      <div className={css.actions}>
-        <button
-          type="button"
-          disabled={store.state !== "ready" || store.busy}
-          aria-pressed={!!done}
-          onClick={() => void store.save("daily", day, done ? "" : "1")}
-        >
-          {done ? "✓ Sudah dicoba · Urungkan" : "Tandai sudah dicoba"}
-        </button>
-        <Link href={"/edukasi/" + slug}>Bacaan tentang {topic} →</Link>
-      </div>
-      {store.state === "ready" && (
-        <p>
-          {total} dari 7 hari terakhir ·{" "}
-          <Link href="/akun/profil">Atur pilihan tipe</Link>
-        </p>
-      )}
+        <div className={css.actions}>
+          <button
+            type="button"
+            disabled={store.state !== "ready" || store.busy}
+            aria-pressed={!!done}
+            onClick={() => void store.save("daily", day, done ? "" : "1")}
+          >
+            {done ? "✓ Sudah dicoba · Urungkan" : "Tandai sudah dicoba"}
+          </button>
+          <Link href={"/edukasi/" + slug}>Bacaan tentang {topic} →</Link>
+        </div>
+        {store.state === "ready" && (
+          <p>Latihan dilakukan {total} dari 7 hari terakhir</p>
+        )}
+      </details>
       <SaveStatus store={store} />
     </section>
   );
