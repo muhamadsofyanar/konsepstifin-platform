@@ -57,6 +57,8 @@ export default function Shelf({
   const last = history
     .map((id) => books.find((b) => String(b.id) === id))
     .find((b) => !!b);
+  const resume =
+    filter === "all" && !q && theme === "all" && last?.owned ? last : null;
   const related = last
     ? books
         .filter(
@@ -75,33 +77,48 @@ export default function Shelf({
     <section className="shelf20">
       <small>RUANG BELAJAR</small>
       <h1>Perpustakaan ebook</h1>
-      <p>
-        {books.filter((b) => b.owned).length} buku aktif · Untuk membaca hasil
-        tes, cari kode seperti Ti atau pilih edisi lengkap.
-      </p>
-      {match && (
+      <div className="book-shortcuts">
         <button
           type="button"
-          className="lr-button"
+          aria-pressed={filter === "saved"}
           onClick={() => {
-            select("all");
+            select(filter === "saved" ? "all" : "saved");
             pick("all");
-            search(preference);
+            search("");
           }}
         >
-          Lihat rekomendasi tipe {preference}
+          ★ Favorit saya
         </button>
+        {match && (
+          <button
+            type="button"
+            onClick={() => {
+              select("all");
+              pick("all");
+              search(preference);
+            }}
+          >
+            Bacaan untuk {preference}
+          </button>
+        )}
+        <Link href="/akun/profil">Atur pilihan tipe</Link>
+      </div>
+      {resume && (
+        <Link className="book-resume" href={"/belajar/kelas/" + resume.id}>
+          <span>
+            <small>TERAKHIR DIBACA</small>
+            <strong>{resume.title}</strong>
+          </span>
+          <b>Lanjut membaca →</b>
+        </Link>
       )}
-      <p>
-        <Link href="/akun/profil">Ubah pilihan tipe di profil</Link>
-      </p>
       {last &&
         related.length > 0 &&
         filter === (freeOnly ? "free" : "all") &&
         !q &&
         theme === "all" && (
           <details>
-            <summary>Bacaan lain setelah {last.title}</summary>
+            <summary>Bacaan serupa</summary>
             {related.map((b) => (
               <p key={b.id}>
                 <Link
@@ -157,68 +174,87 @@ export default function Shelf({
           ? visible.length + " buku ditemukan"
           : "Belum ada buku yang sesuai. Coba lihat semua ebook."}
       </p>
+      {(!visible.length || q || theme !== "all" || filter !== "all") && (
+        <button
+          type="button"
+          className="ks-fav"
+          onClick={() => {
+            search("");
+            pick("all");
+            select("all");
+          }}
+        >
+          Atur ulang filter
+        </button>
+      )}
       <div className="shelf-grid">
-        {visible.map((b) => (
-          <article key={b.id}>
-            {b.cover && (
-              <RcImage
-                unoptimized
-                width={640}
-                height={400}
-                src={b.cover}
-                alt=""
-                loading="lazy"
-              />
-            )}
-            <small>
-              {b.owned
-                ? "AKSES AKTIF"
-                : b.price === 0
-                  ? "GRATIS"
-                  : "Rp" + b.price.toLocaleString("id-ID")}
-            </small>
-            <h2>
-              <Link href={productPath(b)}>{b.title}</Link>
-            </h2>
-            <button
-              className="ks-fav"
-              type="button"
-              disabled={store.busy || store.state !== "ready"}
-              aria-pressed={!!store.get("favorite", b.id)}
-              aria-label={"Favorit · " + b.title}
-              onClick={() =>
-                void store.save(
-                  "favorite",
-                  b.id,
-                  store.get("favorite", b.id) ? "" : "1",
-                )
-              }
-            >
-              {store.get("favorite", b.id) ? "★ Favorit" : "☆ Simpan"}
-            </button>
-            {b.owned ? (
-              <Link className="lr-button" href={"/belajar/kelas/" + b.id}>
-                Baca ebook →
-              </Link>
-            ) : b.price === 0 ? (
-              <FreeAccess id={b.id} contact={contact} path={productPath(b)} />
-            ) : (
-              <Link className="lr-button" href={productPath(b)}>
-                Lihat rincian
-              </Link>
-            )}
-            {filter === "recent" && (
+        {visible
+          .filter((b) => b.id !== resume?.id)
+          .map((b) => (
+            <article key={b.id}>
+              {b.cover && (
+                <RcImage
+                  unoptimized
+                  width={640}
+                  height={400}
+                  src={b.cover}
+                  alt=""
+                  loading="lazy"
+                />
+              )}
+              <small>
+                {b.owned
+                  ? "AKSES AKTIF"
+                  : b.price === 0
+                    ? "GRATIS"
+                    : "Rp" + b.price.toLocaleString("id-ID")}
+              </small>
+              <h2>
+                <Link
+                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
+                >
+                  {b.title}
+                </Link>
+              </h2>
               <button
-                type="button"
                 className="ks-fav"
-                disabled={store.busy}
-                onClick={() => void store.save("read", b.id, "")}
+                type="button"
+                disabled={store.busy || store.state !== "ready"}
+                aria-pressed={!!store.get("favorite", b.id)}
+                aria-label={"Favorit · " + b.title}
+                onClick={() =>
+                  void store.save(
+                    "favorite",
+                    b.id,
+                    store.get("favorite", b.id) ? "" : "1",
+                  )
+                }
               >
-                Hapus dari riwayat
+                {store.get("favorite", b.id) ? "★ Favorit" : "☆ Simpan"}
               </button>
-            )}
-          </article>
-        ))}
+              {b.owned ? (
+                <Link className="lr-button" href={"/belajar/kelas/" + b.id}>
+                  Baca ebook →
+                </Link>
+              ) : b.price === 0 ? (
+                <FreeAccess id={b.id} contact={contact} path={productPath(b)} />
+              ) : (
+                <Link className="lr-button" href={productPath(b)}>
+                  Lihat rincian
+                </Link>
+              )}
+              {filter === "recent" && (
+                <button
+                  type="button"
+                  className="ks-fav"
+                  disabled={store.busy}
+                  onClick={() => void store.save("read", b.id, "")}
+                >
+                  Hapus dari riwayat
+                </button>
+              )}
+            </article>
+          ))}
       </div>
       <p>
         <Link href="/belajar?tab=classes">Semua akses saya</Link> ·{" "}

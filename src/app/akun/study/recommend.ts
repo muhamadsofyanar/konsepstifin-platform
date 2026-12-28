@@ -15,6 +15,7 @@ export function recommend({
   book,
   courses,
   finished,
+  attended = false,
 }: {
   goal: string;
   code: string;
@@ -22,6 +23,7 @@ export function recommend({
   book: string;
   courses: Course[];
   finished: number[];
+  attended?: boolean;
 }) {
   const theme: Record<string, string> = {
     Parenting: "parenting",
@@ -66,14 +68,16 @@ export function recommend({
           : "Lihat kelas · Rp" + best.price.toLocaleString("id-ID"),
       best.owned ? "/belajar/kelas/" + best.id : productPath(best),
     ];
-  if (!tested && ["Parenting", "Keluarga"].includes(goal))
+  if (["Parenting", "Keluarga"].includes(goal))
     return [
-      "Belajar bersama keluarga",
+      tested
+        ? "Ingin memahami anggota keluarga lainnya?"
+        : "Belajar bersama keluarga",
       "Bandingkan pilihan tes untuk orang tua dan anak.",
       "Lihat paket keluarga",
       "/tes-stifin#layanan",
     ];
-  if (tested && finished.length)
+  if (tested && !attended && finished.length)
     return [
       "Ingin memperdalam hasil tes?",
       "Pelajari materi dan biaya Workshop Level 1.",

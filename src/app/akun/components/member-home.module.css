@@ -223,3 +223,44 @@ body .home {
   color: #143d36;
   margin-top: 8px;
 }
+.home .heading .profile {
+  display: inline-flex;
+  min-height: 36px;
+  color: #086454;
+  font-weight: 600;
+}
+.home .stats {
+  background: #eef8f3;
+  border: 1px solid #b7d8cb;
+  padding: 9px 15px;
+  border-radius: 22px;
+  color: #385e54;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.home .hero {
+  margin-bottom: 20px;
+}
+.home .hero > section {
+  background:
+    radial-gradient(
+      circle at 90% -30%,
+      transparent 22%,
+      #ffffff0a 22% 32%,
+      transparent 32% 41%,
+      #ffffff08 41% 50%,
+      transparent 50%
+    ),
+    linear-gradient(115deg, #133e36, #086454);
+}
+@container (max-width:540px) {
+  .home .heading {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .home .stats {
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+}

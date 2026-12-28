@@ -228,3 +228,9 @@ Dasarkan rekomendasi pada kelas terbit yang memiliki materi, maksimal 150 calon 
 Gunakan MemberMenu untuk semua akun yang masuk ke /belajar. Urutan tujuan pribadi tetap sama untuk akun dengan beberapa peran. Simpan tautan kerja berizin di Ruang kerja dan pemilihan tujuan tersimpan di Beralih Peran. Label admin dan rute ringkasan pribadi mengikuti aturan akun lama. Perubahan menu tidak memberikan akses API.
 
 Gunakan parameter tab dari halaman Next sebagai sumber pilihan halaman. Hindari dua salinan status antara history.pushState dan komponen. Koleksi hanya meminta section=classes. Hitung akses dari daftar yang dimuat dan tampilkan kelas berjalan satu kali di awal daftar jika lolos filter. Riwayat dan nilai transaksi tetap di Pembelian. Gunakan bantuan kontekstual di bawah daftar.
+
+## 28 Desember 2026 WIB · P04/P05/P12 · Beranda dan bacaan personal
+
+Pisahkan pilihan eksplisit /akun?ruang=pribadi dari halaman awal peran kerja. Pertahankan tujuan masuk dan pemeriksaan izin pada server. Gunakan nama depan dan pilihan bacaan dari profil sendiri. Label sembilan tipe menunjukkan preferensi, tanpa menyimpulkan hasil tes. Fokus harian tersimpan mengungguli daftar minat. Tawarkan satu tindakan tambahan sesudah data akses tersedia, kecuali ada jadwal atau pembayaran tertunda. Jangan tawarkan ulang kelas utama atau yang selesai. Kenali WSL1 dari teks riwayat workshop jika tersedia. Tautan memakai halaman produk dan mekanisme referral yang ada. Tidak ada pemesanan atau pesan otomatis.
+
+Gunakan kembali tanda belajar 060. Saat materi dibuka, ambil status favorit buku terkait bersama penanda dan catatan materi milik pengguna. Pertahankan penanda PDF manual dan kontrol tampilan pembaca bawaan. Muat latihan, jurnal dan pintasan saat dibuka. Referensi visual Figma 1:2 di panduan prioritas. Tetap gunakan event dashboard_priority_clicked sesuai persetujuan tanpa identitas atau tipe.

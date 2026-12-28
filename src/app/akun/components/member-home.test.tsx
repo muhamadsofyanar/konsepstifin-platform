@@ -99,3 +99,32 @@ it("sediakan coba lagi saat gagal, tanpa menyatakan akses kosong", async () => {
     "/belajar/kelas/4?materi=3",
   );
 });
+it("menyapa member dan tidak menawarkan ulang kelas utama", async () => {
+  query.mockResolvedValue({ grants: [course], summary: [{ unpaid: 0 }] });
+  render(
+    <MemberHome
+      {...props}
+      firstName="Nisa"
+      code="Ti"
+      courses={[
+        { id: 4, owned: true, title: course.title, price: 0, slug: "belajar" },
+      ]}
+    />,
+  );
+  expect(await screen.findByText("Kembali ke materi")).toBeVisible();
+  expect(screen.getByText("Halo, Nisa!")).toBeVisible();
+  expect(screen.getByText(/Thinking Introvert/)).toBeVisible();
+  expect(screen.queryByText("Buka kelas saya")).toBeNull();
+});
+it("tidak menggandakan jadwal atau menawarkan pesanan baru", async () => {
+  query.mockResolvedValue({ grants: [], summary: [{ unpaid: 1 }] });
+  render(<MemberHome {...props} next={{ service: "Tes", when: "Besok" }} />);
+  await screen.findByText(/1 pesanan/);
+  expect(
+    document.querySelectorAll('a[href="/akun/aktivitas#permintaan"]'),
+  ).toHaveLength(1);
+  expect(
+    document.querySelectorAll('a[href="/belajar?tab=orders"]'),
+  ).toHaveLength(1);
+  expect(screen.queryByText("Untuk Anda")).toBeNull();
+});

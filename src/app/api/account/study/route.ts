@@ -20,7 +20,10 @@ export async function GET(request: Request) {
     if (lesson !== null && !/^[1-9]\d{0,14}$/.test(lesson))
       return reply({}, 400);
     const marks = lesson
-      ? await sql`SELECT kind,target,value FROM ks_study_marks WHERE user_id=${p.userId} AND kind IN ('note','page') AND target=${lesson}`
+      ? await sql`SELECT kind,target,value FROM ks_study_marks WHERE user_id=${p.userId} AND (
+          (kind IN ('note','page') AND target=${lesson})
+          OR (kind='favorite' AND target=(SELECT product_id::text FROM learning_lessons WHERE id=${lesson}::bigint AND state='published'))
+        )`
       : await sql`SELECT kind,target,value FROM ks_study_marks WHERE user_id=${p.userId} AND kind NOT IN ('note','page') AND (kind<>'daily' OR updated_at>now()-interval '8 days') ORDER BY updated_at DESC`;
     return reply({ marks });
   } catch {

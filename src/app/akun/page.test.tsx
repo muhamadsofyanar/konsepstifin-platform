@@ -37,3 +37,9 @@ it('shows an affiliate workspace without confusing it with the promoter dashboar
   expect(html).not.toContain('RUANG MITRA');
   expect(getPromoterPortal).not.toHaveBeenCalled();
 });
+it('opens personal learning for a promoter without loading the work dashboard',async()=>{
+ const html=renderToStaticMarkup(await Page({searchParams:Promise.resolve({ruang:'pribadi'})}));
+ expect(html).toContain('ruang-belajar');
+ expect(html).toContain('Dashboard kerja');
+ expect(getPromoterPortal).not.toHaveBeenCalled();
+});

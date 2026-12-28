@@ -9,9 +9,12 @@ import { useState } from "react";
 import { purchaseState, statusLabel } from "@/lib/portal-ui";
 import { Priority } from "./priority";
 import { useStudyShelf } from "./use-study-shelf";
-import Practice from "./practice";
-import DevelopmentPlan from "./development-plan";
-import Dock from "./dock";
+
+import dynamic from "next/dynamic";
+const Dock = dynamic(() => import("./dock"));
+const Practice = dynamic(() => import("./practice"));
+const DevelopmentPlan = dynamic(() => import("./development-plan"));
+import { readingProfile } from "../study/profile";
 import ui from "./member-home.module.css";
 
 type Row = ReturnType<typeof useStudyShelf>["rows"][number];
@@ -57,10 +60,6 @@ function Collection({ rows }: { rows: Row[] }) {
     <section id="koleksi" aria-label="Koleksi aktif">
       {rows.length > 0 && (
         <>
-          <p>
-            {rows.length} akses aktif · {rows.filter((r) => r.finished).length}{" "}
-            selesai
-          </p>
           <input
             aria-label="Cari di koleksi saya"
             type="search"
@@ -158,12 +157,15 @@ function Collection({ rows }: { rows: Row[] }) {
         </>
       )}
       <Link className={ui.more} href="/belajar?tab=classes">
-        Semua akses dan riwayat →
+        Lihat seluruh koleksi →
       </Link>
     </section>
   );
 }
 type Props = {
+  firstName?: string;
+  partner?: boolean;
+  attended?: boolean;
   code?: string;
   interests?: string[];
   courses?: Course[];
@@ -174,6 +176,9 @@ type Props = {
 };
 export default function MemberHome({
   next,
+  firstName,
+  partner = false,
+  attended = false,
   code = "",
   interests = [],
   courses = [],
@@ -182,6 +187,8 @@ export default function MemberHome({
   wantsPromotion,
 }: Props) {
   const { rows, data, failed, retry, urgent } = useStudyShelf();
+  const [shortcuts, showShortcuts] = useState(false);
+  const [practice, setPractice] = useState(false);
   const [opened, setOpened] = useState(false);
   const store = useMarks();
   const chosen = store.get("goal", "primary");
@@ -194,61 +201,70 @@ export default function MemberHome({
     .filter((r) => !!r);
   const lastBook = recent.find((r) => r.g.kind === "ebook");
   const hasTest = tested || choices.slice(2).includes(code);
+  const focus =
+    recent.find((r) => !r.finished) ??
+    rows.find((r) => r.started && !r.finished) ??
+    rows.find((r) => !r.finished);
   const suggestion = recommend({
     goal,
     code,
     tested: hasTest,
     book: String(lastBook?.g.title ?? ""),
-    courses,
+    courses: courses.filter(
+      (c) =>
+        c.id !== Number(focus?.g.product_id) &&
+        (!c.owned || rows.some((r) => Number(r.g.product_id) === c.id)),
+    ),
+    attended,
     finished: rows.filter((r) => r.finished).map((r) => Number(r.g.product_id)),
   });
-  const focus =
-    recent.find((r) => !r.finished) ??
-    rows.find((r) => r.started && !r.finished) ??
-    rows.find((r) => !r.finished);
   const unpaid = Number(data?.summary?.[0]?.unpaid);
-  const offer = next
-    ? [
-        "Persiapkan sesi Anda",
-        "Catat pertanyaan yang ingin dibahas bersama promotor.",
-        "Lihat permintaan",
-        "/akun/aktivitas#permintaan",
-      ]
-    : unpaid > 0
-      ? [
-          "Sebelum memesan lagi",
-          "Periksa status pembayaran agar Anda tidak membayar dua kali.",
-          "Buka pembelian",
-          "/belajar?tab=orders",
-        ]
-      : hasTest
-        ? wantsPromotion || goal === "Promotor"
-          ? [
-              "Ingin mendampingi orang lain?",
-              "Kenali tahapan, workshop, dan persiapan menjadi promotor.",
-              "Pelajari jalurnya",
-              "/akun/jalur-promotor",
-            ]
-          : (suggestion ?? [
-              "Sudah punya hasil tes?",
-              "Coba terapkan satu hal dari hasil tes di rumah atau saat belajar.",
-              "Pilih bacaan pendamping",
-              "/akun/ebook",
-            ])
-        : (suggestion ?? [
-            "Ingin mengenal diri atau keluarga?",
-            "Bandingkan biaya tes sesuai jumlah peserta sebelum menentukan pilihan.",
-            "Hitung biaya tes",
-            "/cek-biaya-tes",
-          ]);
+  const profile = readingProfile(code);
+  const offer =
+    !data || failed || next || unpaid > 0
+      ? null
+      : !partner &&
+          hasTest &&
+          (goal === "Promotor" || (!chosen && wantsPromotion))
+        ? [
+            "Ingin mendampingi orang lain?",
+            "Kenali tahapan, workshop, dan persiapan menjadi promotor.",
+            "Pelajari jalurnya",
+            "/akun/jalur-promotor",
+          ]
+        : (suggestion ??
+          (hasTest
+            ? [
+                "Terapkan hasil tes Anda",
+                "Pilih satu bacaan untuk dicoba di rumah atau saat belajar.",
+                "Pilih bacaan pendamping",
+                "/akun/ebook",
+              ]
+            : [
+                "Ingin mengenal diri atau keluarga?",
+                "Bandingkan biaya tes sesuai jumlah peserta sebelum menentukan pilihan.",
+                "Hitung biaya tes",
+                "/cek-biaya-tes",
+              ]));
   return (
     <div className={ui.home} id="ruang-belajar">
       <header className={ui.heading}>
         <div>
-          <span>RUANG MEMBER</span>
-          <h1>Belajar hari ini</h1>
+          <span>RUANG BELAJAR</span>
+          <h1>{firstName ? "Halo, " + firstName + "!" : "Belajar hari ini"}</h1>
+          <Link href="/akun/profil" className={ui.profile}>
+            {profile
+              ? profile + " (" + code + ") · Pilihan bacaan"
+              : "Atur profil belajar"}{" "}
+            ↗
+          </Link>
         </div>
-        <Link href="/akun/pesan">Pesan saya →</Link>
+        {data && (
+          <div className={ui.stats}>
+            <b>{rows.length} aktif</b> · {rows.filter((r) => r.finished).length}{" "}
+            selesai
+          </div>
+        )}
       </header>
       {next && (
         <Link className={ui.notice} href="/akun/aktivitas#permintaan">
@@ -280,10 +296,12 @@ export default function MemberHome({
             title={String(focus.g.title)}
             detail={
               focus.stats.total
-                ? focus.stats.done +
+                ? focus.stats.percent +
+                  "% selesai · " +
+                  focus.stats.done +
                   " dari " +
                   focus.stats.total +
-                  " materi wajib selesai"
+                  " materi wajib"
                 : focus.started
                   ? "Lanjutkan dari materi yang sudah Anda buka."
                   : "Mulai dari materi pertama."
@@ -333,27 +351,12 @@ export default function MemberHome({
           />
         )}
       </div>
-      <Dock
-        scope="peserta"
-        items={[
-          ["Kelas", "/belajar?tab=classes", "book"],
-          ["Jadwal", "/akun/aktivitas#permintaan", "calendar"],
-          ["E-book", "/akun/ebook", "book"],
-          ["Tagihan", "/akun/aktivitas#tagihan", "wallet"],
-          ["Aktivitas", "/akun/aktivitas", "chart"],
-          ["Bantuan", "/akun/aktivitas#bantuan", "chat"],
-          ["Profil", "/akun/profil", "person"],
-          ["Keranjang", "/akun/keranjang", "ticket"],
-          ["Perjalanan", "/akun/perjalanan", "chart"],
-          ["Sertifikat", "/belajar?tab=certificates", "ticket"],
-        ]}
-      />
       <div className={ui.grid}>
         <div>
           {rows.length > 0 && (
             <details className={ui.card}>
               <summary>
-                Kelas dan e-book saya · {rows.length}
+                Kelas dan e-book saya
                 {urgent.length > 0 &&
                   " · " + urgent.length + " segera berakhir"}
               </summary>
@@ -368,9 +371,14 @@ export default function MemberHome({
           <div id="latihan">
             <Daily store={store} code={code} goal={goal} />
           </div>
-          <details className={ui.card}>
+          <details
+            className={ui.card}
+            onToggle={(e) => {
+              if (e.currentTarget.open) setPractice(true);
+            }}
+          >
             <summary>Latihan sehari-hari</summary>
-            <Practice />
+            {practice && <Practice />}
           </details>
           <details
             className={ui.card}
@@ -392,15 +400,17 @@ export default function MemberHome({
           </Link>
         </div>
         <aside>
-          <Priority
-            key={offer[3]}
-            label="Untuk Anda"
-            title={offer[0]}
-            detail={offer[1]}
-            cta={offer[2]}
-            href={offer[3]}
-            action="study_recommend"
-          />
+          {offer && (
+            <Priority
+              key={offer[3]}
+              label="Untuk Anda"
+              title={offer[0]}
+              detail={offer[1]}
+              cta={offer[2]}
+              href={offer[3]}
+              action="study_recommend"
+            />
+          )}
           <details className={ui.card}>
             <summary>Kelas, tes dan pendampingan</summary>
             <nav aria-label="Jelajahi layanan">
@@ -418,7 +428,7 @@ export default function MemberHome({
               ))}
             </nav>
           </details>
-          {!!data?.purchases?.length && (
+          {unpaid === 0 && !!data?.purchases?.length && (
             <details className={ui.card}>
               <summary>Pembelian terbaru</summary>
               {data.purchases.slice(0, 3).map((p) => (
@@ -442,6 +452,31 @@ export default function MemberHome({
               </Link>
             </details>
           )}
+          <details
+            className={ui.card}
+            onToggle={(e) => {
+              if (e.currentTarget.open) showShortcuts(true);
+            }}
+          >
+            <summary>Pintasan pilihan saya</summary>
+            {shortcuts && (
+              <Dock
+                scope="peserta"
+                items={[
+                  ["Kelas", "/belajar?tab=classes", "book"],
+                  ["Jadwal", "/akun/aktivitas#permintaan", "calendar"],
+                  ["E-book", "/akun/ebook", "book"],
+                  ["Tagihan", "/akun/aktivitas#tagihan", "wallet"],
+                  ["Aktivitas", "/akun/aktivitas", "chart"],
+                  ["Bantuan", "/akun/aktivitas#bantuan", "chat"],
+                  ["Profil", "/akun/profil", "person"],
+                  ["Keranjang", "/akun/keranjang", "ticket"],
+                  ["Perjalanan", "/akun/perjalanan", "chart"],
+                  ["Sertifikat", "/belajar?tab=certificates", "ticket"],
+                ]}
+              />
+            )}
+          </details>
           {verify && (
             <Link className={ui.more} href="/akun/keamanan">
               Verifikasi email untuk pemulihan akun →
