@@ -38,9 +38,11 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     const secondary = <><AccountShortcuts roles={principal.roles}/>{!isAdmin&&<details><summary>Profil, metode masuk dan bantuan</summary><nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/keamanan">Keamanan dan preferensi</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav></details>}</>;
     const header=<>{menu}{secondary}</>;
     if (!principal.roles.includes('promoter') && !isAffiliate){
-        const [next,stage]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select verified_at,test_state,interests from ks_member_index where id=${principal.userId}`)[0]).catch(()=>null)])
+        const [next,stage,courses]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select m.verified_at,m.test_state,m.interests,to_jsonb(c)->>'reading_type' as reading_type from ks_member_index m left join platform_contact_profiles c on c.user_id=m.id where m.id=${principal.userId}`)[0]).catch(()=>null),
+        Promise.resolve().then(async()=> (await getDatabaseClient()`SELECT p.id,p.title,p.slug,p.price, EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=p.id AND g.user_id=${principal.userId} AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now())) AS owned
+        FROM learning_products p WHERE p.kind='course' AND p.source_product_key IS NULL AND p.state='published' AND p.price>=0 AND EXISTS(SELECT 1 FROM learning_lessons l WHERE l.product_id=p.id AND l.state='published') ORDER BY owned DESC,p.price,p.id LIMIT 150`).map(c=>({id:Number(c.id),title:String(c.title),slug:String(c.slug),price:Number(c.price),owned:!!c.owned}))).catch(()=>[])])
         return <main className="portal-shell">{menu}
-          <MemberHome key={principal.userId} next={next}
+          <MemberHome key={principal.userId} next={next} courses={courses} code={String(stage?.reading_type??"")} interests={Array.isArray(stage?.interests)?stage.interests:[]}
             verify={!!stage&&!stage.verified_at} tested={stage?.test_state==='yes'}
             wantsPromotion={Array.isArray(stage?.interests)&&stage.interests.includes('Promotor')}/>
         </main>;

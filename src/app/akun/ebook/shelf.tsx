@@ -1,4 +1,7 @@
 "use client";
+import { useMarks } from "../study/use-marks";
+import { SaveStatus } from "../study/coach";
+import { courseCover } from "@/lib/course-cover";
 import { typeMatches } from "@/lib/reading-choice";
 import { useState } from "react";
 import Link from "next/link";
@@ -25,11 +28,46 @@ export default function Shelf({
 }) {
   const [q, search] = useState(""),
     [filter, select] = useState(freeOnly ? "free" : "all");
+  const store = useMarks();
+  const history = store.marks
+    .filter((m) => m.kind === "read")
+    .map((m) => m.target);
+  const [theme, pick] = useState("all");
+  const category = (b: Book) => courseCover(b.title, "ebook");
+  const themes = new Map(
+    books.map((b) => [category(b).theme, category(b).label]),
+  );
   const visible = books.filter(
     (b) =>
-      (filter === "all" || (filter === "mine" ? b.owned : b.price === 0)) &&
+      (filter === "all" ||
+        (filter === "mine"
+          ? b.owned
+          : filter === "saved"
+            ? !!store.get("favorite", b.id)
+            : filter === "recent"
+              ? history.includes(String(b.id))
+              : b.price === 0)) &&
+      (theme === "all" || category(b).theme === theme) &&
       typeMatches(b.title, q),
   );
+  if (filter === "recent")
+    visible.sort(
+      (a, b) => history.indexOf(String(a.id)) - history.indexOf(String(b.id)),
+    );
+  const last = history
+    .map((id) => books.find((b) => String(b.id) === id))
+    .find((b) => !!b);
+  const related = last
+    ? books
+        .filter(
+          (b) =>
+            !history.includes(String(b.id)) &&
+            category(b).theme === category(last).theme &&
+            (!freeOnly || b.price === 0),
+        )
+        .sort((a, b) => Number(b.owned) - Number(a.owned) || a.price - b.price)
+        .slice(0, 2)
+    : [];
   const match =
     preference.length === 2 &&
     books.some((b) => typeMatches(b.title, preference));
@@ -47,6 +85,7 @@ export default function Shelf({
           className="lr-button"
           onClick={() => {
             select("all");
+            pick("all");
             search(preference);
           }}
         >
@@ -56,6 +95,30 @@ export default function Shelf({
       <p>
         <Link href="/akun/profil">Ubah pilihan tipe di profil</Link>
       </p>
+      {last &&
+        related.length > 0 &&
+        filter === (freeOnly ? "free" : "all") &&
+        !q &&
+        theme === "all" && (
+          <details>
+            <summary>Bacaan lain setelah {last.title}</summary>
+            {related.map((b) => (
+              <p key={b.id}>
+                <Link
+                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
+                >
+                  {b.title} ·{" "}
+                  {b.owned
+                    ? "Buka buku"
+                    : b.price === 0
+                      ? "Gratis"
+                      : "Rp" + b.price.toLocaleString("id-ID")}{" "}
+                  →
+                </Link>
+              </p>
+            ))}
+          </details>
+        )}
       <div className="tools">
         <input
           type="search"
@@ -72,8 +135,23 @@ export default function Shelf({
           <option value="all">Semua ebook</option>
           <option value="mine">Buku saya</option>
           <option value="free">Gratis</option>
+          <option value="saved">Favorit saya</option>
+          <option value="recent">Terakhir dibaca</option>
+        </select>
+        <select
+          aria-label="Topik bacaan"
+          value={theme}
+          onChange={(e) => pick(e.target.value)}
+        >
+          <option value="all">Semua topik</option>
+          {Array.from(themes, ([key, label]) => (
+            <option key={key} value={key}>
+              {key === "personal" ? "Umum dan pengembangan diri" : label}
+            </option>
+          ))}
         </select>
       </div>
+      <SaveStatus store={store} />
       <p role="status">
         {visible.length
           ? visible.length + " buku ditemukan"
@@ -82,7 +160,16 @@ export default function Shelf({
       <div className="shelf-grid">
         {visible.map((b) => (
           <article key={b.id}>
-            {b.cover && <RcImage unoptimized width={640} height={400} src={b.cover} alt="" loading="lazy" />}
+            {b.cover && (
+              <RcImage
+                unoptimized
+                width={640}
+                height={400}
+                src={b.cover}
+                alt=""
+                loading="lazy"
+              />
+            )}
             <small>
               {b.owned
                 ? "AKSES AKTIF"
@@ -93,6 +180,22 @@ export default function Shelf({
             <h2>
               <Link href={productPath(b)}>{b.title}</Link>
             </h2>
+            <button
+              className="ks-fav"
+              type="button"
+              disabled={store.busy || store.state !== "ready"}
+              aria-pressed={!!store.get("favorite", b.id)}
+              aria-label={"Favorit · " + b.title}
+              onClick={() =>
+                void store.save(
+                  "favorite",
+                  b.id,
+                  store.get("favorite", b.id) ? "" : "1",
+                )
+              }
+            >
+              {store.get("favorite", b.id) ? "★ Favorit" : "☆ Simpan"}
+            </button>
             {b.owned ? (
               <Link className="lr-button" href={"/belajar/kelas/" + b.id}>
                 Baca ebook →
@@ -103,6 +206,16 @@ export default function Shelf({
               <Link className="lr-button" href={productPath(b)}>
                 Lihat rincian
               </Link>
+            )}
+            {filter === "recent" && (
+              <button
+                type="button"
+                className="ks-fav"
+                disabled={store.busy}
+                onClick={() => void store.save("read", b.id, "")}
+              >
+                Hapus dari riwayat
+              </button>
             )}
           </article>
         ))}
@@ -115,4 +228,4 @@ export default function Shelf({
   );
 }
 
-import RcImage from 'next/image';
+import RcImage from "next/image";

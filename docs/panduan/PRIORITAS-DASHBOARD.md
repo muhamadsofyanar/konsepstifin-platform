@@ -124,3 +124,11 @@ Untuk memantau formulir, gunakan konfigurasi server POSTHOG_ENABLED=true, POSTHO
 3. Pilih **Atur pintasan** untuk menyimpan empat tujuan di browser ini. Di menu Belajar tersedia sertifikat. Di Pesanan & jadwal tersedia aktivitas, pembelian dan keranjang.
 4. Gunakan **Latihan sehari-hari** untuk mencoba satu kegiatan. Buka **Jurnal dan rencana 30 hari** untuk mencatat hasilnya dan tekan tombol simpan sebelum berpindah halaman.
 5. Periksa pengingat jadwal dan pembayaran bila muncul. Bagian Untuk Anda memberi pilihan lanjutan sesuai kondisi akun. Tidak ada pesanan yang dibuat hanya dengan membuka beranda.
+
+## STIFIn Daily dan jalur belajar
+
+- Di Beranda, pilih fokus di STIFIn Daily. Ubah kode bacaan melalui Profil saya. Tandai satu latihan per hari WIB. Klik lagi untuk membatalkan. Ringkasan mencakup hari ini dan enam hari sebelumnya.
+- Di Belajar, buka Perpustakaan ebook. Pilih topik, simpan favorit dan lihat Terakhir dibaca. Gunakan Hapus dari riwayat pada daftar tersebut bila diperlukan.
+- Di ruang kelas, simpan catatan sebelum berpindah materi. Untuk PDF, masukkan nomor halaman secara manual. Gunakan tab baru bila tombol layar penuh tidak didukung perangkat.
+- Buka Jalur belajar dari Beranda. Delapan langkah bersifat pilihan. Mencentang langkah tidak memesan tes, memberikan sertifikat atau membuka akses berbayar.
+- Pengelola dapat melihat klik agregat yang disetujui di PostHog melalui dashboard_priority_clicked dengan action study_recommend. Angka ini tidak menunjukkan jumlah pengguna unik.

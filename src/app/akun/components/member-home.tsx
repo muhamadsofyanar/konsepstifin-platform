@@ -1,4 +1,9 @@
 "use client";
+import { Daily, steps } from "../study/coach";
+import { useMarks } from "../study/use-marks";
+import { goals } from "@/lib/member-study";
+import { recommend, type Course } from "../study/recommend";
+import { choices } from "@/lib/reading-choice";
 import Link from "next/link";
 import { useState } from "react";
 import { purchaseState, statusLabel } from "@/lib/portal-ui";
@@ -159,6 +164,9 @@ function Collection({ rows }: { rows: Row[] }) {
   );
 }
 type Props = {
+  code?: string;
+  interests?: string[];
+  courses?: Course[];
   next: { service: string; when: string } | null;
   verify: boolean;
   tested: boolean;
@@ -166,14 +174,38 @@ type Props = {
 };
 export default function MemberHome({
   next,
+  code = "",
+  interests = [],
+  courses = [],
   verify,
   tested,
   wantsPromotion,
 }: Props) {
   const { rows, data, failed, retry, urgent } = useStudyShelf();
   const [opened, setOpened] = useState(false);
+  const store = useMarks();
+  const chosen = store.get("goal", "primary");
+  const goal = goals.includes(chosen)
+    ? chosen
+    : interests.find((x) => goals.includes(x)) || "Pengembangan diri";
+  const recent = store.marks
+    .filter((m) => m.kind === "read")
+    .map((m) => rows.find((r) => String(r.g.product_id) === m.target))
+    .filter((r) => !!r);
+  const lastBook = recent.find((r) => r.g.kind === "ebook");
+  const hasTest = tested || choices.slice(2).includes(code);
+  const suggestion = recommend({
+    goal,
+    code,
+    tested: hasTest,
+    book: String(lastBook?.g.title ?? ""),
+    courses,
+    finished: rows.filter((r) => r.finished).map((r) => Number(r.g.product_id)),
+  });
   const focus =
-    rows.find((r) => r.started && !r.finished) ?? rows.find((r) => !r.finished);
+    recent.find((r) => !r.finished) ??
+    rows.find((r) => r.started && !r.finished) ??
+    rows.find((r) => !r.finished);
   const unpaid = Number(data?.summary?.[0]?.unpaid);
   const offer = next
     ? [
@@ -182,26 +214,33 @@ export default function MemberHome({
         "Lihat permintaan",
         "/akun/aktivitas#permintaan",
       ]
-    : tested
-      ? wantsPromotion
-        ? [
-            "Ingin mendampingi orang lain?",
-            "Kenali tahapan, workshop, dan persiapan menjadi promotor.",
-            "Pelajari jalurnya",
-            "/akun/jalur-promotor",
-          ]
-        : [
-            "Sudah punya hasil tes?",
-            "Coba terapkan satu hal dari hasil tes di rumah atau saat belajar.",
-            "Pilih bacaan pendamping",
-            "/akun/ebook",
-          ]
-      : [
-          "Ingin mengenal diri atau keluarga?",
-          "Bandingkan biaya tes sesuai jumlah peserta sebelum menentukan pilihan.",
-          "Hitung biaya tes",
-          "/cek-biaya-tes",
-        ];
+    : unpaid > 0
+      ? [
+          "Sebelum memesan lagi",
+          "Periksa status pembayaran agar Anda tidak membayar dua kali.",
+          "Buka pembelian",
+          "/belajar?tab=orders",
+        ]
+      : hasTest
+        ? wantsPromotion || goal === "Promotor"
+          ? [
+              "Ingin mendampingi orang lain?",
+              "Kenali tahapan, workshop, dan persiapan menjadi promotor.",
+              "Pelajari jalurnya",
+              "/akun/jalur-promotor",
+            ]
+          : (suggestion ?? [
+              "Sudah punya hasil tes?",
+              "Coba terapkan satu hal dari hasil tes di rumah atau saat belajar.",
+              "Pilih bacaan pendamping",
+              "/akun/ebook",
+            ])
+        : (suggestion ?? [
+            "Ingin mengenal diri atau keluarga?",
+            "Bandingkan biaya tes sesuai jumlah peserta sebelum menentukan pilihan.",
+            "Hitung biaya tes",
+            "/cek-biaya-tes",
+          ]);
   return (
     <div className={ui.home} id="ruang-belajar">
       <header className={ui.heading}>
@@ -287,7 +326,9 @@ export default function MemberHome({
             action="study_guide"
             cta={rows.length ? "Jelajahi kelas" : "Pilih e-book gratis"}
             href={
-              rows.length ? "/belajar?tab=catalog&jenis=course" : "/akun/ebook?filter=gratis"
+              rows.length
+                ? "/belajar?tab=catalog&jenis=course"
+                : "/akun/ebook?filter=gratis"
             }
           />
         )}
@@ -324,6 +365,9 @@ export default function MemberHome({
               Kelas dan e-book saya →
             </Link>
           )}
+          <div id="latihan">
+            <Daily store={store} code={code} goal={goal} />
+          </div>
           <details className={ui.card}>
             <summary>Latihan sehari-hari</summary>
             <Practice />
@@ -337,17 +381,26 @@ export default function MemberHome({
             <summary>Jurnal dan rencana 30 hari</summary>
             {opened && <DevelopmentPlan />}
           </details>
-          <Link className={ui.more} href="/akun/perjalanan">
-            Lihat perjalanan belajar saya →
+          <Link className={ui.more} href="/akun/perjalanan#jalur">
+            Jalur belajar{" "}
+            {store.state === "ready" &&
+              "· " +
+                store.marks.filter((m) => m.kind === "step").length +
+                " dari " +
+                steps.length}{" "}
+            →
           </Link>
         </div>
         <aside>
-          <section className={ui.offer}>
-            <span>UNTUK ANDA</span>
-            <h2>{offer[0]}</h2>
-            <p>{offer[1]}</p>
-            <Link href={offer[3]}>{offer[2]} →</Link>
-          </section>
+          <Priority
+            key={offer[3]}
+            label="Untuk Anda"
+            title={offer[0]}
+            detail={offer[1]}
+            cta={offer[2]}
+            href={offer[3]}
+            action="study_recommend"
+          />
           <details className={ui.card}>
             <summary>Kelas, tes dan pendampingan</summary>
             <nav aria-label="Jelajahi layanan">

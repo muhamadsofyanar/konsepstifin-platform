@@ -39,3 +39,7 @@ Tidak ada skema baru. Estimator read-only menggunakan harga nominal dan kapasita
 
 ## V51–V55
 Tidak ada skema baru. order_grants pada dashboard member: JSON daftar product_id,status,expires_at dari learning_grants yang tertaut purchase_id dan user_id pembeli. Status paket memakai snapshot bundleCourses. Rincian admin memakai learning_jobs.attempts, affiliate_entries.state/amount, email_notification_outbox.event_type/status/attempts/updated_at berdasarkan order_id, ks_mail_rules dan ks_mail_jobs berdasarkan akun, list dan fingerprint aktif, serta consent aktif/email cocok. Status list bukan status kampanye dan tidak mengklaim per-order delivery.
+
+## 28 Desember 2026 WIB · P04/P05 · ks_study_marks
+
+Migrasi 060-member-study.sql menambah satu tabel dengan kunci (user_id, kind, target), value dan updated_at. Penghapusan platform_users menghapus tanda terkait. favorite dan read menunjuk ID produk. page dan note menunjuk ID pelajaran, maksimum lima digit positif dan 2.000 karakter. step adalah langkah pilihan 1–8. daily menggunakan tanggal WIB. goal memakai target primary dan salah satu minat yang tersedia. Nilai kosong menghapus tanda. Riwayat read menyimpan waktu buka terbaru per produk. API hanya mengembalikan page dan note jika lesson ditentukan. Respons umum membatasi daily ke delapan hari terakhir tanpa menghapus data lama. Data ini tidak memberi hak materi, bukti tes maupun status pembayaran.
