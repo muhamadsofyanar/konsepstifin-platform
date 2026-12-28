@@ -87,12 +87,12 @@ function campaignMessage(campaign: Campaign, link: string) {
   return `${campaign.message}\n\nInformasi lengkap: ${link}\n\nTautan ini mencatat referral saya.${campaign.id.startsWith('tes-') ? ' Tes STIFIn bukan diagnosis medis atau psikologis.' : ''}`;
 }
 
-export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
+export default function GrowthCenter({ roles,kit }: { kit?:string;roles: readonly string[] }) {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [activity, setActivity] = useState<ActivityData | null>(null);
   const [tone,setTone]=useState('info');
   const [drafts,edit]=useState<Record<string,string>>({});
-  const [selected,setSelected] = useState('tes-personal');
+  const [selected,setSelected] = useState(kit??'tes-personal');
   const [label,setLabel]=useState('');
   const [channel, setChannel] = useState<Channel>('whatsapp');
   const [loading, setLoading] = useState(true);
@@ -115,6 +115,11 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     return () => { active = false; };
   }, []);
 
+  useEffect(()=>{
+    if(!portal)return;
+    const id=window.location.hash.slice(1);
+    if(id==='kit18'||id==='agenda-hari')document.getElementById(id)?.scrollIntoView({block:'start'});
+  },[portal]);
   const links = useMemo(() => portal ? Object.fromEntries(campaigns.map(campaign => [campaign.id, buildPromoterCampaignLink(portal.url, campaign, channel, source,label)])) as Record<string, string> : {}, [portal, channel, source,label]);
 
   async function share(message:string){
@@ -137,6 +142,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
     {notice && <div className="lr-notice" role="status">{notice}</div>}
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
+      <nav className="lr-actions" aria-label="Pintasan bisnis"><a href="#agenda-hari">Agenda hari ini</a>{roles.includes('promoter')&&<Link href="/akun/mitra/agenda">Bandingkan dua pekan</Link>}<a href="#kit18">Marketing Kit</a><a href="#hasil-kampanye">Hasil kampanye</a></nav>
       <DailyWork key={portal.promoterCode} code={portal.promoterCode} choose={id=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}/>
       <div className="lr-grid" aria-label="Empat peluang bisnis">
         {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><small>{({'tes-personal':'GET KLIEN','calon-promotor':'GET PROMOTOR',member:'GET MEMBER',customer:'GET CUSTOMER'} as Record<string,string>)[id]}</small><h3>{title}</h3><p>{description} · {activity?.counts[({'tes-personal':'test_requests','calon-promotor':'promoter_requests',member:'registrations',customer:'digital_orders'} as Record<string,string>)[id]]??'—'} {id==='customer'?'pesanan kelas/ebook':id==='member'?'pendaftaran':'pengajuan'}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'});}}>Siapkan promosi</button>{id==='member'&&<button type="button" className="lr-secondary" onClick={()=>{setSelected('ebook-pg');setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}>Bagikan ebook alumni</button>}{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
@@ -151,13 +157,13 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
        {activity.available!=null&&<p>Komisi tersedia <strong>{activity.available.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0})}</strong></p>}
        <Link href="/akun/profil">Atur target</Link> · <Link href="/akun/mitra?tab=commissions">Periksa komisi</Link>
       </section>}
-      <details className="lr-card"><summary>Hasil kampanye layanan · 30 hari terakhir</summary>
+      <details id="hasil-kampanye" className="lr-card"><summary>Hasil kampanye layanan · 30 hari terakhir</summary>
       <p>Maksimal 30 kombinasi kampanye dan kanal dengan pengajuan terbanyak. Persentase dihitung dari pengajuan berstatus Closing dibagi seluruh pengajuan di baris yang sama. Status diisi tim dan tidak membuktikan pembayaran.</p>
       {activity?.campaigns?activity.campaigns.length?<div style={{overflowX:'auto'}}><table><thead><tr>{['Kampanye','Kanal','Pengajuan','Dihubungi','Closing','Konversi'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead><tbody>
       {activity.campaigns.map((c,i)=><tr key={i}><th scope="row" style={{overflowWrap:'anywhere'}}>{c.campaign}</th><td>{c.channel}</td><td>{c.requests}</td><td>{c.contacted}</td><td>{c.closed}</td><td>{(100*c.closed/c.requests).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>)}</tbody></table></div>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
       </details>
       <h2>Marketing Kit</h2><p><Link href="/akun/mitra?tab=activity">Lihat hasil kampanye →</Link>{roles.includes('promoter')&&<> · <Link href="/akun?ruang=pribadi#my-leads">Tindak lanjuti kontak →</Link></>}</p><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
-        <label id="kit18">Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="status">Status WhatsApp atau Facebook</option><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
+        <label id="kit18" style={{scrollMarginTop:115}}>Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="status">Status WhatsApp atau Facebook</option><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
         <label>Kanal pembagian<select value={channel} onChange={event => setChannel(event.target.value as Channel)}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="offline">Pertemuan langsung / materi cetak</option></select></label>
@@ -176,7 +182,7 @@ export default function GrowthCenter({ roles }: { roles: readonly string[] }) {
             <h3>{campaign.title}</h3><p className="lr-growth-audience">{campaign.audience}</p><p>{campaign.tip}</p>
             <p><strong>Setelah mendapat respons</strong> · {campaignKit(campaign.id)[1]}</p>
             <label>Pesan untuk calon peserta<textarea style={{width:'100%',minHeight:120,fontSize:16}} value={custom} maxLength={1200} onChange={e=>edit({...drafts,[draftKey]:e.target.value})}/></label>
-            <button type="button" className="lr-secondary" onClick={()=>edit({...drafts,[draftKey]:base})}>Gunakan pesan awal</button>
+            <small>{custom.length} / 1.200 karakter · {message.length} karakter termasuk tautan</small>
             <p>Tautan referral ditambahkan otomatis. Edit hanya berlaku selama halaman ini terbuka.</p>
             <button type="button" className="lr-secondary" disabled={custom===base} onClick={()=>edit({...drafts,[draftKey]:base})}>Pulihkan contoh pesan</button>
             <details><summary>Lihat pesan dan tautan</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{message}</p><label className="lr-growth-link-label">Tautan kampanye<input readOnly value={link} onFocus={event => event.currentTarget.select()} aria-label={`Tautan kampanye ${campaign.title}`} /></label></details>
@@ -222,7 +228,8 @@ function DailyWork({choose}:{code:string;choose:(id:string)=>void}){
  }
  const backgroundSync=useEffectEvent(()=>{void sync()});useEffect(()=>{queueMicrotask(()=>backgroundSync())},[]);
  useEffect(()=>{const refresh=()=>{if(!busy)backgroundSync()};window.addEventListener('focus',refresh);const timer=setInterval(()=>{if(day&&day!==wibDay())refresh()},30000);return()=>{window.removeEventListener('focus',refresh);clearInterval(timer)}},[day,busy]);
- return <section className="lr-card"><h2>Agenda hari ini · {items.length}/{work.length}</h2>
+ return <section className="lr-card" style={{scrollMarginTop:100}} id="agenda-hari"><h2>Agenda hari ini{day&&!error?' · '+items.length+'/'+work.length:''}</h2>
+ {day&&!error&&<progress aria-label="Kegiatan hari ini" max={work.length} value={items.length}/>}
  <small>{day} WIB · Centang kegiatan yang sudah dilakukan. Ringkasan aktivitas promotor terlihat oleh pengelola cabang. Hubungi hanya orang yang bersedia.</small>
  <button type="button" disabled={busy} onClick={()=>sync()}>Muat ulang agenda</button>
  {error&&<p role="alert">Sinkronisasi belum terkonfirmasi. Muat ulang agenda atau minta admin memeriksa skema 056.</p>}

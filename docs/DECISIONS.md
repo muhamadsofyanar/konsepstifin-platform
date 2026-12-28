@@ -178,3 +178,11 @@ Batasi pencarian BM pada data cabang yang telah diotorisasi. Simpan draf dalam m
 Grafik memakai lima bulan tersimpan dan laporan bulan pilihan. Satu kueri riwayat dibatasi pengguna aktif, peran BM serta penugasan aktif. Ambil versi target terakhir untuk setiap cabang dan bulan. Tanpa permintaan API tambahan, identitas peserta atau perubahan skema. Ringkasan mengecualikan periode yang masih berjalan, masa depan dan data yang tidak tersedia.
 
 Satukan aktivitas digital dan agenda di server berdasarkan cabang serta kode promotor. Teruskan hanya jumlah pendaftaran dan pesanan dengan penerimaan ke komponen pembinaan. P10-12 tetap menunggu sumber tes per promotor dan verifikasi izin. Pencatatan agenda saja tidak membuktikan terlaksananya tes.
+
+## 28 Desember 2026 · P01/P04/P07/P09/P11/P12 · Operasional tiga peran
+
+Pertahankan catatan agenda dan kepemilikan yang ada. Gunakan dua rentang tujuh hari berurutan dalam WIB, dengan hari berjalan pada rentang terbaru. BM melihat akun aktif dalam penugasan saat ini. Ringkasan rapat dapat disalin tanpa nama promotor. Draf hanya disimpan selama komponen terbuka.
+
+Batasi kontak promotor dengan kode dari sesi serta izin berbagi dan dihubungi. Pencarian lintas halaman memakai fungsi server dengan parameter terikat agar istilah pencarian tidak masuk URL. Tampilan pusat bisnis meminta angka agregat tanpa mengambil daftar kontak ke aplikasi. Agenda, pesanan dan tes memiliki arti yang berbeda.
+
+Jadwal pribadi mengikuti pemilik pada riwayat pembuatan pengajuan. Gunakan waktu server untuk tampilan awal, lalu periksa ulang waktu saat unduhan. Tidak ada sinkronisasi kalender, pengiriman pesan, penambahan pelacakan atau perubahan pembayaran.

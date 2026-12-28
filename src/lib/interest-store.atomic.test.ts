@@ -67,7 +67,11 @@ it('limits promoter reports to consented assignments and rejects stale revisions
  const revision=(await getLeadById(id))!.updatedAt;
  const send=(actor:string)=>db.query(promoterFollowupSql,[id,actor,'Menunggu balasan','Closing','',null,null,revision,actor]);
  expect((await send(uid)).rows).toHaveLength(0);
- await db.query('UPDATE public_interest_leads SET consent_to_share=true WHERE id=$1',[id]);
+ await db.query('UPDATE public_interest_leads SET consent_to_share=true,consent_to_contact=false WHERE id=$1',[id]);
+ expect((await send(uid)).rows).toHaveLength(0);
+ await db.query("UPDATE public_interest_leads SET consent_to_contact=true,contact_result='Nomor tidak aktif' WHERE id=$1",[id]);
+ expect((await send(uid)).rows).toHaveLength(0);
+ await db.query("UPDATE public_interest_leads SET contact_result='' WHERE id=$1",[id]);
  expect((await send('00000000-0000-4000-8000-000000000010')).rows).toHaveLength(0);
  expect((await send(uid)).rows).toHaveLength(1);
  expect((await send(uid)).rows).toHaveLength(0);

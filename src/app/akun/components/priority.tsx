@@ -33,7 +33,7 @@ export function Priority({label,title,detail,href,cta,action,children}:Props){
 }
 
 const contacts='/akun?ruang=pribadi';
-export function PromoterFocus({pipeline}:{pipeline?:{due:number;fresh:number}|null}){
+export function PromoterFocus({pipeline}:{pipeline?:{due:number;fresh:number;today?:number;upcoming?:number;unscheduled?:number}|null}){
   const action=promoterPriority(pipeline);
   const due=contacts+'&kontak=due#my-leads', fresh=contacts+'&kontak=new#my-leads', agenda='/akun/mitra/agenda';
   const [title,href,cta]={
@@ -43,9 +43,12 @@ export function PromoterFocus({pipeline}:{pipeline?:{due:number;fresh:number}|nu
     promoter_contacts:['Periksa daftar kontak',contacts+'#my-leads','Buka kontak'],
   }[action];
   return <Priority label="Prioritas hari ini" {...{title,href,cta,action}}
-    detail={!pipeline?'Ringkasan belum tersedia. Buka daftar kontak untuk memeriksa penugasan.':action==='promoter_agenda'?'Tidak ada tindak lanjut jatuh tempo atau kontak baru. Pilih kegiatan untuk tujuh hari ke depan.':'Hanya kontak yang diizinkan untuk dibagikan. Satu kontak dapat masuk kedua kelompok.'}>
+    detail={!pipeline?'Ringkasan belum tersedia. Buka daftar kontak untuk memeriksa penugasan.':action==='promoter_agenda'?'Tidak ada tindak lanjut jatuh tempo atau kontak baru. Periksa kontak tanpa jadwal dan evaluasi tujuh hari terakhir.':'Hanya kontak yang diizinkan untuk dibagikan. Satu kontak dapat masuk kedua kelompok.'}>
     {pipeline && action!=='promoter_due' && <Link href={due}>Jatuh tempo · {pipeline.due}</Link>}
     {pipeline && action!=='promoter_new' && <Link href={fresh}>Belum dihubungi · {pipeline.fresh}</Link>}
-    {action!=='promoter_agenda' && <Link href={agenda}>Agenda tujuh hari</Link>}
+    {pipeline?.today!=null&&<Link href={contacts+'&kontak=today#my-leads'}>Hari ini · {pipeline.today}</Link>}
+    {pipeline?.upcoming!=null&&<Link href={contacts+'&kontak=upcoming#my-leads'}>7 hari ke depan · {pipeline.upcoming}</Link>}
+    {pipeline?.unscheduled!=null&&<Link href={contacts+'&kontak=unscheduled#my-leads'}>Belum dijadwalkan · {pipeline.unscheduled}</Link>}
+    {action!=='promoter_agenda' && <Link href={agenda}>Evaluasi tujuh hari</Link>}
   </Priority>;
 }

@@ -1,3 +1,5 @@
+import ContactSearch from './components/contact-search';
+import ServiceLinks,{nextService} from './components/next-service';
 import ContactPages,{contactUrl} from './components/contact-pages';
 import {studyChoice} from '@/lib/growth-insights';
 import {getDatabaseClient} from '@/lib/article-store';
@@ -32,12 +34,12 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     if (principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
     const header = <><MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/><AccountShortcuts roles={principal.roles}/>{!isAdmin&&<details><summary>Profil, metode masuk dan bantuan</summary><nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/keamanan">Keamanan dan preferensi</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav></details>}</>;
     if (!principal.roles.includes('promoter') && !isAffiliate){
-        const stage=await Promise.resolve().then(async()=> (await getDatabaseClient()`select verified_at,test_state,interests from ks_member_index where id=${principal.userId}`)[0]).catch(()=>null)
+        const [next,stage]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select verified_at,test_state,interests from ks_member_index where id=${principal.userId}`)[0]).catch(()=>null)])
         return <main className="portal-shell">{header}<h1 className="ks-title">Ruang belajar saya</h1>
+        <ServiceLinks next={next}/>
         {stage&&!stage.verified_at&&<p className="portal-card">Verifikasi email untuk memulihkan akun. <Link href="/akun/keamanan">Periksa atau kirim ulang</Link></p>}
         {stage&&<StudyHub guidance={studyChoice(String(stage.test_state),!!stage.verified_at,Array.isArray(stage.interests)?stage.interests:[])}/>}
         {!stage&&<StudyHub/>}
-        <section className="portal-card"><h2>Perjalanan saya</h2><p>Lihat status belajar, pengajuan tes dan jalur promotor. Pilih langkah berikutnya sesuai kebutuhan Anda.</p><Link className="portal-primary" href="/akun/perjalanan">Buka perjalanan saya →</Link></section>
         {stage?.test_state==='yes'?<section className="portal-card"><h2>Setelah Tes STIFIn</h2><Link href="/akun/jalur-promotor">Kenali workshop dan tahapan promotor</Link></section>:<NextActions/>}
         <details className="portal-card ks-more"><summary>Latihan dan rencana pengembangan</summary>
           <Practice/><DevelopmentPlan/>
@@ -50,7 +52,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
         return <main className="portal-shell">{header}<StudyHub/><Practice/><section className="portal-welcome"><span className="portal-eyebrow">RUANG AFFILIATE</span><h1>Selamat datang di pusat mitra.</h1><p>Akun Anda terdaftar sebagai affiliate. Gunakan tautan dan materi promosi sesuai ketentuan kerja sama. Aktivitas affiliate tidak otomatis memberikan status promotor aktif. Ajukan peningkatan peran melalui akun ini; tidak perlu mendaftar akun baru.</p></section><section className="member-shortcuts" aria-label="Akses cepat affiliate"><Link href="/akun/mitra"><strong>Pusat bisnis affiliate</strong><span>Dapatkan klien, Rekrut promotor, Undang member dan Jual produk digital.</span><small>Pilih layanan →</small></Link><Link href="/akun/tautan"><strong>Tautan saya</strong><span>Buat dan salin tautan referral.</span><small>Kelola tautan →</small></Link><Link href="/tes-stifin#layanan"><strong>Layanan STIFIn</strong><span>Lihat layanan yang dapat Anda rekomendasikan.</span><small>Lihat layanan →</small></Link><Link href="/belajar?tab=support"><strong>Bantuan</strong><span>Hubungi tim untuk pertanyaan akun atau kerja sama.</span><small>Ajukan bantuan →</small></Link></section></main>;
     const params=await searchParams;
     const group=params?.kontak;
-    const initialContact=group==='due'||group==='new'||group==='today'?group:'';
+    const initialContact=group==='due'||group==='new'||group==='today'||group==='upcoming'||group==='unscheduled'?group:'';
     const raw=params?.halaman;
     const page=typeof raw==='string' && /^[1-9][0-9]{0,7}$/.test(raw) && Number(raw)<=21474837 ? Number(raw):1;
     let portal;
@@ -74,7 +76,10 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
       <Link href="/akun/mitra?tab=commissions">Komisi</Link>
     </nav>
     <nav className="ks-jump" aria-label="Pintasan promotor">
-      <a href="#my-leads">Kontak saya ({portal.total})</a>
+      <Link href={contactUrl()}>Kontak saya ({portal.total})</Link>
+      <Link href={contactUrl('today')}>Hari ini · {portal.today}</Link>
+      <Link href={contactUrl('upcoming')}>7 hari ke depan · {portal.upcoming}</Link>
+      <Link href={contactUrl('unscheduled')}>Belum dijadwalkan · {portal.unscheduled}</Link>
       <a href="#voucher-cabang">Voucher cabang</a>
       <Link href="/belajar?tab=classes">Ruang belajar</Link>
       <Link href="/belajar?tab=certificates">Sertifikat saya</Link>
@@ -85,6 +90,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     <section className="portal-card"><h2>Ringkasan pekerjaan promotor</h2><p>{portal.total} kontak ditugaskan. Rincian berikut hanya dari {leads.length} kontak yang dimuat.</p><ul className="portal-status-summary">{Object.entries(leads.reduce<Record<string,number>>((acc,lead)=>{acc[lead.status]=(acc[lead.status]||0)+1;return acc;},{})).map(([status,count])=><li key={status}><b>{count}</b>{status}</li>)}</ul><Link href="/akun/tautan">Siapkan tautan promosi →</Link></section><details><summary>Profil, cabang, dan tautan pribadi</summary><div className="portal-profile-grid"><section className="portal-card"><span className="portal-eyebrow">PROFIL ANDA</span><h2>{profile.name}</h2><dl className="portal-details"><dt>Kode promotor</dt><dd>{profile.promoterCode}</dd><dt>Email</dt><dd>{profile.email}</dd><dt>Area layanan</dt><dd>{profile.area || 'Belum ditentukan'}</dd><dt>Peran cabang</dt><dd>{profile.isManager ? 'Kepala Cabang' : 'Promotor'}</dd></dl></section>
     <section id="voucher-cabang" className="portal-card"><span className="portal-eyebrow">CABANG RESMI</span><h2>{profile.branchName}</h2><p>Kode cabang: <strong>{profile.branchCode}</strong></p><h3>Voucher tes STIFIn</h3><p>Beli voucher melalui cabang dan pantau saldo akun STIFIn Anda.</p><p><Link href="/akun/voucher">Cek saldo dan beli voucher →</Link></p><h3>Tautan referral pribadi</h3><p>Bagikan tautan produk atau pendaftaran dari pusat affiliate. Lihat akun baru yang terhubung di tab Aktivitas referral.</p><p><Link href="/akun/tautan">Atur dan salin tautan saya →</Link></p></section></div></details>
     <section style={{scrollMarginTop:100}} id="my-leads" className="portal-card portal-leads"><div className="portal-section-title"><div><span className="portal-eyebrow">LEAD ANDA</span><h2>Kontak yang ditugaskan</h2></div><span className="portal-count">{portal.total} lead</span></div><p>Hanya lead yang ditugaskan kepada Anda dan telah memberikan persetujuan untuk dihubungi.</p>
+    {paged && <ContactSearch key={initialContact+page}/>}
     {paged && <ContactPages counts={portal} group={initialContact} page={page}/>}
     {!initialContact && portal.total > leads.length && leads.length > 0 && <p className="portal-muted">Menampilkan {leads.length} lead berdasarkan prioritas tindak lanjut dari {portal.total} lead.</p>}
     {!leads.length && paged ? <p role="status">Tidak ada kontak pada halaman ini. <Link href={contactUrl()}>Lihat semua kontak</Link></p> : !leads.length ? <div className="portal-empty"><h3>Belum ada lead yang ditugaskan</h3><p>Permintaan layanan yang disetujui untuk dibagikan dan ditugaskan kepada Anda akan tampil di sini. Pendaftaran akun baru dapat dilihat di <Link href="/akun/mitra?tab=activity">Aktivitas referral</Link>.</p></div> : <LeadList key={initialContact+page} paged={paged} initial={paged?'':initialContact} leads={leads}/>}

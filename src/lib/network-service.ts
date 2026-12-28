@@ -58,37 +58,44 @@ export class NetworkService{
   const rows=await this.query(`SELECT u.id,u.email,u.active,a.promoter_code,p.name,p.service_area FROM platform_promoter_profiles p JOIN platform_users u ON u.id=p.user_id JOIN platform_promoter_accounts a ON a.user_id=p.user_id WHERE p.branch_code=$1 ORDER BY CASE WHEN a.promoter_code=$2 THEN 0 ELSE 1 END,a.promoter_code`,[NETWORK_BRANCH.code,manager]);
   return {branch:NETWORK_BRANCH,members:rows.map(r=>({userId:String(r.id),promoterCode:String(r.promoter_code),name:String(r.name),email:String(r.email),area:String(r.service_area),active:r.active===true,isManager:r.promoter_code===manager}))};
  }
- async getPromoterPortal(userId:string, group="", pageNumber=1){
+ async getPromoterPortal(userId:string, group="", pageNumber=1, summaryOnly=false, search=""){
   const [r]=await this.query(`SELECT u.id,u.email,a.promoter_code,p.name,p.service_area,b.code,b.name AS branch_name,b.manager_code FROM platform_users u JOIN platform_promoter_profiles p ON p.user_id=u.id JOIN platform_promoter_accounts a ON a.user_id=u.id JOIN platform_branches b ON b.code=p.branch_code WHERE u.id=$1 AND u.active=true AND EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role='promoter')`,[userId]);if(!r)return null;
   const offset=Number.isSafeInteger(pageNumber)&&pageNumber>0&&pageNumber<=21474837?(pageNumber-1)*100:0;
   const [result]=await this.query(`
     WITH own AS (
       SELECT id,name,phone,email,city,status,contact_result,sales_result,meeting_result,
         first_contact_at,follow_up_at,updated_at,created_at,
-        (contact_result IS DISTINCT FROM 'Jangan hubungi' AND coalesce(status,'') NOT IN ('selesai','ditutup')) AS available
-      FROM public_interest_leads WHERE assigned_promoter_code=$1 AND consent_to_share=true
+        (coalesce(contact_result,'') NOT IN ('Jangan hubungi','Nomor tidak aktif') AND sales_result IS DISTINCT FROM 'Tidak berminat' AND coalesce(status,'') NOT IN ('selesai','ditutup')) AS available
+      FROM public_interest_leads WHERE assigned_promoter_code=$1 AND consent_to_share=true AND consent_to_contact=true
+        AND ($5::text='' OR strpos(lower(name),lower($5))>0 OR strpos(lower(city),lower($5))>0
+          OR strpos(lower(email),lower($5))>0 OR ($6::text<>'' AND strpos(
+          regexp_replace(regexp_replace(phone,'[^0-9]','','g'),'^0','62'),$6)>0))
     ), flags AS (
       SELECT *, available AND first_contact_at IS NULL AS fresh,
         available AND follow_up_at<=now() AS due,
+        available AND follow_up_at>now() AND follow_up_at<=now()+interval '168 hours' AS upcoming,
+        available AND first_contact_at IS NOT NULL AND follow_up_at IS NULL AND sales_result IS DISTINCT FROM 'Closing' AS unscheduled,
         available AND (follow_up_at AT TIME ZONE 'Asia/Jakarta')::date =
           (now() AT TIME ZONE 'Asia/Jakarta')::date AS today
       FROM own
     ), totals AS (
       SELECT count(*)::int AS total, count(*) FILTER(WHERE fresh)::int AS fresh,
-        count(*) FILTER(WHERE due)::int AS due, count(*) FILTER(WHERE today)::int AS today FROM flags
+        count(*) FILTER(WHERE due)::int AS due, count(*) FILTER(WHERE today)::int AS today,
+        count(*) FILTER(WHERE upcoming)::int AS upcoming,count(*) FILTER(WHERE unscheduled)::int AS unscheduled FROM flags
     ), page AS (
       SELECT id,name,phone,email,city,status,contact_result,sales_result,meeting_result,
         first_contact_at,follow_up_at,updated_at
       FROM flags
-      WHERE (SELECT total FROM totals)<=100 OR CASE $2::text
-        WHEN 'due' THEN due WHEN 'new' THEN fresh WHEN 'today' THEN today ELSE true END
+      WHERE ($5='' AND (SELECT total FROM totals)<=100) OR CASE $2::text
+        WHEN 'due' THEN due WHEN 'new' THEN fresh WHEN 'today' THEN today WHEN 'upcoming' THEN upcoming WHEN 'unscheduled' THEN unscheduled ELSE true END
       ORDER BY CASE WHEN NOT available THEN 4 WHEN due THEN 0 WHEN fresh THEN 1
         WHEN follow_up_at IS NOT NULL THEN 2 ELSE 3 END,
         follow_up_at ASC NULLS LAST,created_at DESC,id DESC
-      LIMIT 100 OFFSET (CASE WHEN (SELECT total FROM totals)>100 THEN $3::int ELSE 0 END)
+      LIMIT $4::int OFFSET (CASE WHEN $5<>'' OR (SELECT total FROM totals)>100 THEN $3::int ELSE 0 END)
     ) SELECT totals.*, COALESCE((SELECT json_agg(page) FROM page),'[]'::json) AS leads FROM totals
-  `,[String(r.promoter_code),group,offset]);
-  return {today:Number(result.today),fresh:Number(result.fresh),due:Number(result.due),profile:{userId:String(r.id),promoterCode:String(r.promoter_code),name:String(r.name),email:String(r.email),area:String(r.service_area),branchCode:String(r.code),branchName:String(r.branch_name),isManager:r.promoter_code===r.manager_code},leads:result.leads as {id:number;name:string;phone:string;email:string;city:string;status:string}[],total:Number(result.total)};
+  `,[String(r.promoter_code),group,offset,summaryOnly?0:100,search,
+    /^[+0-9 ().-]+$/.test(search)?search.replace(/\D/g,'').replace(/^0/,'62'):'']);
+  return {upcoming:Number(result.upcoming),unscheduled:Number(result.unscheduled),today:Number(result.today),fresh:Number(result.fresh),due:Number(result.due),profile:{userId:String(r.id),promoterCode:String(r.promoter_code),name:String(r.name),email:String(r.email),area:String(r.service_area),branchCode:String(r.code),branchName:String(r.branch_name),isManager:r.promoter_code===r.manager_code},leads:result.leads as {id:number;name:string;phone:string;email:string;city:string;status:string}[],total:Number(result.total)};
  }
  async issuePromoterInvite(userId:string,actorId:string){return this.transaction(async q=>{
   await this.requireAdmin(q,actorId);

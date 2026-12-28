@@ -14,7 +14,14 @@ export default function ContactPages({
   group,
   page,
 }: {
-  counts: { total: number; due: number; fresh: number; today: number };
+  counts: {
+    total: number;
+    due: number;
+    fresh: number;
+    today: number;
+    upcoming: number;
+    unscheduled: number;
+  };
   group: string;
   page: number;
 }) {
@@ -23,6 +30,8 @@ export default function ContactPages({
     ["due", "Jatuh tempo", counts.due],
     ["new", "Belum dihubungi", counts.fresh],
     ["today", "Hari ini (WIB)", counts.today],
+    ["upcoming", "7 hari ke depan", counts.upcoming],
+    ["unscheduled", "Belum dijadwalkan", counts.unscheduled],
   ] as const;
   const current = tabs.find(([key]) => key === group) ?? tabs[0];
   const pages = Math.max(1, Math.ceil(current[2] / 100));

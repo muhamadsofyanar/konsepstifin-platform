@@ -309,3 +309,13 @@ Basis 20552e2 sesudah PR #17. Berkas utama di src/app/akun/cabang meliputi page.
 BM dapat meninjau enam bulan tanpa menarik data peserta tambahan dan menyaring aktivitas digital dalam daftar pembinaan. Riwayat kosong berbeda dari jumlah nol. Bulan berjalan dikecualikan dari evaluasi akhir. Target yang belum tercapai tidak lagi dibulatkan menjadi 100%.
 
 Lokal lulus 213 tes unit Node, 80 tes identitas dan 5 tes komponen BM. Lint dan build lulus. Uji alur dengan PGlite sementara dan Chromium 131 lulus, termasuk grafik pada 320, 390 dan 1440 piksel serta pencarian promotor. Belum diverifikasi pada staging atau produksi. Di staging periksa histori sinkronisasi, target terakhir dan batas cabang dengan akun uji. Batalkan dengan revert commit fitur. Tanpa migrasi. P10-12 tetap menunggu sumber data dan izin.
+
+## 28 Desember 2026 · P01/P04/P07/P09/P11/P12 · Paket operasional tiga peran
+
+Basis a385523 dari PR #18. Gabungkan alur pembinaan BM, pusat bisnis, pencarian dan jadwal kontak, materi promosi, aktivitas akun serta pengingat pribadi. [Panduan penggunaan dan batas fitur](panduan/PRIORITAS-DASHBOARD.md).
+
+Berkas di src/app/akun meliputi page, aktivitas, cabang/pembinaan, components dan mitra. Sisi server mencakup API leads, growth-operations, network-service, network-store, identity/scoped-leads, promoter-followup dan reminder24. Uji komponen, izin, agregat dan alur terdapat di src, tests serta scripts/smoke-release.mjs.
+
+Lokal lulus build, lint, typecheck, 619 tes Vitest, 6 tes integrasi terpisah di PostgreSQL 17, 213 tes Node, 81 tes identitas, 7 tes jaringan dan 8 tes skrip. Uji browser Chromium dengan data sementara lulus untuk 22 halaman dan variasi navigasi pada 320, 390 dan 1440 piksel, beserta interaksi khusus pembinaan BM. Verifikasi jadwal milik member tidak tampil di akun promotor lain. Tidak ada pengiriman PostHog dalam uji alur.
+
+Belum diterapkan ke staging atau produksi. Periksa agenda, izin historis kontak dan jadwal akun uji setelah integrasi. Kontak lama tanpa kedua izin tidak masuk daftar promotor. Tidak ada migrasi, perubahan harga, atau pengiriman pesan. Untuk membatalkan, revert commit paket.

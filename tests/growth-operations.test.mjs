@@ -3,7 +3,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {educationSeries,seriesListIds,seriesHtml} from '../src/lib/education-series.ts';
 import {keys,delays,education,service,validLetter} from '../src/lib/email-studio.ts';
-import {ownWeekQuery,branchWeekQuery,weekDates} from '../src/lib/growth-operations.ts';
+import {ownFortnightQuery,ownWeekQuery,branchWeekQuery,weekDates} from '../src/lib/growth-operations.ts';
 test('20 valid unique education drafts use approved list IDs and start after V32',()=>{
  assert.deepEqual(Object.values(seriesListIds),[96087,96088,95072,95073]);
  const subjects=new Set([...keys.map(k=>service[k].subject),...keys.map(k=>education[k].subject)]);
@@ -26,8 +26,9 @@ test('promoter own week and branch scope exclude inactive, out of window and oth
  await db.query("INSERT INTO platform_promoter_profiles(user_id,branch_code,name) VALUES($1,'A','One'),($2,'B','Two'),($3,'A','Three')",[a,b,c]);
  await db.query("INSERT INTO platform_branch_manager_assignments VALUES($1,'A',true),($1,'B',false),($2,'B',true)",[manager,otherManager]);
  await db.query("INSERT INTO ks_partner_work VALUES($1,(now() AT TIME ZONE 'Asia/Jakarta')::date,'tes-personal'),($1,(now() AT TIME ZONE 'Asia/Jakarta')::date-6,'customer'),($1,(now() AT TIME ZONE 'Asia/Jakarta')::date-7,'customer'),($2,(now() AT TIME ZONE 'Asia/Jakarta')::date,'calon-promotor'),($3,(now() AT TIME ZONE 'Asia/Jakarta')::date,'ebook-pg')",[a,b,c]);
+ assert.equal((await db.query(ownFortnightQuery,[a])).rows.length,3);
  const own=(await db.query(ownWeekQuery,[a])).rows;assert.equal(own.length,2);assert.ok(own.every(r=>['tes-personal','customer'].includes(r.task)));
- const branch=(await db.query(branchWeekQuery,[manager])).rows;assert.equal(branch.length,1);assert.equal(branch[0].promoter_code,'A-1');assert.equal(branch[0].tasks,2);assert.equal(branch[0].days,2);assert.equal(branch[0].days30,3);assert.ok(branch[0].latest);
+ const branch=(await db.query(branchWeekQuery,[manager])).rows;assert.equal(branch.length,1);assert.equal(branch[0].promoter_code,'A-1');assert.equal(branch[0].tasks,2);assert.equal(branch[0].days,2);assert.equal(branch[0].days30,3);assert.equal(branch[0].previous,1);assert.ok(branch[0].latest);
  assert.deepEqual((await db.query(branchWeekQuery,[otherManager])).rows.map(r=>r.promoter_code),['B-1']);
  assert.equal((await db.query(branchWeekQuery,[a])).rows.length,0);
 });

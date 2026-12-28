@@ -13,7 +13,7 @@ export class ScopedLeadStore {
     // One statement keeps total and items in the same database snapshot, including empty pages.
     const rows=await this.query(`WITH scoped AS (
       SELECT ${fields},created_at FROM public_interest_leads
-      WHERE ($1='all' OR (assigned_promoter_code=$2 AND consent_to_share=true))
+      WHERE ($1='all' OR (assigned_promoter_code=$2 AND consent_to_share=true AND consent_to_contact=true))
       AND ($3='' OR strpos(lower(name),lower($3))>0 OR strpos(lower(city),lower($3))>0)
     ), page_rows AS (SELECT ${fields} FROM scoped ORDER BY created_at DESC,id DESC LIMIT $4 OFFSET $5)
     SELECT (SELECT count(*)::int FROM scoped) AS total,
@@ -25,7 +25,7 @@ export class ScopedLeadStore {
     if(!Number.isSafeInteger(id)||id<1) return null;
     const scope=accessScope(principal);if(scope.kind==='none')return null;
     const rows=await this.query(`SELECT ${fields} FROM public_interest_leads WHERE id=$1
-      AND ($2='all' OR (assigned_promoter_code=$3 AND consent_to_share=true))`,
+      AND ($2='all' OR (assigned_promoter_code=$3 AND consent_to_share=true AND consent_to_contact=true))`,
       [id,scope.kind,scope.kind==='assigned'?scope.promoterCode:null]);
     return rows[0]??null;
   }

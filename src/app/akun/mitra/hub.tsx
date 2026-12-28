@@ -43,7 +43,7 @@ function ReferralPanel() {
   return <section className="lr-card"><h2>Tautan & identitas affiliate</h2><p>Alias pribadi menghubungkan tautan promosi dengan akun Anda. Gunakan tautan per produk pada tab Produk promosi.</p><Notice message={error} error />{data ? <ReferralForm initial={data} /> : !error && <p role="status">Memuat tautan…</p>}</section>;
 }
 
-export default function PartnerHub({ roles, initialTab = 'growth',pipeline }: { pipeline?:{due:number;fresh:number}|null; roles: readonly string[]; initialTab?: string }) {
+export default function PartnerHub({ kit,roles, initialTab = 'growth',pipeline }: { kit?:string;pipeline?:{due:number;fresh:number;today?:number;upcoming?:number;unscheduled?:number}|null; roles: readonly string[]; initialTab?: string }) {
   const tabs = [
     ['growth', 'Pusat bisnis'],
     ['products', 'Produk promosi'],
@@ -69,6 +69,6 @@ export default function PartnerHub({ roles, initialTab = 'growth',pipeline }: { 
     {tab==='links'&&roles.includes('affiliate')&&<AffiliateSummary/>}
     {tab==='growth'&&roles.includes('promoter')&&<PromoterFocus pipeline={pipeline}/>}
     {tab==='growth'&&<ActionGuide mode="kit"/>}
-    {tab === 'growth' ? <><GrowthCenter roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
+    {tab === 'growth' ? <><GrowthCenter kit={kit} roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }

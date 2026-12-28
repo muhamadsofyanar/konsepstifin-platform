@@ -6,7 +6,7 @@ let db,store;
 const principal={userId:'P',active:true,sessionValid:true,roles:['promoter'],promoterCode:'P'};
 before(async()=>{
  db=new PGlite();
- await db.exec(`CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,created_at timestamptz DEFAULT now());
+ await db.exec(`CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,consent_to_contact boolean DEFAULT true,created_at timestamptz DEFAULT now());
  INSERT INTO public_interest_leads(name,phone,email,city,status,assigned_promoter_code,consent_to_share)
  SELECT 'Person '||n,'08123','a@b.test','Bandung','baru','P',true FROM generate_series(1,525) n;
  INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share) VALUES('SECRET','Q',true),('NO CONSENT','P',false);`);
@@ -37,4 +37,9 @@ test('reassignment and consent withdrawal remove access on next query',async()=>
 });
 test('bounded pagination rejects invalid parameters',async()=>{
  for(const [page,size] of [[0,25],[1,101],[1.5,25],[1,0]]) await assert.rejects(store.list(principal,page,size,''));
+});
+test('revoked contact permission removes the lead from promoter search and details',async()=>{
+ await db.query("UPDATE public_interest_leads SET consent_to_contact=false WHERE id=401");
+ assert.equal(await store.detail(principal,401),null);
+ assert.equal((await store.list(principal,1,25,'Person 401')).total,0);
 });
