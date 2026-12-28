@@ -1,6 +1,11 @@
 "use client";
 import { useState } from "react";
-import { fieldsFor, validateCopy } from "@/lib/site-copy";
+import {
+  fieldsFor,
+  validateCopy,
+  publishedStories,
+  storyIds,
+} from "@/lib/site-copy";
 import type { Revision } from "@/lib/site-store";
 import { practiceFor } from "@/lib/practice20";
 type Item = {
@@ -29,7 +34,11 @@ export default function Editor({
     sample = item && kind === "course" ? practiceFor(item.title) : null;
   const dirty = JSON.stringify(v) !== JSON.stringify(rev.body);
   const update = (k: string, value: string) => {
-    set((old) => ({ ...old, [k]: value }));
+    set((old) => {
+      const next = { ...old, [k]: value };
+      if (/^story(Quote|By)/.test(k)) delete next["storyOk" + k.slice(-1)];
+      return next;
+    });
     say("");
   };
   async function save() {
@@ -113,11 +122,18 @@ export default function Editor({
           <a href="/admin/kelas?section=products">Inventaris produk</a>.
         </p>
         <fieldset disabled={busy}>
-          {["Isi halaman", "Gambar", "Latihan kelas", "FAQ dan SEO"].map(
-            (title, i) => {
-              const list = groups.filter(
-                ([key]) =>
-                  (["banner", "mobile", "alt"].includes(key)
+          {[
+            "Isi halaman",
+            "Gambar",
+            "Latihan kelas",
+            "FAQ dan SEO",
+            "Testimoni peserta",
+          ].map((title, i) => {
+            const list = groups.filter(
+              ([key]) =>
+                (key.startsWith("story")
+                  ? 4
+                  : ["banner", "mobile", "alt"].includes(key)
                     ? 1
                     : ["work", "goal", "check"].includes(key)
                       ? 2
@@ -129,81 +145,95 @@ export default function Editor({
                           ].includes(key)
                         ? 3
                         : 0) === i,
-              );
-              return list.length ? (
-                <details key={i} open={i === 0}>
-                  <summary>{title}</summary>
-                  {i === 2 && sample && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        set({ ...v, ...sample });
-                        say(
-                          "Contoh bawaan dimuat. Tinjau sebelum menerbitkan.",
-                        );
-                      }}
-                    >
-                      Gunakan latihan bawaan
-                    </button>
-                  )}
-                  {list.map(([k, [label, max]]) =>
-                    ["banner", "mobile"].includes(k) ? (
-                      <div key={k}>
-                        <label>
-                          {label} · maksimal 5 MB
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => {
-                              void upload(k, e.target.files?.[0]);
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {v[k] && (
-                          <button type="button" onClick={() => update(k, "")}>
-                            Lepas gambar
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <label key={k}>
-                        {label}
-                        {k === "featured" ? (
-                          <select
-                            value={v[k] || ""}
-                            onChange={(e) => update(k, e.target.value)}
-                          >
-                            <option value="">Tanpa sorotan</option>
-                            {items
-                              .filter((p) => p.featured)
-                              .map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.title}
-                                </option>
-                              ))}
-                          </select>
-                        ) : max > 200 ? (
-                          <textarea
-                            rows={4}
-                            maxLength={max}
-                            value={v[k] || ""}
-                            onChange={(e) => update(k, e.target.value)}
-                          />
-                        ) : (
-                          <input
-                            maxLength={max}
-                            value={v[k] || ""}
-                            onChange={(e) => update(k, e.target.value)}
-                          />
-                        )}
+            );
+            return list.length ? (
+              <details key={i} open={i === 0}>
+                <summary>{title}</summary>
+                {i === 4 && (
+                  <p>
+                    Gunakan kutipan asli dengan persetujuan peserta. Pilih
+                    inisial bila perlu. Jangan cantumkan kontak atau data hasil
+                    tes. Untuk menarik kutipan, kosongkan kutipan dan nama lalu
+                    terbitkan kembali.
+                  </p>
+                )}
+                {i === 2 && sample && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set({ ...v, ...sample });
+                      say("Contoh bawaan dimuat. Tinjau sebelum menerbitkan.");
+                    }}
+                  >
+                    Gunakan latihan bawaan
+                  </button>
+                )}
+                {list.map(([k, [label, max]]) =>
+                  ["banner", "mobile"].includes(k) ? (
+                    <div key={k}>
+                      <label>
+                        {label} · maksimal 5 MB
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => {
+                            void upload(k, e.target.files?.[0]);
+                            e.target.value = "";
+                          }}
+                        />
                       </label>
-                    ),
-                  )}
-                </details>
-              ) : null;
-            },
-          )}
+                      {v[k] && (
+                        <button type="button" onClick={() => update(k, "")}>
+                          Lepas gambar
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <label key={k}>
+                      {label}
+                      {k.startsWith("storyOk") ? (
+                        <input
+                          type="checkbox"
+                          checked={v[k] === "1"}
+                          onChange={(e) =>
+                            update(k, e.target.checked ? "1" : "")
+                          }
+                          style={{ width: "auto" }}
+                        />
+                      ) : k === "featured" ? (
+                        <select
+                          value={v[k] || ""}
+                          onChange={(e) => update(k, e.target.value)}
+                        >
+                          <option value="">Tanpa sorotan</option>
+                          {items
+                            .filter((p) => p.featured)
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.title}
+                              </option>
+                            ))}
+                        </select>
+                      ) : max > 200 ? (
+                        <textarea
+                          rows={4}
+                          maxLength={max}
+                          value={v[k] || ""}
+                          onChange={(e) => update(k, e.target.value)}
+                        />
+                      ) : (
+                        <input
+                          maxLength={max}
+                          value={v[k] || ""}
+                          onChange={(e) => update(k, e.target.value)}
+                        />
+                      )}
+                    </label>
+                  ),
+                )}
+              </details>
+            ) : null;
+          })}
         </fieldset>
       </section>
       <aside>
@@ -225,7 +255,15 @@ export default function Editor({
             {item?.title || v.headline || "Kenali diri,"}{" "}
             {!item && (v.accent || "pahami keluarga.")}
           </h2>
-          {image && <RcImage unoptimized width={640} height={400} src={image} alt={v.alt || ""} />}
+          {image && (
+            <RcImage
+              unoptimized
+              width={640}
+              height={400}
+              src={image}
+              alt={v.alt || ""}
+            />
+          )}
           <p>{v.intro || v.audience}</p>
           <p>{v.benefits}</p>
           <p>{v.bonus}</p>
@@ -234,6 +272,12 @@ export default function Editor({
           <strong>{v.goal}</strong>
           <p>{v.work}</p>
           <p>{v.check}</p>
+          {!item &&
+            publishedStories(v).map((s) => (
+              <blockquote key={s.id}>
+                “{s.quote}” — {s.by}
+              </blockquote>
+            ))}
           <b>{v.question}</b>
           <p>{v.answer}</p>
         </article>
@@ -254,7 +298,9 @@ export default function Editor({
             <button
               disabled={busy}
               onClick={() => {
-                set(rev.previous!);
+                const previous = { ...rev.previous! };
+                for (const id of storyIds) delete previous["storyOk" + id];
+                set(previous);
                 say("Versi sebelumnya dimuat. Terbitkan untuk memulihkan.");
               }}
             >
@@ -271,4 +317,4 @@ export default function Editor({
   );
 }
 
-import RcImage from 'next/image';
+import RcImage from "next/image";

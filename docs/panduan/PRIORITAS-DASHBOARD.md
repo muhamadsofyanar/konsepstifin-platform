@@ -102,3 +102,9 @@ Pengaturan berlaku di browser ini untuk peran yang sama, termasuk jika perangkat
 - **Kepala cabang** dapat mengetuk jumlah pengajuan baru untuk meninjau cabang. Akun aktif mengikuti status administratif saat ini. Pengajuan mengikuti periode laporan. Tanda — berarti angka belum tersedia.
 - **Promotor** dapat mengetuk angka untuk membuka kelompok kontak yang sesuai. Satu kontak bisa masuk beberapa kelompok. Buka Pusat bisnis lalu Hasil kampanye layanan untuk mencari nama kegiatan, memilih kanal, dan mengurutkan konversi atau jumlah closing. Ringkasan mengikuti baris terpilih dari maksimal 30 kombinasi selama 30 hari terakhir. Status closing berasal dari tim dan tidak memastikan pembayaran.
 - **Peserta** dapat langsung membuka materi, memeriksa jadwal layanan, dan melihat tagihan. Informasi pemulihan akun dan metode masuk tetap tersedia.
+
+## Superadmin · Kelola testimoni pengunjung
+
+Di **Editor website**, pilih **Beranda** lalu buka **Testimoni peserta**. Tersedia tiga tempat. Salin kutipan yang telah disetujui, isi nama tampilan atau inisial sesuai izin, dan periksa kembali sebelum mencentang konfirmasi izin. Hindari kontak pribadi, detail hasil tes dan informasi sensitif. Kutipan tampil pada beranda dan halaman Tes STIFIn setelah diterbitkan.
+
+Untuk menarik satu testimoni, kosongkan kutipan beserta nama tampilan dan terbitkan kembali. Jika semua kosong, bagian testimoni disembunyikan. Penyuntingan teks dan pemulihan versi sebelumnya memerlukan konfirmasi ulang. Jika izin telah dicabut, hapus kutipan tersebut juga dari revisi lama yang hendak diterbitkan.

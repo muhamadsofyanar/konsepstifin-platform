@@ -1,0 +1,100 @@
+body .compare {
+  width: min(100%, 820px);
+  margin: 18px auto;
+  border-radius: 18px;
+  background: #f1f8f4;
+  border: 1px solid #c3ddd3;
+  text-align: left;
+  color: #0c4238;
+  font: 15px/1.5 system-ui;
+  box-sizing: border-box;
+}
+body .compare summary {
+  cursor: pointer;
+  font-weight: 730;
+  padding: 16px 18px;
+  color: #065b49;
+}
+body .columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 12px;
+}
+body .columns > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto auto auto auto;
+  align-items: start;
+  background: white;
+  padding: 16px;
+  border-radius: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body .columns label {
+  min-width: 0;
+  font-size: 14px;
+  color: #29564b;
+}
+body .columns select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #91b4aa;
+  border-radius: 10px;
+  color: #084d40;
+  background: white;
+  min-height: 46px;
+  font-size: 16px;
+  padding: 6px;
+  margin: 6px 0 12px;
+}
+body .columns small {
+  color: #425e56;
+  margin-top: 12px;
+}
+body .columns b {
+  font-size: clamp(14px, 3.7vw, 22px);
+  letter-spacing: -0.04em;
+}
+body .columns a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-align: center;
+  background: #056853;
+  color: white;
+  border-radius: 12px;
+  padding: 6px;
+  margin-top: 16px;
+  font-weight: 650;
+  text-decoration: none;
+}
+body .compare > p {
+  margin: 12px 16px 4px;
+  color: #064835;
+  font-weight: 700;
+}
+body .compare > small {
+  display: block;
+  padding: 4px 16px 16px;
+  color: #36554b;
+  letter-spacing: 0;
+  text-transform: none;
+  font: 14px/1.5 system-ui;
+}
+@media (max-width: 520px) {
+  body .columns {
+    gap: 5px;
+    padding: 0 5px;
+  }
+  body .columns > div {
+    padding: 8px;
+  }
+  body .columns a {
+    font-size: 13px;
+  }
+  body .columns small {
+    min-height: 38px;
+  }
+}

@@ -1,3 +1,6 @@
+import Stories from './components/stories';
+import CompareTests from './components/compare-tests';
+import {testOffers} from '@/lib/conversion-plan';
 import CalculatorLink from './components/calculator-link';
 import VisitorPathFinder from './visitor-path-finder';
 import {publicCopy} from '@/lib/site-store';
@@ -92,9 +95,12 @@ export default async function Home() {
       <section className="km-pricing"  id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
         <h2>Pilih paket Tes STIFIn</h2>
+        <CompareTests offers={testOffers(products,promo.familyActive?promo.settings.familySchemes:[],promo.settings.minimumPaidTestPrice)}/>
         <PackagePicker items={packages}/>
         <p>Tim akan mengonfirmasi jadwal dan lokasi sebelum pembayaran. <Link href="/tes-stifin#layanan">Lihat semua layanan →</Link></p>
       </section>
+      <ActivityGallery />
+      <Stories copy={c}/>
       <HomeCatalog />
       <section className="home-faq section" aria-labelledby="home-faq-title">
         <div className="section-heading"><span>PERTANYAAN SEBELUM MEMULAI</span><h2 id="home-faq-title">Seputar Tes STIFIn</h2></div>
@@ -115,7 +121,6 @@ export default async function Home() {
       </nav>
 
       <section className="commerce-partner" aria-labelledby="commerce-partner-title"><div><span className="eyebrow">JALUR PROMOTOR</span><h2 id="commerce-partner-title">Bantu lebih banyak orang mengenal STIFIn</h2><p>Pelajari jalur promotor, edukasi calon peserta dan peluang menjual kelas melalui program mitra sesuai ketentuan.</p></div><Link className="public-cta big" href="/jadi-promotor">Pelajari cara menjadi promotor →</Link></section>
-      <ActivityGallery />
       {latestArticles.length > 0 && <section className="section home-education hub-education">
         <div className="education-section-head"><div><span>ARTIKEL TERBARU</span><h2>Belajar dari situasi yang dekat dengan keseharian.</h2></div><div><p>Pahami konsep STIFIn melalui contoh tentang diri, keluarga, pendidikan, pekerjaan, dan organisasi.</p><Link href="/edukasi">Lihat semua artikel →</Link></div></div>
         <div className="home-article-grid">{latestArticles.map((article, index) => <article key={article.slug}>

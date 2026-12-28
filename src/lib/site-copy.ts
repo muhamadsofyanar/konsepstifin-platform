@@ -6,6 +6,25 @@ export const common = {
   question: ["Pertanyaan tambahan", 150],
   answer: ["Jawaban", 650],
 } as const;
+export const storyIds = [1, 2, 3] as const;
+export function publishedStories(copy: Copy) {
+  return storyIds.flatMap((id) => {
+    const quote = copy["storyQuote" + id]?.trim(),
+      by = copy["storyBy" + id]?.trim();
+    return quote && by && copy["storyOk" + id] === "1"
+      ? [{ id, quote, by }]
+      : [];
+  });
+}
+const storyFields: Record<string, readonly [string, number]> = {};
+for (const id of storyIds) {
+  storyFields["storyQuote" + id] = ["Kutipan peserta " + id, 360];
+  storyFields["storyBy" + id] = ["Nama tampilan atau inisial " + id, 64];
+  storyFields["storyOk" + id] = [
+    "Izin publikasi kutipan dan nama tampilan " + id + " sudah diperoleh",
+    1,
+  ];
+}
 export const homeFields = {
   announcement: ["Pengumuman", 140],
   headline: ["Judul utama", 65],
@@ -17,6 +36,7 @@ export const homeFields = {
   banner: ["Banner desktop", 200],
   mobile: ["Banner HP", 200],
   alt: ["Keterangan foto", 160],
+  ...storyFields,
   ...common,
 } as const;
 export const productFields = {
@@ -55,6 +75,20 @@ export function validateCopy(kind: string, raw: unknown): Copy {
       throw Error("Periksa isian dan batas panjang teks.");
     if (v.trim()) copy[k] = v.trim();
   }
+  if (kind === "home")
+    for (const id of storyIds) {
+      const quote = copy["storyQuote" + id],
+        by = copy["storyBy" + id],
+        ok = copy["storyOk" + id];
+      if ((quote || by || ok) && !(quote && by && ok === "1"))
+        throw Error(
+          "Testimoni " +
+            id +
+            " memerlukan kutipan, nama tampilan dan konfirmasi izin. Hapus ketiganya untuk mengosongkan.",
+        );
+      if (/[\w.+-]+@[\w.-]+|(?:\d[ .()+-]*){8,}/.test([quote, by].join(" ")))
+        throw Error("Hapus kontak pribadi pada testimoni " + id + ".");
+    }
   if (!!copy.question !== !!copy.answer)
     throw Error("Lengkapi pertanyaan beserta jawaban.");
   if (copy.phone) {

@@ -1,4 +1,5 @@
 'use client';
+import CalculatorLink from './calculator-link';
 import Link from 'next/link';
 import {useState} from 'react';
 
@@ -11,8 +12,9 @@ export default function PackagePicker({items}:{items:Package[]}) {
   <div className="v4-picker" role="group" aria-label="Pilih jumlah peserta">
    <b>Berapa peserta?</b>
    {[0,...counts].map(n=><button type="button" aria-pressed={count===n} key={n} onClick={()=>select(n)}>{n?n+' orang':'Semua'}</button>)}
-   <Link href="/tes-stifin#layanan">Jumlah lain →</Link>
+   <CalculatorLink>Jumlah lain →</CalculatorLink>
   </div>
+  {!shown.length&&<p>Rincian paket belum tersedia. <Link href="/kontak">Tanyakan kepada tim →</Link></p>}
   <div className="km-grid" aria-live="polite">
    {shown.map(pkg=><article key={pkg.title+pkg.href}>
     <h3>{pkg.title}</h3><span>{pkg.participants}</span>

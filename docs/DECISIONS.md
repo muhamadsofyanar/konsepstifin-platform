@@ -198,3 +198,9 @@ Pintasan memuat empat rute yang lolos daftar pilihan per peran. Validasi ulang p
 Gunakan navigasi publik yang sama untuk halaman layanan, kalkulator, etalase, edukasi dan wilayah. Cari tujuan memakai daftar rute dan judul bagian yang terlihat saat dialog dibuka. Istilah pencarian tidak dikirim ke mesin pencari atau disimpan oleh komponen. Batas pencarian hanya menu dan bagian pada halaman aktif. Pencarian isi artikel dan katalog tetap memakai kontrol masing-masing.
 
 Pakai kembali VisitorPathFinder, pemilih paket, data katalog, aturan promo, formulir permintaan, dan checkout yang sudah ada. Tombol jumlah peserta hanya mengisi kolom jumlah. Tim tetap mengonfirmasi biaya dan jadwal. Navigasi penawaran mitra tetap memakai tautan produk beratribusi. Pertahankan teks dan gambar beranda dari CMS saat tersedia.
+
+## 28 Desember 2026 · P02/P03/P12 · Perbandingan paket dan pengalaman peserta
+
+Gunakan testOffers dari kalkulator untuk perbandingan. Tampilkan hanya paket yang kapasitas dan totalnya diketahui. Tampilkan selisih kapasitas bersama selisih total agar pengunjung bisa menilai perbedaan dua paket. Jumlah bonus masuk pembagi rata-rata. Tidak ada tarif baru atau kombinasi promo.
+
+Foto kegiatan berasal dari enam berkas dokumentasi yang telah ditampilkan di situs. Pertahankan foto terpisah dari kutipan peserta. Simpan paling banyak tiga testimoni pada revisi beranda ks_site_copy melalui editor superadmin. Tampilkan hanya entri lengkap dengan penanda izin. Editor menghapus tanda izin saat kutipan atau atribusi diubah dan saat memuat revisi lama. Konfirmasi editor adalah pernyataan pengelola, bukti izin aslinya harus dikelola oleh tim.
