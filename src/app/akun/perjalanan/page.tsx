@@ -1,3 +1,4 @@
+import StudyPath from "../study/path";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAccountPrincipal} from '@/lib/identity/server';
@@ -16,6 +17,7 @@ export default async function JourneyPage(){
  return <main className="portal-shell"><MemberMenu roles={principal.roles} active="/akun/perjalanan"/>
  <div className={styles.workspace}>
  <header className={styles.hero}><div><h1>Perjalanan saya</h1><p>Belajar, memahami kebutuhan, dan memilih langkah sesuai tujuan Anda. Tes dan kemitraan bukan syarat untuk mengakses materi yang telah dimiliki.</p></div><Link href="/akun">Ringkasan akun</Link></header>
+ <StudyPath/>
  {!j||!next?<section className={styles.card}><p role="alert">Status perjalanan belum tersedia. Coba muat ulang atau buka layanan langsung.</p><Link className={styles.link} href={links.access}>Buka akses belajar →</Link></section>:<>
  <section className={styles.card}><span className={styles.pill}>Langkah yang disarankan</span><h2>{next.title}</h2><p>{next.description}</p><Link className="portal-primary" href={next.href}>{next.label} →</Link></section>
  <section className={styles.grid} aria-label="Tahapan perjalanan">

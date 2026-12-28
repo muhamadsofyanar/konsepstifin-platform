@@ -1,7 +1,7 @@
 export const audiences = {
   branch_review: 'branch_manager', branch_coach: 'branch_manager',
   promoter_due: 'promoter', promoter_new: 'promoter', promoter_agenda: 'promoter', promoter_contacts: 'promoter',
-  study_resume: 'account', study_start: 'account', study_guide: 'account',
+  study_recommend: 'account', study_resume: 'account', study_start: 'account', study_guide: 'account',
 } as const;
 export type Action = keyof typeof audiences;
 export function permitted(action: unknown, roles: readonly string[]): action is Action {

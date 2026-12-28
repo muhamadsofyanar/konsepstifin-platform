@@ -1,4 +1,5 @@
 'use client';
+import Reader from "../../../akun/study/reader";
 import PracticeSteps from '../../practice-steps';
 import {practiceFor} from '@/lib/practice20';
 import Resource from "../../../evaluasi/video";
@@ -104,7 +105,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
       return lines.length&&first.length<75&&!/^[0-9•]/.test(first)?<section key={i}><h3>{first}</h3><p>{lines.join('\n')}</p></section>:<p key={i}>{text}</p>
      })}</article>}
      {!!material.url&&material.kind!=='video'&&<p><a className="lr-button lr-secondary" href={String(material.url)} target="_blank" rel="noopener noreferrer">Buka tautan pendukung ↗</a></p>}
-     {!!material.isPdf&&<section className="lr-ebook-reader"><h3>{isEbook?'Baca ebook online':'Baca PDF materi'}</h3><iframe title={String(material.title)} src={'/api/learning/files/'+material.id+'?view=inline'}/><a href={'/api/learning/files/'+material.id+'?view=inline'} target="_blank" rel="noopener noreferrer">Buka PDF di tab baru ↗</a></section>}
+     <Reader key={String(material.id)} product={productId} lesson={Number(material.id)} ebook={isEbook} pdf={!!material.isPdf} title={String(material.title)}/>
      {!!material.hasFile&&<div className="lr-download-box"><div><h3>{isEbook?'Ebook siap diunduh':'File pendukung'}</h3><p className="lr-muted">Simpan file agar mudah dibaca kembali.</p></div><a className="lr-button" href={'/api/learning/files/'+material.id}>Unduh {isEbook?'ebook':'file'} ↓</a></div>}
      {Array.isArray(material.questions)&&<div className="academy-exam">{material.questions.map((q,i)=><fieldset key={i} disabled={busy||completed(material.id)}><legend>{i+1}. {q.question}</legend>{q.options.map((option:string,j:number)=><label key={j}><input type="radio" name={'q'+i} checked={answers[i]===j} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/>{option}</label>)}</fieldset>)}</div>}
      {!isEbook&&completed(material.id)&&nextOpen&&<div className="ks-next14"><small>BERIKUTNYA</small><button className="lr-secondary" onClick={()=>read(nextOpen)}>Lanjut ke {String(nextOpen.title)} →</button></div>}

@@ -216,3 +216,9 @@ Pisahkan izin analitik dari izin kontak. Hormati DNT dan GPC. Kirim kategori has
 Prioritaskan materi yang sedang dipelajari, lalu akses yang belum dimulai. Jika ada beberapa materi dengan status sama, pertahankan urutan akses dari API. Tampilkan materi terakhir yang tersimpan untuk produk terpilih. Tanpa akses aktif, buka perpustakaan dengan filter gratis. Jika semua materi wajib sudah selesai, tawarkan katalog kelas. Jika pemuatan gagal, tampilkan tombol coba lagi.
 
 Gunakan hook useStudyShelf yang sama dengan StudyHub dan API learning overview milik pengguna yang masuk. Hanya tampilkan akses aktif dalam koleksi. Tetap pakai formulir jurnal lama dan muat datanya setelah bagian jurnal dibuka. Pertahankan izin analitik tombol utama. Pisahkan rekomendasi dari kegiatan belajar. Dahulukan persiapan sesi terjadwal, lalu gunakan status tes dan minat promotor yang tersedia. Tidak ada tambahan profil, perubahan hak akses, atau pembelian otomatis.
+
+## 28 Desember 2026 WIB · P04/P05/P12 · Belajar lintas perangkat
+
+Simpan tanda belajar terpisah dari hak akses, jurnal dan progres resmi. Pemilik berasal dari sesi aktif. Penulisan catatan dan penanda baru memerlukan akses belajar aktif serta materi yang sudah terbuka. Gunakan penanda nomor halaman manual karena aplikasi tidak menerima posisi gulir iframe PDF bawaan. Tautan halaman tergantung dukungan pembaca. Konten latihan berganti menurut WIB dalam siklus tujuh hari. Pilihan tipe dipakai sebagai inspirasi bacaan saja.
+
+Dasarkan rekomendasi pada kelas terbit yang memiliki materi, maksimal 150 calon kelas per pemuatan. Utamakan layanan terjadwal dan pesanan tertunda, periksa minat serta bacaan, prioritaskan akses yang sudah ada di antara pilihan yang relevan. Gunakan event dashboard_priority_clicked dan action study_recommend dengan izin per kartu. Jangan kirim judul, URL, isi catatan, tipe atau identitas ke PostHog. Klik bukan bukti pembelian.
