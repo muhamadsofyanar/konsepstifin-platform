@@ -1,4 +1,7 @@
+import CalculatorLink from './components/calculator-link';
 import './public-refresh.css';
+import './visitor.css';
+import Explore from './explore';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { LinkProps } from 'next/link';
@@ -38,7 +41,7 @@ export function PublicHeader({
   return <>
     <a className="public-skip-link" href="#main-content">Lewati navigasi</a>
     <div className="announcement">{announcement}</div>
-    <header className="public-nav journey-nav">
+    <header id="site-top" className="public-nav journey-nav">
       <Link className="public-brand logo-brand" href="/" aria-label="STIFIn Konsep - kembali ke beranda">
         <Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} priority />
       </Link>
@@ -46,6 +49,7 @@ export function PublicHeader({
         {navigation.map((item) => <Link className={item.page === active ? 'active' : ''} href={item.href} key={item.page} aria-current={item.page === active ? 'page' : undefined}>{item.label}</Link>)}
       </nav>
       <div>
+        <Explore/>
         <MobileNavigation links={mobileLinks} ctaHref={ctaHref} ctaLabel={ctaLabel} />
         <PublicAccountLink />
         <Link className="public-cta" href={ctaHref}>{ctaLabel}</Link>
@@ -56,6 +60,13 @@ export function PublicHeader({
 
 export function PublicFooter() {
   return <footer className="journey-footer">
+    <nav className="visitor-next" aria-label="Layanan praktis">
+      <strong>Masih ada pertanyaan?</strong>
+      <CalculatorLink>Hitung biaya tes</CalculatorLink>
+      <Link href="/promotor">Cari promotor</Link>
+      <Link href="/kontak">Hubungi tim →</Link>
+      <a href="#site-top">Ke atas ↑</a>
+    </nav>
     <div className="footer-brand-block">
       <Link className="public-brand logo-brand footer-logo" href="/" aria-label="KonsepSTIFIn, kembali ke beranda">
         <Image src="/stifin-konsep-wordmark.png" alt="STIFIn Konsep" width={419} height={168} />

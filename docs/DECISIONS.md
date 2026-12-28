@@ -192,3 +192,9 @@ Jadwal pribadi mengikuti pemilik pada riwayat pembuatan pengajuan. Gunakan waktu
 Pada layar 390 piksel, menu berulang mendahului informasi kerja dan judul Pusat bisnis menyisakan kolom teks sangat sempit. Tampilkan ringkasan dari data yang sudah diizinkan server, arahkan angka ke daftar terkait dan kelompokkan menu sekunder. Pertahankan pemisahan pengajuan bulanan, akun administratif dan kegiatan promotor.
 
 Pintasan memuat empat rute yang lolos daftar pilihan per peran. Validasi ulang pada pembacaan dan gunakan pilihan awal saat data browser rusak atau akses penyimpanan dibatasi. Jangan simpan identitas, kontak, kueri pencarian atau hasil kampanye. Penyaringan kampanye berlangsung di perangkat atas hasil yang sudah dikirim API. Tidak ada layanan atau pelacakan tambahan.
+
+## 28 Desember 2026 · P02/P03/P07/P12 · Jalur pengunjung
+
+Gunakan navigasi publik yang sama untuk halaman layanan, kalkulator, etalase, edukasi dan wilayah. Cari tujuan memakai daftar rute dan judul bagian yang terlihat saat dialog dibuka. Istilah pencarian tidak dikirim ke mesin pencari atau disimpan oleh komponen. Batas pencarian hanya menu dan bagian pada halaman aktif. Pencarian isi artikel dan katalog tetap memakai kontrol masing-masing.
+
+Pakai kembali VisitorPathFinder, pemilih paket, data katalog, aturan promo, formulir permintaan, dan checkout yang sudah ada. Tombol jumlah peserta hanya mengisi kolom jumlah. Tim tetap mengonfirmasi biaya dan jadwal. Navigasi penawaran mitra tetap memakai tautan produk beratribusi. Pertahankan teks dan gambar beranda dari CMS saat tersedia.

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-type PathKey = 'personal' | 'family' | 'group' | 'promoter' | 'find' | 'learn';
+type PathKey = 'personal' | 'family' | 'group' | 'promoter' | 'find' | 'learn' | 'tested' | 'affiliate';
 
 const paths: Array<{
   key: PathKey;
@@ -45,6 +45,8 @@ const paths: Array<{
     description: 'Mulai dari artikel dan penjelasan dasar untuk memahami konsep sebelum memilih layanan.',
     href: '/edukasi', action: 'Baca artikel edukasi', next: 'Pilih topik yang paling dekat dengan kebutuhan Anda, lalu lanjutkan saat siap.'
   },
+  {key:'tested',number:'07',label:'Sudah tes',title:'Saya ingin menerapkan hasil tes',description:'Temukan materi belajar atau minta bantuan untuk membahas hasil.',href:'/sudah-tes',action:'Lihat langkah setelah tes',next:'Siapkan satu pertanyaan dari pengalaman sehari-hari.'},
+  {key:'affiliate',number:'08',label:'Rekomendasi produk',title:'Saya ingin membagikan produk',description:'Pelajari cara kerja tautan pribadi dan aturan komisi affiliate.',href:'/affiliate',action:'Pelajari program affiliate',next:'Periksa ketentuan program sebelum membagikan tautan.'},
 ];
 
 export default function VisitorPathFinder() {
@@ -61,7 +63,7 @@ export default function VisitorPathFinder() {
       <div className="visitor-path-heading">
         <span className="section-kicker">MULAI DARI KEBUTUHAN ANDA</span>
         <h2 id="visitor-path-title">Apa yang ingin Anda lakukan hari ini?</h2>
-        <p>Pilih satu tujuan. Kami arahkan ke halaman yang paling relevan, tanpa mengharuskan Anda memahami semua layanan sekaligus.</p>
+        <p>Pilih satu tujuan untuk melihat langkah berikutnya.</p>
       </div>
       <div className="visitor-path-layout">
         <div className="visitor-path-options" role="group" aria-label="Pilih kebutuhan utama">

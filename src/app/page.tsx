@@ -1,3 +1,5 @@
+import CalculatorLink from './components/calculator-link';
+import VisitorPathFinder from './visitor-path-finder';
 import {publicCopy} from '@/lib/site-store';
 import {getLearningService} from '@/lib/learning-store';
 import {productPath} from '@/lib/product-links';
@@ -61,17 +63,17 @@ export default async function Home() {
   }
   const bonus = Math.max(0,...schemes.map(s=>s.freeTests));
   return <div className="public-site journey-site commerce-home">
-    <PublicHeader active="home" announcement={c.announcement||"Tes STIFIn personal, pasangan, keluarga, dan institusi · Jadwal dikonfirmasi bersama tim"} />
+    <PublicHeader active="home" announcement={c.announcement||"Tes tatap muka · Pilih kota dan ajukan jadwal"} />
     <main id="main-content">
       <HomeMotion/>
       <section className="km-intro">
         <div>
           <small>{schemes.length ? 'Promo Tes STIFIn' : 'Tes STIFIn untuk keluarga'}</small>
           <h1 style={{overflowWrap:'anywhere'}}>{c.headline||'Kenali diri,'}<br/><em>{c.accent||'pahami keluarga.'}</em></h1>
-          <p>{c.intro||'Bagaimana anak paling nyaman belajar? Apa yang membuat pasangan merasa didengar? Jadikan hasil Tes STIFIn sebagai awal obrolan di rumah.'}</p>
+          <p>{c.intro||'Kenali cara anak belajar dan cara pasangan berkomunikasi melalui Tes STIFIn dan diskusi bersama promotor.'}</p>
           <div className="km-actions">
             <PublicInterestAction className="km-request" linkKey="tesPersonal" label={c.cta||"Cek jadwal & lokasi"} service="Bantuan memilih layanan STIFIn" leadType="test_service" familyPromo={schemes.length ? {minimumPaidTestPrice:promo.settings.minimumPaidTestPrice,schemes} : undefined}/>
-            <a href="#paket">Lihat paket ↓</a>{c.phone&&<a href={'https://wa.me/'+c.phone} rel="noopener noreferrer" target="_blank">WhatsApp tim ↗</a>}
+            <CalculatorLink>Hitung biaya →</CalculatorLink>{c.phone&&<a href={'https://wa.me/'+c.phone} rel="noopener noreferrer" target="_blank">WhatsApp tim ↗</a>}
           </div>
         </div>
         <figure>
@@ -80,19 +82,20 @@ export default async function Home() {
         </figure>
       </section>
       <nav className="ks-paths" aria-label="Pilih kebutuhan Anda">
-        <Link href="/tes-stifin#layanan"><small>01 · Layanan</small><strong>Bandingkan paket tes →</strong><span>Personal, pasangan atau keluarga</span></Link>
+        <Link href="#paket"><small>01 · Layanan</small><strong>Bandingkan paket tes →</strong><span>Personal, pasangan atau keluarga</span></Link>
         <Link href="/sudah-tes"><small>02 · Hasil tes</small><strong>Saya sudah tes →</strong><span>Temukan langkah setelah tes</span></Link>
         <Link href="#kelas"><small>03 · Ruang belajar</small><strong>Kelas dan e-book ↓</strong><span>Jelajahi materi pengembangan diri</span></Link>
         <Link href="/jadi-promotor"><small>04 · Kemitraan</small><strong>Menjadi promotor →</strong><span>Kenali program dan cara bergabung</span></Link>
       </nav>
       {featured&&<section className="section"><small>PILIHAN KAMI</small><h2>{String(featured.title)}</h2><p>{String(featured.description||'').slice(0,240)}</p><Link className="lr-button" href={productPath(featured)}>Lihat produk →</Link></section>}
-      <HomeCatalog />
+      <details className="visitor-choice" id="panduan"><summary>Masih bingung memilih? <span>Pilih sesuai kebutuhan ↓</span></summary><VisitorPathFinder/></details>
       <section className="km-pricing"  id="paket">
         <small>{schemes.length ? promoDate(promo.settings.startDate)+' – '+promoDate(promo.settings.endDate) : 'Layanan tatap muka'}</small>
         <h2>Pilih paket Tes STIFIn</h2>
         <PackagePicker items={packages}/>
         <p>Tim akan mengonfirmasi jadwal dan lokasi sebelum pembayaran. <Link href="/tes-stifin#layanan">Lihat semua layanan →</Link></p>
       </section>
+      <HomeCatalog />
       <section className="home-faq section" aria-labelledby="home-faq-title">
         <div className="section-heading"><span>PERTANYAAN SEBELUM MEMULAI</span><h2 id="home-faq-title">Seputar Tes STIFIn</h2></div>
         <div className="faq-list">{c.question&&<details><summary>{c.question}<span>＋</span></summary><p>{c.answer}</p></details>}

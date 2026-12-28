@@ -1,0 +1,98 @@
+body .trigger,
+body .panel .top button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #cce2da;
+  border-radius: 50%;
+  color: #075843;
+  background: #f3faf6;
+  padding: 0;
+  cursor: pointer;
+  font-size: 24px;
+}
+body:has(.panel[open]) {
+  overflow: hidden;
+}
+body .panel {
+  margin: auto;
+  width: min(92vw, 530px);
+  max-width: none;
+  max-height: 88dvh;
+  border: 0;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 22px 80px #062a2666;
+  color: #103f36;
+  text-align: left;
+  padding: 0;
+  white-space: normal;
+}
+.panel::backdrop {
+  background: #062e28a8;
+  backdrop-filter: blur(4px);
+}
+body .panel > div {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 85dvh;
+  box-sizing: border-box;
+}
+body .panel .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: bold 19px/1.3 system-ui;
+}
+body .panel input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  background: #f4f9f6;
+  border: 1px solid #92bdb0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #123d35;
+  font: 16px system-ui;
+  box-sizing: border-box;
+}
+body .panel small {
+  display: block;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #52695e;
+  font: 700 11px/1.4 system-ui;
+  padding-top: 10px;
+}
+body .panel .list {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body .panel .list :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: white;
+  color: #154939;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 1px solid #e4eeea;
+  font: 600 15px/1.4 system-ui;
+  cursor: pointer;
+  text-decoration: none;
+}
+body .panel .list :is(a, button):is(:hover, :focus-visible) {
+  background: #e7f7ed;
+  outline-offset: -3px;
+}

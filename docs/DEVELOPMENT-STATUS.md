@@ -327,3 +327,11 @@ Basis 4df3bfb dari PR #19. Di src/app/akun, komponen Horizon dan Dock digunakan 
 Pengujian lokal mencakup build, typecheck, lint, 628 tes Vitest, 6 tes integrasi PostgreSQL 17 terpisah, 213 tes Node, 81 tes identitas, 7 tes jaringan dan 8 tes skrip. Chromium memeriksa 22 halaman dan variasi navigasi di lebar 320, 390 dan 1440 piksel serta alur pembinaan BM dengan data sementara.
 
 Belum diterapkan ke staging atau produksi. Periksa kejelasan nama cabang dan susunan pintasan di perangkat pengguna setelah integrasi. Perangkat bersama menggunakan pilihan yang sama untuk peran yang sama. Tidak ada migrasi, penambahan layanan eksternal atau perubahan pembayaran. Revert commit untuk mengembalikan tampilan lama.
+
+## 28 Desember 2026 · P02/P03/P07/P12 · Landing page publik
+
+Basis e09dc7d setelah PR #20. Navigasi bersama, pencarian tujuan dan judul halaman, panduan delapan kebutuhan, perbandingan paket sebelum kelas, pintasan kalkulator serta tampilan responsif. Berkas terkait di src/app mencakup public-site-shell, mobile-navigation, explore, visitor, visitor-path-finder, components/calculator-link, beranda, tes-stifin, sudah-tes, cek-biaya-tes, wilayah, edukasi, belajar, jadi-promotor, affiliate, dan etalase-mitra. Halaman lain mewarisi gaya atau navigasi bersama.
+
+Lokal lulus build, typecheck dan lint. Selama pengerjaan 639 tes Vitest lulus, enam tes integrasi dilewati dan 213 tes Node lulus. Setelah penyesuaian terakhir, 18 tes terkait lulus. Uji Chromium pada 22 URL memakai lebar 320, 390, 768, 1024, 1366 dan 1440 piksel. Periksa menu, pencarian, fokus bagian, panduan, jumlah peserta, serta UTM dari tautan kalkulator. Data wilayah memakai simulasi Jawa Barat dan Kota Bandung karena sumber eksternal tidak terjangkau. Kondisi data kosong diperiksa terpisah.
+
+Belum diterapkan ke staging atau produksi. Periksa dengan CMS, katalog aktif, etalase mitra, profil promotor dan data wilayah sebenarnya setelah integrasi. Tidak ada perubahan skema, tarif atau pemrosesan pembayaran. Untuk membatalkan, revert commit paket.

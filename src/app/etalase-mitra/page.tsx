@@ -1,3 +1,4 @@
+import {PublicHeader,PublicFooter} from '../public-site-shell';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getDatabaseClient } from '@/lib/article-store';
@@ -31,8 +32,8 @@ export default async function Storefront({searchParams}:{searchParams:Promise<Qu
     url.searchParams.set('kind',p.source_product_key?'service':'digital');
     return url.href;
   };
-  return <main className="portal-page"><h1>Etalase {member.name || alias}</h1>
+  return <div className="public-site journey-site"><PublicHeader active="catalog" announcement="Pilihan produk mitra" ctaHref="/kontak" ctaLabel="Butuh bantuan?"/><main className="visitor-store" id="main-content"><h1>Etalase {member.name || alias}</h1><p>Buka produk untuk melihat detail dan ketentuan sebelum memesan.</p><div>
     {products.map(p=><section key={p.id} className="portal-card"><h2>{p.title}</h2>
       <a href={productLink(p)}>Lihat produk</a></section>)}
-    {!products.length && <p>Belum ada produk atau materi promosi.</p>}</main>;
+    {!products.length && <p>Belum ada produk atau materi promosi.</p>}</div></main><PublicFooter/></div>;
 }
