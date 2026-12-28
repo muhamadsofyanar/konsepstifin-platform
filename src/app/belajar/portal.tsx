@@ -1,4 +1,5 @@
 'use client';
+import Explore from '../explore';
 import FreeAccess from '../produk/free-access';
 import { accessPresentation, lessonSummary, servicePurchaseGuidance } from '@/lib/learning-presentation';
 import Compare from './compare';
@@ -99,7 +100,7 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
     const matchingProducts=candidates.filter(p=>(!productFocus || p.slug===productFocus || p.source_product_key===productFocus) && (kindFilter==='all'||kindOf(p)===kindFilter));
     const orderedProducts = track>=0&&sort==='default'?[...matchingProducts].sort((a,b)=>rank(a)-rank(b)):sortCatalogProducts(matchingProducts, sort);
     const catalogPages=Math.max(1,Math.ceil(matchingProducts.length/12)),page=Math.min(catalogPage,catalogPages),visibleProducts=orderedProducts.slice((page-1)*12,page*12);
-    return <main className="learning-app lr-commerce-portal"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
+    return <main className="learning-app lr-commerce-portal"><header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions">{!signedIn&&<Explore/>}{signedIn ? <Link href="/akun">Akun saya ↗</Link> : <><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></>}</div></header>
  {signedIn && <MemberMenu roles={roles} active={'/belajar?tab='+tab}/>}
  <header className="lr-heading v3-study-title">
  <div><span className="lr-eyebrow">KONSEP STIFIn · {signedIn?'RUANG BELAJAR':'KATALOG'}</span>

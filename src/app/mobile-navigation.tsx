@@ -1,5 +1,6 @@
 'use client';
 
+import CalculatorLink from './components/calculator-link';
 import Link from 'next/link';
 import type { LinkProps } from 'next/link';
 import { useRef, useEffect } from 'react';
@@ -49,7 +50,12 @@ export default function MobileNavigation({
     <summary aria-label="Menu navigasi"><span/><span/><span/></summary>
     <div className="mobile-navigation-panel">
       <nav aria-label="Navigasi mobile">
+        <Link href="/" onClick={closeMenu}>Beranda<span>→</span></Link>
+        <CalculatorLink onClick={closeMenu}>Hitung biaya tes<span>→</span></CalculatorLink>
+        <Link href="/promotor" onClick={closeMenu}>Cari promotor<span>→</span></Link>
         {links.map((item) => <Link className={item.active ? 'active' : ''} aria-current={item.active ? 'page' : undefined} href={item.href} key={item.label} onClick={closeMenu}>{item.label}<span>→</span></Link>)}
+        <Link href="/kontak" onClick={closeMenu}>Bantuan<span>→</span></Link>
+        <Link href="/akun/daftar" onClick={closeMenu}>Daftar akun<span>→</span></Link>
       </nav>
       <div><Link href="/akun" onClick={closeMenu}>Akun saya</Link><Link className="mobile-menu-cta" href={ctaHref} onClick={closeMenu}>{ctaLabel}</Link></div>
     </div>
