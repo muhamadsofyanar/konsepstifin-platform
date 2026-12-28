@@ -32,17 +32,18 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
         redirect('/akun/login');
     const isAdmin = principal.roles.some(role => role === 'admin' || role === 'super_admin');
     const isAffiliate = principal.roles.includes('affiliate');
-    if (isAdmin && (await searchParams)?.ruang!=='pribadi') redirect('/admin');
-    if (principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
-    const menu = <MemberMenu roles={principal.roles} active={isAdmin?"/akun?ruang=pribadi":"/akun"}/>;
+    const personal=(await searchParams)?.ruang==='pribadi';
+    if (isAdmin && !personal) redirect('/admin');
+    if (!personal && principal.roles.includes('branch_manager') && !principal.roles.includes('promoter') && !isAffiliate) redirect('/akun/cabang');
+    const menu = <MemberMenu roles={principal.roles} active={personal?"/akun?ruang=pribadi":"/akun"}/>;
     const secondary = <><AccountShortcuts roles={principal.roles}/>{!isAdmin&&<details><summary>Profil, metode masuk dan bantuan</summary><nav className="ks-jump" aria-label="Akses akun"><Link href="/akun/profil">Profil saya</Link><Link href="/akun/keamanan">Keamanan dan preferensi</Link><Link href="/akun/metode-masuk">Metode masuk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link><Link href="/belajar?tab=support">Bantuan</Link></nav></details>}</>;
     const header=<>{menu}{secondary}</>;
-    if (!principal.roles.includes('promoter') && !isAffiliate){
-        const [next,stage,courses]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select m.verified_at,m.test_state,m.interests,to_jsonb(c)->>'reading_type' as reading_type from ks_member_index m left join platform_contact_profiles c on c.user_id=m.id where m.id=${principal.userId}`)[0]).catch(()=>null),
+    if (personal || (!principal.roles.includes('promoter') && !isAffiliate)){
+        const [next,stage,courses]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select m.display_name,m.workshops,m.verified_at,m.test_state,m.interests,to_jsonb(c)->>'reading_type' as reading_type from ks_member_index m left join platform_contact_profiles c on c.user_id=m.id where m.id=${principal.userId}`)[0]).catch(()=>null),
         Promise.resolve().then(async()=> (await getDatabaseClient()`SELECT p.id,p.title,p.slug,p.price, EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=p.id AND g.user_id=${principal.userId} AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now())) AS owned
         FROM learning_products p WHERE p.kind='course' AND p.source_product_key IS NULL AND p.state='published' AND p.price>=0 AND EXISTS(SELECT 1 FROM learning_lessons l WHERE l.product_id=p.id AND l.state='published') ORDER BY owned DESC,p.price,p.id LIMIT 150`).map(c=>({id:Number(c.id),title:String(c.title),slug:String(c.slug),price:Number(c.price),owned:!!c.owned}))).catch(()=>[])])
         return <main className="portal-shell">{menu}
-          <MemberHome key={principal.userId} next={next} courses={courses} code={String(stage?.reading_type??"")} interests={Array.isArray(stage?.interests)?stage.interests:[]}
+          <MemberHome key={principal.userId} firstName={String(stage?.display_name??"").trim().split(/\s+/)[0].slice(0,40)} partner={principal.roles.some(role=>role==="promoter"||role==="branch_manager")} attended={/\bwsl\s*1\b|workshop\s+level\s+1\b/i.test(String(stage?.workshops??""))} next={next} courses={courses} code={String(stage?.reading_type??"")} interests={Array.isArray(stage?.interests)?stage.interests:[]}
             verify={!!stage&&!stage.verified_at} tested={stage?.test_state==='yes'}
             wantsPromotion={Array.isArray(stage?.interests)&&stage.interests.includes('Promotor')}/>
         </main>;

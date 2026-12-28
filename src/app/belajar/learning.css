@@ -388,3 +388,12 @@ body main.lr-commerce-portal .ks-current-course{background:#fff0cc;color:#724509
  body main.lr-commerce-portal .ks-learning-title button{margin-left:auto}
  body main.lr-commerce-portal .lr-owned-grid .lr-card .lr-course-actions{padding-top:6px}
 }
+body main.learning-app.lr-classroom.ks-night [data-reader],
+body main.learning-app.lr-classroom.ks-night [data-reader] textarea {background:#162630;color:#eef8f3;border-color:#47626b}
+body main.learning-app.lr-classroom [data-reader] textarea{font-size:16px}
+body main.learning-app.lr-classroom [data-reader]:fullscreen{padding:12px;overflow:auto}
+body main.learning-app.lr-classroom [data-reader]:fullscreen iframe{height:75dvh}
+@media(max-width:560px){
+ body main.learning-app.lr-classroom .lr-lesson-footer .lr-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ body main.learning-app.lr-classroom .lr-lesson-footer .lr-actions button{padding:8px 4px;min-height:46px;font-size:14px;white-space:normal}
+}

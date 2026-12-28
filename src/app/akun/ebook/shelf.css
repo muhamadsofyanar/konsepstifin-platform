@@ -75,3 +75,12 @@
 .shelf20 .tools :is(select,input){flex:1 1 180px;min-width:0;max-width:100%}
 .shelf20 .shelf-grid button.ks-fav{font:600 14px system-ui;color:#115849;background:#f4faf6;border:1px solid #c8e4d8;border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer}
 .shelf20 .shelf-grid button.ks-fav[aria-pressed=true]{background:#fff0c9;color:#754507}
+.shelf20 .book-shortcuts, .shelf20 a.book-resume {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:16px}
+.shelf20 .book-shortcuts button {border:1px solid #b7d8cb;background:white;border-radius:22px;color:#086454;min-height:44px;padding:8px 15px;font-weight:650;cursor:pointer}
+.shelf20 .book-shortcuts button[aria-pressed=true]{background:#086454;color:white}
+.shelf20 .book-shortcuts a{padding:10px;color:#385e54}
+.shelf20 a.book-resume {justify-content:space-between;background:linear-gradient(115deg,#133e36,#086454);padding:clamp(16px,3vw,28px);border-radius:18px;text-decoration:none;color:white;overflow-wrap:anywhere}
+.shelf20 a.book-resume strong{display:block;font-size:1.3rem;margin-top:6px;color:white}
+.shelf20 a.book-resume small{color:#ccefe4;letter-spacing:.12em}
+.shelf20 a.book-resume b{color:#ffde90}
+.shelf20 a.book-resume:hover b{text-decoration:underline}

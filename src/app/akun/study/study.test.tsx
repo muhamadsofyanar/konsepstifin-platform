@@ -95,3 +95,38 @@ it("prioritizes owned courses, skips completed courses and never creates orders"
     "tes-stifin",
   );
 });
+it("menawarkan tes keluarga dan menghindari workshop yang sudah diikuti", () => {
+  const input = {
+    goal: "Keluarga",
+    book: "",
+    code: "Ti",
+    tested: true,
+    courses: [],
+    finished: [4],
+  };
+  expect(recommend(input)?.[3]).toContain("/tes-stifin");
+  expect(recommend({ ...input, goal: "Bisnis" })?.[3]).toContain("wsl1");
+  expect(
+    recommend({ ...input, goal: "Bisnis", attended: true }),
+  ).toBeUndefined();
+});
+it("mengubah favorit buku tanpa mengubah halaman atau catatan", async () => {
+  const fetcher = vi.fn(async (_url: string, init: RequestInit) =>
+    Response.json(
+      init.method === "PUT"
+        ? { saved: true }
+        : { marks: [{ kind: "favorite", target: "2", value: "1" }] },
+    ),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  render(<Reader product={2} lesson={7} title="Buku" ebook pdf />);
+  const button = await screen.findByRole("button", { name: "★ Favorit" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByText("☆ Simpan ke favorit")).toBeVisible();
+  expect(JSON.parse(String(fetcher.mock.calls.at(-1)?.[1].body))).toEqual({
+    kind: "favorite",
+    target: "2",
+    value: "",
+  });
+});

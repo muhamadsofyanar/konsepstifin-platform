@@ -22,6 +22,16 @@ export default function Reader({
     [page, choose] = useState<string>(),
     [message, say] = useState("");
   const container = useRef<HTMLElement>(null);
+  const favorite = !!store.get("favorite", product);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const changed = () =>
+      setFull(
+        !!container.current && document.fullscreenElement === container.current,
+      );
+    document.addEventListener("fullscreenchange", changed);
+    return () => document.removeEventListener("fullscreenchange", changed);
+  }, []);
   const oldPage = store.get("page", lesson),
     oldNote = store.get("note", lesson);
   const source =
@@ -45,7 +55,19 @@ export default function Reader({
     }
   }
   return (
-    <section className={css.panel} ref={container}>
+    <section className={css.panel} data-reader="" ref={container}>
+      {ebook && (
+        <button
+          type="button"
+          aria-pressed={favorite}
+          disabled={disabled}
+          onClick={() =>
+            void store.save("favorite", product, favorite ? "" : "1")
+          }
+        >
+          {favorite ? "★ Favorit" : "☆ Simpan ke favorit"}
+        </button>
+      )}
       {pdf && (
         <>
           <h3>{ebook ? "Baca ebook online" : "Baca PDF materi"}</h3>
@@ -62,13 +84,17 @@ export default function Reader({
                 }
               }}
             >
-              Alihkan layar penuh
+              {full ? "Keluar dari layar penuh" : "Layar penuh"}
             </button>
             <a href={source} target="_blank" rel="noopener noreferrer">
               Buka PDF di tab baru ↗
             </a>
           </div>
-          <iframe key={source} title={title} src={source} />
+          {state === "loading" ? (
+            <p role="status">Memuat penanda…</p>
+          ) : (
+            <iframe key={source} title={title} src={source} />
+          )}
           <form
             className={css.actions}
             onSubmit={(e) => {
@@ -100,6 +126,7 @@ export default function Reader({
             )}
           </form>
           <small>
+            {oldPage && <strong>Halaman {oldPage} tersimpan. </strong>}
             Masukkan nomor halaman secara manual. Pembaca PDF yang mendukung
             penanda akan membukanya saat Anda kembali.
           </small>
@@ -119,7 +146,13 @@ export default function Reader({
             }}
           />
         </label>
-        <p>Simpan sebelum berpindah materi. Hindari informasi sensitif.</p>
+        <p>
+          {(note ?? oldNote).length} / 2.000 ·{" "}
+          {note !== undefined && note !== oldNote
+            ? "Perubahan belum disimpan."
+            : "Simpan sebelum berpindah materi."}{" "}
+          Hindari informasi sensitif.
+        </p>
         <div className={css.actions}>
           <button
             type="button"
