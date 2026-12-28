@@ -1,9 +1,9 @@
 import Horizon from './components/horizon';
 import Dock from './components/dock';
 import ContactSearch from './components/contact-search';
-import ServiceLinks,{nextService} from './components/next-service';
+import {nextService} from './components/next-service';
 import ContactPages,{contactUrl} from './components/contact-pages';
-import {studyChoice} from '@/lib/growth-insights';
+import MemberHome from './components/member-home';
 import {getDatabaseClient} from '@/lib/article-store';
 import AccountShortcuts from './components/shortcuts';
 import Practice from './components/practice';
@@ -12,7 +12,7 @@ import FirstClientPlan from './components/first-client-plan';
 import NextActions from './components/next-actions';
 import LeadList from './components/lead-list';
 import PromoterWorkbench from './components/promoter-workbench';
-import DevelopmentPlan from './components/development-plan';
+
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAccountPrincipal } from '@/lib/identity/server';
@@ -40,28 +40,10 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     if (!principal.roles.includes('promoter') && !isAffiliate){
         const [next,stage]=await Promise.all([nextService(principal.userId).catch(()=>null),Promise.resolve().then(async()=> (await getDatabaseClient()`select verified_at,test_state,interests from ks_member_index where id=${principal.userId}`)[0]).catch(()=>null)])
         return <main className="portal-shell">{menu}
-        <Horizon label="AKUN PESERTA" title="Ruang belajar saya">
-          <Link href="#ruang-belajar">Lihat materi saya →</Link>
-        </Horizon>
-        <Dock scope="peserta" items={[
-          ['Kelas','/belajar?tab=classes','book'],['Jadwal','/akun/aktivitas#permintaan','calendar'],
-          ['E-book','/akun/ebook','book'],['Tagihan','/akun/aktivitas#tagihan','wallet'],
-          ['Aktivitas','/akun/aktivitas','chart'],['Bantuan','/akun/aktivitas#bantuan','chat'],
-          ['Profil','/akun/profil','person'],['Keranjang','/akun/keranjang','ticket'],
-          ['Perjalanan','/akun/perjalanan','chart']
-        ]}/>
-        <ServiceLinks next={next}/>
-        {stage&&!stage.verified_at&&<p className="portal-card">Verifikasi email untuk memulihkan akun. <Link href="/akun/keamanan">Periksa atau kirim ulang</Link></p>}
-        {stage&&<StudyHub guidance={studyChoice(String(stage.test_state),!!stage.verified_at,Array.isArray(stage.interests)?stage.interests:[])}/>}
-        {!stage&&<StudyHub/>}
-        {secondary}
-        {stage?.test_state==='yes'?<section className="portal-card"><h2>Setelah Tes STIFIn</h2><Link href="/akun/jalur-promotor">Kenali workshop dan tahapan promotor</Link></section>:<NextActions/>}
-        <details className="portal-card ks-more"><summary>Latihan dan rencana pengembangan</summary>
-          <Practice/><DevelopmentPlan/>
-        </details>
-        <details className="portal-card ks-more"><summary>Tes, program dan pendampingan</summary>
-          <section className="portal-card"><span className="portal-eyebrow">AKUN PESERTA</span><p>Pilih layanan tes atau pelajari cara merekomendasikan produk.</p><div className="member-shortcuts"><Link href="/produk/layanan/tesPersonal"><strong>Ajukan Tes STIFIn</strong><span>Lihat manfaat, proses, harga, dan ajukan kebutuhan tes.</span><small>Lihat layanan →</small></Link><Link href="/tes-stifin"><strong>Promo Family Test</strong><span>Periksa skema promo pusat jika sedang aktif.</span><small>Lihat promo →</small></Link><Link href="/affiliate#program"><strong>Program affiliate</strong><span>Kenali program dan cara bergabung.</span><small>Lihat program →</small></Link></div></section><section className="portal-card"><h2>Butuh pendampingan?</h2><p>Ajukan pertanyaan atau minta bantuan untuk terhubung dengan promotor pendamping.</p><Link href="/kontak">Hubungi tim layanan →</Link></section>
-        </details></main>;
+          <MemberHome key={principal.userId} next={next}
+            verify={!!stage&&!stage.verified_at} tested={stage?.test_state==='yes'}
+            wantsPromotion={Array.isArray(stage?.interests)&&stage.interests.includes('Promotor')}/>
+        </main>;
     }
     if (isAffiliate && !principal.roles.includes('promoter'))
         return <main className="portal-shell">{header}<StudyHub/><Practice/><section className="portal-welcome"><span className="portal-eyebrow">RUANG AFFILIATE</span><h1>Selamat datang di pusat mitra.</h1><p>Akun Anda terdaftar sebagai affiliate. Gunakan tautan dan materi promosi sesuai ketentuan kerja sama. Aktivitas affiliate tidak otomatis memberikan status promotor aktif. Ajukan peningkatan peran melalui akun ini; tidak perlu mendaftar akun baru.</p></section><section className="member-shortcuts" aria-label="Akses cepat affiliate"><Link href="/akun/mitra"><strong>Pusat bisnis affiliate</strong><span>Dapatkan klien, Rekrut promotor, Undang member dan Jual produk digital.</span><small>Pilih layanan →</small></Link><Link href="/akun/tautan"><strong>Tautan saya</strong><span>Buat dan salin tautan referral.</span><small>Kelola tautan →</small></Link><Link href="/tes-stifin#layanan"><strong>Layanan STIFIn</strong><span>Lihat layanan yang dapat Anda rekomendasikan.</span><small>Lihat layanan →</small></Link><Link href="/belajar?tab=support"><strong>Bantuan</strong><span>Hubungi tim untuk pertanyaan akun atau kerja sama.</span><small>Ajukan bantuan →</small></Link></section></main>;

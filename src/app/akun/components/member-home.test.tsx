@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import MemberHome from "./member-home";
+const query = vi.hoisted(() => vi.fn());
+vi.mock("../../belajar/ui", () => ({ query }));
+afterEach(() => {
+  cleanup();
+  query.mockReset();
+});
+const props = {
+  next: null,
+  verify: false,
+  tested: false,
+  wantsPromotion: false,
+};
+const course = {
+  status: "active",
+  kind: "course",
+  title: "Cara belajar",
+  product_id: 4,
+  required_lessons: [2, 3],
+  last_lesson_id: 3,
+};
+it("mulai gratis saat akses kosong dan tampilkan verifikasi terpisah", async () => {
+  query.mockResolvedValue({ grants: [] });
+  render(<MemberHome {...props} verify />);
+  expect(await screen.findByText("Pilih e-book gratis")).toHaveAttribute(
+    "href",
+    "/akun/ebook?filter=gratis",
+  );
+  expect(screen.getByText(/Verifikasi email/)).toHaveAttribute(
+    "href",
+    "/akun/keamanan",
+  );
+  expect(screen.getByText(/Hitung biaya/)).toHaveAttribute(
+    "href",
+    "/cek-biaya-tes",
+  );
+});
+it("lanjutkan materi aktif dan cari koleksi tanpa menampilkan akses lama", async () => {
+  query.mockResolvedValue({
+    grants: [
+      course,
+      { ...course, title: "Dicabut", product_id: 5, status: "revoked" },
+      { ...course, title: "Lama", product_id: 6, expires_at: "2020-01-01" },
+    ],
+    progress: [{ product_id: 4, lesson_id: 2 }],
+    summary: [{ unpaid: 2 }],
+  });
+  render(
+    <MemberHome {...props} next={{ service: "Tes keluarga", when: "Besok" }} />,
+  );
+  expect(await screen.findByText("Kembali ke materi")).toHaveAttribute(
+    "href",
+    "/belajar/kelas/4?materi=3",
+  );
+  expect(screen.getByText(/2 pesanan/)).toHaveAttribute(
+    "href",
+    "/belajar?tab=orders",
+  );
+  expect(screen.queryByText(/Hitung biaya|Dicabut|Lama/)).toBeNull();
+  fireEvent.click(screen.getByText(/Kelas dan e-book saya/));
+  fireEvent.change(screen.getByRole("searchbox"), {
+    target: { value: "lain" },
+  });
+  fireEvent.click(screen.getByText("Atur ulang"));
+  expect(screen.getByText("50%")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Jenis materi"), {
+    target: { value: "ebook" },
+  });
+  expect(screen.queryByText("50%")).toBeNull();
+  fireEvent.click(screen.getByText("Atur ulang"));
+  expect(screen.getByText("50%")).toBeVisible();
+});
+it("arahkan ke kelas baru setelah selesai dan jalur promotor sesuai minat", async () => {
+  query.mockResolvedValue({
+    grants: [course],
+    progress: [2, 3].map((lesson_id) => ({ product_id: 4, lesson_id })),
+  });
+  render(<MemberHome {...props} tested wantsPromotion />);
+  expect(await screen.findByText("Jelajahi kelas")).toHaveAttribute(
+    "href",
+    "/belajar?tab=catalog&jenis=course",
+  );
+  expect(screen.getByText(/Pelajari jalurnya/)).toHaveAttribute(
+    "href",
+    "/akun/jalur-promotor",
+  );
+});
+it("sediakan coba lagi saat gagal, tanpa menyatakan akses kosong", async () => {
+  query
+    .mockRejectedValueOnce(Error())
+    .mockResolvedValue({ grants: [{ ...course, kind: "ebook" }] });
+  render(<MemberHome {...props} />);
+  fireEvent.click(await screen.findByText("Coba lagi"));
+  expect(await screen.findByText("Lanjutkan membaca")).toHaveAttribute(
+    "href",
+    "/belajar/kelas/4?materi=3",
+  );
+});

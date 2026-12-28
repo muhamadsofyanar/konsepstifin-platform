@@ -210,3 +210,9 @@ Foto kegiatan berasal dari enam berkas dokumentasi yang telah ditampilkan di sit
 Simpan tanggal dan waktu tervalidasi dalam details.proposal pada riwayat pembuatan permintaan. Promotor yang ditugaskan dapat meninjau usulan tanpa membaca seluruh catatan. Jadwal tetap memerlukan konfirmasi. Draf WhatsApp bisa diedit dan dibuka manual. BM melihat agregat referral per periode tanpa daftar nomor klien.
 
 Pisahkan izin analitik dari izin kontak. Hormati DNT dan GPC. Kirim kategori hasil setelah respons agar kegagalan pengukuran tidak menggagalkan permintaan. ID acak per event mencegah pelacakan perjalanan individu. Gunakan data operasional untuk jumlah referral dan closing.
+
+## 28 Desember 2026 WIB · P04 · Satu langkah utama di beranda member
+
+Prioritaskan materi yang sedang dipelajari, lalu akses yang belum dimulai. Jika ada beberapa materi dengan status sama, pertahankan urutan akses dari API. Tampilkan materi terakhir yang tersimpan untuk produk terpilih. Tanpa akses aktif, buka perpustakaan dengan filter gratis. Jika semua materi wajib sudah selesai, tawarkan katalog kelas. Jika pemuatan gagal, tampilkan tombol coba lagi.
+
+Gunakan hook useStudyShelf yang sama dengan StudyHub dan API learning overview milik pengguna yang masuk. Hanya tampilkan akses aktif dalam koleksi. Tetap pakai formulir jurnal lama dan muat datanya setelah bagian jurnal dibuka. Pertahankan izin analitik tombol utama. Pisahkan rekomendasi dari kegiatan belajar. Dahulukan persiapan sesi terjadwal, lalu gunakan status tes dan minat promotor yang tersedia. Tidak ada tambahan profil, perubahan hak akses, atau pembelian otomatis.

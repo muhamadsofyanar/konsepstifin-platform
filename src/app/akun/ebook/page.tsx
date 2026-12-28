@@ -6,7 +6,8 @@ import MemberMenu from "../components/member-menu";
 import NextStudy from './next-study';
 import Shelf from "./shelf";
 import "./shelf.css";
-export default async function Books() {
+export default async function Books({searchParams}: {searchParams:Promise<{filter?:string}>}) {
+  const freeOnly = (await searchParams).filter === "gratis";
   const p = await getAccountPrincipal();
   if (!p?.active || !p.sessionValid)
     redirect("/akun/login?next=%2Fakun%2Febook");
@@ -28,6 +29,8 @@ export default async function Books() {
     <main className="portal-shell">
       <MemberMenu roles={p.roles} active="/akun/ebook" />
       <Shelf
+        key={freeOnly ? "free" : "all"}
+        freeOnly={freeOnly}
         preference={String(books[0]?.preference ?? "")}
         contact={contact}
         books={books.map((b) => ({
