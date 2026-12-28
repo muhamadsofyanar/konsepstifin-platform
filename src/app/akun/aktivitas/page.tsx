@@ -1,3 +1,4 @@
+import Requests from './requests';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAccountPrincipal} from '@/lib/identity/server';
@@ -5,7 +6,6 @@ import {getDatabaseClient} from '@/lib/article-store';
 import MemberMenu from '../components/member-menu';
 import Support from './support';
 
-const labels:Record<string,string>={baru:'Diterima',mencari_promotor:'Mencari promotor',ditawarkan:'Menunggu promotor',diklaim:'Promotor ditugaskan',dijadwalkan:'Terjadwal',selesai:'Selesai',ditutup:'Ditutup',dihubungi:'Dihubungi',konsultasi:'Konsultasi',mengikuti_preview:'Mengikuti preview',mengikuti_wsl:'Mengikuti WSL',aktivasi:'Aktivasi'};
 const date=(v:Date)=>new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB';
 export default async function Activity({searchParams}:{searchParams:Promise<{bantuan?:string}>}){
  const p=await getAccountPrincipal();
@@ -13,9 +13,9 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
   const openSupport = (await searchParams).bantuan==='alat';
  const sql=getDatabaseClient(),user=p.userId,partner=p.roles.includes('promoter')||p.roles.includes('branch_manager');
  const [requests,alerts,tickets,orders]=await Promise.all([
- sql`SELECT l.id,l.service,l.status,l.created_at,l.scheduled_at FROM public_interest_leads l
+ sql`SELECT l.id,l.service,l.status,l.created_at,l.scheduled_at,now() AS checked_at FROM public_interest_leads l
  WHERE EXISTS(SELECT 1 FROM lead_status_history h WHERE h.lead_id=l.id AND h.event_type='created' AND h.details->>'requestOwner'=${user})
- ORDER BY l.id DESC LIMIT 50`.catch(()=>null),
+ ORDER BY CASE WHEN l.status='dijadwalkan' AND l.scheduled_at>=now() THEN l.scheduled_at END ASC NULLS LAST,l.id DESC LIMIT 50`.catch(()=>null),
  sql`SELECT id,message,created_at FROM learning_notifications WHERE user_id=${user} ORDER BY id DESC LIMIT 30`.catch(()=>null),
  sql`SELECT id,subject,state,reply,created_at FROM learning_tickets WHERE user_id=${user} ORDER BY id DESC LIMIT 20`.catch(()=>null),
  sql`SELECT o.number,o.total,p.snapshot->>'title' AS title,o.total-coalesce((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS remaining
@@ -26,12 +26,13 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  return <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/aktivitas"/>
  <section className="hub17">
  <small>RUANG PRIBADI</small><h1>Aktivitas saya</h1>
- <nav><a href="#permintaan">Permintaan</a><a href="#notifikasi">Notifikasi</a><a href="#bantuan">Bantuan</a><Link href="/akun/pesan">Pesan admin</Link></nav>
- <h2>Pembayaran</h2>
+ <nav><a href="#permintaan">Permintaan {requests?.length===50?'50+':requests?.length}</a><a href="#tagihan">Tagihan {orders?.length===10?'10+':orders?.length}</a><a href="#notifikasi">Notifikasi</a><a href="#bantuan">Bantuan</a><Link href="/akun/pesan">Pesan admin</Link></nav>
+ <h2 id="tagihan">Pembayaran</h2>
+ {orders&&orders.length>0&&<p>Periksa pembayaran terakhir sebelum transfer agar tidak membayar dua kali. Menampilkan hingga 10 tagihan digital terbaru.</p>}
  {!orders?<p>Tagihan belum dapat dimuat.</p>:!orders.length?<p>Tidak ada sisa tagihan produk digital.</p>:orders.map(o=><article key={o.number}><strong>{o.title} · {o.number}</strong><span>Sisa Rp{Number(o.remaining).toLocaleString('id-ID')}</span><Link href="/belajar?tab=orders">Periksa tagihan →</Link></article>)}
  <Link href="/belajar?tab=orders">Semua transaksi →</Link>
  <h2 id="permintaan">Permintaan layanan</h2>
- {!requests?<p>Riwayat belum dapat dimuat. Hubungi admin dengan nomor KSF Anda.</p>:!requests.length?<p>Pengajuan baru saat masuk akan muncul di sini. Untuk pengajuan lama, gunakan nomor KSF saat menghubungi admin.</p>:requests.map(r=><article key={r.id}><strong>{r.service} · KSF-{r.id}</strong>{r.scheduled_at&&r.status==='dijadwalkan'&&<b>Jadwal · {date(r.scheduled_at)}</b>}<span>{labels[r.status]||'Dalam proses'}</span><small>{date(r.created_at)}</small></article>)}
+ {!requests?<p>Riwayat belum dapat dimuat. Hubungi admin dengan nomor KSF Anda.</p>:!requests.length?<p>Pengajuan baru saat masuk akan muncul di sini. Untuk pengajuan lama, gunakan nomor KSF saat menghubungi admin.</p>:<Requests now={new Date(requests[0].checked_at).getTime()} rows={requests.map(r=>({id:String(r.id),service:String(r.service),status:String(r.status),created:date(r.created_at),scheduled:r.status==='dijadwalkan'&&r.scheduled_at?new Date(r.scheduled_at).toISOString():null}))}/>}
  <Link href="/tes-stifin">Ajukan tes →</Link>
  <h2 id="notifikasi">Notifikasi belajar</h2>
  {!alerts?<p>Notifikasi belum dapat dimuat.</p>:!alerts.length?<p>Belum ada notifikasi belajar.</p>:alerts.map(n=><article key={n.id}><strong>{n.message}</strong><small>{date(n.created_at)}</small></article>)}

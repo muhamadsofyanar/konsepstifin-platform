@@ -43,7 +43,7 @@ test('activation is one-use, expires, refuses admins, and pending invite reissue
 test('one branch per regency and portal scopes consenting own leads only',async()=>{const s=await setup();try{
  const result=await s.service.importNetwork(s.sanitizeNetwork(members()));await assert.rejects(s.query("INSERT INTO platform_branches(code,name,regency_code,regency_name,manager_code) VALUES('OTHER','Other','33.26','Same','OTHER')"));
  const first=result.invitations[0];assert.equal(await s.service.getPromoterPortal(first.userId),null);await s.service.activatePromoter(new URL(first.activationUrl).hash.slice(7),'A-long-password-123');
- await s.db.exec('CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,updated_at timestamptz DEFAULT now(),created_at timestamptz DEFAULT now())');
+ await s.db.exec('CREATE TABLE public_interest_leads(id serial PRIMARY KEY,name text,phone text,email text,city text,status text,assigned_promoter_code text,consent_to_share boolean,consent_to_contact boolean DEFAULT true,updated_at timestamptz DEFAULT now(),created_at timestamptz DEFAULT now())');
  await s.db.exec(await readFile("scripts/migrations/044-crm-followup.sql","utf8"));
  for(const [code,consent] of [[first.promoterCode,true],[first.promoterCode,false],['OTHER',true]])await s.query("INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share) VALUES('Lead',$1,$2)",[code,consent]);
  const portal=await s.service.getPromoterPortal(first.userId);assert.equal(portal.total,1);assert.equal(portal.leads.length,1);assert.equal(portal.profile.branchCode,'JML-CAB-62');
@@ -58,6 +58,22 @@ test('one branch per regency and portal scopes consenting own leads only',async(
  assert.equal(due.leads.length,100);assert.equal(second.leads.length,1);
  assert.equal(new Set([...due.leads,...second.leads].map(l=>l.id)).size,101);
  assert.equal((await s.service.getPromoterPortal(first.userId,'today')).today,101);
+ await s.query(`INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share,consent_to_contact,status,first_contact_at,follow_up_at,contact_result,sales_result) VALUES
+ ('Next',$1,true,true,'baru',now(),now()+interval '2 days','',''),
+ ('Plan',$1,true,true,'baru',now(),null,'',''),
+ ('Refused',$1,true,true,'baru',now(),null,'','Tidak berminat'),
+ ('Inactive',$1,true,true,'baru',now(),now(),'Nomor tidak aktif',''),
+ ('Denied',$1,true,false,'baru',now(),now(),'','')`,[first.promoterCode]);
+ assert.equal((await s.service.getPromoterPortal(first.userId,'',1,false,'Denied')).total,0);
+ assert.equal((await s.service.getPromoterPortal(first.userId,'',1,false,'lead')).total,1);
+ assert.equal((await s.service.getPromoterPortal(first.userId,'',2,false,'Due')).leads.length,1);
+ await s.query("UPDATE public_interest_leads SET phone='0812-3456-7890' WHERE name='Next'");
+ assert.equal((await s.service.getPromoterPortal(first.userId,'',1,false,'+62812345')).total,1);
+ const overview=await s.service.getPromoterPortal(first.userId,'',1,true);
+ assert.equal(overview.total,108);assert.equal(overview.due,101);assert.deepEqual(overview.leads,[]);
+ assert.equal(overview.upcoming,1);assert.equal(overview.unscheduled,1);
+ assert.deepEqual((await s.service.getPromoterPortal(first.userId,'upcoming')).leads.map(l=>l.name),['Next']);
+ assert.deepEqual((await s.service.getPromoterPortal(first.userId,'unscheduled')).leads.map(l=>l.name),['Plan']);
 
  }finally{await s.db.close();}});
 test('refuses inactive owner and unexpected stored branch membership without writing accounts',async()=>{const s=await setup();try{

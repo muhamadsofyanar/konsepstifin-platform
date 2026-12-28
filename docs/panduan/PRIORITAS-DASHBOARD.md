@@ -50,7 +50,7 @@ Ubah teks pesan, ganti filter, lalu pilih **Tampilkan semua promotor**. Draf mas
 
 ### Promotor
 
-Buka **Jatuh tempo** atau **Belum dihubungi**. Jika daftar melebihi 100 kontak, pilih kelompok lalu gunakan **Berikutnya**. Kelompok mencakup semua kontak milik promotor yang memiliki persetujuan berbagi. Pencarian nama, status dan kota hanya menyaring halaman yang sedang dibuka. Mengganti halaman mengatur ulang filter lokal.
+Buka **Jatuh tempo** atau **Belum dihubungi**. Jika daftar melebihi 100 kontak, pilih kelompok lalu gunakan **Berikutnya**. Kelompok mencakup semua kontak milik promotor yang memiliki izin berbagi dan dihubungi. Gunakan **Cari di semua halaman kontak** untuk mencari nama, kota, email atau telepon di seluruh kelompok. Filter lokal tetap menyaring halaman yang sedang dibuka. Mengganti halaman mengatur ulang filter lokal.
 
 Contoh pengujian dengan data tetap terdiri dari 101 kontak jatuh tempo yang pernah dihubungi, satu kontak baru, satu kontak ditutup dan satu kontak yang meminta agar tidak dihubungi. Halaman kedua jatuh tempo memuat satu kontak. Kelompok belum dihubungi memuat satu kontak baru. Kontak yang ditutup dan yang menolak komunikasi hanya muncul di daftar umum tanpa tombol WhatsApp. Kelompok hari ini memakai WIB. Muat ulang halaman untuk memperbarui kelompok setelah perubahan jadwal atau pergantian hari.
 
@@ -70,3 +70,25 @@ Buka **Akun → Dashboard cabang**. Pilih periode dan periksa laporan. Baca graf
 - Jumlah bulan yang mencapai target hanya mencakup bulan yang sudah berakhir dengan data tes dan target bersama. Pembulatan persentase dibatasi hingga 99% selama masih ada kekurangan.
 
 Di **Siapa yang perlu didampingi?**, pilih **Ada agenda tanpa pendaftaran referral** untuk meninjau promotor yang mencatat kegiatan tetapi belum menghasilkan pendaftaran melalui tautan. Buka nama promotor, periksa kegiatan prospek tes dan rekrutmen, lalu sesuaikan draf pesan. Pendaftaran referral, pesanan dengan penerimaan, dan agenda mandiri mengukur kegiatan yang berbeda. Ketiganya tidak dapat dipakai untuk menyimpulkan jumlah tes per promotor. Data digital yang gagal dimuat tidak dikelompokkan sebagai nol.
+
+## Operasional harian dan pekanan
+
+### BM · /akun/cabang/pembinaan
+
+Pilih cabang untuk membatasi seluruh ringkasan. Bandingkan tujuh hari terakhir termasuk hari ini dengan tujuh hari sebelumnya, berdasarkan WIB dan penugasan saat ini. Setiap indikator jalur menghitung promotor yang mencatat jalur itu sedikitnya sekali. Kartu individu menghitung kegiatan per jenis.
+
+Gunakan filter aktivitas 7 atau 30 hari, penurunan jumlah hari, mulai mencatat kembali, atau belum mencatat prospek tes. Pencarian dan filter daftar tidak mengubah ringkasan rapat. Ringkasan hanya mencantumkan cabang dan angka agregat. Buka kartu promotor untuk menyesuaikan draf pribadi. Filter tidak menghapus draf selama halaman masih terbuka.
+
+### Promotor · /akun/mitra dan /akun
+
+1. Periksa kontak jatuh tempo dan belum dihubungi. **Hari ini** mengikuti tanggal WIB. **7 hari ke depan** mencakup jadwal yang akan datang dalam 168 jam. **Belum dijadwalkan** berarti sudah ada kontak pertama, tanpa jadwal berikutnya dan belum Closing. Kelompok dapat bertumpang tindih.
+2. Pada daftar lebih dari 100 kontak, gunakan **Cari di semua halaman kontak** dengan minimal dua karakter. Hasil mencakup semua kelompok yang diizinkan untuk promotor tersebut. Pencarian tidak dicantumkan dalam alamat halaman.
+3. Siapkan draf perkenalan, tindak lanjut, konfirmasi jadwal atau jalur promotor. Salin dan periksa sendiri sebelum mengirim. Tidak ada pengiriman otomatis.
+4. Buka laporan untuk menetapkan tindak lanjut besok, tiga atau tujuh hari lagi pukul 09.00 WIB, atau masukkan waktu lain. Kolom menampilkan waktu perangkat. Simpan setelah memeriksa isinya. Status Jangan hubungi, Nomor tidak aktif dan Tidak berminat mengeluarkan kontak dari antrean dan menonaktifkan pintasan pesan.
+5. Catat kegiatan yang benar-benar dilakukan. Buka **Bandingkan dua pekan** di Pusat bisnis. Dari empat jalur, halaman menyarankan kegiatan yang belum dicatat hari ini dan paling jarang tercatat pekan ini. Buka materi promosi untuk memilih pesan yang sesuai. Tidak ada centang otomatis.
+
+### Klien · /akun/aktivitas
+
+Jadwal terdekat tampil di akun member bila pengajuannya terhubung dengan akun tersebut. Pada **Jadwal dan permintaan**, cari layanan atau nomor KSF dan pilih status. Sistem menampilkan maksimal 50 permintaan dengan jadwal mendatang di urutan pertama, lalu permintaan terbaru. Bantuan, tagihan, dan balasan tersedia melalui pintasan akun.
+
+Pengingat kalender merupakan unduhan manual untuk jadwal mendatang. Berkas hanya memuat waktu, judul umum, tautan ke halaman aktivitas, pengingat dan pengenal acak. Hapus pengingat lama bila jadwal berubah. Pengingat tidak melakukan sinkronisasi otomatis. Untuk pengajuan yang dibuat tanpa masuk, gunakan nomor KSF saat menghubungi admin.

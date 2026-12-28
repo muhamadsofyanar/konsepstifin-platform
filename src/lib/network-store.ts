@@ -11,9 +11,9 @@ export function getNetworkService(){
  return new NetworkService(query,transaction,process.env.PLATFORM_ORIGIN);
 }
 export const getNetworkOverview=()=>getNetworkService().getNetworkOverview();
-export async function getPromoterPortal(userId:string, group?:string, page?:number){
+export async function getPromoterPortal(userId:string, group?:string, page?:number, summaryOnly=false, search=""){
  await initializeInterestSchema();
- return getNetworkService().getPromoterPortal(userId,group,page);
+ return getNetworkService().getPromoterPortal(userId,group,page,summaryOnly,search);
 }
 export const issuePromoterInvite=(userId:string,actorId:string)=>getNetworkService().issuePromoterInvite(userId,actorId);
 export const activatePromoter=(token:string,password:string)=>getNetworkService().activatePromoter(token,password);

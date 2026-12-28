@@ -224,6 +224,18 @@ try{
       }
       await page.getByLabel('Cari promotor').first().fill('Synthetic Promoter 0');
       await page.getByText('Tampilkan semua promotor',{exact:true}).first().click({timeout:5000});
+      await page.goto(origin+'/akun/cabang/pembinaan');
+      await page.waitForLoadState('networkidle',{timeout:4000}).catch(()=>{});
+      await page.getByRole('searchbox',{name:'Cari nama atau kode'}).fill('Synthetic Promoter 0');
+      await page.getByText('1 promotor sesuai pilihan',{exact:true}).waitFor({timeout:5000});
+      await page.getByText('Siapkan pesan pembinaan',{exact:true}).first().click({timeout:6000});
+      const draft=page.locator('details[open] textarea');
+      check((await draft.inputValue({timeout:5000})).includes('Synthetic Promoter 0'),'Wrong draft recipient');
+      await draft.fill('Draf simulasi');
+      for(const width of [320,390,1440]){
+        await page.setViewportSize({width,height:844});
+        check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Weekly coaching overflow '+width);
+      }
       console.log('PASS BM chart and search 320/390/1440');
     }finally{await browser.close()}
   }
@@ -348,6 +360,12 @@ try{
  const fastClass=await memberApi('/api/learning?view=classroom&id='+lp.id);check(Number(fastClass.grant?.product_id)===Number(lp.id)&&Boolean(fastClass.material),'Scoped classroom response missing');check(!JSON.stringify(fastClass).includes('file_path'),'Classroom exposes storage paths');check(!('purchases' in fastClass)&&!('tickets' in fastClass),'Classroom loads unrelated dashboard data');
  const lightAccess=await memberApi('/api/learning?view=dashboard&section=classes');check(Array.isArray(lightAccess.grants)&&Array.isArray(lightAccess.progress)&&!('purchases' in lightAccess),'Access library still returns full dashboard');
  console.log('PASS: focused classroom response, protected files, and section-scoped access library.');
+ const serviceFixture=(await db.query("INSERT INTO public_interest_leads(name,phone,service,status,scheduled_at) VALUES('QA member','0','Jadwal Contoh QA','dijadwalkan',now()+interval '2 days') RETURNING id")).rows[0];
+ await db.query("INSERT INTO lead_status_history(lead_id,old_status,new_status,note,actor,event_type,details) VALUES($1,'baru','dijadwalkan','QA','QA','created',jsonb_build_object('requestOwner',$2::text))",[serviceFixture.id,member40]);
+ const owned=await (await fetch(origin+'/akun/aktivitas',{headers:{Cookie:memberCookie}})).text();
+ const unrelated=await (await fetch(origin+'/akun/aktivitas',{headers:{Cookie:promoterCookie}})).text();
+ check(owned.includes('Jadwal Contoh QA') && owned.includes('Unduh pengingat kalender') && !unrelated.includes('Jadwal Contoh QA'),'Private service schedule ownership failed '+JSON.stringify([owned.includes('Jadwal Contoh QA'),owned.includes('Unduh pengingat kalender'),unrelated.includes('Jadwal Contoh QA'),owned.includes('Riwayat belum'),owned.includes('Aktivitas saya')]));
+ console.log('PASS private service schedule');
  console.log('PASS: canonical service/digital detail, legacy product redirects and shared checkout destination.');
  if(process.env.LAUNCH_QA_MODULE){
   const {chromium}=await import(process.env.LAUNCH_QA_MODULE);
@@ -357,13 +375,22 @@ try{
    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
    const faults=[];
    page.on('pageerror',e=>faults.push(e.message.slice(0,100)));
-   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/login','/akun/pulihkan','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun','/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun']],[cookie,['/admin','/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
+   for(const [session,urls] of [[null,['/','/tes-stifin','/jadi-promotor','/akun/daftar','/login','/akun/pulihkan','/produk/kelas-uji?checkout=1']],[memberCookie,['/akun','/akun/aktivitas','/akun/keranjang','/akun/profil','/akun/ebook','/belajar?tab=classes','/belajar/kelas/'+lp.id]],[promoterCookie,['/akun/mitra?tab=growth','/akun/mitra/agenda','/akun/mitra?tab=growth&kit=customer#kit18','/akun']],[cookie,['/admin','/admin/pengaturan#member-terdaftar','/admin/kelas?section=products','/admin/website']]]){
     await page.context().clearCookies();
     if(session)await page.context().addCookies([{name:session.split('=')[0],value:session.split('=')[1],url:origin}]);
     for(const url of urls){
      await page.setViewportSize({width:390,height:844});
      const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
      await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
+     if(url==='/akun/aktivitas'){
+       await page.getByLabel('Cari layanan atau nomor KSF').fill('Jadwal Contoh QA');
+       await page.getByText('Unduh pengingat kalender',{exact:true}).first().waitFor({timeout:6000});
+     }
+     if(url.includes('kit=customer')){
+       const selector=page.getByLabel('Layanan yang ingin dibagikan');
+       await selector.waitFor({timeout:7000});
+       check(await selector.inputValue()==='customer','Wrong kit selected');
+     }
      if(url==='/akun/mitra?tab=growth'){
        await page.getByRole('region',{name:'Prioritas hari ini'}).waitFor({state:'visible'});
      }

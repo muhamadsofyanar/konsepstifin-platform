@@ -19,10 +19,15 @@ export const ownWeekQuery=`
 SELECT to_char(work_day,'YYYY-MM-DD') AS day,task FROM ks_partner_work
 WHERE user_id=$1::uuid AND work_day BETWEEN (now() AT TIME ZONE 'Asia/Jakarta')::date-6 AND (now() AT TIME ZONE 'Asia/Jakarta')::date
 ORDER BY work_day DESC,task`;
+export const ownFortnightQuery=`
+SELECT to_char(work_day,'YYYY-MM-DD') AS day,task FROM ks_partner_work
+WHERE user_id=$1::uuid AND work_day BETWEEN (now() AT TIME ZONE 'Asia/Jakarta')::date-13 AND (now() AT TIME ZONE 'Asia/Jakarta')::date
+ORDER BY work_day DESC,task`;
 // Only active managers, scoped assignments and mapped, active promoter-role accounts.
 export const branchWeekQuery=`
 SELECT p.branch_code,b.name AS branch,p.name,pa.promoter_code,
  count(DISTINCT w.work_day) FILTER(WHERE w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS days,
+ count(DISTINCT w.work_day) FILTER(WHERE w.work_day BETWEEN (now() AT TIME ZONE 'Asia/Jakarta')::date-13 AND (now() AT TIME ZONE 'Asia/Jakarta')::date-7)::int AS previous,
  count(DISTINCT w.work_day)::int AS days30,
  to_char(max(w.work_day),'YYYY-MM-DD') AS latest,
  count(w.task) FILTER(WHERE w.task='tes-personal' AND w.work_day>=(now() AT TIME ZONE 'Asia/Jakarta')::date-6)::int AS clients,

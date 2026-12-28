@@ -4,8 +4,9 @@ WITH change AS (
  UPDATE public_interest_leads l
  SET contact_result=$3,sales_result=$4,meeting_result=$5,follow_up_at=$6,
  first_contact_at=coalesce(l.first_contact_at,$7),updated_at=clock_timestamp()
- WHERE l.id=$1 AND l.consent_to_share AND l.status NOT IN ('selesai','ditutup')
- AND l.contact_result<>'Jangan hubungi' AND l.assigned_promoter_code<>''
+ WHERE l.id=$1 AND l.consent_to_share AND l.consent_to_contact AND l.status NOT IN ('selesai','ditutup')
+ AND l.contact_result NOT IN ('Jangan hubungi','Nomor tidak aktif') AND l.sales_result<>'Tidak berminat'
+ AND ($6::timestamptz IS NULL OR ($3 NOT IN ('Jangan hubungi','Nomor tidak aktif') AND $4<>'Tidak berminat')) AND l.assigned_promoter_code<>''
  AND date_trunc('milliseconds',l.updated_at)=$8::timestamptz
  AND EXISTS (SELECT 1 FROM platform_promoter_accounts a
  JOIN platform_users u ON u.id=a.user_id AND u.active
