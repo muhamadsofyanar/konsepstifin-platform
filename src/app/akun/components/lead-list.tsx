@@ -8,11 +8,11 @@ export function whatsappNumber(raw?:string|null){
  const digits=raw.replace(/\D/g,'').replace(/^0/,'62');
  return /^628\d{8,11}$/.test(digits)?digits:'';
 }
-export default function LeadList({leads,initial}:{leads:Lead[];initial?:string}){
+export default function LeadList({leads,initial,paged=false}:{leads:Lead[];initial?:string;paged?:boolean}){
  const [clock,tick]=useState(()=>Date.now());
  useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),30000);return()=>clearInterval(timer)},[]);
  const [query,setQuery]=useState(''),[status,setStatus]=useState(''),[city,setCity]=useState('');
- const [group,selectGroup]=useState<string>(initial==='new'?'new':'');
+ const [group,selectGroup]=useState<string>(initial==='new'||initial==='today'?initial:'');
  const open=(l:Lead)=>l.contact_result!=='Jangan hubungi'&&!['selesai','ditutup'].includes(l.status);
  const pending=(l:Lead)=>open(l)&&!l.first_contact_at;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
@@ -28,11 +28,11 @@ export default function LeadList({leads,initial}:{leads:Lead[];initial?:string})
    (!!phoneQuery&&whatsappNumber(l.phone).includes(phoneQuery))));
  if(dueOnly||group==='today')filtered.sort((a,b)=>Date.parse(a.follow_up_at!)-Date.parse(b.follow_up_at!));
  return <>
-  <div className="portal-actions">
+  {!paged && <div className="portal-actions">
   <button type="button" aria-pressed={group==='new'} onClick={()=>{setDue(false);selectGroup(group==='new'?'':'new')}}>Belum dihubungi · {leads.filter(pending).length}</button>
   <button type="button" aria-pressed={group==='today'} onClick={()=>{setDue(false);selectGroup(group==='today'?'':'today')}}>Jadwal hari ini (WIB) · {leads.filter(planned).length}</button>
   <button type="button" aria-pressed={dueOnly} className="portal-primary" onClick={()=>{selectGroup("");setDue(v=>!v)}}>{dueOnly?'Tampilkan semua':'Perlu ditindaklanjuti sekarang · '+leads.filter(due).length}</button>
-  </div><div className="v4-filter">
+  </div>}<div className="v4-filter">
    <label>Cari kontak<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nama, kota, email atau nomor"/></label>
    <label>Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Semua status</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
    <label>Kota<select value={city} onChange={e=>setCity(e.target.value)}><option value="">Semua kota</option>{cities.map(c=><option key={c}>{c}</option>)}</select></label>

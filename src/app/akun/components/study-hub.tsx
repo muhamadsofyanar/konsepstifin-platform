@@ -10,6 +10,14 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
  const [data,setData]=useState<{grants?:DataRow[],progress?:DataRow[],purchases?:DataRow[],summary?:DataRow[]}|null>(null);
  const [search,setSearch]=useState(''),[format,setFormat]=useState('all');
  const [filter,setFilter]=useState(-1);
+ const [ending,setEnding]=useState(false);
+ const [now,setNow]=useState(Date.now);
+ useEffect(()=>{
+   const refresh=()=>setNow(Date.now());
+   const timer=setInterval(refresh,60000);
+   window.addEventListener('focus',refresh);
+   return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)};
+ },[]);
  const [expanded,setExpanded]=useState(false);
  const [failed,setFailed]=useState(false);
  const [attempt,setAttempt]=useState(0);
@@ -20,25 +28,33 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
    }).catch(()=>{if(alive)setFailed(true)});
    return ()=>{alive=false};
  },[attempt]);
- const active=groupLearningGrants(data?.grants??[]).filter(g=>learningAccess(g).active && Number(g.product_id)>0);
+ const active=groupLearningGrants(data?.grants??[],now).filter(g=>learningAccess(g,0,now).active && Number(g.product_id)>0);
  const rows=active.map(g=>{
    const stats=lessonSummary(g.required_lessons,(data?.progress??[]).filter(p=>Number(p.product_id)===Number(g.product_id)));
    const started=Number(g.last_lesson_id)>0||stats.done>0;
    const finished=stats.total>0&&stats.done>=stats.total;
-   return {g,stats,started,finished,rank:finished?2:started?0:1};
+   const expiry=Date.parse(String(g.expires_at));
+   const soon=expiry>now && expiry<=now+7*86400000;
+   return {g,stats,started,finished,expiry,soon,rank:finished?2:started?0:1};
  }).sort((a,b)=>a.rank-b.rank);
- const visible=rows.filter(row=>(filter===-1||row.rank===filter)&&(format==='all'||row.g.kind===format)&&String(row.g.title).toLowerCase().includes(search.trim().toLowerCase()));
- function reset(){setFilter(-1);setSearch('');setFormat('all');setExpanded(false)}
+ const urgent=rows.filter(row=>row.soon).sort((a,b)=>a.expiry-b.expiry);
+ const visible=(ending?urgent:rows).filter(row=>(filter===-1||row.rank===filter)&&(format==='all'||row.g.kind===format)&&String(row.g.title).toLowerCase().includes(search.trim().toLowerCase()));
+ function reset(){setEnding(false);setFilter(-1);setSearch('');setFormat('all');setExpanded(false)}
  return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
    <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
-   {data && !branch && !promoter && filter===-1 && format==='all' && !search.trim() && (rows[0]?.started && !rows[0].finished ?
+   {data && !branch && !promoter && !ending && filter===-1 && format==='all' && !search.trim() && (rows[0]?.started && !rows[0].finished ?
      <Priority label="Sedang dipelajari" title={String(rows[0].g.title)}
        detail={rows[0].stats.total ? rows[0].stats.done+' dari '+rows[0].stats.total+' materi wajib selesai.' : 'Teruskan dari materi yang terakhir dibuka.'}
        action="study_resume" cta="Kembali ke materi" href={'/belajar/kelas/'+Number(rows[0].g.product_id)+(Number(rows[0].g.last_lesson_id)>0?'?materi='+Number(rows[0].g.last_lesson_id):'')}/>
      : rows[0] && !rows[0].finished ?
      <Priority label="Siap dipelajari" title={String(rows[0].g.title)} detail="Akses sudah aktif. Buka materi pertama saat Anda siap." action="study_start" cta="Mulai belajar" href={'/belajar/kelas/'+Number(rows[0].g.product_id)}/>
      : guidance && <Priority label="Langkah berikutnya" title={guidance[0]} detail={guidance[1]} action="study_guide" cta="Buka sekarang" href={guidance[2]}/>)}
+   {(urgent.length>0||ending) && <div className="ks-filters">
+    <button type="button" aria-pressed={ending} onClick={()=>{reset();setEnding(!ending)}}>
+      {ending?'Kembali ke semua akses':'Berakhir dalam 7 hari · '+urgent.length}
+    </button>
+   </div>}
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
    {data&&!rows.length&&!guidance&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
    <nav aria-label="Pintasan belajar">
@@ -70,10 +86,11 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
    <Link href="/belajar?tab=catalog&jenis=course">Jelajahi kelas →</Link>
    <Link href="/belajar?tab=catalog&jenis=ebook">Cari e-book →</Link></>
    : !visible.length?<p role="status">Belum ada materi dalam kategori ini. <button type="button" onClick={reset}>Tampilkan semua</button></p>
-   : visible.slice(0,expanded?visible.length:3).map(({g,stats,started,finished})=>
+   : visible.slice(0,expanded?visible.length:3).map(({g,stats,started,finished,soon})=>
     <Link key={String(g.product_id)} href={'/belajar/kelas/'+Number(g.product_id)+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>
      <b><small className="ks-format">{g.kind==='ebook'?'E-book':g.kind==='course'?'Kelas':'Program'}</small>{String(g.title)}</b>
      <span>{g.kind==='ebook'?'Baca buku':finished?'Pelajari ulang':started?'Lanjutkan':'Buka'} →</span>
+     {soon&&<strong>Segera berakhir</strong>}
      <div>{g.expires_at?'Akses hingga '+new Date(String(g.expires_at)).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'Tanpa batas waktu'}</div>
      {g.kind!=='ebook'&&stats.total>0&&<div><strong>{Math.round(100*stats.done/stats.total)}%</strong> <progress max={stats.total} value={stats.done} aria-label={'Progres '+g.title}/> {stats.done}/{stats.total} materi wajib</div>}
     </Link>)}

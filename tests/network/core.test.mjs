@@ -47,6 +47,18 @@ test('one branch per regency and portal scopes consenting own leads only',async(
  await s.db.exec(await readFile("scripts/migrations/044-crm-followup.sql","utf8"));
  for(const [code,consent] of [[first.promoterCode,true],[first.promoterCode,false],['OTHER',true]])await s.query("INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share) VALUES('Lead',$1,$2)",[code,consent]);
  const portal=await s.service.getPromoterPortal(first.userId);assert.equal(portal.total,1);assert.equal(portal.leads.length,1);assert.equal(portal.profile.branchCode,'JML-CAB-62');
+ await s.query(`INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share,status,first_contact_at,follow_up_at)
+ SELECT 'Due '||n,$1,true,'new',now(),now() FROM generate_series(1,101) n`,[first.promoterCode]);
+ await s.query("INSERT INTO public_interest_leads(name,assigned_promoter_code,consent_to_share,status,follow_up_at,contact_result) VALUES ('Closed',$1,true,'ditutup',now(),''),('Blocked',$1,true,'new',now(),'Jangan hubungi')",[first.promoterCode]);
+ const fresh=await s.service.getPromoterPortal(first.userId,'new');
+ assert.equal(fresh.total,104);assert.equal(fresh.fresh,1);assert.equal(fresh.due,101);
+ assert.deepEqual(fresh.leads.map(l=>l.name),['Lead']);
+ const due=await s.service.getPromoterPortal(first.userId,'due');
+ const second=await s.service.getPromoterPortal(first.userId,'due',2);
+ assert.equal(due.leads.length,100);assert.equal(second.leads.length,1);
+ assert.equal(new Set([...due.leads,...second.leads].map(l=>l.id)).size,101);
+ assert.equal((await s.service.getPromoterPortal(first.userId,'today')).today,101);
+
  }finally{await s.db.close();}});
 test('refuses inactive owner and unexpected stored branch membership without writing accounts',async()=>{const s=await setup();try{
  await s.query('UPDATE platform_users SET active=false WHERE id=$1',[s.owner]);await assert.rejects(s.service.importNetwork(s.sanitizeNetwork(members())),/administrator/i);assert.equal((await s.query('SELECT count(*)::int n FROM platform_branches'))[0].n,0);

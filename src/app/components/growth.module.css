@@ -85,6 +85,7 @@
   border-top: 1px solid #cfe5db;
   padding: 4px 0;
 }
+.board input[type="search"],
 .board textarea,
 .board select {
   box-sizing: border-box;

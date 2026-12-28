@@ -293,3 +293,11 @@ Basis 1751e2e. AGENTS.md sudah mencakup seluruh AGENTS-ADDENDUM.md. Gabungkan BA
 Basis 2cce2f2. Perubahan mencakup layout akun, cabang, hub mitra, study-hub, komponen priority dan CSS, modul priority dan priority-analytics, API account/priority, privasi, konfigurasi contoh, paket posthog-node, tes dan smoke-release. [Panduan pemeriksaan dan rollback](panduan/PRIORITAS-DASHBOARD.md).
 
 Build lokal lulus. Lulus 30 tes Vitest terkait, 212 tes unit Node, 8 tes skrip dan 6 tes integrasi PostgreSQL sementara. Uji alur pada hasil build lulus dengan data simulasi, termasuk pemeriksaan peran cabang dan promotor. Chromium melaporkan nol kesalahan tata letak pada 19 pemeriksaan. Pengiriman PostHog dimatikan selama uji alur. Belum ada verifikasi penerimaan klik di staging atau deployment produksi. Tanpa migrasi dan tanpa perubahan harga.
+
+## 28 Desember 2026 · P04/P07/P09/P12 · Pembinaan, kontak dan masa akses
+
+Basis 52731e4. Perubahan 27–28 Desember pada halaman akun, komponen coaching, contact-pages, lead-list, study-hub, growth.module.css, network-service dan network-store beserta tes halaman, pembinaan, masa akses dan tests/network/core.test.mjs. [Panduan dan batas fitur](panduan/PRIORITAS-DASHBOARD.md).
+
+Daftar yang melebihi 100 kontak dapat menyembunyikan kontak baru di luar halaman pertama. Pengelompokan kini dilakukan sebelum pembagian halaman untuk daftar besar. Uji 104 kontak mencakup halaman kedua, kontak baru, penolakan dan penutupan. Pencarian BM mempertahankan draf saat filter berubah. Klien dapat meninjau akses yang akan berakhir dalam tujuh hari.
+
+Lint, pemeriksaan tipe, build dan uji alur lokal lulus. Sebanyak 46 tes terkait akun, 7 tes jaringan, 212 tes unit Node, 8 tes skrip dan 6 tes integrasi PostgreSQL sementara lulus. Tidak ditemukan kesalahan tata letak dalam uji browser dengan akun simulasi. Belum ada pengujian staging atau penerapan produksi. Sebelum rilis, periksa ketiga alur pada akun uji di staging. Untuk membatalkan perubahan, revert commit fitur. Tidak ada migrasi atau perubahan harga.

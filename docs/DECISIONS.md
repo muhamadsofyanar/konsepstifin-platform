@@ -166,3 +166,9 @@ Simpan panduan per modul di docs/panduan, bahan perencanaan di docs/perencanaan 
 Tampilkan satu langkah utama berdasarkan data yang sudah tersedia untuk tiap cabang, promotor atau peserta. Hindari hitung ganda kontak dan sembunyikan rekomendasi belajar selama pencarian atau filter aktif. Pertahankan akses ke daftar lengkap.
 
 Pengukuran klik bersifat sukarela dan nonaktif secara bawaan. Server memeriksa sesi, hak akses, asal permintaan dan persetujuan sebelum meneruskan tindakan dengan pengenal acak per klik. Hindari profil pengguna dan rekaman sesi. Batas lokal per proses membantu mengendalikan penggunaan. Lihat [panduan dan batas pengukuran](panduan/PRIORITAS-DASHBOARD.md).
+
+## 27 Desember 2026 · P04/P07/P09/P12 · Daftar kontak dan penyaringan dashboard
+
+Ringkasan promotor menghitung seluruh kontak yang boleh dilihat, sedangkan daftar terdahulu berhenti pada 100 hasil. Terapkan kelompok kontak di server sebelum pembatasan halaman untuk daftar besar. Gunakan cakupan kode promotor dari sesi dan persetujuan berbagi pada sumber data yang sama. Pertahankan filter lokal untuk daftar kecil. Urutan memakai ID sebagai pembeda terakhir. Perubahan data di antara dua permintaan dapat menggeser posisi kontak.
+
+Batasi pencarian BM pada data cabang yang telah diotorisasi. Simpan draf dalam memori selama tampilan yang sama terbuka. Tampilkan pengingat masa akses tujuh hari dari data akses aktif yang sudah tersedia. Tidak menambahkan penyimpanan, layanan berbayar, pelacakan atau pengiriman pesan.
