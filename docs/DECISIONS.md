@@ -204,3 +204,9 @@ Pakai kembali VisitorPathFinder, pemilih paket, data katalog, aturan promo, form
 Gunakan testOffers dari kalkulator untuk perbandingan. Tampilkan hanya paket yang kapasitas dan totalnya diketahui. Tampilkan selisih kapasitas bersama selisih total agar pengunjung bisa menilai perbedaan dua paket. Jumlah bonus masuk pembagi rata-rata. Tidak ada tarif baru atau kombinasi promo.
 
 Foto kegiatan berasal dari enam berkas dokumentasi yang telah ditampilkan di situs. Pertahankan foto terpisah dari kutipan peserta. Simpan paling banyak tiga testimoni pada revisi beranda ks_site_copy melalui editor superadmin. Tampilkan hanya entri lengkap dengan penanda izin. Editor menghapus tanda izin saat kutipan atau atribusi diubah dan saat memuat revisi lama. Konfirmasi editor adalah pernyataan pengelola, bukti izin aslinya harus dikelola oleh tim.
+
+## 28 Desember 2026 WIB · P02/P03/P07/P09/P12 · Usulan waktu dan izin pengukuran
+
+Simpan tanggal dan waktu tervalidasi dalam details.proposal pada riwayat pembuatan permintaan. Promotor yang ditugaskan dapat meninjau usulan tanpa membaca seluruh catatan. Jadwal tetap memerlukan konfirmasi. Draf WhatsApp bisa diedit dan dibuka manual. BM melihat agregat referral per periode tanpa daftar nomor klien.
+
+Pisahkan izin analitik dari izin kontak. Hormati DNT dan GPC. Kirim kategori hasil setelah respons agar kegagalan pengukuran tidak menggagalkan permintaan. ID acak per event mencegah pelacakan perjalanan individu. Gunakan data operasional untuk jumlah referral dan closing.

@@ -97,7 +97,13 @@ export class IdentityStore implements SessionReader {
       count(*) FILTER(WHERE l.lead_type='promoter_candidate')::int AS candidates,
       count(DISTINCT p.user_id)::int AS profiles,
       count(DISTINCT p.user_id) FILTER(WHERE l.id IS NOT NULL)::int AS productive,
-      count(*) FILTER(WHERE l.status='baru')::int AS fresh
+      count(*) FILTER(WHERE l.status='baru')::int AS fresh,
+      count(*) FILTER(WHERE l.lead_type='test_service' AND l.first_contact_at IS NOT NULL)::int AS contacted,
+      count(*) FILTER(WHERE l.lead_type='test_service' AND l.status='dijadwalkan')::int AS scheduled,
+      count(*) FILTER(WHERE l.lead_type='test_service' AND l.sales_result='Closing')::int AS closed_sales,
+      count(*) FILTER(WHERE l.lead_type='test_service' AND l.follow_up_at<=now()
+        AND l.status NOT IN ('ditutup','selesai') AND l.sales_result NOT IN ('Tidak berminat','Closing')
+        AND l.contact_result NOT IN ('Jangan hubungi','Nomor tidak aktif'))::int AS overdue
       FROM platform_branch_manager_assignments a
       JOIN platform_users u ON u.id=a.user_id AND u.active
       JOIN platform_user_roles r ON r.user_id=u.id AND r.role='branch_manager'

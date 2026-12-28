@@ -3,7 +3,7 @@ import {ContactDraft,schedulePreset} from './contact-tools';
 import {calendarFile} from '@/lib/reminder24';
 import {useEffect,useState} from 'react';
 import {outcomes} from '@/lib/followup';
-type Lead={contact_result?:string;sales_result?:string;meeting_result?:string;first_contact_at?:string;follow_up_at?:string;updated_at?:string;id:string|number;name:string;phone?:string|null;email?:string|null;city?:string|null;status:string};
+type Lead={proposal?:string|null;contact_result?:string;sales_result?:string;meeting_result?:string;first_contact_at?:string;follow_up_at?:string;updated_at?:string;id:string|number;name:string;phone?:string|null;email?:string|null;city?:string|null;status:string};
 export function whatsappNumber(raw?:string|null){
  if(!raw||!/^\+?[\d\s().-]+$/.test(raw.trim()))return '';
  const digits=raw.replace(/\D/g,'').replace(/^0/,'62');
@@ -55,7 +55,8 @@ export default function LeadList({leads,initial,paged=false}:{leads:Lead[];initi
  const url=URL.createObjectURL(new Blob([calendarFile(l.follow_up_at!,crypto.randomUUID())],{type:'text/calendar;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='agenda-stifin.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }}>Unduh pengingat kalender</button><small>Impor satu kali. Tanpa nama atau nomor. Jika jadwal berubah, hapus pengingat lama.</small></div>}
-    {wa&&<ContactDraft name={l.name}/>}
+    {open(l)&&l.proposal&&<small>Usulan tes dari klien · {l.proposal} waktu setempat. Konfirmasikan jadwal sebelum tes.</small>}
+    {wa&&<ContactDraft name={l.name} phone={wa} proposal={l.proposal}/>}
     {l.updated_at&&<Report lead={l}/>}
     </article>;
   })}</div>

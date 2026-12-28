@@ -1,5 +1,6 @@
 'use client';
 
+import {BookingSchedule,BookingReceipt,proposedSlot} from './components/booking-summary';
 import { familyTestPrice } from '@/lib/family-test-price';
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -94,9 +95,11 @@ export default function PublicInterestAction({
   familyPromo,
   initialScheme,
   initialNotes,
+  priceLabel,
 }: {
   initialScheme?: string;
   initialNotes?: string;
+  priceLabel?: string;
   linkKey: ProductKey;
   label: string;
   service: string;
@@ -141,6 +144,8 @@ export default function PublicInterestAction({
       opener?.focus();
     };
   }, [open]);
+  const [date,selectDate]=useState(''),[time,selectTime]=useState('');
+  const [analytics,enable]=useState(false);
   const [familyDraft,setFamilyDraft]=useState<string[]>([]);
   const [familyOpen,setFamilyOpen]=useState(false);
   const [saveMessage,setSaveMessage]=useState('');
@@ -165,10 +170,13 @@ export default function PublicInterestAction({
     if (checkingAccount) return;
     const began=Date.now();
     setCheckingAccount(true);
+    enable(false);
+    selectDate('');selectTime('');
     let detectedAccount: AccountInfo | null = null;
     let checkUnavailable = false;
     try {
       const response = await fetch('/api/account/me?contact=1', { cache: 'no-store',signal:AbortSignal.timeout(5000) });
+      enable(response.headers?.get?.('X-KS-Booking-Metrics')==='1'&&navigator.doNotTrack!=='1'&&!(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl);
       if (response.ok) detectedAccount = await response.json() as AccountInfo;
       else if (response.status !== 401) checkUnavailable = true;
     } catch {
@@ -215,6 +223,7 @@ export default function PublicInterestAction({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(analytics&&form.get('allowMetrics')==='on'?{allowMetrics:true}:{}),
           leadType: effectiveLeadType,
           productKey,
           name: form.get('name'),
@@ -260,6 +269,7 @@ export default function PublicInterestAction({
         `Nama: ${submittedName}`,
         `Nomor WhatsApp: ${submittedPhone}`,
         `Kota domisili: ${submittedCity}`,
+        ...(proposedSlot(date,time)?['Usulan waktu setempat: '+proposedSlot(date,time)]:[]),
         `Nomor referensi: ${responseResult.reference}`,
         effectiveLeadType === 'promoter_candidate'
           ? 'Mohon kirimkan panduan tahapan pendaftaran promotor, persyaratan, biaya, dan langkah selanjutnya.'
@@ -318,7 +328,7 @@ export default function PublicInterestAction({
           {effectiveLeadType==='test_service'&&<p>Jadwal tes masih berupa usulan. Tunggu konfirmasi waktu, lokasi dan biaya dari tim sebelum datang. Gunakan nomor referensi yang sama bila ingin mengubah jadwal.</p>}
           {accountInfo&&<Link href="/akun/aktivitas#permintaan">Lihat status permintaan →</Link>}
           {saveMessage&&<p role="status">{saveMessage}</p>}
-          <p>Simpan nomor referensi <b>{result?.reference}</b>. Tim akan menggunakan nomor ini untuk mengonfirmasi permintaan dan menjelaskan langkah selanjutnya.</p>
+          {result?.reference&&<BookingReceipt reference={result.reference} service={title} slot={proposedSlot(date,time)}/>}
           <div className="interest-whatsapp-next"><b>Konfirmasi melalui WhatsApp</b><p>Permintaan sudah masuk ke sistem. Untuk memulai percakapan dengan tim, buka WhatsApp, periksa pesan yang telah disiapkan, lalu tekan <b>Kirim</b>.</p><a className="public-cta" href={`https://wa.me/${destination}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">Buka WhatsApp ↗</a><small>Nomor resmi KonsepSTIFIn: +{destination}</small></div>
           {result?.referralRecorded && <p className="interest-referral-status">Tautan undangan tercatat. Mitra dapat melihat pengajuan di menu Aktivitas Referral.</p>}
           {effectiveLeadType === 'test_service' && result?.match?.promoter ? <article className="interest-match-card">
@@ -337,8 +347,8 @@ export default function PublicInterestAction({
             <b>{accountInfo.accountLabel}</b>
             <span>{accountInfo.email}</span>
             {canSubmitForClient && effectiveLeadType === 'test_service' ? <fieldset className="interest-request-mode"><legend>Permintaan ini untuk siapa?</legend>
-              <label><input type="radio" name="requestMode" checked={requestMode === 'self'} onChange={() => {setRequestMode('self');setFamilyDraft([]);setFamilyOpen(false)}} /> Untuk saya sendiri</label>
-              <label><input type="radio" name="requestMode" checked={requestMode === 'client'} onChange={() => {setRequestMode('client');setFamilyDraft([]);setFamilyOpen(false)}} /> Atas nama calon peserta</label>
+              <label><input type="radio" name="requestMode" checked={requestMode === 'self'} onChange={() => {selectDate('');selectTime('');setRequestMode('self');setFamilyDraft([]);setFamilyOpen(false)}} /> Untuk saya sendiri</label>
+              <label><input type="radio" name="requestMode" checked={requestMode === 'client'} onChange={() => {selectDate('');selectTime('');setRequestMode('client');setFamilyDraft([]);setFamilyOpen(false)}} /> Atas nama calon peserta</label>
             </fieldset> : null}
           </div> : accountCheckUnavailable ? <div className="interest-account-context guest">
             <b>Status akun belum dapat diperiksa.</b>
@@ -361,7 +371,7 @@ export default function PublicInterestAction({
             {own&&accountInfo?.userId&&<label className="interest-consent"><input type="checkbox" name="saveContact"/> Simpan nama, WhatsApp, dan kota ke profil saya</label>}
             </details>
             {showServicePicker ? <label>Pilih kebutuhan<select name="productKey" value={selectedProductKey} onChange={(event) => { setFamilyDraft([]);setFamilyOpen(false);setSelectedProductKey(event.target.value); if (familyPromo?.schemes[0]) setSelectedPromoKey(familyPromo.schemes[0].key); }} required>{serviceOptions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : <><input type="hidden" name="productKey" value={selectedProductKey} /></>}
-            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => {setSelectedPromoKey(event.target.value)}}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>{selectedPromo && <p>Total {selectedPromo.paidTests + selectedPromo.freeTests} peserta · <b>Rp{(familyTestPrice(selectedPromo, familyPromo.minimumPaidTestPrice)).toLocaleString('id-ID')}</b>.</p>}</div> : null}
+            {familyPromo && familyPromo.schemes.length > 0 && effectiveLeadType === 'test_service' && selectedIsFamily ? <div className="interest-promo-choice"><label>Skema Promo Family Test<select name="familyPromoKey" value={selectedPromoKey} onChange={event => {setSelectedPromoKey(event.target.value)}}>{familyPromo.schemes.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label></div> : null}
             {selectedIsFamily&&<div className="family17">
               <button type="button" aria-expanded={familyOpen} onClick={()=>{setFamilyOpen(!familyOpen);if(!familyOpen&&!familyDraft.length)setFamilyDraft([''])}}>{familyOpen?'Lewati data keluarga':'+ Tambah nama peserta keluarga (opsional)'}</button>
               {familyOpen&&<>
@@ -372,14 +382,17 @@ export default function PublicInterestAction({
                 {familyDraft.some(n=>n.trim())&&<label className="interest-consent"><input name="familyConsent" type="checkbox" required/>Saya mendapat izin peserta atau walinya untuk memberikan nama kepada tim layanan.</label>}
               </>}
             </div>}
-            <details className="interest-optional-fields" open={initialNotes?true:undefined}><summary>Pilih tanggal, waktu, atau tambahkan catatan</summary>
- {effectiveLeadType==='test_service'&&<div key={requestMode}><label>Usulan tanggal tes<input name="preferredDate" type="date" min={new Date(today+7*3600000).toISOString().slice(0,10)}/></label><label>Waktu setempat<select name="preferredTime"><option value="">Fleksibel</option><option>Pagi</option><option>Siang</option><option>Sore</option></select></label><p>Jadwal berlaku setelah konfirmasi tim.</p></div>}<label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} defaultValue={initialNotes?.slice(0,500)} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
+            {effectiveLeadType==='test_service'&&<BookingSchedule now={today} date={date} time={time} selectDate={selectDate} selectTime={selectTime}/>}
+            <details className="interest-optional-fields" open={initialNotes?true:undefined}><summary>Email dan catatan tambahan (opsional)</summary>
+            <label>Email<input key={accountInfo?.email || 'email-blank'} name="email" type="email" maxLength={160} defaultValue={requestMode === 'self' ? accountInfo?.email || '' : ''} placeholder="nama@email.com" autoComplete={own?'email':'off'} /></label><label>Jadwal atau kebutuhan tambahan (opsional)<textarea name="notes" rows={2} maxLength={500} defaultValue={initialNotes?.slice(0,500)} placeholder="Contoh: Sabtu pagi atau tes untuk 4 anggota keluarga" /></label></details>
             <label className="interest-consent"><input type="checkbox" name="consentToContact" required /> {requestMode === 'client' ? 'Calon peserta mengizinkan tim menghubunginya via WhatsApp untuk permintaan ini.' : 'Saya setuju dihubungi tim via WhatsApp untuk permintaan ini.'}</label>
             <label className="interest-consent"><input type="checkbox" name="consentToShare" required={effectiveLeadType === 'test_service'} /> {requestMode === 'client' ? 'Calon peserta mengizinkan kontaknya dibagikan kepada promotor yang ditugaskan.' : effectiveLeadType === 'test_service' ? 'Saya setuju nomor saya dibagikan kepada promotor yang ditugaskan.' : 'Opsional · Saya setuju data kontak dibagikan kepada mitra pengundang untuk pendampingan.'}</label>
+            {analytics&&<label className="interest-consent" key={requestMode}><input type="checkbox" name="allowMetrics"/> Opsional · Izinkan PostHog menghitung hasil pengiriman formulir ini tanpa data kontak.</label>}
             <label className="interest-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
             <details className="ks-privacy"><summary>Penggunaan data dan privasi</summary><div className="privacy-note">Data digunakan hanya untuk menindaklanjuti permintaan sesuai persetujuan. Harga, jadwal, cakupan layanan, dan instruksi pembayaran dikonfirmasi sebelum transaksi. Jangan kirim data sidik jari, kata sandi, atau dokumen identitas. <Link href="/privasi">Baca kebijakan privasi</Link>.</div></details>
           </form></div>
           <div className="ks-submit">
+            {effectiveLeadType==='test_service'&&<small aria-live="polite">{selectedIsFamily&&selectedPromo&&familyPromo?'Total '+capacity+' peserta · Rp'+familyTestPrice(selectedPromo,familyPromo.minimumPaidTestPrice).toLocaleString('id-ID'):priceLabel||title} · {proposedSlot(date,time)||'Jadwal fleksibel'}</small>}
             {error ? <p className="interest-error" role="alert">{error}</p> : null}
             <button className="public-cta big" form={titleId+"-form"} type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Mengirim permintaan…' : 'Kirim permintaan →'}</button>
           </div>

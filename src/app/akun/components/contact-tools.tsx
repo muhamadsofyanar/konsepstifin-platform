@@ -19,11 +19,11 @@ const samples = [
     "Apakah Anda ingin membahas tahapan belajar, biaya pelatihan, atau proses verifikasi promotor?",
   ],
 ];
-export function ContactDraft({ name }: { name: string }) {
-  const [index, select] = useState(0),
+export function ContactDraft({ name,phone,proposal }: { name: string;phone?:string;proposal?:string|null }) {
+  const [index, select] = useState(proposal?2:0),
     [drafts, edit] = useState<Record<number, string>>({}),
     [notice, say] = useState("");
-  const text = drafts[index] ?? "Halo " + name + ", " + samples[index][1];
+  const text = drafts[index] ?? "Halo " + name + ", " + (index===2&&proposal?'Kami menerima usulan tes '+proposal+' waktu setempat. Apakah waktu tersebut masih sesuai? Kami akan memeriksa ketersediaan promotor dan lokasi.':samples[index][1]);
   return (
     <details style={{ gridColumn: "1/-1" }}>
       <summary>Siapkan pesan pribadi</summary>
@@ -58,7 +58,7 @@ export function ContactDraft({ name }: { name: string }) {
         </label>
         <small>
           Periksa izin dan isi sebelum menghubungi. Draf hanya di halaman ini.
-          Salin lalu tempel sendiri di WhatsApp.
+          Saat Anda membuka WhatsApp, nomor dan draf diteruskan ke WhatsApp. Periksa tujuan sebelum menekan Kirim.
         </small>
         <button
           type="button"
@@ -74,6 +74,7 @@ export function ContactDraft({ name }: { name: string }) {
         >
           Salin draf
         </button>
+        {phone&&/^628\d{8,11}$/.test(phone)&&text.trim()&&<a href={'https://wa.me/'+phone+'?text='+encodeURIComponent(text.trim())} target="_blank" rel="noopener noreferrer">Buka draf di WhatsApp ↗</a>}
         {notice && <span role="status">{notice}</span>}
       </div>
     </details>

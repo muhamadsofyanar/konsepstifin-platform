@@ -118,6 +118,7 @@ export type LeadMatchSnapshot = {
 };
 
 export type CreateInterestLeadCommand = {
+  proposal?: string;
   requestOwner?: string;
   actor?: string;
   interest: InterestInput;
@@ -526,7 +527,7 @@ async function createInterestLeadFromCommand(command: CreateInterestLeadCommand)
     if (inserted.length) {
       await transaction`INSERT INTO lead_status_history (
         lead_id, old_status, new_status, note, actor, event_type, details
-      ) VALUES (${rows[0].id}, NULL, ${status}, ${command.actor ? 'Data dibuat manual oleh admin; persetujuan dikonfirmasi admin' : 'Lead dibuat dari formulir publik'}, ${command.actor ? compact(command.actor, 160) : 'system'}, 'created', ${transaction.json({ leadType: interest.leadType, productKey: interest.productKey, ...(command.requestOwner?{requestOwner:command.requestOwner}:{}) })})`;
+      ) VALUES (${rows[0].id}, NULL, ${status}, ${command.actor ? 'Data dibuat manual oleh admin; persetujuan dikonfirmasi admin' : 'Lead dibuat dari formulir publik'}, ${command.actor ? compact(command.actor, 160) : 'system'}, 'created', ${transaction.json({ leadType: interest.leadType, productKey: interest.productKey, ...(command.proposal?{proposal:command.proposal}:{}), ...(command.requestOwner?{requestOwner:command.requestOwner}:{}) })})`;
       // Attach a conversation that started before the public form was submitted.
       const [whatsappSchema] = await transaction`SELECT to_regclass('public.whatsapp_conversations') AS table_name`;
       if (whatsappSchema?.table_name) {

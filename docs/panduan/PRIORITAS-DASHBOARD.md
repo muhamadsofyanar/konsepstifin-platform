@@ -108,3 +108,11 @@ Pengaturan berlaku di browser ini untuk peran yang sama, termasuk jika perangkat
 Di **Editor website**, pilih **Beranda** lalu buka **Testimoni peserta**. Tersedia tiga tempat. Salin kutipan yang telah disetujui, isi nama tampilan atau inisial sesuai izin, dan periksa kembali sebelum mencentang konfirmasi izin. Hindari kontak pribadi, detail hasil tes dan informasi sensitif. Kutipan tampil pada beranda dan halaman Tes STIFIn setelah diterbitkan.
 
 Untuk menarik satu testimoni, kosongkan kutipan beserta nama tampilan dan terbitkan kembali. Jika semua kosong, bagian testimoni disembunyikan. Penyuntingan teks dan pemulihan versi sebelumnya memerlukan konfirmasi ulang. Jika izin telah dicabut, hapus kutipan tersebut juga dari revisi lama yang hendak diterbitkan.
+
+## Permintaan tes dan tindak lanjut
+
+- **Klien** boleh memilih jadwal fleksibel atau mengusulkan hari dan waktu. Periksa biaya, kirim permintaan, lalu salin nomor referensi. Tunggu konfirmasi lokasi dan jadwal.
+- **Promotor** membuka kontak aktif yang ditugaskan. Cocokkan waktu usulan dengan ketersediaan, sunting draf, lalu periksa nomor sebelum membuka WhatsApp. Catat hasil kontak dan jadwal tindak lanjut.
+- **BM** memilih bulan pembuatan referral tes. Kontak pertama, jadwal saat ini, closing dan tindak lanjut jatuh tempo bisa tumpang tindih. Gunakan agenda pembinaan untuk meninjau keterlambatan.
+
+Untuk memantau formulir, gunakan konfigurasi server POSTHOG_ENABLED=true, POSTHOG_PROJECT_TOKEN dan POSTHOG_HOST sesuai wilayah proyek. Di PostHog pilih Trends, hitung booking_submission_result dan kelompokkan berdasarkan action. Nilai accepted berarti API menerima permintaan, needs_correction berarti perlu pemeriksaan input dan server_error berarti gangguan server. Hanya pengiriman dengan izin analitik yang lolos pemeriksaan awal yang dapat tercatat. Percobaan ulang dapat dihitung lagi. Batas bersama klik prioritas adalah 200 event per proses per hari UTC. Angka ini tidak mewakili seluruh pengunjung atau jumlah pemesan unik.

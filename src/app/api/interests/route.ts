@@ -1,3 +1,5 @@
+import {after} from 'next/server';
+import {canMeasureBooking,recordBooking} from '@/lib/priority-analytics';
 import { familyTestPrice } from '@/lib/family-test-price';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { ACCOUNT_COOKIE } from '@/lib/identity/http';
@@ -15,6 +17,11 @@ import { queueWhatsAppMessage, stableNotificationKey } from '@/lib/notification-
 import { publicInterestErrorResponse } from './error-response';
 
 export async function POST(request: NextRequest) {
+  let measure=false;
+  function report(status:number){
+    if(!measure)return;
+    try{after(()=>recordBooking(status))}catch{/* Analytics must never interrupt booking. */}
+  }
   try {
     const rate = checkRateLimit(request, 'public-interest', 8, 15 * 60 * 1000);
     if (!rate.allowed) {
@@ -30,10 +37,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Formulir dikirim terlalu cepat. Silakan coba kembali.' }, { status: 400 });
     }
 
+    measure=body.allowMetrics===true&&canMeasureBooking(request.headers);
+    let proposal: string|undefined;
     if(body.preferredDate||body.preferredTime){
       const date=String(body.preferredDate||''),time=String(body.preferredTime||'');
       if((date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<new Date(Date.now()+25200000).toISOString().slice(0,10)))||!['','Pagi','Siang','Sore'].includes(time))throw new Error('Pilih tanggal dan waktu yang valid.');
-      body.notes=['Usulan tes: '+[date,time].filter(Boolean).join(' '),body.notes].filter(Boolean).join(' | ');
+      proposal=[date,time].filter(Boolean).join(' ');
+      body.notes=['Usulan tes: '+proposal,body.notes].filter(Boolean).join(' | ');
     }
     const names=body.familyNames;
     if(names!==undefined&&(!Array.isArray(names)||names.length>20||names.some(n=>typeof n!=='string'||n.length>30||!/^[- .’'\p{L}\p{M}]+$/u.test(n)||!n.trim())))throw new Error('Periksa nama peserta, maksimal 30 karakter per nama. Gunakan nama yang valid.');
@@ -77,7 +87,7 @@ export async function POST(request: NextRequest) {
     const result = await submitInterest(body, {
       referralSource,
       findPromoters: getPromotersForRegion,
-      createLead: command=>createInterestLead({...command,requestOwner:owner}),
+      createLead: command=>createInterestLead({...command,requestOwner:owner,...(proposal&&command.interest.leadType==="test_service"?{proposal}:{})}),
     });
     const isTestLead = result.lead.leadType === 'test_service';
     // Queue onboarding instructions for promoter candidates. The notification worker
@@ -102,6 +112,7 @@ export async function POST(request: NextRequest) {
     }
     let whatsappContact = '';
     try { whatsappContact = (await getPublicIntegrationSettings()).starsender.businessNumber || ''; } catch { /* A settings read must not turn a saved lead into a failed submission. */ }
+    report(201);
     return NextResponse.json({
       ok: true,
       reference: result.reference,
@@ -112,6 +123,8 @@ export async function POST(request: NextRequest) {
       whatsappContact,
     }, { status: 201 });
   } catch (error) {
-    return publicInterestErrorResponse(error);
+    const response=publicInterestErrorResponse(error);
+    report(response.status);
+    return response;
   }
 }
