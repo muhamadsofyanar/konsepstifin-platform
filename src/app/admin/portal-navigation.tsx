@@ -101,6 +101,23 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const menu: MenuGroup[] = admin && !accountMode
     ? [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
     : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
+  const memberMode = accountMode && !admin && !roles.some(r=>['promoter','affiliate','branch_manager'].includes(r));
+  if (memberMode) {
+    const group=(label:string,hrefs:string[]):MenuGroup=>({
+      label,href:hrefs[0],items:hrefs.flatMap(href=>accountLinks.filter(item=>item.href===href))
+    });
+    menu.splice(0,menu.length,
+      {href:'/akun',label:'Beranda'},
+      group('Belajar',['/belajar?tab=classes','/akun/ebook','/belajar?tab=catalog','/belajar?tab=certificates','/akun/perjalanan']),
+      group('Pesanan & jadwal',['/akun/aktivitas','/belajar?tab=orders','/akun/keranjang']),
+      {href:'/akun/pesan',label:'Pesan Admin',unread:true},
+      {href:'/akun/profil',label:'Akun saya',items:[
+        {href:'/akun/profil',label:'Profil saya'},
+        {href:'/akun/keamanan',label:'Keamanan & preferensi'},
+        {href:'/akun/metode-masuk',label:'Metode masuk'},
+        {href:'/akun/jalur-promotor',label:'Jalur promotor'}]},
+      {href:'/belajar?tab=support',label:'Bantuan'});
+  }
   const destinationsByRole = roleDestinations(roles);
   if (destinationsByRole.length > 1) {
     menu.unshift({ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole });
@@ -124,7 +141,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const selected = path === '/admin/kelas' && section
     ? path + '?section=' + section
     : tab ? path + '?tab=' + tab : activeHref;
-  const current = menu.find(item=>item.href===selected) ?? menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
+  const current = menu.find(item=>item.href===selected || (memberMode && item.href!=='/akun/tujuan' && item.items?.some(child=>child.href===selected))) ?? menu.find(item=>item.href===activeHref) ?? menu.find(group => group.href !== '/akun/tujuan' && (match(path, group.href) || group.items?.some(item => match(path, item.href))));
   const currentItem = current?.items?.find(item => item.href === selected) ?? current?.items?.filter(item => match(path, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const expanded = openedPath === path;

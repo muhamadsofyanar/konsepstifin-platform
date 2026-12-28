@@ -116,3 +116,11 @@ Untuk menarik satu testimoni, kosongkan kutipan beserta nama tampilan dan terbit
 - **BM** memilih bulan pembuatan referral tes. Kontak pertama, jadwal saat ini, closing dan tindak lanjut jatuh tempo bisa tumpang tindih. Gunakan agenda pembinaan untuk meninjau keterlambatan.
 
 Untuk memantau formulir, gunakan konfigurasi server POSTHOG_ENABLED=true, POSTHOG_PROJECT_TOKEN dan POSTHOG_HOST sesuai wilayah proyek. Di PostHog pilih Trends, hitung booking_submission_result dan kelompokkan berdasarkan action. Nilai accepted berarti API menerima permintaan, needs_correction berarti perlu pemeriksaan input dan server_error berarti gangguan server. Hanya pengiriman dengan izin analitik yang lolos pemeriksaan awal yang dapat tercatat. Percobaan ulang dapat dihitung lagi. Batas bersama klik prioritas adalah 200 event per proses per hari UTC. Angka ini tidak mewakili seluruh pengunjung atau jumlah pemesan unik.
+
+## Beranda member · Belajar hari ini
+
+1. Gunakan tombol utama untuk melanjutkan satu materi. Jika belum punya akses, pilih e-book gratis dan aktifkan buku pilihan di perpustakaan. Ubah filter ke Semua ebook untuk melihat katalog lengkap.
+2. Buka **Kelas dan e-book saya** untuk mencari judul, memilih jenis materi atau memeriksa akses yang akan berakhir dalam tujuh hari. Pilih Semua akses dan riwayat untuk memeriksa akses sebelumnya.
+3. Pilih **Atur pintasan** untuk menyimpan empat tujuan di browser ini. Di menu Belajar tersedia sertifikat. Di Pesanan & jadwal tersedia aktivitas, pembelian dan keranjang.
+4. Gunakan **Latihan sehari-hari** untuk mencoba satu kegiatan. Buka **Jurnal dan rencana 30 hari** untuk mencatat hasilnya dan tekan tombol simpan sebelum berpindah halaman.
+5. Periksa pengingat jadwal dan pembayaran bila muncul. Bagian Untuk Anda memberi pilihan lanjutan sesuai kondisi akun. Tidak ada pesanan yang dibuat hanya dengan membuka beranda.

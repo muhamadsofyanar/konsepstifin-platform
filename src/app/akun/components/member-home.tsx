@@ -1,0 +1,404 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { purchaseState, statusLabel } from "@/lib/portal-ui";
+import { Priority } from "./priority";
+import { useStudyShelf } from "./use-study-shelf";
+import Practice from "./practice";
+import DevelopmentPlan from "./development-plan";
+import Dock from "./dock";
+import ui from "./member-home.module.css";
+
+type Row = ReturnType<typeof useStudyShelf>["rows"][number];
+function target({ g }: Row) {
+  const lesson = Number(g.last_lesson_id);
+  return (
+    "/belajar/kelas/" +
+    Number(g.product_id) +
+    (lesson > 0 ? "?materi=" + lesson : "")
+  );
+}
+function expiry(row: Row) {
+  return Number.isFinite(row.expiry)
+    ? "Akses hingga " +
+        new Date(row.expiry).toLocaleString("id-ID", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Asia/Jakarta",
+        }) +
+        " WIB"
+    : "Tanpa batas waktu";
+}
+
+function Collection({ rows }: { rows: Row[] }) {
+  const [format, changeFormat] = useState("all");
+  const [filter, select] = useState("Semua"),
+    [search, find] = useState(""),
+    [limit, show] = useState(3);
+  const filters: Record<string, (r: Row) => boolean> = {
+    Semua: () => true,
+    Berjalan: (r) => r.started && !r.finished,
+    "Belum mulai": (r) => !r.started,
+    Selesai: (r) => r.finished,
+    "Segera berakhir": (r) => r.soon,
+  };
+  const visible = rows.filter(
+    (r) =>
+      filters[filter](r) &&
+      (format === "all" || r.g.kind === format) &&
+      String(r.g.title).toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  return (
+    <section id="koleksi" aria-label="Koleksi aktif">
+      {rows.length > 0 && (
+        <>
+          <p>
+            {rows.length} akses aktif · {rows.filter((r) => r.finished).length}{" "}
+            selesai
+          </p>
+          <input
+            aria-label="Cari di koleksi saya"
+            type="search"
+            value={search}
+            placeholder="Cari judul kelas atau buku"
+            onChange={(e) => {
+              find(e.target.value);
+              show(3);
+            }}
+          />
+          <select
+            aria-label="Jenis materi"
+            value={format}
+            onChange={(e) => {
+              changeFormat(e.target.value);
+              show(3);
+            }}
+          >
+            <option value="all">Semua jenis materi</option>
+            <option value="course">Kelas</option>
+            <option value="ebook">E-book</option>
+          </select>
+          <div className={ui.filters}>
+            {Object.keys(filters).map((label) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={filter === label}
+                onClick={() => {
+                  select(label);
+                  show(3);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {!visible.length && (
+            <p role="status">
+              Tidak ada materi yang cocok.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  select("Semua");
+                  changeFormat("all");
+                  find("");
+                  show(3);
+                }}
+              >
+                Atur ulang
+              </button>
+            </p>
+          )}
+          {visible.slice(0, limit).map((r) => (
+            <Link
+              className={ui.item}
+              key={String(r.g.product_id)}
+              href={target(r)}
+            >
+              <small>
+                {r.g.kind === "ebook"
+                  ? "E-book"
+                  : r.g.kind === "course"
+                    ? "Kelas"
+                    : "Program"}{" "}
+                ·{" "}
+                {r.finished
+                  ? "Selesai"
+                  : r.started
+                    ? "Sedang dipelajari"
+                    : "Belum mulai"}
+              </small>
+              <strong>{String(r.g.title)} ↗</strong>
+              {r.stats.total > 0 && (
+                <span>
+                  <progress
+                    aria-label={"Progres " + r.g.title}
+                    value={r.stats.done}
+                    max={r.stats.total}
+                  />{" "}
+                  {r.stats.percent}%
+                </span>
+              )}
+              <small>
+                {r.soon && <b>Segera berakhir · </b>}
+                {expiry(r)}
+              </small>
+            </Link>
+          ))}
+          {visible.length > limit && (
+            <button type="button" onClick={() => show(limit + 6)}>
+              Lihat lebih banyak ({visible.length - limit})
+            </button>
+          )}
+        </>
+      )}
+      <Link className={ui.more} href="/belajar?tab=classes">
+        Semua akses dan riwayat →
+      </Link>
+    </section>
+  );
+}
+type Props = {
+  next: { service: string; when: string } | null;
+  verify: boolean;
+  tested: boolean;
+  wantsPromotion: boolean;
+};
+export default function MemberHome({
+  next,
+  verify,
+  tested,
+  wantsPromotion,
+}: Props) {
+  const { rows, data, failed, retry, urgent } = useStudyShelf();
+  const [opened, setOpened] = useState(false);
+  const focus =
+    rows.find((r) => r.started && !r.finished) ?? rows.find((r) => !r.finished);
+  const unpaid = Number(data?.summary?.[0]?.unpaid);
+  const offer = next
+    ? [
+        "Persiapkan sesi Anda",
+        "Catat pertanyaan yang ingin dibahas bersama promotor.",
+        "Lihat permintaan",
+        "/akun/aktivitas#permintaan",
+      ]
+    : tested
+      ? wantsPromotion
+        ? [
+            "Ingin mendampingi orang lain?",
+            "Kenali tahapan, workshop, dan persiapan menjadi promotor.",
+            "Pelajari jalurnya",
+            "/akun/jalur-promotor",
+          ]
+        : [
+            "Sudah punya hasil tes?",
+            "Coba terapkan satu hal dari hasil tes di rumah atau saat belajar.",
+            "Pilih bacaan pendamping",
+            "/akun/ebook",
+          ]
+      : [
+          "Ingin mengenal diri atau keluarga?",
+          "Bandingkan biaya tes sesuai jumlah peserta sebelum menentukan pilihan.",
+          "Hitung biaya tes",
+          "/cek-biaya-tes",
+        ];
+  return (
+    <div className={ui.home} id="ruang-belajar">
+      <header className={ui.heading}>
+        <div>
+          <span>RUANG MEMBER</span>
+          <h1>Belajar hari ini</h1>
+        </div>
+        <Link href="/akun/pesan">Pesan saya →</Link>
+      </header>
+      {next && (
+        <Link className={ui.notice} href="/akun/aktivitas#permintaan">
+          <strong>
+            {next.service} · {next.when} WIB
+          </strong>{" "}
+          Periksa lokasi dan jadwal →
+        </Link>
+      )}
+      {unpaid > 0 && (
+        <Link className={ui.notice} href="/belajar?tab=orders">
+          {unpaid} pesanan menunggu pembayaran · Periksa pesanan →
+        </Link>
+      )}
+      <div className={ui.hero}>
+        {failed ? (
+          <p role="alert">
+            Akses belajar belum termuat.{" "}
+            <button type="button" onClick={retry}>
+              Coba lagi
+            </button>
+          </p>
+        ) : !data ? (
+          <p role="status">Memuat koleksi Anda…</p>
+        ) : focus ? (
+          <Priority
+            key={String(focus.g.product_id)}
+            label={focus.started ? "Lanjutkan belajar" : "Siap dipelajari"}
+            title={String(focus.g.title)}
+            detail={
+              focus.stats.total
+                ? focus.stats.done +
+                  " dari " +
+                  focus.stats.total +
+                  " materi wajib selesai"
+                : focus.started
+                  ? "Lanjutkan dari materi yang sudah Anda buka."
+                  : "Mulai dari materi pertama."
+            }
+            action={focus.started ? "study_resume" : "study_start"}
+            cta={
+              focus.g.kind === "ebook"
+                ? focus.started
+                  ? "Lanjutkan membaca"
+                  : "Buka e-book"
+                : focus.started
+                  ? "Kembali ke materi"
+                  : "Mulai belajar"
+            }
+            href={target(focus)}
+          >
+            {focus.stats.total > 0 && (
+              <progress
+                max={focus.stats.total}
+                value={focus.stats.done}
+                aria-label="Progres materi utama"
+              />
+            )}
+            {focus.soon && <small>{expiry(focus)}</small>}
+          </Priority>
+        ) : (
+          <Priority
+            key="guide"
+            label={rows.length ? "Koleksi selesai" : "Mulai di sini"}
+            title={
+              rows.length
+                ? "Semua materi wajib selesai"
+                : "Kenali STIFIn lewat bacaan gratis"
+            }
+            detail={
+              rows.length
+                ? "Pilih topik baru atau ulangi materi dari koleksi Anda."
+                : "Pilih satu e-book. Setelah akses aktif, Anda bisa membukanya lagi dari halaman ini."
+            }
+            action="study_guide"
+            cta={rows.length ? "Jelajahi kelas" : "Pilih e-book gratis"}
+            href={
+              rows.length ? "/belajar?tab=catalog&jenis=course" : "/akun/ebook?filter=gratis"
+            }
+          />
+        )}
+      </div>
+      <Dock
+        scope="peserta"
+        items={[
+          ["Kelas", "/belajar?tab=classes", "book"],
+          ["Jadwal", "/akun/aktivitas#permintaan", "calendar"],
+          ["E-book", "/akun/ebook", "book"],
+          ["Tagihan", "/akun/aktivitas#tagihan", "wallet"],
+          ["Aktivitas", "/akun/aktivitas", "chart"],
+          ["Bantuan", "/akun/aktivitas#bantuan", "chat"],
+          ["Profil", "/akun/profil", "person"],
+          ["Keranjang", "/akun/keranjang", "ticket"],
+          ["Perjalanan", "/akun/perjalanan", "chart"],
+          ["Sertifikat", "/belajar?tab=certificates", "ticket"],
+        ]}
+      />
+      <div className={ui.grid}>
+        <div>
+          {rows.length > 0 && (
+            <details className={ui.card}>
+              <summary>
+                Kelas dan e-book saya · {rows.length}
+                {urgent.length > 0 &&
+                  " · " + urgent.length + " segera berakhir"}
+              </summary>
+              <Collection rows={rows} />
+            </details>
+          )}
+          {!rows.length && (
+            <Link className={ui.more} href="/belajar?tab=classes">
+              Kelas dan e-book saya →
+            </Link>
+          )}
+          <details className={ui.card}>
+            <summary>Latihan sehari-hari</summary>
+            <Practice />
+          </details>
+          <details
+            className={ui.card}
+            onToggle={(e) => {
+              if (e.currentTarget.open) setOpened(true);
+            }}
+          >
+            <summary>Jurnal dan rencana 30 hari</summary>
+            {opened && <DevelopmentPlan />}
+          </details>
+          <Link className={ui.more} href="/akun/perjalanan">
+            Lihat perjalanan belajar saya →
+          </Link>
+        </div>
+        <aside>
+          <section className={ui.offer}>
+            <span>UNTUK ANDA</span>
+            <h2>{offer[0]}</h2>
+            <p>{offer[1]}</p>
+            <Link href={offer[3]}>{offer[2]} →</Link>
+          </section>
+          <details className={ui.card}>
+            <summary>Kelas, tes dan pendampingan</summary>
+            <nav aria-label="Jelajahi layanan">
+              {[
+                ["/belajar?tab=catalog", "Katalog kelas dan buku"],
+                ["/produk/layanan/tesPersonal", "Tes personal"],
+                ["/tes-stifin", "Paket tes keluarga"],
+                ["/promotor", "Cari promotor"],
+                ["/kontak", "Hubungi tim layanan"],
+                ["/affiliate#program", "Program affiliate"],
+              ].map(([url, label]) => (
+                <Link key={url} href={url}>
+                  {label} →
+                </Link>
+              ))}
+            </nav>
+          </details>
+          {!!data?.purchases?.length && (
+            <details className={ui.card}>
+              <summary>Pembelian terbaru</summary>
+              {data.purchases.slice(0, 3).map((p) => (
+                <Link
+                  className={ui.item}
+                  href="/belajar?tab=orders"
+                  key={String(p.id)}
+                >
+                  <strong>
+                    {String(
+                      (p.snapshot as { title?: string })?.title ||
+                        p.number ||
+                        "Produk",
+                    )}
+                  </strong>
+                  <small>{statusLabel(purchaseState(p))}</small>
+                </Link>
+              ))}
+              <Link className={ui.more} href="/belajar?tab=orders">
+                Semua pembelian →
+              </Link>
+            </details>
+          )}
+          {verify && (
+            <Link className={ui.more} href="/akun/keamanan">
+              Verifikasi email untuk pemulihan akun →
+            </Link>
+          )}
+          <Link className={ui.more} href="/belajar?tab=support">
+            Butuh bantuan akses?
+          </Link>
+        </aside>
+      </div>
+    </div>
+  );
+}

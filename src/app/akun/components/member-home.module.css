@@ -1,0 +1,225 @@
+body .home {
+  min-width: 0;
+  max-width: 1100px;
+  margin: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-family: system-ui, sans-serif;
+  color: #143d36;
+  container-type: inline-size;
+}
+.home * {
+  box-sizing: border-box;
+}
+.home .heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 18px;
+}
+.home .heading span,
+.offer span {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  color: #196255;
+}
+.home .heading h1 {
+  font-size: clamp(24px, 3.6vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 4px 0;
+}
+.home .heading a,
+.home .more,
+.home .offer a,
+.card nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #006351;
+  text-decoration: none;
+}
+.home .heading a {
+  flex: none;
+  font-size: 13px;
+}
+.home .notice {
+  display: block;
+  border-radius: 14px;
+  background: #fff1cf;
+  color: #65430d;
+  padding: 14px 18px;
+  margin: 10px 0;
+  text-decoration: none;
+}
+.notice strong {
+  display: block;
+}
+.home .hero > section {
+  background:
+    radial-gradient(ellipse at 100% 0%, #1b7666, transparent 70%), #073f37;
+  border-radius: 22px;
+  border: none;
+  padding: clamp(20px, 4cqw, 38px);
+  color: white;
+  box-shadow: 0 8px 24px #093a3112;
+}
+.home .hero section div :is(h3, p, span),
+.home .hero section label {
+  color: #edfdf4;
+}
+.home .hero section div h3 {
+  font-size: clamp(23px, 4cqw, 34px);
+  max-width: 34ch;
+  margin-block: 10px;
+}
+.home .hero section div span {
+  color: #b7f4d9;
+}
+.home .hero section a[href] {
+  background: #ffde90;
+  color: #243a2b;
+  border-radius: 14px;
+}
+.home .hero section a[href]:hover {
+  background: #ffecbf;
+}
+.home .hero progress {
+  width: min(360px, 100%);
+  accent-color: #ffdb83;
+  margin-top: 12px;
+}
+.home .hero > p {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+.home .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+.home .card,
+.home .offer {
+  border: 1px solid #d6e6de;
+  background: #fff;
+  border-radius: 18px;
+  margin: 0 0 12px;
+  padding: 0 18px;
+  min-width: 0;
+}
+.home .offer {
+  background: #fdf6e7;
+  border-color: #f3e5c8;
+  padding: 20px;
+}
+.home .offer span {
+  color: #805921;
+}
+.home .offer h2 {
+  font-size: 21px;
+  margin: 6px 0;
+  line-height: 1.25;
+}
+.home .offer p {
+  font-size: 15px;
+  margin: 6px 0;
+  color: #435851;
+}
+.home .card > summary {
+  font-size: 16px;
+  cursor: pointer;
+  min-height: 56px;
+  font-weight: 700;
+  padding: 16px 0;
+}
+.home .card > section {
+  padding: 0 0 12px;
+  border: none;
+  margin: 0;
+  box-shadow: none;
+}
+.home .card input[type="search"] {
+  width: 100%;
+  border: 1px solid #b0c9be;
+  border-radius: 12px;
+  padding: 12px;
+}
+.home .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.home .filters button,
+.home .card > section > button,
+.home p button {
+  font-size: 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #c3d8cf;
+  padding: 8px 11px;
+  background: white;
+  color: #084d40;
+  cursor: pointer;
+}
+.home .filters button[aria-pressed="true"] {
+  color: white;
+  background: #075949;
+}
+.home .item {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  text-decoration: none;
+  color: #16463d;
+  border-top: 1px solid #dfebe6;
+}
+.home .item small {
+  color: #49675f;
+}
+.home .item b {
+  color: #884c10;
+}
+.home .item progress {
+  width: 60%;
+  accent-color: #087b64;
+}
+.home a:hover {
+  text-decoration: underline;
+}
+.home :focus-visible {
+  outline: 3px solid #b27813;
+  outline-offset: 3px;
+}
+@container (max-width:720px) {
+  .home .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .home .heading {
+    margin-top: 0;
+  }
+  .home .card {
+    padding-inline: 14px;
+  }
+}
+.home .hero section a[href] span {
+  color: inherit;
+}
+.home .card select[aria-label="Jenis materi"] {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b0c9be;
+  border-radius: 12px;
+  background: white;
+  color: #143d36;
+  margin-top: 8px;
+}

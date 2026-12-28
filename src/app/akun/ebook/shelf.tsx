@@ -13,16 +13,18 @@ type Book = {
   owned: boolean;
 };
 export default function Shelf({
+  freeOnly = false,
   books,
   contact,
   preference,
 }: {
+  freeOnly?: boolean;
   preference: string;
   books: Book[];
   contact?: { name: string; phone: string };
 }) {
   const [q, search] = useState(""),
-    [filter, select] = useState("all");
+    [filter, select] = useState(freeOnly ? "free" : "all");
   const visible = books.filter(
     (b) =>
       (filter === "all" || (filter === "mine" ? b.owned : b.price === 0)) &&

@@ -52,3 +52,12 @@ it("covers all audited courses with distinct exercises", () => {
   expect(practiceFor("Dasar STIFIn")).toBeTruthy();
   expect(practiceFor("constructor")).toBeNull();
 });
+
+it("opens the free selection from member home without hiding the full catalogue permanently", async () => {
+  render(<Shelf freeOnly books={[book, { ...book, id: 9, price: 10000, title: "Buku tambahan" }]} preference="" />);
+  const filter = screen.getByLabelText("Filter ebook");
+  expect(filter).toHaveValue("free");
+  expect(screen.queryByText("Buku tambahan")).toBeNull();
+  await userEvent.selectOptions(filter, "all");
+  expect(screen.getByText("Buku tambahan")).toBeInTheDocument();
+});

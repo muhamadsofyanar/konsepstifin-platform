@@ -351,3 +351,9 @@ Branch feat/alur-pemesanan dari d5303f2. Perubahan mencakup public-interest-acti
 Lokal lulus build produksi, lint, typecheck, 58 tes Vitest terarah serta 6 tes integrasi network/core dan identity/branch-growth. Chromium memeriksa pemesanan personal hingga referensi menggunakan respons simulasi pada lebar 320, 390 dan 1440 piksel. SDK analitik diuji dengan tiruan. Tidak ada migrasi atau perubahan harga.
 
 Belum deploy. Di staging periksa satu referral dengan jadwal, visibilitas bagi promotor penanggung jawab, ringkasan cabang serta hasil analitik dengan dan tanpa izin. Penerimaan event di PostHog produksi belum diverifikasi. Untuk membatalkan, revert commit ini lalu deploy ulang. Riwayat yang sudah disimpan tetap ada.
+
+## 28 Desember 2026 WIB · P04 · Beranda member
+
+Branch feat/ruang-member dari 35416c1. Untuk mengurangi pengulangan menu, src/app/admin/portal-navigation.tsx mengelompokkan tujuan akun member. src/app/akun/page.tsx dan components/member-home.tsx serta member-home.module.css memusatkan langkah belajar, jadwal, pembayaran, koleksi, jurnal dan satu rekomendasi. components/study-hub.tsx menggunakan components/use-study-shelf.ts bersama beranda. ebook/page.tsx dan ebook/shelf.tsx membuka filter gratis dari tombol awal. Lihat member-home.test.tsx, ebook/shelf.test.tsx dan docs/panduan/PRIORITAS-DASHBOARD.md.
+
+Lokal lulus build produksi, typecheck, lint dan 85 tes terarah. Chromium menggunakan halaman terisolasi dengan data simulasi pada lebar 320, 390 dan 1440 piksel. Diuji menu ponsel, pencarian, progres, tautan filter gratis dan lebar halaman. Belum ada uji akun produksi, merge atau deploy. Di staging periksa akun baru, akses aktif, selesai, jatuh tempo, jurnal setelah simpan dan peralihan peran. Ukur penggunaan ulang dan pembelian secara terpisah setelah rilis. Belum ada bukti perubahan penjualan. Revert commit dan deploy ulang untuk membatalkan. Tanpa migrasi.
