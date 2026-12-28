@@ -132,3 +132,10 @@ Untuk memantau formulir, gunakan konfigurasi server POSTHOG_ENABLED=true, POSTHO
 - Di ruang kelas, simpan catatan sebelum berpindah materi. Untuk PDF, masukkan nomor halaman secara manual. Gunakan tab baru bila tombol layar penuh tidak didukung perangkat.
 - Buka Jalur belajar dari Beranda. Delapan langkah bersifat pilihan. Mencentang langkah tidak memesan tes, memberikan sertifikat atau membuka akses berbayar.
 - Pengelola dapat melihat klik agregat yang disetujui di PostHog melalui dashboard_priority_clicked dengan action study_recommend. Angka ini tidak menunjukkan jumlah pengguna unik.
+
+## Ruang belajar · navigasi
+
+- Buka **Kelas dan e-book saya** untuk materi yang sudah dimiliki. Cari judul atau pilih jenis dan status akses. Kelas yang sedang dipelajari muncul di awal daftar. Pilih **Lanjutkan belajar** untuk kembali ke materi.
+- Buka **Perpustakaan e-book** untuk menemukan buku, favorit dan riwayat baca. **Katalog** berisi pilihan produk dan layanan lain.
+- Gunakan **Pembelian** untuk status pembayaran dan **Aktivitas saya** untuk permintaan layanan. Bantuan untuk akses yang belum muncul tersedia di bawah koleksi.
+- Di ponsel tekan **Menu**. Pada akun dengan beberapa peran, buka **Ruang kerja** untuk alat kerja atau **Beralih Peran** untuk mengganti ruang tujuan.

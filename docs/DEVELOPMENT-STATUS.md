@@ -369,3 +369,9 @@ Rilis setelah backup dan uji staging. Jalankan IDENTITY_ADMIN_CONFIRM=yes node s
 ### 28 Desember 2026 WIB · P05/P12 · Tes pratinjau PDF
 
 Pada faf9607, GitHub Actions gagal karena tests/batch45-commerce.test.mjs masih mencari URL pratinjau di classroom.tsx. Tes kini memeriksa pemanggilan Reader dari kelas, URL materi dan sumber iframe di akun/study/reader.tsx. Pemeriksaan autentikasi dan respons privat tetap berlaku. Tidak ada perubahan aplikasi atau skema. Lokal lulus 213 tes Node dan 3 tes komponen belajar. Periksa ulang GitHub Actions sebelum merge. Revert commit tes ini hanya jika lokasi pratinjau dikembalikan ke kelas.
+
+### 28 Desember 2026 WIB · P04/P05/P12 · Navigasi ruang belajar
+
+Basis main 924e09b. portal-navigation.tsx dan editorial-v3.css menjaga urutan menu pribadi lintas peran dan keterbacaan pemilih peran. portal.tsx dan learning.css menyatukan judul, filter dan koleksi, menampilkan kelas terakhir sekali serta memisahkan transaksi. Lihat DECISIONS dan panduan PRIORITAS-DASHBOARD. Tes workspaces, batch55, batch65 dan smoke-release memeriksa struktur dan batas peran.
+
+Lokal lulus lint, typecheck, build produksi, 224 tes Vitest terarah dan 213 tes Node. Simulasi browser akun multi-peran dengan data contoh pada 320, 390, 1024 dan 1440 piksel memeriksa filter, reset, Pembelian dan Kembali tanpa luapan horizontal. Smoke lokal PGlite melewati navigasi lalu gagal pada jadwal pemilik. Percobaan diagnostik satu koneksi melewati jadwal kemudian menerima 503 di /api/admin/website. Tidak ada modifikasi diagnostik dalam patch. Periksa CI PostgreSQL sebelum merge dan uji staging dengan akun member biasa serta multi-peran, termasuk akses materi dan transaksi. Belum merge atau deploy. Tanpa perubahan database. Rollback dengan revert commit dan deploy ulang.

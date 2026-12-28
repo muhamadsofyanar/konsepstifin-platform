@@ -94,33 +94,39 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const promoterOnly = !admin && roles.includes('promoter');
   if (!accountMode && (path === '/admin/login' || !email || (!admin && !promoterOnly))) return null;
 
-  const accountLinks: MenuGroup[] = memberLinks(roles).filter(l => l.href !== '/admin').map(l => ({...l, unread: l.href === '/akun/pesan'}));
-  accountLinks.splice(2, 0,{href:'/akun/keamanan',label:'Keamanan & preferensi'}, {href:"/akun/perjalanan",label:"Perjalanan saya"},{href:"/akun/jalur-promotor",label:"Jalur promotor"},{href:"/akun/aktivitas",label:"Aktivitas saya"},{href:"/akun/ebook",label:"Perpustakaan ebook"},{href:"/akun/keranjang",label:"Keranjang"}, {href:'/belajar?tab=catalog',label:'Katalog'}, {href:'/belajar?tab=certificates',label:'Sertifikat'});
-  if (roles.some(r => r === 'promoter' || r === 'affiliate')) accountLinks.push({href:'/akun/mitra?tab=products',label:'Produk promosi'}, {href:'/akun/mitra?tab=activity',label:'Hasil referral'}, {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
-  for(const item of accountLinks) if(admin && item.href==='/akun'){item.href='/akun?ruang=pribadi';item.label='Ringkasan pribadi'}
-  const menu: MenuGroup[] = admin && !accountMode
-    ? [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}]
-    : [...accountLinks,...(admin?[{href:'/admin',label:'Beralih ke admin'}]:[])];
-  const memberMode = accountMode && !admin && !roles.some(r=>['promoter','affiliate','branch_manager'].includes(r));
-  if (memberMode) {
-    const group=(label:string,hrefs:string[]):MenuGroup=>({
-      label,href:hrefs[0],items:hrefs.flatMap(href=>accountLinks.filter(item=>item.href===href))
-    });
-    menu.splice(0,menu.length,
-      {href:'/akun',label:'Beranda'},
-      group('Belajar',['/belajar?tab=classes','/akun/ebook','/belajar?tab=catalog','/belajar?tab=certificates','/akun/perjalanan']),
-      group('Pesanan & jadwal',['/akun/aktivitas','/belajar?tab=orders','/akun/keranjang']),
-      {href:'/akun/pesan',label:'Pesan Admin',unread:true},
-      {href:'/akun/profil',label:'Akun saya',items:[
-        {href:'/akun/profil',label:'Profil saya'},
-        {href:'/akun/keamanan',label:'Keamanan & preferensi'},
-        {href:'/akun/metode-masuk',label:'Metode masuk'},
-        {href:'/akun/jalur-promotor',label:'Jalur promotor'}]},
-      {href:'/belajar?tab=support',label:'Bantuan'});
-  }
+  const memberMode = accountMode || !admin;
+  const home = admin ? '/akun?ruang=pribadi' : '/akun';
+  const workLinks = memberLinks(roles).filter(item =>
+    ['/akun/voucher','/admin/whatsapp','/akun/cabang','/akun/mitra','/admin'].includes(item.href)
+  );
+  if (roles.some(r=>r==='promoter'||r==='affiliate')) workLinks.push(
+    {href:'/akun/mitra?tab=products',label:'Produk promosi'},
+    {href:'/akun/mitra?tab=activity',label:'Hasil referral'},
+    {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
+  const menu: MenuGroup[] = memberMode ? [
+    {href:home,label:admin?'Ringkasan pribadi':'Beranda'},
+    {href:'/belajar?tab=classes',label:'Kelas dan e-book saya'},
+    {href:'/akun/ebook',label:'Perpustakaan e-book'},
+    {href:'/belajar?tab=catalog',label:'Katalog'},
+    {href:'/belajar?tab=certificates',label:'Sertifikat'},
+    {href:'/akun/perjalanan',label:'Perjalanan saya'},
+    {href:'/belajar?tab=orders',label:'Pembelian'},
+    {href:'/akun/keranjang',label:'Keranjang'},
+    {href:'/akun/aktivitas',label:'Aktivitas saya'},
+    {href:'/akun/pesan',label:'Pesan Admin',unread:true},
+    {href:'/belajar?tab=support',label:'Bantuan'},
+    {href:'/akun/profil',label:'Akun saya',items:[
+      {href:'/akun/profil',label:'Profil saya'},
+      {href:'/akun/keamanan',label:'Keamanan & preferensi'},
+      {href:'/akun/metode-masuk',label:'Metode masuk'},
+      {href:'/akun/jalur-promotor',label:'Jalur promotor'}]},
+    ...(workLinks.length?[{href:'work',label:'Ruang kerja',items:workLinks}]:[])
+  ] : [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}];
   const destinationsByRole = roleDestinations(roles);
   if (destinationsByRole.length > 1) {
-    menu.unshift({ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole });
+    const switcher={ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole };
+    if(memberMode) menu.push(switcher);
+    else menu.unshift(switcher);
   }
   const title = workspaceTitle(roles, path, activeHref);
   const choose = (href: string) => async (event: { preventDefault(): void }) => {
