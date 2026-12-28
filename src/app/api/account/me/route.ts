@@ -1,10 +1,11 @@
+import {canMeasureBooking} from '@/lib/priority-analytics';
 import { getAccountPrincipal } from '@/lib/identity/server';
 import { getDatabaseClient } from '@/lib/article-store';
 
 export const runtime = 'nodejs';
 
 export async function GET(request?:Request) {
-  const headers = { 'Cache-Control': 'private, no-store', Vary:'Cookie' };
+  const headers = { 'Cache-Control': 'private, no-store', Vary:'Cookie',...(request&&canMeasureBooking(request.headers)?{'X-KS-Booking-Metrics':'1'}:{}) };
   try {
     const principal = await getAccountPrincipal();
     if (!principal || !principal.active || !principal.sessionValid) {

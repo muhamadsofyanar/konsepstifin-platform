@@ -343,3 +343,11 @@ Basis 636b13d setelah PR #21. Beranda dan tes-stifin menampilkan perbandingan du
 Lokal lulus build, lint, typecheck dan 38 tes terarah, termasuk components/visitor-proof.test.tsx. Chromium memeriksa beranda dan halaman Tes STIFIn pada 320, 390, 768 dan 1440 piksel, pilihan skema, filter foto, tombol sebelumnya dan berikutnya serta Escape. Uji editor memakai data sintetis. Belum menguji penyimpanan pada basis data produksi atau melakukan deploy. Belum ada kutipan peserta yang dipublikasikan.
 
 Periksa penerbitan serta penarikan kutipan dengan akun superadmin di staging. Tanpa migrasi atau perubahan harga. Untuk membatalkan, kosongkan semua kutipan melalui editor sebelum revert commit agar revisi aktif tetap cocok dengan validator lama.
+
+## 28 Desember 2026 WIB · P02/P03/P07/P09/P12 · Pemesanan dan tindak lanjut
+
+Branch feat/alur-pemesanan dari d5303f2. Perubahan mencakup public-interest-action, components/booking-summary dan booking.module.css, halaman produk, API account/me dan interests, interest-store, network-service, akun/components/lead-list dan contact-tools, identity/store, akun/cabang, privasi dan priority-analytics. [Alur FigJam](https://www.figma.com/board/sIpr4meJa5BqsZAcFugylq).
+
+Lokal lulus build produksi, lint, typecheck, 58 tes Vitest terarah serta 6 tes integrasi network/core dan identity/branch-growth. Chromium memeriksa pemesanan personal hingga referensi menggunakan respons simulasi pada lebar 320, 390 dan 1440 piksel. SDK analitik diuji dengan tiruan. Tidak ada migrasi atau perubahan harga.
+
+Belum deploy. Di staging periksa satu referral dengan jadwal, visibilitas bagi promotor penanggung jawab, ringkasan cabang serta hasil analitik dengan dan tanpa izin. Penerimaan event di PostHog produksi belum diverifikasi. Untuk membatalkan, revert commit ini lalu deploy ulang. Riwayat yang sudah disimpan tetap ada.

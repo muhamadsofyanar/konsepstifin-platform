@@ -1,0 +1,63 @@
+body .slot,
+body .receipt {
+  display: grid;
+  gap: 9px;
+  background: #eff8f4;
+  color: #124e40;
+  padding: 14px;
+  border: 1px solid #cde7db;
+  border-radius: 16px;
+  margin: 10px 0;
+  font: 14px/1.45 system-ui;
+  min-width: 0;
+  text-align: left;
+}
+body .slot > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body .slot .fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 145px;
+}
+body .slot .fields :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+body .slot button,
+body .receipt button {
+  display: block;
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 9px 13px;
+  background: white;
+  border: 1px solid #93bbae;
+  color: #064f41;
+  font: 650 14px system-ui;
+}
+body .slot button[aria-pressed="true"],
+body .receipt button {
+  background: #056d56;
+  color: white;
+}
+body .receipt strong {
+  font: 750 24px system-ui;
+  color: #064f41;
+  user-select: all;
+}
+body .receipt span {
+  color: #174c3d;
+  background: none;
+  display: block;
+  width: auto;
+  height: auto;
+  font: 14px system-ui;
+}

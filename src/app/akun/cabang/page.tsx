@@ -139,6 +139,15 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
         <details><summary>Agenda promotor · {month}</summary><small>Centang mandiri dari akun promotor sesuai cabang saat ini. Satu kegiatan dihitung paling banyak sekali per hari. Angka nol tidak menunjukkan aktivitas di luar platform.</small>
  {agenda?<ul>{agenda.filter(a=>a.branch_code===code).map(a=><li key={String(a.promoter_code)}>{String(a.name)} · {String(a.days)} hari · {String(a.tasks)} kegiatan<br/><small>Prospek tes {String(a.clients)} · Rekrutmen {String(a.recruits)} · Berbagi ebook {String(a.reading)} · Penawaran kelas {String(a.customers)}</small></li>)}</ul>:<p>Agenda belum tersedia. Periksa periode dan skema 056.</p>}</details>
  <h3 id={'pengajuan-'+i} style={{scrollMarginTop:100}}>Pengajuan dari tautan promotor</h3>
+        {lead&&lead.contacted!=null&&<section aria-label="Hasil tindak lanjut tes">
+          <h3>Tindak lanjut {String(lead.requests)} permintaan tes</h3>
+          <div className={styles.grid}>
+            {([['Kontak pertama tercatat',lead.contacted],['Berstatus dijadwalkan',lead.scheduled],['Closing tercatat',lead.closed_sales],['Tindak lanjut jatuh tempo',lead.overdue]] as const).map(([label,total])=>
+              <div className={styles.metric} key={label}><span>{label}</span><strong>{String(total??'—')}</strong></div>)}
+          </div>
+          <small>Status saat ini untuk referral tes yang dibuat pada bulan pilihan. Satu pengajuan bisa masuk beberapa kelompok. Closing belum membuktikan pembayaran.</small>
+          {Number(lead.overdue)>0&&<p><Link href={'#pembinaan-'+i}>Tinjau agenda promotor dan bahas tindak lanjut yang tertunda →</Link></p>}
+        </section>}
         {lead&&lead.profiles!=null&&<div><b>{String(lead.productive)} dari {String(lead.profiles)} promotor menghasilkan pengajuan referral pada periode ini.</b>
         <p>{Number(lead.profiles)-Number(lead.productive)} profil belum menghasilkan pengajuan lewat tautan. Periksa aktivitas mitra sebelum menentukan kebutuhan pendampingan.</p><a href="#aktivitas-mitra">Lihat aktivitas mitra →</a></div>}
         {lead?<p>{String(lead.requests)} permintaan tes · {String(lead.candidates)} pengajuan calon promotor · {String(lead.fresh)} pengajuan berstatus baru.</p>:<p>Data pengajuan belum tersedia.</p>}

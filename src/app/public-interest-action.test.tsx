@@ -6,10 +6,10 @@ import PublicInterestAction from './public-interest-action';
 configure({asyncUtilTimeout:3500});
 
 
-function mockSubmissionResponse(payload: unknown, status = 201) {
+function mockSubmissionResponse(payload: unknown, status = 201, metrics = false) {
   const fetcher = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => { void _init;
     if (String(input).includes('/api/account/me')) {
-      return new Response(JSON.stringify({ message: 'Silakan masuk.' }), { status: 401 });
+      return new Response(JSON.stringify({ message: 'Silakan masuk.' }), { status: 401, headers: metrics ? {'X-KS-Booking-Metrics':'1'} : {} });
     }
     return new Response(JSON.stringify(payload), { status });
   });
@@ -231,4 +231,22 @@ it.each(['KSF-42', ''])('Family Test mengirim Lead hanya dengan referensi valid 
     cleanup();
     vi.unstubAllGlobals();
   }
+});
+
+it.each([true,false])('menyimpan usulan waktu dengan izin analitik %s',async (optIn)=>{
+  const mock=mockSubmissionResponse({ok:true, reference:'KSF-42',status:'baru',match:null},201,true);
+  render(<PublicInterestAction leadType="test_service" linkKey="tesPersonal" label="Tes" service="Tes STIFIn Personal" />);
+  await userEvent.click(screen.getByRole('button',{name:'Tes'}));
+  const consent=await screen.findByLabelText(/Izinkan PostHog/);
+  expect(consent).not.toBeChecked();
+  if(optIn) fireEvent.click(consent);
+  fireEvent.click(screen.getByRole('button',{name:'Besok'}));
+  fireEvent.change(screen.getByLabelText('Waktu setempat'),{target:{value:'Pagi'}});
+  await fillRequiredFields();
+  fireEvent.click(screen.getByRole('button',{name:/Kirim permintaan/}));
+  expect(await screen.findByText('KSF-42')).toBeInTheDocument();
+  const data=JSON.parse(String(mock.mock.calls.at(-1)?.[1]?.body));
+  expect(data.preferredDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(data.preferredTime).toBe('Pagi');
+  expect(data.allowMetrics).toBe(optIn||undefined);
 });

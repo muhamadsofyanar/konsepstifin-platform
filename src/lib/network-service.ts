@@ -59,7 +59,7 @@ export class NetworkService{
   return {branch:NETWORK_BRANCH,members:rows.map(r=>({userId:String(r.id),promoterCode:String(r.promoter_code),name:String(r.name),email:String(r.email),area:String(r.service_area),active:r.active===true,isManager:r.promoter_code===manager}))};
  }
  async getPromoterPortal(userId:string, group="", pageNumber=1, summaryOnly=false, search=""){
-  const [r]=await this.query(`SELECT u.id,u.email,a.promoter_code,p.name,p.service_area,b.code,b.name AS branch_name,b.manager_code FROM platform_users u JOIN platform_promoter_profiles p ON p.user_id=u.id JOIN platform_promoter_accounts a ON a.user_id=u.id JOIN platform_branches b ON b.code=p.branch_code WHERE u.id=$1 AND u.active=true AND EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role='promoter')`,[userId]);if(!r)return null;
+  const [r]=await this.query(`SELECT to_regclass('public.lead_status_history') IS NOT NULL AS has_history,u.id,u.email,a.promoter_code,p.name,p.service_area,b.code,b.name AS branch_name,b.manager_code FROM platform_users u JOIN platform_promoter_profiles p ON p.user_id=u.id JOIN platform_promoter_accounts a ON a.user_id=u.id JOIN platform_branches b ON b.code=p.branch_code WHERE u.id=$1 AND u.active=true AND EXISTS(SELECT 1 FROM platform_user_roles r WHERE r.user_id=u.id AND r.role='promoter')`,[userId]);if(!r)return null;
   const offset=Number.isSafeInteger(pageNumber)&&pageNumber>0&&pageNumber<=21474837?(pageNumber-1)*100:0;
   const [result]=await this.query(`
     WITH own AS (
@@ -84,7 +84,9 @@ export class NetworkService{
         count(*) FILTER(WHERE upcoming)::int AS upcoming,count(*) FILTER(WHERE unscheduled)::int AS unscheduled FROM flags
     ), page AS (
       SELECT id,name,phone,email,city,status,contact_result,sales_result,meeting_result,
-        first_contact_at,follow_up_at,updated_at
+        first_contact_at,follow_up_at,updated_at,
+        ${r.has_history&&!summaryOnly?`(SELECT h.details->>'proposal' FROM lead_status_history h
+          WHERE h.lead_id=flags.id AND h.event_type='created' ORDER BY h.created_at LIMIT 1)`:'NULL::text'} AS proposal
       FROM flags
       WHERE ($5='' AND (SELECT total FROM totals)<=100) OR CASE $2::text
         WHEN 'due' THEN due WHEN 'new' THEN fresh WHEN 'today' THEN today WHEN 'upcoming' THEN upcoming WHEN 'unscheduled' THEN unscheduled ELSE true END
