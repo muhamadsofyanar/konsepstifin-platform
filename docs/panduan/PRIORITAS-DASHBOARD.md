@@ -92,3 +92,13 @@ Gunakan filter aktivitas 7 atau 30 hari, penurunan jumlah hari, mulai mencatat k
 Jadwal terdekat tampil di akun member bila pengajuannya terhubung dengan akun tersebut. Pada **Jadwal dan permintaan**, cari layanan atau nomor KSF dan pilih status. Sistem menampilkan maksimal 50 permintaan dengan jadwal mendatang di urutan pertama, lalu permintaan terbaru. Bantuan, tagihan, dan balasan tersedia melalui pintasan akun.
 
 Pengingat kalender merupakan unduhan manual untuk jadwal mendatang. Berkas hanya memuat waktu, judul umum, tautan ke halaman aktivitas, pengingat dan pengenal acak. Hapus pengingat lama bila jadwal berubah. Pengingat tidak melakukan sinkronisasi otomatis. Untuk pengajuan yang dibuat tanpa masuk, gunakan nomor KSF saat menghubungi admin.
+
+## Atur beranda di HP
+
+Pilih **Atur pintasan**. Ketuk salah satu pilihan bernomor untuk melepasnya, lalu pilih pengganti. Nomor menunjukkan urutan dari kiri ke kanan. Setelah ada empat pilihan, tekan **Simpan**. Untuk kembali ke susunan bawaan pilih **Urutan awal** lalu simpan.
+
+Pengaturan berlaku di browser ini untuk peran yang sama, termasuk jika perangkat dipakai bergantian. Hanya tujuan menu yang disimpan. Menghapus data situs mengembalikan urutan bawaan.
+
+- **Kepala cabang** dapat mengetuk jumlah pengajuan baru untuk meninjau cabang. Akun aktif mengikuti status administratif saat ini. Pengajuan mengikuti periode laporan. Tanda — berarti angka belum tersedia.
+- **Promotor** dapat mengetuk angka untuk membuka kelompok kontak yang sesuai. Satu kontak bisa masuk beberapa kelompok. Buka Pusat bisnis lalu Hasil kampanye layanan untuk mencari nama kegiatan, memilih kanal, dan mengurutkan konversi atau jumlah closing. Ringkasan mengikuti baris terpilih dari maksimal 30 kombinasi selama 30 hari terakhir. Status closing berasal dari tim dan tidak memastikan pembayaran.
+- **Peserta** dapat langsung membuka materi, memeriksa jadwal layanan, dan melihat tagihan. Informasi pemulihan akun dan metode masuk tetap tersedia.

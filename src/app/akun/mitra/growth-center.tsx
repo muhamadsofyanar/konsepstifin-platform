@@ -1,4 +1,5 @@
 'use client';
+import CampaignResults from './campaign-results';
 
 import { useEffectEvent,useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -159,8 +160,7 @@ export default function GrowthCenter({ roles,kit }: { kit?:string;roles: readonl
       </section>}
       <details id="hasil-kampanye" className="lr-card"><summary>Hasil kampanye layanan · 30 hari terakhir</summary>
       <p>Maksimal 30 kombinasi kampanye dan kanal dengan pengajuan terbanyak. Persentase dihitung dari pengajuan berstatus Closing dibagi seluruh pengajuan di baris yang sama. Status diisi tim dan tidak membuktikan pembayaran.</p>
-      {activity?.campaigns?activity.campaigns.length?<div style={{overflowX:'auto'}}><table><thead><tr>{['Kampanye','Kanal','Pengajuan','Dihubungi','Closing','Konversi'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead><tbody>
-      {activity.campaigns.map((c,i)=><tr key={i}><th scope="row" style={{overflowWrap:'anywhere'}}>{c.campaign}</th><td>{c.channel}</td><td>{c.requests}</td><td>{c.contacted}</td><td>{c.closed}</td><td>{(100*c.closed/c.requests).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>)}</tbody></table></div>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
+      {activity?.campaigns?activity.campaigns.length?<CampaignResults rows={activity.campaigns}/>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
       </details>
       <h2>Marketing Kit</h2><p><Link href="/akun/mitra?tab=activity">Lihat hasil kampanye →</Link>{roles.includes('promoter')&&<> · <Link href="/akun?ruang=pribadi#my-leads">Tindak lanjuti kontak →</Link></>}</p><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label id="kit18" style={{scrollMarginTop:115}}>Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="status">Status WhatsApp atau Facebook</option><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
