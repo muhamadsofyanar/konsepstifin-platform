@@ -382,6 +382,17 @@ try{
      await page.setViewportSize({width:390,height:844});
      const res=await page.goto(origin+url,{waitUntil:'domcontentloaded'});
      await page.waitForLoadState('networkidle',{timeout:1600}).catch(()=>{});
+     if(url==='/akun'&&session===memberCookie){
+       const dock=page.getByRole('region',{name:'Pintasan saya'});
+       await dock.getByRole('button',{name:'Atur pintasan'}).click({timeout:6000});
+       await dock.getByRole('button',{name:/1 · Kelas/}).click();
+       check(await dock.getByRole('button',{name:/Simpan/}).isDisabled(),'Incomplete shortcut list can be saved');
+       await dock.getByRole('button',{name:/· Profil/}).click();
+       await dock.getByRole('button',{name:/Simpan/}).click();
+       await page.reload({waitUntil:'domcontentloaded'});
+       await dock.getByRole('link',{name:'Profil'}).waitFor({timeout:6000});
+       check(await dock.getByRole('link').count()===4,'Shortcut count after reload');
+     }
      if(url==='/akun/aktivitas'){
        await page.getByLabel('Cari layanan atau nomor KSF').fill('Jadwal Contoh QA');
        await page.getByText('Unduh pengingat kalender',{exact:true}).first().waitFor({timeout:6000});

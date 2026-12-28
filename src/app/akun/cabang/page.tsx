@@ -1,3 +1,5 @@
+import Horizon from '../components/horizon';
+import Dock from '../components/dock';
 import Trend from './trend';
 import { Priority } from '../components/priority';
 import Coaching from './coaching';
@@ -53,10 +55,23 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
     } catch { /* show last sync date or unavailable */ }
   }
   const find=(rows:Row[]|null,code:string)=>rows?.find(r=>r.branch_code===code);
+  const counts=branches.map(b=>find(leads,String(b.code))?.fresh);
+  const fresh=selected&&counts.every(n=>n!=null)?counts.reduce<number>((sum,n)=>sum+Number(n),0):null;
   return <main className="portal-shell">
     <MemberMenu roles={principal.roles} active="/akun/cabang"/>
+    <Horizon label="BRANCH MANAGER" title={branches.length===1?String(branches[0].name):'Dashboard Branch Manager'}
+      detail={'Periode '+month+' · WIB'} metrics={branches.length?[
+        ['Cabang',branches.length,'#cabang-0'],
+        ['Akun aktif',branches.reduce((sum,b)=>sum+Number(b.active_count),0),'#cabang-0'],
+        ['Pengajuan baru',fresh,branches.length===1?'#pengajuan-0':'#daftar-cabang']
+      ]:undefined}/>
+    {branches.length>0&&<Dock scope="cabang" items={[
+      ['Laporan','#laporan-tes','chart'],['Pembinaan','/akun/cabang/pembinaan','calendar'],
+      ['Jaringan','#pengembangan','person'],['Belajar','#ruang-belajar','book'],
+      ['Profil','/akun/profil','person'],['Kelas','/belajar?tab=classes','book']
+    ]}/>}
+    <details><summary>Menu cabang dan akun</summary>
     <header className="portal-header"><Link href="/belajar?tab=classes">Ruang belajar</Link><Link href="/akun/profil">Profil saya</Link><Link href="/akun/metode-masuk">Metode masuk</Link></header>
-    <section className="portal-welcome"><h1>Dashboard Branch Manager</h1><p>Perkembangan cabang · {month} · WIB</p></section>
     <nav className="ks-jump" aria-label="Pintasan kepala cabang">
       {branches.length>0&&<a href="#laporan-tes">Laporan tes</a>}
       {selected&&<a href="#aktivitas-mitra">Aktivitas mitra</a>}
@@ -64,6 +79,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       <Link href="/akun/cabang/pembinaan">Pembinaan pekanan</Link>
       <a href="#ruang-belajar">Ruang belajar</a>
     </nav>
+    </details>
     {!branches.length?<section className="portal-card">Belum ada penugasan cabang aktif. Hubungi admin.</section>:
     <section id="laporan-tes" className="portal-card"><h2>Laporan tes bulanan</h2>
       <form action="/akun/cabang" className={styles.form}>
@@ -76,7 +92,7 @@ export default async function BranchDashboard({ searchParams }: { searchParams: 
       {hasil==='gagal'&&<p role="alert">Target belum tersimpan. Periksa angka dan penugasan cabang.</p>}
       <small>Profil dan referral mengikuti pemetaan promotor saat ini. Member dihitung sekali bila menyelesaikan minimal satu materi pada periode tersebut setelah mendaftar lewat referral promotor cabang.</small>
     </section>}
-    {branches.length>1&&<nav className="ks-jump" aria-label="Pilih cabang">{branches.map((branch,i)=><a key={String(branch.code)} href={'#cabang-'+i}>{String(branch.name)} · {String(branch.code)}</a>)}</nav>}
+    {branches.length>1&&<nav id="daftar-cabang" className="ks-jump" aria-label="Pilih cabang">{branches.map((branch,i)=><a key={String(branch.code)} href={'#cabang-'+i}>{String(branch.name)} · {String(branch.code)} · {String(counts[i]??'—')} baru</a>)}</nav>}
     {branches.map((branch,i)=>{
       const code=String(branch.code),g=find(growth,code),goal=find(goals,code),lead=find(leads,code),live=reports.get(code);
       const actual:Row={...g,tests:live?.skippedRows?null:live?.total??g?.total};

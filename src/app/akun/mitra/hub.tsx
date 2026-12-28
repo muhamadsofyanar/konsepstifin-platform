@@ -1,4 +1,5 @@
 'use client';
+import Horizon from '../components/horizon';
 import AffiliateSummary from './affiliate-summary';
 import { PromoterFocus } from '../components/priority';
 import {ActionGuide} from '@/app/components/action-guide';
@@ -63,12 +64,14 @@ export default function PartnerHub({ kit,roles, initialTab = 'growth',pipeline }
   return <main className="learning-app">
     <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link><Link href="/akun?ruang=pribadi">Akun saya</Link></header>
 
-    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><header className="lr-heading v3-study-title"><div><span className="lr-eyebrow">{roles.includes('promoter') && !(tab==='links' && roles.includes('affiliate'))?'DASHBOARD PROMOTOR':'DASHBOARD AFILIASI'}</span><h1>{tabs.find(([id])=>id===tab)?.[1]}</h1><p>{instructions[tab]}</p></div><Link className="lr-button" href="/belajar?tab=classes">Kelas dan e-book saya →</Link></header>
+    <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><Horizon label={roles.includes('promoter') && !(tab==='links' && roles.includes('affiliate'))?'DASHBOARD PROMOTOR':'DASHBOARD AFILIASI'} title={tabs.find(([id])=>id===tab)?.[1]||'Pusat bisnis'} detail={instructions[tab]}>
+      <Link href="/belajar?tab=classes">Kelas dan e-book saya →</Link>
+    </Horizon>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/akun/jalur-promotor">Lihat tahapan dan akses belajar saya →</Link></section>}
     <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
     {tab==='links'&&roles.includes('affiliate')&&<AffiliateSummary/>}
     {tab==='growth'&&roles.includes('promoter')&&<PromoterFocus pipeline={pipeline}/>}
-    {tab==='growth'&&<ActionGuide mode="kit"/>}
+    {tab==='growth'&&<details><summary>Panduan berbagi tautan</summary><ActionGuide mode="kit"/></details>}
     {tab === 'growth' ? <><GrowthCenter kit={kit} roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }

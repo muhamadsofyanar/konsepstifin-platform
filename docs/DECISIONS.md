@@ -186,3 +186,9 @@ Pertahankan catatan agenda dan kepemilikan yang ada. Gunakan dua rentang tujuh h
 Batasi kontak promotor dengan kode dari sesi serta izin berbagi dan dihubungi. Pencarian lintas halaman memakai fungsi server dengan parameter terikat agar istilah pencarian tidak masuk URL. Tampilan pusat bisnis meminta angka agregat tanpa mengambil daftar kontak ke aplikasi. Agenda, pesanan dan tes memiliki arti yang berbeda.
 
 Jadwal pribadi mengikuti pemilik pada riwayat pembuatan pengajuan. Gunakan waktu server untuk tampilan awal, lalu periksa ulang waktu saat unduhan. Tidak ada sinkronisasi kalender, pengiriman pesan, penambahan pelacakan atau perubahan pembayaran.
+
+## 28 Desember 2026 · P04/P07/P09/P12 · Ringkasan dan pintasan per peran
+
+Pada layar 390 piksel, menu berulang mendahului informasi kerja dan judul Pusat bisnis menyisakan kolom teks sangat sempit. Tampilkan ringkasan dari data yang sudah diizinkan server, arahkan angka ke daftar terkait dan kelompokkan menu sekunder. Pertahankan pemisahan pengajuan bulanan, akun administratif dan kegiatan promotor.
+
+Pintasan memuat empat rute yang lolos daftar pilihan per peran. Validasi ulang pada pembacaan dan gunakan pilihan awal saat data browser rusak atau akses penyimpanan dibatasi. Jangan simpan identitas, kontak, kueri pencarian atau hasil kampanye. Penyaringan kampanye berlangsung di perangkat atas hasil yang sudah dikirim API. Tidak ada layanan atau pelacakan tambahan.

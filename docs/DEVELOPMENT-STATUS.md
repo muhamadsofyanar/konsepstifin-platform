@@ -319,3 +319,11 @@ Berkas di src/app/akun meliputi page, aktivitas, cabang/pembinaan, components da
 Lokal lulus build, lint, typecheck, 619 tes Vitest, 6 tes integrasi terpisah di PostgreSQL 17, 213 tes Node, 81 tes identitas, 7 tes jaringan dan 8 tes skrip. Uji browser Chromium dengan data sementara lulus untuk 22 halaman dan variasi navigasi pada 320, 390 dan 1440 piksel, beserta interaksi khusus pembinaan BM. Verifikasi jadwal milik member tidak tampil di akun promotor lain. Tidak ada pengiriman PostHog dalam uji alur.
 
 Belum diterapkan ke staging atau produksi. Periksa agenda, izin historis kontak dan jadwal akun uji setelah integrasi. Kontak lama tanpa kedua izin tidak masuk daftar promotor. Tidak ada migrasi, perubahan harga, atau pengiriman pesan. Untuk membatalkan, revert commit paket.
+
+## 28 Desember 2026 · P04/P07/P09/P12 · Beranda tiga peran
+
+Basis 4df3bfb dari PR #19. Di src/app/akun, komponen Horizon dan Dock digunakan oleh beranda pribadi serta cabang. Pusat bisnis menggunakan Horizon dan CampaignResults. Panduan ada di [Prioritas dashboard](panduan/PRIORITAS-DASHBOARD.md). Pengujian baru mencakup pemulihan pintasan, penyaringan kampanye dan pemuatan ulang browser dalam scripts/smoke-release.mjs.
+
+Pengujian lokal mencakup build, typecheck, lint, 628 tes Vitest, 6 tes integrasi PostgreSQL 17 terpisah, 213 tes Node, 81 tes identitas, 7 tes jaringan dan 8 tes skrip. Chromium memeriksa 22 halaman dan variasi navigasi di lebar 320, 390 dan 1440 piksel serta alur pembinaan BM dengan data sementara.
+
+Belum diterapkan ke staging atau produksi. Periksa kejelasan nama cabang dan susunan pintasan di perangkat pengguna setelah integrasi. Perangkat bersama menggunakan pilihan yang sama untuk peran yang sama. Tidak ada migrasi, penambahan layanan eksternal atau perubahan pembayaran. Revert commit untuk mengembalikan tampilan lama.

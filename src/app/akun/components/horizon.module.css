@@ -1,0 +1,194 @@
+body .sky {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #063931, #09695c);
+  margin: 16px 0;
+  color: white;
+  box-shadow: 0 10px 22px #134f4212;
+}
+body .sky .art {
+  position: absolute;
+  grid-area: 1/1/2/2;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: 48%;
+  max-width: 480px;
+  mask-image: linear-gradient(90deg, transparent, #000 48%);
+}
+body .sky .copy {
+  grid-area: 1/1;
+  padding: 24px;
+  max-width: 71%;
+  overflow-wrap: anywhere;
+}
+body .sky .copy span {
+  color: #ffe2a3;
+  font: 700 0.7rem/1.4 system-ui;
+  letter-spacing: 0.12em;
+}
+body .sky .copy h1 {
+  margin: 7px 0 0;
+  color: white;
+  font: 750 clamp(1.45rem, 3.8vw, 2.25rem)/1.12 system-ui;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+body .sky .copy p,
+body .sky .copy a {
+  display: block;
+  color: #f3fffa;
+  font: 500 0.92rem/1.45 system-ui;
+  margin: 9px 0 0;
+}
+body .sky .copy a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+body .sky .metrics {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 0;
+  background: #042c29de;
+}
+body .sky .metrics a {
+  display: block;
+  color: #ebfffa;
+  font: 600 0.81rem/1.3 system-ui;
+  text-align: center;
+  padding: 5px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+body .sky .metrics a + a {
+  border-left: 1px solid #ffffff38;
+}
+body .sky .metrics b {
+  display: block;
+  color: #ffe0a0;
+  font-size: 1.55rem;
+}
+body .sky a:hover {
+  text-decoration: underline;
+}
+body .sky a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+body .dock {
+  margin: 14px 0 18px;
+  padding: 6px 14px 15px;
+  border: 1px solid #d6e6df;
+  background: white;
+  border-radius: 18px;
+}
+body .dock > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+body .dock button {
+  background: white !important;
+  box-shadow: none !important;
+  min-height: 44px;
+  border: none;
+  color: #006959;
+  font: 700 0.82rem/1.3 system-ui;
+  padding: 6px;
+  cursor: pointer;
+  white-space: normal;
+  width: auto;
+}
+body .dock nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+body .dock nav a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  gap: 6px;
+  color: #143e38;
+  font: 650 0.81rem/1.25 system-ui;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body .dock svg {
+  padding: 11px;
+  box-sizing: content-box;
+  border-radius: 16px;
+  background: #dbf4eb;
+  color: #00715c;
+}
+body .dock a:nth-child(2) svg {
+  color: #944d08;
+  background: #fff0d9;
+}
+body .dock a:nth-child(3) svg {
+  color: #285d96;
+  background: #e7f1ff;
+}
+body .dock a:nth-child(4) svg {
+  color: #70439d;
+  background: #f1eaff;
+}
+body .dock a:hover svg {
+  box-shadow: 0 0 0 2px currentColor;
+}
+body .dock .edit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+body .dock .edit small {
+  grid-column: 1/-1;
+}
+body .dock .edit button {
+  border: 1px solid #bcd4ce;
+  border-radius: 12px;
+}
+body .dock .edit button[aria-pressed="true"] {
+  background: #e0f6ed !important;
+}
+body .dock .edit button:last-child {
+  color: white !important;
+  background: #006959 !important;
+}
+body .dock button:disabled {
+  opacity: 0.55;
+  cursor: auto;
+}
+body .dock small:not(:empty) {
+  display: block;
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  body .sky .copy {
+    padding: 18px 0 18px 16px;
+    max-width: 64%;
+  }
+  body .sky .art {
+    width: 58%;
+    max-height: 150px;
+    right: -6%;
+  }
+  body .sky .metrics a {
+    font-size: 0.74rem;
+  }
+  body .dock {
+    padding-inline: 9px;
+  }
+  body .dock nav a {
+    font-size: 0.75rem;
+  }
+}
