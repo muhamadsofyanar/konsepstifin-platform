@@ -1,0 +1,92 @@
+/* Public pages share one current-page marker and a compact introduction. */
+.public-site .public-nav > nav a[aria-current="page"] {
+  border: 0 !important;
+  text-decoration: none !important;
+  box-shadow: inset 0 -2px #08765d !important;
+}
+.public-site .public-nav > nav a[aria-current="page"]::after,
+.public-site .public-nav > nav a[aria-current="page"]::before {content:none}
+.public-site #main-content :is(.ks-after-test,.education-hero,.region-hero,.test-hero) {
+  min-height:0;
+  height:auto;
+  padding:clamp(22px,3vw,46px);
+  margin-block:18px 26px;
+  box-sizing:border-box;
+  gap:clamp(16px,3vw,40px);
+}
+.public-site #main-content :is(.ks-after-test,.education-hero,.region-hero,.test-hero) h1 {
+  font-size:clamp(30px,4vw,52px);
+  line-height:1.12;
+  text-wrap:balance;
+  margin-block:10px;
+}
+.public-site #main-content :is(.education-hero,.ks-after-test,.region-hero) p {margin:6px 0 16px;max-width:62ch}
+.public-site #main-content .ks-after-links {display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.public-site .ks-after-links a:not(.public-cta),.public-site .ks-guide-link,.public-site .region-hero a {
+  color:#07594b;font-weight:650;display:inline-flex;align-items:center;min-height:44px;
+}
+.public-site .ks-guide-link {margin-inline-start:12px}
+.public-site .region-page .region-section {padding-block:22px}
+.region-page .region-promoters {margin-bottom:18px}
+.public-site.test-landing .conversion-subnav {position:static;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.public-site .test-hero .test-hero-media {margin:0;align-self:center}
+.public-site #main-content :is(.featured-article,.home-catalog) {margin-top:24px}
+.public-site #main-content :is(#kelas,#layanan,#proses,#daftar-artikel) {scroll-margin-top:110px}
+
+/* Catalogue and shelf filters stay in the document flow when open. */
+.learning-app .ks-catalog-tools,.shelf20 .tools.ks-book-tools {
+  display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;margin:14px 0;
+}
+.ks-catalog-tools > label,.shelf20 .tools.ks-book-tools > input {flex:1 1 260px;min-width:0}
+.ks-catalog-tools input,.ks-filter-options select,.shelf20 .tools.ks-book-tools input {
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:46px;
+  border-radius:12px;background:white;border:1px solid #adc9be;color:#173c33;padding:10px 14px;font-size:16px;
+}
+:is(.ks-catalog-tools,.ks-book-tools) > details {min-width:0;max-width:100%}
+:is(.ks-catalog-tools,.ks-book-tools) > details[open] {flex-basis:100%}
+:is(.ks-catalog-tools,.ks-book-tools) > details > summary {
+  cursor:pointer;min-height:46px;padding:11px 16px;box-sizing:border-box;
+  border-radius:12px;color:#095c49;background:white;border:1px solid #adc9be;font-weight:650;
+}
+.ks-filter-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:14px 0}
+.ks-filter-options label {min-width:0}
+.shelf20 .shelf-grid article {position:relative;min-width:0;overflow-wrap:anywhere}
+.shelf20 .shelf-grid article img,.shelf20 .shelf-grid .ks-book-art {
+  aspect-ratio:16/9;height:auto;object-fit:contain;margin-bottom:12px;
+}
+.shelf20 .shelf-grid article img {padding:0;background:#f4f7f5}
+.shelf20 .shelf-grid .ks-book-art {padding:12px;gap:6px}
+.shelf20 .shelf-grid article button.ks-book-star{
+  position:absolute;top:5px;right:5px;width:44px;padding:0;border-radius:50%;
+  font-size:23px;line-height:1;background:white;box-shadow:0 2px 8px #1236291a;
+}
+.shelf20 .shelf-grid article button.ks-book-star[aria-pressed=true]{color:#844908;background:#fff1c6}
+.shelf20 .shelf-grid .ks-book-art b {font-size:16px}
+.lr-commerce-portal .ks-ticket-panel {max-width:850px;line-height:1.6}
+.ks-ticket-panel a,.ks-member-chat .dc-page-heading a {color:#075945;text-decoration:underline}
+.ks-activity-help {margin-top:20px;padding-top:16px;border-top:1px solid #d9e6df}
+.ks-activity-help details {margin-bottom:16px}
+.hub17 #tagihan {scroll-margin-top:105px}
+.ks-member-chat .dc-workspace,.ks-member-chat .dc-page-heading {max-width:960px;margin-inline:auto}
+.ks-member-chat .dc-conversation-head {display:none}
+.ks-member-chat .dc-messages {height:clamp(230px,44dvh,450px);padding:16px}
+.ks-member-chat .dc-compose {padding:14px 18px}
+.ks-member-chat .dc-compose textarea {height:74px;min-height:54px}
+body .promoter-portal main.ks-member-settings button {background:#086450!important;color:white!important;min-height:44px;margin:4px 6px 4px 0;white-space:normal}
+.promoter-portal :is(.ks-member-settings,.ks-profile) {overflow-wrap:anywhere}
+.promoter-portal main.ks-profile {width:min(94vw,740px);margin-block:24px}
+.ks-profile .ks-profile-form select {width:100%;border:1px solid #89aca0;padding:10px;border-radius:10px;background:white;color:#153a30;min-height:44px}
+.ks-profile .ks-profile-form progress {accent-color:#08765d}
+.ks-profile .ks-profile-form :is(label,div) {min-width:0}
+@media(min-width:720px){
+  .ks-profile .ks-profile-form {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .ks-profile .ks-profile-form > * {grid-column:1/-1}
+  .ks-profile .ks-profile-form > label:has(input:is([name=name],[name=phone],[name=province],[name=city],[name=district]),select[name=readingType]) {grid-column:auto}
+}
+@media(max-width:640px){
+  .public-site #main-content :is(.ks-after-test,.education-hero,.test-hero) {display:grid;grid-template-columns:minmax(0,1fr);padding:18px}
+  .public-site .ks-guide-link {margin:0}
+  .public-site #main-content .ks-after-links {gap:4px 16px}
+  .ks-catalog-tools > details,.ks-book-tools > details {flex:1 0 100%}
+  .shelf20 .book-shortcuts button {padding-inline:11px}
+}

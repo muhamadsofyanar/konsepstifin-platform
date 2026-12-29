@@ -87,7 +87,7 @@ export default function Shelf({
           type="button"
           aria-pressed={filter === "saved"}
           onClick={() => {
-            select(filter === "saved" ? "all" : "saved");
+            more(12);select(filter === "saved" ? "all" : "saved");
             pick("all");
             search("");
           }}
@@ -100,7 +100,7 @@ export default function Shelf({
             onClick={() => {
               select("all");
               pick("all");
-              search(preference);
+              more(12);search(preference);
             }}
           >
             Bacaan untuk {preference}
@@ -117,31 +117,7 @@ export default function Shelf({
           <b>Lanjut membaca →</b>
         </Link>
       )}
-      {last &&
-        related.length > 0 &&
-        filter === (freeOnly ? "free" : "all") &&
-        !q &&
-        theme === "all" && (
-          <details>
-            <summary>Bacaan serupa</summary>
-            {related.map((b) => (
-              <p key={b.id}>
-                <Link
-                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
-                >
-                  {b.title} ·{" "}
-                  {b.owned
-                    ? "Buka buku"
-                    : b.price === 0
-                      ? "Gratis"
-                      : "Rp" + b.price.toLocaleString("id-ID")}{" "}
-                  →
-                </Link>
-              </p>
-            ))}
-          </details>
-        )}
-      <div className="tools">
+      <div className="tools ks-book-tools">
         <input
           type="search"
           aria-label="Cari ebook"
@@ -149,7 +125,8 @@ export default function Shelf({
           value={q}
           onChange={(e) => search(e.target.value)}
         />
-        <select
+        <details><summary>Filter dan urutan{filter!=="all"||theme!=="all"||sort!=="default"?" · aktif":""}</summary>
+        <div className="ks-filter-options"><select
           value={filter}
           aria-label="Filter ebook"
           onChange={(e) => select(e.target.value)}
@@ -175,7 +152,7 @@ export default function Shelf({
        <select aria-label="Urutkan buku" disabled={filter==="recent"} value={filter==="recent"?"recent":sort} onChange={e=>sortBy(e.target.value)}>
        {filter==="recent"&&<option value="recent">Baru dibaca</option>}
        <option value="default">Urutan awal</option><option value="title">Judul A–Z</option><option value="price">Milik saya, lalu termurah</option></select>
-      </div>
+      </div></details></div>
       <SaveStatus store={store} />
       <p role="status">
         {visible.length
@@ -225,7 +202,8 @@ export default function Shelf({
                 </Link>
               </h2>
               <button
-                className="ks-fav"
+                className="ks-fav ks-book-star"
+                title="Simpan ke favorit"
                 type="button"
                 disabled={store.busy || store.state !== "ready"}
                 aria-pressed={!!store.get("favorite", b.id)}
@@ -238,7 +216,7 @@ export default function Shelf({
                   )
                 }
               >
-                {store.get("favorite", b.id) ? "★ Favorit" : "☆ Simpan"}
+                {store.get("favorite", b.id) ? "★" : "☆"}
               </button>
               {b.owned ? (
                 <Link className="lr-button" href={"/belajar/kelas/" + b.id}>
@@ -264,6 +242,30 @@ export default function Shelf({
             </article>
           ))}
       </div>
+      {last &&
+        related.length > 0 &&
+        filter === (freeOnly ? "free" : "all") &&
+        !q &&
+        theme === "all" && (
+          <details>
+            <summary>Bacaan serupa</summary>
+            {related.map((b) => (
+              <p key={b.id}>
+                <Link
+                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
+                >
+                  {b.title} ·{" "}
+                  {b.owned
+                    ? "Buka buku"
+                    : b.price === 0
+                      ? "Gratis"
+                      : "Rp" + b.price.toLocaleString("id-ID")}{" "}
+                  →
+                </Link>
+              </p>
+            ))}
+          </details>
+        )}
       {visible.length-(resume?1:0)>limit&&<button className="lr-button" type="button" onClick={()=>more(n=>n+12)}>Lihat buku lainnya</button>}
       <p>
         <Link href="/belajar?tab=classes">Semua akses saya</Link> ·{" "}

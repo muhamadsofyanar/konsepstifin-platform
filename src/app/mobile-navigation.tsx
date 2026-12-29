@@ -11,14 +11,15 @@ export type MobileNavigationLink = {
   active?: boolean;
 };
 
-type MobileNavigationProps = {
+export type MobileNavigationProps = {
+  account?: MobileNavigationLink;
   links: MobileNavigationLink[];
   ctaHref?: LinkProps['href'];
   ctaLabel?: string;
 };
 
 export default function MobileNavigation({
-  links,
+  links, account,
   ctaHref = '/tes-stifin#layanan',
   ctaLabel = 'Pilih layanan',
 }: MobileNavigationProps) {
@@ -55,9 +56,9 @@ export default function MobileNavigation({
         <Link href="/promotor" onClick={closeMenu}>Cari promotor<span>→</span></Link>
         {links.map((item) => <Link className={item.active ? 'active' : ''} aria-current={item.active ? 'page' : undefined} href={item.href} key={item.label} onClick={closeMenu}>{item.label}<span>→</span></Link>)}
         <Link href="/kontak" onClick={closeMenu}>Bantuan<span>→</span></Link>
-        <Link href="/akun/daftar" onClick={closeMenu}>Daftar akun<span>→</span></Link>
+        {!account && <Link href="/akun/daftar" onClick={closeMenu}>Daftar akun<span>→</span></Link>}
       </nav>
-      <div><Link href="/akun" onClick={closeMenu}>Akun saya</Link><Link className="mobile-menu-cta" href={ctaHref} onClick={closeMenu}>{ctaLabel}</Link></div>
+      <div><Link href={account?.href??"/login"} onClick={closeMenu}>{account?.label??"Masuk"}</Link><Link className="mobile-menu-cta" href={ctaHref} onClick={closeMenu}>{ctaLabel}</Link></div>
     </div>
   </details>;
 }

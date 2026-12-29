@@ -107,3 +107,4 @@ body .panel button:disabled {
   outline: 3px solid #b97616;
   outline-offset: 3px;
 }
+.panel .step summary {cursor:pointer;padding:8px 0;color:#075945}.panel details.step{padding-block:8px}.panel .step[open] summary {color:#142f2a}

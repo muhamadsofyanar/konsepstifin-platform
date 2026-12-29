@@ -26,3 +26,18 @@ it('shows immediate feedback for a same-origin page click',async()=>{
  await new Promise(resolve=>requestAnimationFrame(resolve));
  await userEvent.click(screen.getByRole('link',{name:'Lihat layanan'}));expect(screen.getByRole('status')).toHaveTextContent('Membuka halaman…');
 });
+
+it('keeps visitor search visible, hides empty categories and resets filters',async()=>{
+ const products=[{id:1,slug:'demo',title:'Kelas awal',kind:'course',description:'Kelas',price:10000}];
+ vi.stubGlobal('fetch',vi.fn(async()=>Response.json({products})));
+ render(<Portal signedIn={false}/>);
+ await screen.findByRole('heading',{name:'Kelas awal'});
+ expect(screen.queryByRole('button',{name:/Webinar/})).toBeNull();
+ expect(screen.queryByText('Hapus filter')).toBeNull();
+ expect(screen.getByLabelText('Harga')).not.toBeVisible();
+ await userEvent.click(screen.getByText('Filter dan urutan'));
+ expect(screen.getByLabelText('Harga')).toBeVisible();
+ await userEvent.type(screen.getByLabelText('Cari produk'),'xyz');
+ await userEvent.click(screen.getByText('Hapus filter'));
+ expect(screen.getByRole('heading',{name:'Kelas awal'})).toBeVisible();
+});

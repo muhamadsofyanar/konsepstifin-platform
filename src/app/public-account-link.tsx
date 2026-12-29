@@ -1,12 +1,13 @@
 'use client';
 
+import MobileNavigation, {type MobileNavigationProps} from './mobile-navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 type AccountLinkState = { href: string; label: string };
 const guest: AccountLinkState = { href: '/login', label: 'Masuk' };
 
-export default function PublicAccountLink() {
+export default function PublicAccountLink({navigation,compact=false}:{navigation?:MobileNavigationProps;compact?:boolean}) {
   const [account, setAccount] = useState<AccountLinkState>(guest);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function PublicAccountLink() {
               ? { href: '/akun/mitra', label: 'Pusat mitra' }
               : data.accountType === 'instructor'
                 ? { href: '/akun', label: 'Akun pengajar' }
-                : { href: '/akun', label: 'Akun peserta' };
+                : { href: '/akun', label: 'Ruang belajar' };
       setAccount(next);
     }).catch(() => {
       // Keep the guest link if the optional account endpoint is temporarily unavailable.
@@ -34,7 +35,11 @@ export default function PublicAccountLink() {
     return () => { active = false; };
   }, []);
 
-  if (account.href === guest.href) return <><Link className="text-button" href={account.href}>Masuk</Link><Link className="text-button public-register-link" href="/akun/daftar">Daftar akun</Link></>;
-
-  return <Link className="text-button" href={account.href}>{account.label}</Link>;
+  const signedIn = account.href !== guest.href;
+  return <>
+    {navigation && <MobileNavigation {...navigation} account={signedIn ? account : undefined} />}
+    <Link className={signedIn && compact ? "public-cta" : "text-button"} href={account.href}>{account.label}</Link>
+    {!signedIn && <Link className={compact ? "public-cta" : "text-button public-register-link"} href="/akun/daftar">Daftar akun</Link>}
+    {!compact && navigation?.ctaHref && <Link className="public-cta" href={navigation.ctaHref}>{navigation.ctaLabel}</Link>}
+  </>;
 }

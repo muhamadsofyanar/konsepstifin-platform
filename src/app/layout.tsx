@@ -3,6 +3,7 @@ import './globals.css';
 import './experience.css';
 import './polish.css';
 import './editorial-v3.css';
+import './visitor-member.css';
 import JsonLd from './json-ld';
 import MetaPixel from './meta-pixel';
 import { Suspense } from 'react';
