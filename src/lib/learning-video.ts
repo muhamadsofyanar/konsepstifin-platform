@@ -21,3 +21,10 @@ export function learningVideo(value: unknown): LearningVideo | null {
   if(/\.(mp4|webm|ogv)$/i.test(u.pathname))return {type:'file',src:u.href,provider:'Video'};
   return null;
 }
+
+export function youtubeId(input:string) {
+  const value=input.trim();
+  if(/^[a-zA-Z0-9_-]{11}$/.test(value))return value;
+  const parsed=learningVideo(value);
+  return parsed?.provider==="YouTube" ? new URL(parsed.src).pathname.slice("/embed/".length) : "";
+}

@@ -1,4 +1,5 @@
 'use client';
+import Youtube from "./youtube";
 import { useRef, useState } from 'react';
 import { learningVideo } from '@/lib/learning-video';
 export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=>void;bookmark?:string;url:string;title:string}){
@@ -34,6 +35,7 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
     setResume(0);
   }
   if(!video)return <div className="lr-inline-notice"><p>Alamat video ini belum mendukung pemutar langsung. Pengelola dapat menggantinya dengan tautan YouTube, Vimeo, MP4, atau WebM.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></div>;
+  if("provider" in video&&video.provider==="YouTube")return <Youtube title={title} id={new URL(video.src).pathname.split("/").pop()!} bookmark={bookmark}/>;
   return <section className="lr-video-block" aria-label={'Video '+title}><div className="lr-video-frame">{video.type==='embed'?<iframe key={video.src} title={title} src={video.src} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<video ref={player}
     onLoadedMetadata={e=>restore(e.currentTarget)}
     onPlay={()=>setResume(0)}

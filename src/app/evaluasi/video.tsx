@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Youtube from "../belajar/youtube";
 import books from "@/lib/v15/books.json";
 export type Media = {
   video: string;
@@ -49,12 +50,16 @@ export default function Resource({
   p,
   l,
   show,
+  bookmark,
 }: {
   p: number;
   l: number;
   show: boolean;
+  bookmark?: string;
 }) {
   const [m, set] = useState<Media>();
+  const [failed, fail] = useState(false),
+    [attempt, retry] = useState(0);
   const url = "/api/v15?p=" + p + "&l=" + l;
   useEffect(() => {
     let alive = true;
@@ -62,15 +67,48 @@ export default function Resource({
       .then((r) => (r.ok ? r.json() : null))
       .then((v) => {
         if (alive && v && Array.isArray(v.books)) set(v);
+        else if (alive) fail(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) fail(true);
+      });
     return () => {
       alive = false;
     };
-  }, [url]);
+  }, [url, attempt]);
+  if (failed)
+    return (
+      <p role="alert">
+        Lampiran materi belum termuat.{" "}
+        <button
+          onClick={() => {
+            fail(false);
+            retry((x) => x + 1);
+          }}
+        >
+          Muat ulang lampiran
+        </button>
+      </p>
+    );
   return m ? (
     <aside>
-      {show && <Video {...m} />}
+      {show &&
+        (bookmark && /^[\w-]{11}$/.test(m.video) ? (
+          <>
+            <strong>
+              {m.temporary
+                ? "Video contoh · Materi video sedang disiapkan"
+                : "Video pembelajaran"}
+            </strong>
+            <Youtube
+              id={m.video}
+              title={m.temporary ? "Video contoh" : "Video pembelajaran"}
+              bookmark={bookmark}
+            />
+          </>
+        ) : (
+          <Video {...m} />
+        ))}
       {m.objective && <p>{m.objective}</p>}
       {m.books.map((k) => (
         <p key={k}>

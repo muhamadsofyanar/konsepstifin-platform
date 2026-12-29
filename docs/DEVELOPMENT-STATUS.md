@@ -419,3 +419,9 @@ Lokal lulus TypeScript, lint berkas berubah, 213 tes Node dan 145 tes Vitest ter
 ## 29 Desember 2026 WIB · P05 · Video contoh
 
 Basis cde2d3a. src/app/evaluasi/video.tsx dan video.test.tsx menampilkan kembali contoh YouTube pada kelas tanpa pemutar utama agar tampilan dapat diperiksa selama pengembangan. Lulus 23 tes lokal terkait, ESLint terarah dan TypeScript. Tes memeriksa iframe dan tautan, belum memverifikasi pemutaran langsung YouTube. Uji perangkat setelah rilis. Batalkan dengan revert commit tanpa migrasi.
+
+## 29 Desember 2026 WIB · P05 · Kelas nyaman
+
+Basis 772c3b3. Pemutar dan navigasi di belajar/kelas, learning.css, youtube, video-player dan evaluasi/video. Tanya jawab dan rekomendasi di lesson-extras, api/learning dan learning-service. Pemeriksaan contoh dan input tautan di evaluasi/editor, panel, ui.css, learning-video dan api/v15.
+
+Lulus 87 tes lokal dalam 10 berkas termasuk kelas-nyaman, service dan API evaluasi, TypeScript dan lint terarah. Simulasi Chromium pada 320, 390, 1024 dan 1440 piksel menguji perpindahan materi, formulir diskusi dan lebar halaman. API YouTube disimulasikan. Verifikasi pemutaran, layar penuh, lanjut dari posisi terakhir dan balasan admin pada perangkat nyata sebelum rilis. Belum deploy. Batalkan dengan revert commit, tanpa migrasi.

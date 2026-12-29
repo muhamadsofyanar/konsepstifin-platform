@@ -264,3 +264,9 @@ Navigasi bawah khusus member hingga 760 piksel. Aktivitas menandai notifikasi be
 ## 29 Desember 2026 WIB · P05 · Contoh YouTube di kelas
 
 Menggantikan keputusan menyembunyikan pemutar sementara. Selama pengembangan, tampilkan video contoh dengan label yang jelas jika kelas tidak memakai pemutar utama. Gunakan ID dari API yang sudah ada. Admin dapat mengganti ID YouTube dan menghapus centang Referensi sementara saat video final tersedia. Pertahankan pemeriksaan akses, tautan langsung dan kebijakan referrer.
+
+## 29 Desember 2026 WIB · P05 · Kelas nyaman
+
+Gunakan pemutar YouTube yang sama untuk URL utama dan video tambahan di kelas. API iframe mengingat detik terakhir di browser per akses, materi dan ID video. Memutar contoh tidak menandai materi selesai. Jika API gagal, tautan langsung tetap tersedia. Kontrol layar penuh mengikuti dukungan browser.
+
+Diskusi berupa tanya jawab pribadi dengan admin melalui tiket yang ada. Ambil maksimal 50 tiket terbaru milik pengguna untuk pasangan kelas dan materi tersebut. Kelas setopik yang sudah dimiliki dan belum selesai didahulukan jika tersedia. Daftar pemeriksaan admin memakai prioritas pemutar kelas dan tidak menghapus contoh, mengubah izin atau memblokir penerbitan.

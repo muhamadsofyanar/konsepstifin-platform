@@ -78,6 +78,16 @@ insert into learning_lessons(product_id,module,title,kind,state) values(1,'A','B
     admin = true;
     const data = await (await get("&admin=1")).json();
     expect(data.exams).toHaveLength(4);
+    const adminList = async () =>
+      (await GET(new Request(origin + "/api/v15?admin=1"))).json();
+    expect((await adminList())[0].samples).toBeGreaterThan(0);
+    expect(data.lessons[0].main_video).toBe(false);
+    const count = (await adminList())[0].samples;
+    await db.exec(
+      "update learning_lessons set kind='video',url='https://youtu.be/abcdefghijk' where id=1",
+    );
+    expect((await adminList())[0].samples).toBe(count - 1);
+    await db.exec("update learning_lessons set kind='text',url='' where id=1");
     expect(
       (await post("course", 0, { data: { ...data.product, automatic: true } }))
         .status,

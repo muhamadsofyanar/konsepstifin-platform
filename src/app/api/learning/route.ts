@@ -54,6 +54,8 @@ export async function GET(request: Request) {
         if (view === 'setup')
             return learningJson(await s.readiness());
         if (view === 'admin') { const data=await s.adminData();const legacy=await getManagedProducts();return learningJson({...data,products:data.products.map(p=>({...p,...(p.source_product_key?{serviceDetails:legacy.find(l=>l.productKey===p.source_product_key)}:{})}))}); }
+        if (view === 'lesson-questions')
+            return learningJson({tickets: await s.lessonQuestions(user,positive(u.searchParams.get('product')),positive(u.searchParams.get('lesson')))});
         if (view === 'dashboard') {
             const dashboard = await s.dashboard(user, u.searchParams.get('section') ?? 'all');
             let whatsappContact = '';

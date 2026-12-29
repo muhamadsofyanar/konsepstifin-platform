@@ -238,3 +238,11 @@ it('reorders lessons atomically and rejects stale or invalid selections',async()
  await expect(s.reorderLessons('admin',Number(p.id),ids,next)).rejects.toThrow(/Urutan/);
  await expect(s.reorderLessons('admin',Number(p.id),next,[ids[0],ids[0]])).rejects.toThrow();
 });
+
+it('returns only the signed-in learner’s questions for the exact lesson',async()=>{
+ await s.ticket(buyer,'[Kelas 1 / Materi 2] A','Pertanyaan saya');
+ await s.ticket(other,'[Kelas 1 / Materi 2] A','Pribadi');
+ await s.ticket(buyer,'[Kelas 1 / Materi 21] B','Lain');
+ expect(await s.lessonQuestions(buyer,1,2)).toEqual([expect.objectContaining({message:'Pertanyaan saya'})]);
+ await expect(s.lessonQuestions(buyer,1,0)).rejects.toThrow();
+});

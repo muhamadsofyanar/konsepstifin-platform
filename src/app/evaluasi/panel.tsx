@@ -4,6 +4,7 @@ import { Content, Editor, fresh, type Lesson } from "./editor";
 import type { Exam } from "@/lib/v15/model";
 type Entry = { id: number; config: Exam };
 type Product = {
+  samples?: number;
   id: number;
   title: string;
   category: string;
@@ -150,6 +151,14 @@ export default function Panel({ admin, p }: { admin: boolean; p: number }) {
         show("Nilai");
       }
       set(await call(url));
+      if (action === "media")
+        void call("/api/v15?admin=1")
+          .then(courses)
+          .catch(() =>
+            tell(
+              "Materi tersimpan. Muat ulang untuk memperbarui jumlah video.",
+            ),
+          );
       tell(
         action === "sync"
           ? "Status diperbarui. Pastikan nama profil, materi dan ujian wajib sudah lengkap."
@@ -171,6 +180,13 @@ export default function Panel({ admin, p }: { admin: boolean; p: number }) {
   const lessons =
     d?.lessons.filter((l) => find(l.module + " " + l.title)) ?? [];
   const l = lessons[index];
+  const samples =
+    d?.lessons.filter(
+      (v) =>
+        v.state !== "archived" &&
+        !v.main_video &&
+        (v.temporary !== false || v.video === "M7lc1UVf-VE"),
+    ) ?? [];
   const back = admin ? "/admin/kelas" : p ? "/belajar/kelas/" + p : "/belajar";
   return (
     <main className="ks15">
@@ -197,6 +213,7 @@ export default function Panel({ admin, p }: { admin: boolean; p: number }) {
             {list.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
+                {c.samples ? " · " + c.samples + " video contoh" : ""}
               </option>
             ))}
           </select>
@@ -464,7 +481,35 @@ export default function Panel({ admin, p }: { admin: boolean; p: number }) {
           )}
           {tab === "Materi" && (
             <>
+              <details className="ks-check-media">
+                <summary>Periksa video contoh ({samples.length})</summary>
+                <p>
+                  Kelas ini mencakup materi terbit dan draf tanpa video utama.
+                  Pilih materi, ganti tautan, lalu hapus centang Referensi
+                  sementara dan simpan.
+                </p>
+                {samples.length === 0 && (
+                  <p>
+                    Tidak ada video contoh yang terdeteksi. Periksa juga
+                    pemutaran video final.
+                  </p>
+                )}
+                {samples.map((v) => (
+                  <button
+                    key={v.id}
+                    onClick={() => {
+                      search("");
+                      pick(d.lessons.indexOf(v));
+                      document.getElementById("ks-sublesson")?.focus();
+                    }}
+                  >
+                    {v.module} · {v.title} ·{" "}
+                    {v.state === "published" ? "Terbit" : "Draf"}
+                  </button>
+                ))}
+              </details>
               <select
+                id="ks-sublesson"
                 aria-label="Subbab"
                 value={index}
                 onChange={(e) => pick(Number(e.target.value))}
