@@ -106,7 +106,7 @@ export default function SecurityPanel({
     </label>
   );
   return (
-    <main className="rc compact">
+    <main className={publicMode ? "rc compact" : "rc compact ks-member-settings"}>
       <Link href={publicMode ? "/akun/login" : "/akun"}>
         ← {publicMode ? "Masuk" : "Beranda"}
       </Link>
@@ -244,7 +244,7 @@ export default function SecurityPanel({
           </section>
           <section>
             <h2>Tujuan belajar</h2>
-            <Link href="/akun/profil">Identitas, kontak dan domisili</Link>
+            <Link href="/akun/profil">Edit profil dan domisili</Link>
             <p>
               Referral {me.alias || "belum tercatat"} ·{" "}
               {me.roles.includes("promoter") ? "Promotor" : "Member"}

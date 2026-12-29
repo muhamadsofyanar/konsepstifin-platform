@@ -30,16 +30,14 @@ export default function RegisterForm({
         <Link className="lr-brand" href="/">
           KonsepSTIFIn
         </Link>
-        <Link href={login}>Sudah punya akun? Masuk</Link>
+        {!success && <Link href={login}>Sudah punya akun? Masuk</Link>}
       </header>
       <section className="lr-card lr-auth-card">
-        <div className="ks-welcome" aria-hidden="true" />
-        <span className="lr-eyebrow">SATU AKUN KONSEP STIFIN</span>
         <h1>{success ? "Akun Anda sudah dibuat." : "Buat akun peserta"}</h1>
         <p>
           {success
             ? "Masuk untuk melanjutkan. Periksa email verifikasi atau kirim ulang melalui Keamanan dan preferensi."
-            : "Satu akun untuk kelas, pembelian, dan layanan tes."}
+            : "Mulai dengan kelas atau e-book gratis. Anda bisa belajar meski belum pernah tes STIFIn."}
         </p>
         {!success && (
           <AlternativeLogin options={options} intent="register" next={next} />
@@ -51,13 +49,17 @@ export default function RegisterForm({
               Masuk dan lanjutkan →
             </Link>
             <p>
-              Setelah masuk, buka Produk saya untuk melanjutkan kelas atau
-              Perpustakaan ebook untuk memilih bacaan gratis.
+              Bacaan gratis tersedia di Perpustakaan e-book setelah Anda masuk.
             </p>
           </>
         ) : (
           <form
             aria-busy={busy}
+            onInvalidCapture={(event) => {
+              if (event.target instanceof HTMLElement) {
+                event.target.closest("details")?.setAttribute("open", "");
+              }
+            }}
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy) return;
@@ -114,6 +116,44 @@ export default function RegisterForm({
                 required
               />
             </label>
+            <label>
+              Email aktif
+              <input
+                name="email"
+                type="email"
+                maxLength={254}
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label>
+              Kata sandi (minimal 12 karakter)
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                minLength={12}
+                maxLength={1024}
+                required
+                autoComplete="new-password"
+              />
+            </label>
+            <label>
+              Konfirmasi kata sandi
+              <input
+                name="confirm"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+              />
+            </label>
+            <button
+              className="register-password-toggle"
+              type="button"
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            </button>
             <details>
               <summary>Kontak dan domisili (opsional)</summary>
               <label>
@@ -158,44 +198,6 @@ export default function RegisterForm({
               )}
               {preferences && <Preferences />}
             </details>
-            <label>
-              Email aktif
-              <input
-                name="email"
-                type="email"
-                maxLength={254}
-                autoComplete="email"
-                required
-              />
-            </label>
-            <label>
-              Kata sandi (minimal 12 karakter)
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                minLength={12}
-                maxLength={1024}
-                required
-                autoComplete="new-password"
-              />
-            </label>
-            <label>
-              Konfirmasi kata sandi
-              <input
-                name="confirm"
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                required
-              />
-            </label>
-            <button
-              className="register-password-toggle"
-              type="button"
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((v) => !v)}
-            >
-              {showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            </button>
             {mailReady && (
               <label
                 style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
@@ -225,10 +227,6 @@ export default function RegisterForm({
             </button>
           </form>
         )}
-        <p className="lr-muted" style={{ marginTop: 22 }}>
-          Sudah memiliki akun peserta atau promotor?{" "}
-          <Link href={login}>Masuk dengan akun yang sama</Link>.
-        </p>
       </section>
     </main>
   );

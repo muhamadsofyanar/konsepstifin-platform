@@ -46,8 +46,8 @@ export default async function Page() {
     });
   return (
     <main className="ks-connect ks-profile">
-      <Link href="/akun">← Akun saya</Link>
-      <h1>Profil dan preferensi</h1>
+      <Link href="/akun">← Beranda</Link>
+      <h1>Profil saya</h1>
       {row ? (
         <Profile
           key={String(row.avatar ?? "").length + String(row.phone)}

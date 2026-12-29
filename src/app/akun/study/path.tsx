@@ -30,7 +30,7 @@ export default function StudyPath() {
           {count} dari 8 dipelajari
           {next >= 0 ? (
             <p>
-              <Link href={"#langkah-" + next}>
+              <Link href={"#langkah-" + next} onClick={()=>document.getElementById("langkah-"+next)?.setAttribute("open","")}>
                 Lanjut ke {steps[next][0]} →
               </Link>
             </p>
@@ -44,10 +44,8 @@ export default function StudyPath() {
       )}
       <SaveStatus store={store} />
       {steps.map(([title, description, href], i) => (
-        <div key={title} id={"langkah-" + i} className={css.step}>
-          <strong>
-            {i + 1}. {title}
-          </strong>
+        <details key={title} id={"langkah-" + i} className={css.step} open={i===next}>
+          <summary><strong>{i + 1}. {title}</strong>{store.get("step", i+1) ? " · Selesai" : ""}</summary>
           <p>{description}</p>
           <div className={css.actions}>
             <Link href={href}>Buka materi →</Link>
@@ -71,7 +69,7 @@ export default function StudyPath() {
               Sudah dipelajari
             </label>
           </div>
-        </div>
+        </details>
       ))}
     </section>
   );

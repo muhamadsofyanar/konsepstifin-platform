@@ -403,3 +403,9 @@ Lokal lulus TypeScript, ESLint, 213 tes Node dan 217 tes Vitest terarah. Setelah
 Cek CI dan staging, termasuk izin penyimpanan privat dan batas unggahan. Transfer bawaan nonaktif. Untuk memakai fitur, periksa rekening di Pengaturan admin, pastikan gateway otomatis tidak aktif dan tetapkan LEARNING_MANUAL_TRANSFER=true saat deploy. Tanpa migrasi. Sebelum rollback hentikan pemesanan baru, selesaikan pesanan transfer terbuka, nonaktifkan opsi, arsipkan materi MP4 yang memerlukan pemutar baru lalu revert commit dan deploy ulang. Tidak ada perubahan produksi.
 
 Koreksi P04 pada 29 Desember 2026 WIB. CI awal menemukan perubahan bentuk respons PDF. src/app/api/learning/route.ts kini hanya menambahkan isMp4 untuk MP4. Tes route.test.ts mencakup penyembunyian lokasi privat. Lokal 12 tes API, lint terarah dan typecheck lulus. Tunggu CI ulang. Rollback bersama paket utama.
+
+### 29 Desember 2026 WIB · P01–P05/P12 · Pengunjung dan member
+
+Basis 7d29ca4. Perubahan pada public-site-shell, public-account-link, mobile-navigation, tes-stifin, sudah-tes, edukasi, wilayah, login, akun/daftar, admin/portal-navigation, belajar/portal, akun, growth dan visitor-member.css mengurangi navigasi ganda, memisahkan notifikasi dari tiket, meringkas katalog serta rak e-book dan memperbaiki kontras. Tanpa perubahan skema, izin, gateway atau data produksi.
+
+Lokal lulus TypeScript, lint terarah, 213 tes Node dan 62 tes Vitest. Chromium awal pada 320, 390, 1024 dan 1440 piksel tanpa luapan horizontal pada 13 tampilan, termasuk komponen member dengan data simulasi. Uji ulang di staging dengan akun nyata setelah CI. Periksa tautan kembali setelah pendaftaran, izin peran, status pengajuan, percakapan dan tiket. Waktu pemuatan wilayah bergantung pada sumber data eksternal. Belum merge atau deploy. Untuk membatalkan, revert commit ini dan deploy ulang.

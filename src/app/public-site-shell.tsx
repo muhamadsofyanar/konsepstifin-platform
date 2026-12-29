@@ -5,7 +5,7 @@ import Explore from './explore';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { LinkProps } from 'next/link';
-import MobileNavigation, { type MobileNavigationLink } from './mobile-navigation';
+import type { MobileNavigationLink } from './mobile-navigation';
 import PublicAccountLink from './public-account-link';
 
 type PublicPage = 'home' | 'tested' | 'test' | 'location' | 'education' | 'promoter' | 'affiliate' | 'catalog';
@@ -50,9 +50,7 @@ export function PublicHeader({
       </nav>
       <div>
         <Explore/>
-        <MobileNavigation links={mobileLinks} ctaHref={ctaHref} ctaLabel={ctaLabel} />
-        <PublicAccountLink />
-        <Link className="public-cta" href={ctaHref}>{ctaLabel}</Link>
+        <PublicAccountLink navigation={{links:mobileLinks,ctaHref,ctaLabel}} compact={['test','tested','education','location'].includes(active)} />
       </div>
     </header>
   </>;

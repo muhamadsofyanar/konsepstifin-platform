@@ -110,13 +110,16 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     {href:'/belajar?tab=classes',label:'Kelas dan e-book saya'},
     {href:'/akun/ebook',label:'Perpustakaan e-book'},
     {href:'/belajar?tab=catalog',label:'Katalog'},
-    {href:'/belajar?tab=certificates',label:'Sertifikat'},
-    {href:'/akun/perjalanan',label:'Perjalanan saya'},
-    {href:'/belajar?tab=orders',label:'Pembelian'},
-    {href:'/akun/keranjang',label:'Keranjang'},
+    {href:'/akun/perjalanan',label:'Progres belajar',items:[
+      {href:'/akun/perjalanan',label:'Perjalanan saya'},
+      {href:'/belajar?tab=certificates',label:'Sertifikat'}]},
+    {href:'/belajar?tab=orders',label:'Transaksi',items:[
+      {href:'/belajar?tab=orders',label:'Pembelian'},
+      {href:'/akun/keranjang',label:'Keranjang'}]},
     {href:'/akun/aktivitas',label:'Aktivitas saya'},
-    {href:'/akun/pesan',label:'Pesan Admin',unread:true},
-    {href:'/belajar?tab=support',label:'Bantuan'},
+    {href:'/akun/pesan',label:'Pesan & bantuan',unread:true,items:[
+      {href:'/akun/pesan',label:'Pesan Admin'},
+      {href:'/belajar?tab=support',label:'Tiket bantuan'}]},
     {href:'/akun/profil',label:'Akun saya',items:[
       {href:'/akun/profil',label:'Profil saya'},
       {href:'/akun/keamanan',label:'Keamanan & preferensi'},
@@ -130,7 +133,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     if(memberMode) menu.push(switcher);
     else menu.unshift(switcher);
   }
-  const title = workspaceTitle(roles, path, activeHref);
+  const title = accountMode && !workRole && !admin ? "Ruang belajar" : workspaceTitle(roles, path, activeHref);
   const choose = (href: string) => async (event: { preventDefault(): void }) => {
     event.preventDefault();
     if (busy) return;

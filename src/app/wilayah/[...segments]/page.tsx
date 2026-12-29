@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -49,8 +50,6 @@ export default async function WilayahPage({ params }: { params: Promise<{ segmen
   if (!chain) notFound();
   const current = chain.at(-1)!;
   const next = childLevel[current.level];
-  let children = [] as Awaited<ReturnType<typeof getWilayah>>;
-  try { children = next ? await getWilayah(next, current.code) : []; } catch { children = []; }
   let promoters = [] as Awaited<ReturnType<typeof getPublicPromoters>>;
   try { promoters = await getPublicPromoters(current.code); } catch { promoters = []; }
   const activePromoters = promoters.filter((promoter) => promoter.active);
@@ -69,10 +68,22 @@ export default async function WilayahPage({ params }: { params: Promise<{ segmen
       { '@type': 'FAQPage', mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) },
     ] }} />
     <nav className="region-breadcrumb"><Link href="/">Beranda</Link>{chain.map((item) => <span key={item.code}> / {item.name}</span>)}</nav>
-    <header className="region-hero"><span>{levelLabel(current.level).toUpperCase()}</span><h1>Periksa cakupan Tes STIFIn di {current.name}</h1><p>Lihat data promotor aktif dan informasi cakupan sebelum mengirim kebutuhan. Jadwal, lokasi pertemuan, dan penugasan tetap berdasarkan konfirmasi.</p><Link className="public-cta big" href="/tes-stifin#layanan">Bandingkan layanan tes →</Link></header>
-    <section className="region-section"><span>KOORDINASI LAYANAN</span><h2>Layanan di {current.name}</h2>{activePromoters.length > 0 ? <><p>Kami menemukan promotor yang melayani area Anda. Kirim kebutuhan agar tim membantu mengonfirmasi jadwal.</p><div className="region-promoters">{activePromoters.map((promoter) => <article key={promoter.code}><h3>{promoter.name}</h3><p>Kode promotor: {promoter.code}</p><small>Jadwal berdasarkan konfirmasi</small></article>)}</div></> : <p>Belum ada promotor aktif yang terdata di area Anda. Anda tetap dapat menjadi konsumen Konsep STIFIn. Tim akan membantu mencari jadwal atau jalur layanan yang memungkinkan.</p>}<PublicInterestAction leadType="test_service" captureLead linkKey="tesPersonal" label="Kirim kebutuhan layanan →" service="Tes STIFIn Personal" className="public-cta big" provinceCode={chain[0]?.code} provinceName={chain[0]?.name} regencyCode={chain[1]?.code ?? ''} regencyName={chain[1]?.name ?? current.name} /></section>
-    {next && <section className="region-section"><span>JELAJAHI WILAYAH</span><h2>{levelLabel(next)} di {current.name}</h2><div className="region-links">{children.map((child) => <Link href={wilayahChainPath([...chain, child])} key={child.code}>{child.name} <span>→</span></Link>)}</div></section>}
+    <header className="region-hero"><span>{levelLabel(current.level).toUpperCase()}</span><h1>Tes STIFIn di {current.name}</h1><p>Tim akan mengonfirmasi promotor, jadwal, dan lokasi sebelum Anda datang.</p><Link href="/wilayah">Pilih wilayah lain →</Link></header>
+    <section className="region-section"><h2>Promotor di wilayah ini</h2>{activePromoters.length > 0 ? <><p>Sampaikan kebutuhan Anda untuk mengatur pertemuan.</p><div className="region-promoters">{activePromoters.map((promoter) => <article key={promoter.code}><h3>{promoter.name}</h3><p>Kode promotor: {promoter.code}</p></article>)}</div></> : <p>Belum ada promotor aktif yang terdata di area Anda. Anda tetap dapat menjadi konsumen Konsep STIFIn. Tim akan membantu mencari jadwal atau jalur layanan yang memungkinkan.</p>}<PublicInterestAction leadType="test_service" captureLead linkKey="tesPersonal" label="Kirim kebutuhan layanan →" service="Tes STIFIn Personal" className="public-cta big" provinceCode={chain[0]?.code} provinceName={chain[0]?.name} regencyCode={chain[1]?.code ?? ''} regencyName={chain[1]?.name ?? current.name} /></section>
+    {next && <section className="region-section"><h2>{levelLabel(next)} di {current.name}</h2>
+      <Suspense fallback={<p role="status">Memuat daftar wilayah…</p>}>
+        <RegionLinks chain={chain} level={next} parentCode={current.code}/>
+      </Suspense>
+    </section>}
     <section className="region-section region-faq"><span>PERTANYAAN UMUM</span><h2>Informasi layanan di {current.name}</h2><div>{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>
     <section className="region-section region-cta"><h2>Sudah mengetahui layanan yang dibutuhkan?</h2><p>Pilih paket, sampaikan lokasi, lalu tunggu konfirmasi promotor dan jadwal sebelum hadir.</p><Link className="dark-button" href="/tes-stifin#layanan">Bandingkan layanan tes →</Link></section>
   </main>;
+}
+
+async function RegionLinks({chain,level,parentCode}:{chain:Wilayah[];level:WilayahLevel;parentCode:string}) {
+  const children = await getWilayah(level,parentCode).catch(()=>null);
+  if (!children?.length) return <p>Daftar wilayah belum tersedia. <Link href="/wilayah">Kembali ke pencarian lokasi →</Link></p>;
+  return <div className="region-links">{children.map((child) =>
+    <Link href={wilayahChainPath([...chain,child])} key={child.code}>{child.name} <span>→</span></Link>
+  )}</div>;
 }

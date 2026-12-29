@@ -28,7 +28,7 @@ export default async function EducationPage({ searchParams }: { searchParams: Pr
 
   return <main id="main-content" className="education-main">
     <section className="education-hero">
-      <div><span>PUSAT EDUKASI</span><h1>Artikel dan riset STIFIn</h1><p>Temukan bacaan tentang cara belajar, komunikasi keluarga, dan penerapan hasil tes.</p><a className="public-cta" href="#daftar-artikel">Cari artikel ↓</a> {hasProfileGuide && <Link className="public-cta" href="/edukasi/sembilan-profil-stifin">Jelajahi sembilan profil →</Link>}</div>
+      <div><span>PUSAT EDUKASI</span><h1>Artikel dan riset STIFIn</h1><p>Temukan bacaan tentang cara belajar, komunikasi keluarga, dan penerapan hasil tes.</p><a className="public-cta" href="#daftar-artikel">Cari artikel ↓</a> {hasProfileGuide && <Link className="ks-guide-link" href="/edukasi/sembilan-profil-stifin">Jelajahi sembilan profil →</Link>}</div>
       <aside><b>Pustaka penelitian</b><p>Telusuri publikasi STIFIn dari 2015 hingga 2026 beserta sumbernya.</p><Link href="/edukasi/riset/pustaka">Buka bibliografi →</Link></aside>
     </section>
 

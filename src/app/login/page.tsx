@@ -22,17 +22,13 @@ export default async function LoginPage({searchParams}: {
     <main className="portal-auth portal-auth-refresh">
       <Link className="portal-brand" href="/">Konsep STIFIn</Link>
       <section className="portal-card">
-        <div className="ks-welcome" aria-hidden="true"/>
-        <span className="portal-eyebrow">SATU AKUN KONSEP STIFIn</span>
         <h1>Masuk ke akun Anda</h1>
-        <p>Masuk untuk belajar, mengelola bisnis, atau membuka dashboard tim sesuai akses Anda.</p>
         {params.reset === '1' && <p role="status">Kata sandi sudah diganti. Silakan masuk kembali.</p>}
         <AlternativeLogin options={methods()} intent="login" next={next}/>
         <LoginForm next={next}/>
         <p className="portal-muted"><Link href="/akun/pulihkan">Lupa kata sandi?</Link></p>
-        <p className="portal-muted">Akun promotor baru? Minta tautan aktivasi pribadi kepada kepala cabang.</p>
         <p className="portal-muted">Belum punya akun peserta? <Link href={'/akun/daftar?next='+encodeURIComponent(target)}>Daftar di sini</Link>.</p>
-        <Link href="/">← Kembali ke website</Link>
+        <details><summary>Aktivasi akun promotor</summary><p>Minta tautan aktivasi pribadi kepada kepala cabang Anda.</p></details>
       </section>
     </main>
   </div>;

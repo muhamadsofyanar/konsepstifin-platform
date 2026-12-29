@@ -24,3 +24,11 @@ it.each([
   expect(html).toContain('aria-current="page"');
   expect(html.match(/<a [^>]*aria-current="page"[^>]*>([^<]+)/)?.[1]).toBe(label);
 });
+
+it.each([['orders','Pembelian'],['support','Tiket bantuan'],['certificates','Sertifikat']])('opens the member group for %s', (tab,label)=>{
+ url.path='/belajar';url.query='tab='+tab;
+ const html=renderToStaticMarkup(<PortalNavigation email="" roles={['member']} accountMode activeHref={'/belajar?tab='+tab}/>);
+ expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+ expect(html.match(/<a [^>]*aria-current="page"[^>]*>([^<]+)/)?.[1]).toBe(label);
+ expect(html.match(/<details[^>]* open/g)).toHaveLength(1);
+});

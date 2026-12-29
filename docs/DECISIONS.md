@@ -250,3 +250,7 @@ Resource hanya menampilkan video yang tidak sementara di kelas. Editor tetap bis
 Gunakan editor materi, penyimpanan privat dan pemeriksaan akses yang sama untuk MP4 kelas hingga 20 MB. Pemutaran mendukung permintaan bagian file, namun server masih membaca seluruh file per permintaan. Gunakan tautan HTTPS untuk video besar. Urutan materi dibandingkan di dalam transaksi agar penyunting kedua harus memuat ulang jika urutan berubah.
 
 Transfer manual hanya ditawarkan jika LEARNING_MANUAL_TRANSFER=true, data rekening lengkap dan kedua gateway otomatis tidak tersedia. Konfirmasi memakai tiket bantuan. Admin harus memeriksa mutasi, identitas dan nomor pesanan sebelum mencatat penerimaan melalui ledger. Tiket tidak mengubah saldo atau hak akses. Jangan mengganti rekening selama masih ada transfer tertunda karena halaman membaca pengaturan terkini.
+
+### 29 Desember 2026 WIB · P01–P05 · Pengunjung dan member
+
+Header publik memakai satu pemeriksaan sesi untuk menu HP dan desktop. Status tes tidak menentukan status masuk atau hak akses. Menu ruang belajar tetap memakai tujuan dan aturan peran yang ada. Aktivitas menjadi tempat membaca notifikasi belajar, tiket dan balasan tetap di Bantuan, percakapan singkat di Pesan Admin. Filter tambahan tetap tersedia melalui elemen details. Halaman wilayah memuat daftar wilayah turunan secara terpisah agar informasi promotor tidak perlu menunggu daftar tersebut.
