@@ -1,5 +1,6 @@
 "use client";
 import CourseCover from '../../belajar/course-cover';
+import LessonPlan from './lesson-plan';
 import Workbook from './workbook';
 import {practiceFor} from '@/lib/practice20';
 import { useEffect, useState } from "react";
@@ -963,7 +964,7 @@ export default function LearningAdmin({
   const [lessonFile, setLessonFile] = useState(""),
     [lessonUploading, setLessonUploading] = useState(false),
     [lessonUploadError, setLessonUploadError] = useState("");
-  async function uploadLessonFile(file?: File) {
+  async function uploadLessonFile(form: HTMLFormElement | null, file?: File) {
     if (!file || lessonUploading) return;
     setLessonUploadError("");
     if (file.size > 20 * 1024 * 1024) {
@@ -974,6 +975,7 @@ export default function LearningAdmin({
     try {
       const body = new FormData();
       body.set("file", file);
+      if(/\.mp4$/i.test(file.name))body.set("media","course-video");
       const response = await fetch("/api/learning/upload", {
         method: "POST",
         body,
@@ -981,6 +983,11 @@ export default function LearningAdmin({
       const result = await response.json();
       if (!response.ok || typeof result.filePath !== "string")
         throw new Error(result.message || "Unggah gagal.");
+      if (!form?.isConnected) return;
+      const kind = form.elements.namedItem("kind");
+      const preview = form.elements.namedItem("preview");
+      if (kind instanceof HTMLSelectElement) kind.value = "file";
+      if (preview instanceof HTMLSelectElement) preview.value = "false";
       setLessonFile(result.filePath);
     } catch (e) {
       setLessonUploadError(e instanceof Error ? e.message : "Unggah gagal.");
@@ -1864,6 +1871,7 @@ export default function LearningAdmin({
                 ))}
               </select>
             </label>
+            {selectedCourse&&<LessonPlan key={lessonProduct+JSON.stringify(activeCourseLessons.map(l=>[l.id,l.position]))} lessons={activeCourseLessons} productId={Number(lessonProduct)} refresh={load}/>}
             {products.filter(p=>String(p.id)===lessonProduct&&p.kind==='course'&&practiceFor(p.title)).map(p=><details className="lr-card" key={String(p.id)}><summary>Latihan bawaan · dapat diganti di Editor website</summary><h3>{practiceFor(p.title)?.goal}</h3><p>{practiceFor(p.title)?.work}</p><p>{practiceFor(p.title)?.check}</p></details>)}
             <Form
               key={"l" + lessonProduct + String(lessonEditing?.id ?? "new")}
@@ -2011,16 +2019,18 @@ export default function LearningAdmin({
               />
               <section className="lr-upload">
                 <label>
-                  Unggah lampiran privat (PDF / EPUB)
+                  Unggah PDF, EPUB atau video MP4 kelas · maks. 20 MB
                   <input
                     type="file"
-                    accept=".pdf,.epub"
+                    accept=".pdf,.epub,.mp4"
                     disabled={lessonUploading}
-                    onChange={(e) => void uploadLessonFile(e.target.files?.[0])}
+                    onChange={(e) => void uploadLessonFile(e.currentTarget.form, e.target.files?.[0])}
                   />
                 </label>
                 {lessonUploading && <p role="status">Mengunggah…</p>}
                 <Notice message={lessonUploadError} error />
+                {lessonFile && <p role="status">File privat terpasang · {lessonFile.split(".").pop()?.toUpperCase()}</p>}
+                <details><summary>Lokasi file privat</summary>
                 <label>
                   Path file privat
                   <input
@@ -2029,9 +2039,9 @@ export default function LearningAdmin({
                     onChange={(e) => setLessonFile(e.target.value)}
                     maxLength={300}
                   />
-                </label>
+                </label></details>
                 <p className="lr-muted">
-                  Pilih jenis File privat untuk menggunakan lampiran ini.
+                  Setelah unggahan berhasil, jenis materi menjadi File privat dan pratinjau publik dinonaktifkan. Untuk video besar, pilih Video dan masukkan tautan HTTPS.
                 </p>
               </section>
               <p className="lr-muted">
@@ -2479,6 +2489,16 @@ export default function LearningAdmin({
           </section>}
           {(tab === "support" || visited.includes("support")) && <section hidden={tab !== "support"}>
             <h2>Bantuan peserta</h2>
+            {(data.tickets ?? []).map((t) => {
+              const number = /^Konfirmasi transfer (KS-[a-z0-9-]+)$/i.exec(String(t.subject))?.[1];
+              if (!number || t.state !== "open") return null;
+              return <details key={String(t.id)} className="lr-card" style={{overflowWrap:"anywhere"}}>
+                <summary>Transfer menunggu pemeriksaan · Tiket #{String(t.id)}</summary>
+                <p>{String(t.message)}</p>
+                <p>Cocokkan identitas pemesan, nominal dan mutasi bank. Tutup tiket setelah menjawab peserta.</p>
+                <Link href={"/admin/pesanan?q="+encodeURIComponent(number)}>Cari pesanan {number} →</Link>
+              </details>;
+            })}
             <Form
               title="Jawab tiket"
               actionName="ticket.reply"

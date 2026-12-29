@@ -43,3 +43,7 @@ Tidak ada skema baru. order_grants pada dashboard member: JSON daftar product_id
 ## 28 Desember 2026 WIB · P04/P05 · ks_study_marks
 
 Migrasi 060-member-study.sql menambah satu tabel dengan kunci (user_id, kind, target), value dan updated_at. Penghapusan platform_users menghapus tanda terkait. favorite dan read menunjuk ID produk. page dan note menunjuk ID pelajaran, maksimum lima digit positif dan 2.000 karakter. step adalah langkah pilihan 1–8. daily menggunakan tanggal WIB. goal memakai target primary dan salah satu minat yang tersedia. Nilai kosong menghapus tanda. Riwayat read menyimpan waktu buka terbaru per produk. API hanya mengembalikan page dan note jika lesson ditentukan. Respons umum membatasi daily ke delapan hari terakhir tanpa menghapus data lama. Data ini tidak memberi hak materi, bukti tes maupun status pembayaran.
+
+### 29 Desember 2026 WIB · P03/P04/P05 · Transfer belajar
+
+Tanpa migrasi. Pesanan berbayar manual ditandai learning_purchases.snapshot.manual=true dan awalan manual-learning: pada commerce_orders.create_key. confirmation_pending berasal dari tiket terbuka milik pemesan dengan subjek Konfirmasi transfer diikuti nomor pesanan. Nilai ini hanya untuk tampilan. Saldo tetap dihitung dari commerce_ledger. Kolom learning_lessons.file_path mendukung MP4 privat kelas dan tetap disaring dari respons materi peserta.

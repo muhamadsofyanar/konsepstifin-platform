@@ -415,3 +415,18 @@ body .learning-app.lr-checkout-page h1{font:750 clamp(25px,4vw,34px)/1.2 system-
 body .lr-checkout-page .lr-card{padding:clamp(14px,3vw,28px)}
 body .lr-checkout-page .ks25-checkout{margin:0 auto;padding:0;border:none}
 body .lr-checkout-page .ks25-checkout h2{font-size:clamp(19px,3vw,24px);line-height:1.3}
+.learning-app .ks-plan-editor>summary,.learning-app .ks-plan-row summary,.learning-app .ks-orders summary{cursor:pointer;font-weight:700;padding-block:11px}
+.learning-app .ks-plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #d6e2df;padding:10px 0}
+.learning-app .ks-plan-row>details{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.learning-app .ks-plan-row>details[open]{flex-basis:100%}
+.learning-app .ks-plan-row>strong{color:#8a4209;font-size:14px}
+.learning-app .ks-plan-row button{min-width:44px;min-height:44px}
+.learning-app .ks-orders form .lr-fields{margin-block:14px}
+body .lr-classroom .lr-video-block{margin:14px 0 20px}
+body .lr-classroom .lr-video-frame video{max-width:100%;object-fit:contain}
+@media(max-width:620px){
+ body .lr-classroom .lr-lesson-content{padding:14px}
+ body .lr-classroom .lr-classroom-title h1{font-size:23px}
+ body .lr-classroom .lr-lesson-content .lr-video-frame{border-radius:10px}
+ body .lr-classroom .ks-tools button,body .lr-classroom .ks-tools a{min-height:44px;padding:9px 11px;font-size:14px}
+}

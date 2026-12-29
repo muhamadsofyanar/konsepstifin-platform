@@ -55,3 +55,9 @@ it('allows changing a rejected coupon but protects uncertain orders',async()=>{
  await userEvent.type(field,'C');await userEvent.click(send);
  expect(action).toHaveBeenCalledTimes(2);
 });
+it('creates a manual order with no automatic gateway',async()=>{
+ action.mockResolvedValue({free:false,number:'DEMO',total:100000});
+ render(<ProductCheckout {...props} moota={false} manual contact={{name:'Demo',phone:'081234567890'}}/>);
+ await userEvent.click(screen.getByRole('button',{name:'Buat pesanan transfer'}));
+ expect(action.mock.calls[0][0]).toMatchObject({gateway:'manual'});
+});

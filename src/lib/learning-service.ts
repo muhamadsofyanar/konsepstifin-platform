@@ -64,6 +64,7 @@ export class LearningService {
         if (requestedSlug && existing.some(p => p.slug === slug)) throw new LearningError('Slug sudah digunakan. Kosongkan untuk membuat otomatis atau pilih slug lain.');
         if (!requestedSlug && !current) { const base = slug; let suffix = 2; while (existing.some(p => p.slug === slug)) slug = base + '-' + suffix++; }
         const ebookFile = kind === 'ebook' ? safePrivatePath(input.ebookFilePath) : '';
+        if(/\.mp4$/i.test(ebookFile))throw new LearningError('Video hanya untuk materi kelas.');
         const downloads = current ? await q.query("SELECT * FROM learning_lessons WHERE product_id=$1 AND kind='file' ORDER BY id", [current.id]) : [];
         if (kind === 'ebook' && state === 'published' && !ebookFile && !downloads.some(l => l.state === 'published' && safePrivatePath(l.file_path)))
             throw new LearningError('Unggah file ebook sebelum menerbitkan produk.');
@@ -160,6 +161,20 @@ export class LearningService {
             return { archived: true, message: 'Materi diarsipkan. Materi wajib pada pembelian lama tetap dapat diselesaikan.' };
         });
     }
+    async reorderLessons(actor:string,productId:number,before:unknown,after:unknown){
+        if(!Array.isArray(before)||!Array.isArray(after)||!before.length||before.length>1000||after.length!==before.length)throw new LearningError('Daftar materi tidak valid.');
+        const ids=before.map(v=>positive(v)),next=after.map(v=>positive(v));
+        if(new Set(next).size!==ids.length||next.some(id=>!ids.includes(id)))throw new LearningError('Materi tidak sesuai.');
+        return this.db.transaction(async q=>{
+          const [parent]=await q.query("SELECT id FROM learning_products WHERE id=$1 AND kind='course' AND source_product_key IS NULL AND state<>'archived' FOR UPDATE",[productId]);
+          if(!parent)throw new LearningError('Kelas tidak tersedia.');
+          const rows=await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state<>'archived' ORDER BY position,id FOR UPDATE",[productId]);
+          if(rows.length!==ids.length||rows.some((r,i)=>Number(r.id)!==ids[i]))throw new LearningError('Urutan berubah. Muat ulang sebelum menyusun kembali.');
+          await q.query("UPDATE learning_lessons l SET position=x.pos::int FROM jsonb_array_elements_text($1::text::jsonb) WITH ORDINALITY x(id,pos) WHERE l.product_id=$2 AND l.id=x.id::bigint",[JSON.stringify(next),productId]);
+          await this.audit(q,actor,'lesson.reorder',productId,{before:ids,after:next});
+          return {count:ids.length};
+        });
+    }
     async saveLesson(input: Row, actor: string): Promise<Row & {
         id: number;
     }> {
@@ -172,6 +187,7 @@ export class LearningService {
         return this.db.transaction(async (q) => {
         const parent = (await q.query('SELECT * FROM learning_products WHERE id=$1 FOR UPDATE', [productId]))[0];
         if (!parent) throw new LearningError('Produk tidak ditemukan.');
+        if(/\.mp4$/i.test(String(args[6])) && (parent.kind!=='course'||kind!=='file'||input.preview===true))throw new LearningError('Video privat hanya untuk peserta kelas. Pilih File privat tanpa pratinjau gratis.');
         if (parent.kind === 'ebook' && (kind !== 'file' || input.preview === true || Number(input.unlockDays ?? 0) > 0)) throw new LearningError('Ebook menggunakan file privat tanpa pratinjau atau jadwal modul.');
         if (state === 'published' && (editorialMarker(args[4]) || (kind === 'text' && !String(args[4]).trim())))
             throw new LearningError('Lengkapi isi materi dan selesaikan catatan editorial sebelum menerbitkan.');
@@ -188,9 +204,9 @@ export class LearningService {
     }
     async saveCoupon(input: Row, actor: string) { const code = text(input.code, 40).toUpperCase(); if (!/^[A-Z0-9-]+$/.test(code))
         throw new LearningError('Kode kupon tidak valid.'); const values = [code, positive(input.productId), integer(input.discount, 1), integer(input.maxUses, 1, 1000000), integer(input.perUser ?? 1, 1, 1000000), input.expiresAt ? new Date(String(input.expiresAt)).toISOString() : null]; return this.db.transaction(async (q) => { await q.query('INSERT INTO learning_coupons(code,product_id,discount,max_uses,per_user,expires_at) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(code) DO UPDATE SET discount=$3,max_uses=$4,per_user=$5,expires_at=$6', values); await this.audit(q, actor, 'coupon.save', code); return { code }; }); }
-    async checkout(user: string, input: Row, referralToken: string | null, doit: "live" | "sandbox" | null = null, available=true) {
+    async checkout(user: string, input: Row, referralToken: string | null, doit: "live" | "sandbox" | null = null, available=true, manual=false) {
         const productId = positive(input.productId), key = text(input.key, 100), name = text(input.name), phone = text(input.phone, 40), coupon = text(input.coupon ?? '', 40, true).toUpperCase();
-        const payload = JSON.stringify({ productId, name, phone, coupon, ...(doit ? {doit} : {}) });
+        const payload = JSON.stringify({ productId, name, phone, coupon, ...(doit ? {doit} : {}), ...(manual ? {manual:true} : {}) });
         return this.db.transaction(async (q) => {
             await this.lockUser(q, user);
             const previous = (await q.query('SELECT * FROM learning_purchases WHERE user_id=$1 AND request_key=$2', [user, key]))[0];
@@ -240,10 +256,20 @@ export class LearningService {
                   ORDER BY c.priority LIMIT 1`, [referralToken ? createHash('sha256').update(referralToken).digest('hex') : null, user]))[0];
             }
             const required = (await q.query("SELECT id FROM learning_lessons WHERE product_id=$1 AND state='published' AND required=true ORDER BY position,id", [productId])).map(r => Number(r.id));
-            const snapshot = { title: p.title, kind: p.kind, price, listPrice: Number(p.price), accessDays: p.access_days, commissionBps: Number(p.commission_bps), attribution: 'first-touch-30-days-per-checkout; self-excluded', required, bundleCourses };
+            const snapshot = { ...(manual&&price>0?{manual:true}:{}), title: p.title, kind: p.kind, price, listPrice: Number(p.price), accessDays: p.access_days, commissionBps: Number(p.commission_bps), attribution: 'first-touch-30-days-per-checkout; self-excluded', required, bundleCourses };
             let order: Row | undefined;
             if (price > 0) {
+                if(manual && doit) throw new LearningError('Pilih satu cara pembayaran.');
                 if(!available)throw new LearningError('Penyedia pembayaran tidak tersedia. Muat ulang halaman untuk melihat pilihan aktif.');
+                if(manual||input.preventDuplicate===true){
+                  const [pending]=await q.query(`SELECT lp.payload FROM learning_purchases lp JOIN commerce_orders o ON o.id=lp.order_id
+                    WHERE lp.user_id=$1 AND lp.product_id=$2 AND o.state='issued'
+                    AND (lp.snapshot->>'manual'='true' OR $3::boolean)
+                    AND COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0)<o.total
+                    AND NOT EXISTS(SELECT 1 FROM commerce_ledger WHERE order_id=o.id AND kind='refund')
+                    ORDER BY lp.id DESC LIMIT 1`,[user,productId,manual]);
+                  if(pending)throw new LearningError('Masih ada pesanan untuk produk ini. Buka Pembelian saya sebelum memesan lagi.');
+                }
                 // lockUser serializes a second checkout even after a browser reload.
                 const [recent]=await q.query(`SELECT lp.* FROM learning_purchases lp
                     JOIN commerce_orders o ON o.id=lp.order_id
@@ -255,7 +281,7 @@ export class LearningService {
                 if(recent)return {...await this.purchaseResult(q,recent),reused:true};
                 const account = (await q.query('SELECT email FROM platform_users WHERE id=$1', [user]))[0];
                 const number = 'KS-' + randomUUID().toUpperCase();
-                order = (await q.query("INSERT INTO commerce_orders(number,lead_id,customer_name,customer_phone,customer_email,state,lines,total,create_key,create_payload,created_by) VALUES($1,NULL,$2,$3,$4,'issued',$5::text::jsonb,$6,$7,$8,$9) RETURNING *", [number, name, phone, account.email, JSON.stringify([{ name: String(p.title), unitPrice: price, quantity: 1 }]), price, 'learning:' + user + ':' + key, payload, user]))[0];
+                order = (await q.query("INSERT INTO commerce_orders(number,lead_id,customer_name,customer_phone,customer_email,state,lines,total,create_key,create_payload,created_by) VALUES($1,NULL,$2,$3,$4,'issued',$5::text::jsonb,$6,$7,$8,$9) RETURNING *", [number, name, phone, account.email, JSON.stringify([{ name: String(p.title), unitPrice: price, quantity: 1 }]), price, (manual?'manual-learning:':'learning:') + user + ':' + key, payload, user]))[0];
                 if (doit) await q.query('UPDATE commerce_orders SET doit=$1::text::jsonb WHERE id=$2', [JSON.stringify({mode:doit,status:'new'}), order.id]);
                 await q.query('INSERT INTO commerce_audit(order_id,action,operation_key,payload,actor) VALUES($1,$2,$3,$4,$5)', [order.id, 'create', key, payload, user]);
             }
@@ -439,7 +465,7 @@ export class LearningService {
               (SELECT count(*) FROM learning_purchases p JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 AND o.state<>'cancelled' AND o.total>0 AND COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0)<o.total AND NOT EXISTS(SELECT 1 FROM commerce_ledger WHERE order_id=o.id AND kind='refund')) AS unpaid`,[user]);
             if(fields[section].includes('grants'))result.grants=await q.query('SELECT g.*,p.title,p.kind,p.source_product_key,p.cover_url FROM learning_grants g JOIN learning_products p ON p.id=g.product_id WHERE g.user_id=$1 ORDER BY g.id DESC LIMIT 200', [user]);
             if(fields[section].includes('progress'))result.progress=await q.query('SELECT pr.*,l.product_id FROM learning_progress pr JOIN learning_lessons l ON l.id=pr.lesson_id WHERE user_id=$1', [user]);
-            if(fields[section].includes('purchases'))result.purchases=await q.query('SELECT p.id,p.product_id,p.snapshot,p.created_at,COALESCE((SELECT jsonb_agg(jsonb_build_object(\'product_id\',g.product_id,\'status\',g.status,\'expires_at\',g.expires_at)) FROM learning_grants g WHERE g.user_id=p.user_id AND g.purchase_id=p.id),\'[]\'::jsonb) AS order_grants,o.id AS order_id,o.number,o.total,o.state AS order_state,to_jsonb(o)->\'doit\' AS doit,CASE WHEN (to_jsonb(o)->>\'moota_expires_at\')::timestamptz <= now() THEN NULL ELSE to_jsonb(o)->>\'moota_payment_url\' END AS moota_payment_url,to_jsonb(o)->>\'moota_invoice_status\' AS moota_invoice_status,to_jsonb(o)->>\'moota_expires_at\' AS moota_expires_at,EXISTS(SELECT 1 FROM commerce_ledger refund WHERE refund.order_id=o.id AND refund.kind=\'refund\') AS has_refund,COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS balance FROM learning_purchases p LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 ORDER BY p.id DESC LIMIT 100', [user]);
+            if(fields[section].includes('purchases'))result.purchases=await q.query('SELECT p.id,p.product_id,p.snapshot,p.created_at,CASE WHEN p.snapshot->>\'manual\'=\'true\' THEN EXISTS(SELECT 1 FROM learning_tickets t WHERE t.user_id=p.user_id AND t.state=\'open\' AND t.subject=\'Konfirmasi transfer \'||o.number) ELSE false END AS confirmation_pending,COALESCE((SELECT jsonb_agg(jsonb_build_object(\'product_id\',g.product_id,\'status\',g.status,\'expires_at\',g.expires_at)) FROM learning_grants g WHERE g.user_id=p.user_id AND g.purchase_id=p.id),\'[]\'::jsonb) AS order_grants,o.id AS order_id,o.number,o.total,o.state AS order_state,to_jsonb(o)->\'doit\' AS doit,CASE WHEN (to_jsonb(o)->>\'moota_expires_at\')::timestamptz <= now() THEN NULL ELSE to_jsonb(o)->>\'moota_payment_url\' END AS moota_payment_url,to_jsonb(o)->>\'moota_invoice_status\' AS moota_invoice_status,to_jsonb(o)->>\'moota_expires_at\' AS moota_expires_at,EXISTS(SELECT 1 FROM commerce_ledger refund WHERE refund.order_id=o.id AND refund.kind=\'refund\') AS has_refund,COALESCE((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) AS balance FROM learning_purchases p LEFT JOIN commerce_orders o ON o.id=p.order_id WHERE p.user_id=$1 ORDER BY p.id DESC LIMIT 100', [user]);
             if(fields[section].includes('notifications'))result.notifications=await q.query('SELECT message,created_at FROM learning_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50', [user]);
             if(fields[section].includes('tickets'))result.tickets=await q.query('SELECT * FROM learning_tickets WHERE user_id=$1 ORDER BY id DESC LIMIT 50', [user]);
             if(fields[section].includes('certificates'))result.certificates=await q.query('SELECT * FROM learning_certificates WHERE user_id=$1', [user]);

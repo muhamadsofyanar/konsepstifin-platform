@@ -22,9 +22,10 @@ export async function POST(request: Request) {
       chunks.push(value);
     }
     const form = await new Request(request.url, { method: 'POST', headers: request.headers, body: Buffer.concat(chunks) }).formData();
-    const file = form.get('file'); if (!(file instanceof File) || !file.size || file.size > MAX) throw new LearningError('Pilih file PDF atau EPUB, maksimal 20 MB.');
+    const file = form.get('file'); if (!(file instanceof File) || !file.size || file.size > MAX) throw new LearningError('Pilih file PDF, EPUB atau MP4, maksimal 20 MB.');
     const ext = path.extname(file.name).toLowerCase(), bytes = Buffer.from(await file.arrayBuffer());
-    if (!(ext === '.pdf' && bytes.subarray(0, 5).toString() === '%PDF-' || ext === '.epub' && bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4])))) throw new LearningError('Isi file harus sesuai format PDF atau EPUB.');
+    const mp4=form.get('media')==='course-video'&&ext==='.mp4'&&bytes.length>24&&bytes.subarray(4,8).toString()==='ftyp'&&/^(isom|iso[2-9]|mp4[12]|avc1|M4V )$/.test(bytes.subarray(8,12).toString());
+    if (!(mp4 || ext === '.pdf' && bytes.subarray(0, 5).toString() === '%PDF-' || ext === '.epub' && bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4])))) throw new LearningError('Isi file harus sesuai format PDF, EPUB atau MP4.');
     const configured = process.env.LEARNING_STORAGE_PATH || path.join(process.cwd(), 'storage/learning');
     try{await mkdir(/* turbopackIgnore: true */ configured, { recursive: true });
     const root = await realpath(/* turbopackIgnore: true */ configured), relative = randomUUID() + ext;

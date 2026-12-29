@@ -1,10 +1,11 @@
 import 'server-only';
+import {transferAccount} from './learning-transfer';
 import {getIntegrationConfig,type PaymentOptions} from './integration-settings';
 export async function checkoutOptions(){
  const {payments:p,moota}=await getIntegrationConfig();
  const mode=checkoutDoitMode(p);
  const enabled=!!(p.mootaEnabled&&moota.apiToken&&moota.bankAccountId&&moota.webhookSecret);
- return {doit:mode,moota:enabled,primary:mode&&(!enabled||p.primary==='doit')?'doit' as const:'moota' as const};
+ return {manual:!enabled&&!mode&&Boolean(await transferAccount()),doit:mode,moota:enabled,primary:mode&&(!enabled||p.primary==='doit')?'doit' as const:'moota' as const};
 }
 import { createHmac, timingSafeEqual } from 'node:crypto';
 

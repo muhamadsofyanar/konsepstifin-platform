@@ -244,3 +244,9 @@ Tampilkan satu materi utama dan maksimal dua materi aktif lain, utamakan akses s
 Gunakan langkah milik ProductCheckout agar status mengikuti hasil pesanan. Pada beranda dengan satu akses yang sedang dibuka, sembunyikan panel koleksi kosong. Satukan petunjuk Moota di panel tagihan belum lunas dan tempatkan data teknis, operasi internal serta pencatatan manual di bagian yang dibuka sesuai kebutuhan. Pertahankan seluruh pemeriksaan ledger dan mekanisme pembayaran. HTTP 422 memerlukan pemeriksaan kontrak endpoint dan konfigurasi rekening. Jangan menebak field atau membuat transaksi ulang untuk diagnosis.
 
 Resource hanya menampilkan video yang tidak sementara di kelas. Editor tetap bisa memeriksa video contoh. Kirim origin melalui strict-origin-when-cross-origin pada iframe HTTPS sesuai pedoman https://developers.google.com/youtube/terms/required-minimum-functionality. Materi, PDF dan tujuan belajar tetap tersedia.
+
+### 29 Desember 2026 WIB · P03/P04/P05/P12 · Belajar dan transaksi
+
+Gunakan editor materi, penyimpanan privat dan pemeriksaan akses yang sama untuk MP4 kelas hingga 20 MB. Pemutaran mendukung permintaan bagian file, namun server masih membaca seluruh file per permintaan. Gunakan tautan HTTPS untuk video besar. Urutan materi dibandingkan di dalam transaksi agar penyunting kedua harus memuat ulang jika urutan berubah.
+
+Transfer manual hanya ditawarkan jika LEARNING_MANUAL_TRANSFER=true, data rekening lengkap dan kedua gateway otomatis tidak tersedia. Konfirmasi memakai tiket bantuan. Admin harus memeriksa mutasi, identitas dan nomor pesanan sebelum mencatat penerimaan melalui ledger. Tiket tidak mengubah saldo atau hak akses. Jangan mengganti rekening selama masih ada transfer tertunda karena halaman membaca pengaturan terkini.

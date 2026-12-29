@@ -27,7 +27,7 @@ export default async function Cart(){
  {ids.map(id=>{const r=rows.find(x=>Number(x.id)===id);return <article key={id}><strong>{r?.title||'Produk tidak tersedia'}</strong>
  {r&&(r.owned?<Link href={["course","ebook"].includes(String(r.kind))?"/belajar/kelas/"+r.id:"/belajar?tab=classes"}>Sudah dimiliki · Buka akses</Link>:<><span>{money(Number(r.price))}</span><Link href={productPath({slug:r.slug})+'?checkout=1'}>Checkout →</Link></>)}<CartButton id={id} remove/></article>})}
  <h2>Total sebelum kupon · {money(total)}</h2>
- {batch&&<Batch key={JSON.stringify(items)} user={p.userId} items={items} contact={batch[0]} methods={['doit','moota'].filter(m=>m==='doit'?batch[1].doit:batch[1].moota).sort(a=>a===batch[1].primary?-1:1)}/> }</>}
+ {batch&&<Batch key={JSON.stringify(items)} user={p.userId} items={items} contact={batch[0]} methods={batch[1].manual?['manual']:['doit','moota'].filter(m=>m==='doit'?batch[1].doit:batch[1].moota).sort(a=>a===batch[1].primary?-1:1)}/> }</>}
  <nav><Link href="/belajar?tab=catalog">Pilih produk</Link><Link href="/belajar?tab=orders">Pembelian saya</Link></nav>
  <p>Keranjang disimpan {synced?'di akun Anda':'di browser ini'} selama 30 hari sejak perubahan terakhir.</p></section></main>
 }

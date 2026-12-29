@@ -1,3 +1,4 @@
+import {privateVideoResponse} from '@/lib/private-video';
 import {readPrivate} from '@/lib/pg-store';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,6 +27,9 @@ export async function GET(request: Request, { params }: {
     if (!file.startsWith(root + path.sep))
         return learningJson({ message: 'File tidak tersedia.' }, 403);
     bytes = await readFile(/* turbopackIgnore: true */ file);
+    }
+    if(/\.mp4$/i.test(relative)&&new URL(request.url).searchParams.get('view')==='inline'){
+      return privateVideoResponse(bytes,request.headers.get('range'));
     }
     await s.logDownload(g.principal!.userId, id);
     const extension = path.extname(relative).toLowerCase();

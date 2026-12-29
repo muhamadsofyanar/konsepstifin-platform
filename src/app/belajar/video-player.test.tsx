@@ -52,3 +52,12 @@ it('leaves embedded playback to the provider',()=>{
   expect(container.querySelector('iframe')).toBeTruthy();
   expect(screen.queryByText(/Lanjut dari/)).toBeNull();
 });
+it('uses the protected player and only signals completion on ended',()=>{
+ const done=vi.fn();
+ const view=render(<VideoPlayer url="/api/learning/files/7?view=inline" title="Materi" onFinish={done}/>);
+ const el=view.container.querySelector('video')!;
+ fireEvent.pause(el);
+ expect(done).not.toHaveBeenCalled();
+ fireEvent.ended(el);
+ expect(done).toHaveBeenCalledTimes(1);
+});
