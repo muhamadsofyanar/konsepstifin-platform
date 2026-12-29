@@ -1,3 +1,4 @@
+import MemberMenu from "../../components/member-menu";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccountPrincipal } from "@/lib/identity/server";
@@ -25,6 +26,7 @@ export default async function PromoterAgendaPage() {
   const today = wibDay();
   return (
     <main className="portal-shell">
+      <MemberMenu roles={p.roles} active="/akun/mitra/agenda"/>
       <div className={styles.workspace}>
         <header className={styles.hero}>
           <div>
@@ -57,7 +59,7 @@ export default async function PromoterAgendaPage() {
             <article>
               <h3>Get Klien</h3>
               <p>Jawab pertanyaan calon peserta yang bersedia dihubungi.</p>
-              <Link href="/akun?ruang=pribadi#my-leads">
+              <Link href="/akun#my-leads">
                 Buka klien ditugaskan
               </Link>
             </article>

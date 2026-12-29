@@ -81,7 +81,7 @@ export default function Week({
             href={
               least
                 ? "/akun/mitra?tab=growth&kit=" + least.id + "#kit18"
-                : "/akun?ruang=pribadi&kontak=today#my-leads"
+                : "/akun?kontak=today#my-leads"
             }
           >
             {least ? "Siapkan pesan" : "Lihat jadwal"}

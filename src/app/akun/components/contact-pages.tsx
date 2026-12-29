@@ -2,12 +2,10 @@ import Link from "next/link";
 import ui from "../../components/growth.module.css";
 
 export function contactUrl(group = "", page = 1) {
-  return (
-    "/akun?ruang=pribadi" +
-    (group ? "&kontak=" + group : "") +
-    (page > 1 ? "&halaman=" + page : "") +
-    "#my-leads"
-  );
+  const query=new URLSearchParams();
+  if(group)query.set("kontak",group);
+  if(page>1)query.set("halaman",String(page));
+  return "/akun"+(query.size?"?"+query.toString():"")+"#my-leads";
 }
 export default function ContactPages({
   counts,

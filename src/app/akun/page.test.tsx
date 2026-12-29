@@ -19,7 +19,8 @@ it('never loads promoter data for unrelated roles',async()=>{vi.mocked(getAccoun
 it('explains when the scoped preview is smaller than the total',async()=>{
  vi.mocked(getPromoterPortal).mockResolvedValue({upcoming:0,unscheduled:0,today:0,fresh:0,due:0,profile:{userId:'member',promoterCode:'CODE',name:'Anggota Uji',email:'member@example.test',area:'Area Uji',branchCode:'BRANCH',branchName:'Cabang Uji',isManager:false},leads:[{id:1,name:'Lead Uji',phone:'',email:'',city:'',status:'new'}],total:101});
  const first=renderToStaticMarkup(await Page({}));
- expect(first).toContain('halaman=2#my-leads');
+ expect(first).toContain('/akun?halaman=2#my-leads');
+ expect(first).toContain('/akun?kontak=due#my-leads');
  await Page({searchParams:Promise.resolve({kontak:'due',halaman:'2'})});
  expect(getPromoterPortal).toHaveBeenLastCalledWith('member','due',2);
  expect(first).toContain('Menampilkan 1 lead berdasarkan prioritas tindak lanjut dari 101 lead.');

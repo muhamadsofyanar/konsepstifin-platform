@@ -426,3 +426,4 @@ body .home {
 .home .training{scroll-margin-bottom:96px}
 .home .training :is(button,summary,a,select){scroll-margin-bottom:100px}
 }
+@media(max-width:760px){.heading .kicker{display:none}}

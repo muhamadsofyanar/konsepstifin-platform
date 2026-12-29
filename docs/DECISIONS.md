@@ -278,3 +278,10 @@ Satu panel latihan memakai progres per tanggal WIB yang sudah ada. Tujuh hari la
 Pengingat email nonaktif secara bawaan. Untuk peluncuran terpisah, siapkan Mailketing, verifikasi alamat, pastikan kontrol email tidak dijeda dan set STUDY_REMINDERS_ENABLED=true di aplikasi serta worker. Pengingat memerlukan izin email yang masih aktif dan pilihan tambahan di Pengingat dan privasi. Antrean diproses Senin pukul 19.00 hingga sebelum 20.00 WIB. Sebelum mengirim, periksa ulang tanggal, persetujuan, status akun, alamat, jeda, daftar blokir dan latihan hari itu. Matikan flag untuk menghentikan pengingat. Biarkan worker baru membatalkan antrean atau tunggu kedaluwarsa sebelum rollback ke worker lama.
 
 Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif dan tidak ada sinyal DNT atau GPC. Laporan internal Aktivitas per materi hanya memakai progres dan akses kelas yang sudah tersimpan. Posisi terakhir bukan bukti peserta berhenti.
+
+## 29 Desember 2026 WIB · P01–P07, P11–P13 · Dashboard dan konversi
+
+- Gunakan satu navigasi cepat lima posisi pada lebar hingga 760 px. Tujuan mengikuti ruang aktif. Menu lengkap tetap menyediakan halaman lain dan pergantian peran. Navigasi dipasang ke body agar animasi induk tidak menggeser posisi. Pada ponsel, aksi pelajaran mengikuti isi ketika bilah bawah terlihat. Mode fokus menyembunyikan bilah.
+- Daftar dengan tiga isian wajib. Syarat sandi dan persetujuan tetap diperiksa seperti sebelumnya. Tautan undangan untuk member memakai sumber kampanye umum dan tujuan tetap. Tidak menerbitkan alias mitra, komisi atau identitas pengundang. Konsultasi menggunakan formulir minat dan persetujuan yang sama.
+- Render satu halaman PDF dari rute privat dengan unpdf yang sudah tersedia. Mode asli dan tautan tab baru tetap tersedia. Pemutar YouTube contoh tetap memakai iframe, tanpa mengubah aturan akses.
+- Ringkasan konversi hanya untuk super admin. Hitung per akun dalam periode pendaftaran, terpisah dari laporan lead. Pertahankan pemeriksaan pemilik, aktivasi dan jadwal pengingat. Hindari pengiriman tambahan dan perubahan konfigurasi pembayaran.

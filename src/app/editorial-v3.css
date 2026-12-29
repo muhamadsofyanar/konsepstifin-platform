@@ -348,3 +348,22 @@ body header.ks-rail #admin-primary-menu details.ks-group{background:transparent!
 body header.ks-rail #admin-primary-menu details.ks-group summary{background:transparent;color:white}
 body header.ks-rail #admin-primary-menu details.ks-group summary:hover{background:#21584e}
 body header.ks-rail #admin-primary-menu details.ks-group summary span{color:inherit}
+
+/* Dashboard actions stay in the same place in all three workspaces. */
+body .ks-dashboard-more{margin:10px 0;background:white;border:1px solid #d6e6de;border-radius:16px;padding:0 16px}
+body .ks-dashboard-more>summary,body .ks-overview>details>summary,body .ks-conversion-link{cursor:pointer;padding:14px 0;line-height:1.4;font-weight:650;color:#095645}
+body .ks-conversion-link{display:inline-block;text-underline-offset:4px}
+@media(max-width:760px){
+ body header.ks-rail.unified-portal-bar{box-sizing:border-box;width:100%;margin:0 0 14px;padding:10px 12px;border-radius:16px}
+ body header.ks-rail.unified-portal-bar .portal-brand{font:750 19px/1.3 system-ui;color:white;padding:0}
+ body header.ks-rail.unified-portal-bar .portal-menu-toggle{min-height:44px;padding:8px 14px;border-radius:12px}
+ body main [data-dashboard-title] h1,body main.ks-overview .portal-heading[data-dashboard-title] h1{font:750 clamp(22px,6vw,26px)/1.17 system-ui;letter-spacing:-.035em;overflow-wrap:anywhere}
+ body main [data-dashboard-title] :is(.portal-eyebrow,div>span:first-child:not([class])){display:none}
+ body main.ks-overview .portal-heading[data-dashboard-title]{margin-block:12px;padding:18px;border-radius:18px}
+ body main.ks-overview>details>summary{padding-block:4px;min-height:36px}
+ html:has([data-quick]){scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(max-width:760px){
+ body main:is(.portal-shell,.learning-app):has(>header.ks-rail),body .admin-frame>main.ks-overview{box-sizing:border-box;padding-inline:16px!important;padding-top:16px!important}
+ body .admin-frame>header.ks-rail.unified-portal-bar{margin:16px 16px 0;width:calc(100% - 32px)}
+}

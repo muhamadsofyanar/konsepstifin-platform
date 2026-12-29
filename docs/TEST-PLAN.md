@@ -12,3 +12,10 @@ Uji kapasitas tepat, promo dan harga tidak pasti, UTM allowlist, catatan editabl
 
 ## V51–V55
 Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settlement net dan simulasi. Uji bundle parsial, replay, refund, hak pembelian terpisah dari pembelian lain dan akun lain. Uji order detail superadmin vs admin biasa/tamu, email scoped order dan list status per akun. Uji filter referral dan akses komisi, status data hilang/consent dicabut. Gate staging/produksi [arsip MULAI-V55.md](https://github.com/muhamadsofyanar/konsepstifin-platform/blob/ca33e2f626f2fc0276b14fd1a1a9c337e622d9ac/MULAI-V55.md).
+
+## 29 Desember 2026 WIB · P01–P07, P11–P13 · Satu rilis dashboard
+
+1. Uji member biasa, promotor, admin dan akun multiperan terpisah pada 320/390/1024/1440 px. Pada ponsel pastikan lima tujuan, tombol Menu, kembali, keyboard dan mode fokus tidak menumpuk. Desktop tetap memakai menu lengkap. Coba filter kontak dan halaman kedua sebagai promotor.
+2. Gunakan data uji untuk membuka undangan, daftar, masuk dan sampai ke filter gratis. Buka produk gratis dan produk berbayar dengan seluruh metode dinonaktifkan. Pastikan tidak ada permintaan checkout tanpa kupon. Jangan gunakan uang sungguhan.
+3. Uji e-book satu dan banyak berkas, PDF asli dan pas lebar, simpan halaman, buka kembali, putar YouTube contoh, periksa layar penuh, ganti materi, periksa catatan serta progres. Verifikasi langsung pada Android dan iOS sebelum menyatakan kompatibilitas perangkat.
+4. Periksa tautan biaya dan formulir konsultasi. Pastikan izin dihubungi wajib dan tidak ada pengiriman otomatis. Uji tiga variasi pengingat dengan outbox lokal, opt-out dan deduplikasi. Bandingkan angka konversi 7/30/90 hari dengan akun uji termasuk duplikat lead. Admin biasa tidak boleh mengakses laporan super admin.

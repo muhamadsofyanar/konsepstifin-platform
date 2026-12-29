@@ -3,7 +3,7 @@
 import {ordinaryMember} from "@/lib/ordinary-member";
 import { rememberWorkspace } from '../akun/tujuan/preference';
 import { roleDestinations, workspaceTitle } from '@/lib/role-navigation';
-import {Unread} from "../akun/components/member-tabs";
+import {MemberTabs,Unread} from "../akun/components/member-tabs";
 import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -179,7 +179,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     }
   }
 
-  return <header className="portal-bar unified-portal-bar ks-rail">
+  return <>{!accountMode&&<MemberTabs roles={roles} active={path}/>}<header className="portal-bar unified-portal-bar ks-rail">
     <div className="crm-portal-nav">
       <Link href={accountMode ? home : (admin ? '/admin' : '/akun')} onClick={closeMenu} className="portal-brand">
         Konsep<span>STIFIn</span><small>{title.toUpperCase()}</small>
@@ -205,5 +205,5 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
       </div>
     </div>
     {error && <p className="portal-error" role="alert">{error}</p>}
-  </header>;
+  </header></>;
 }

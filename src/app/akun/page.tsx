@@ -70,13 +70,13 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
     return <main className="portal-shell">{menu}
     <Horizon label={profile.isManager ? "RUANG BRANCH MANAGER" : "RUANG PROMOTOR"} title={'Halo, '+profile.name} detail={profile.branchName}
       metrics={[['Jatuh tempo',portal.due,contactUrl('due')],['Belum dihubungi',portal.fresh,contactUrl('new')],['Hari ini',portal.today,contactUrl('today')]]}/>
-    <Dock scope="promotor" items={[
+    <details className="ks-dashboard-more"><summary>Pintasan pilihan saya</summary><Dock scope="promotor" items={[
       ['Agenda','/akun/mitra/agenda','calendar'],['Promosi','/akun/mitra?tab=growth#kit18','send'],
       ['Voucher','/akun/voucher','ticket'],['Komisi','/akun/mitra?tab=commissions','wallet'],
       ['Inbox','/admin/whatsapp','chat'],['Tautan','/akun/tautan','send'],
       ['Kelas','/belajar?tab=classes','book'],['Referral','/akun/mitra?tab=activity','chart']
-    ]}/>
-    <details><summary>Menu promotor dan akun</summary>
+    ]}/></details>
+    <details className="ks-dashboard-more"><summary>Menu promotor dan akun</summary>
     <Link href="/akun/mitra?tab=growth">Agenda dan Marketing Kit</Link> · <Link href="/akun/mitra?tab=commissions">Komisi</Link>
     <nav className="ks-jump" aria-label="Pintasan promotor">
       <Link href={contactUrl()}>Kontak saya ({portal.total})</Link>

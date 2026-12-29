@@ -1,4 +1,5 @@
 "use client";
+import {MemberTabs} from "./components/member-tabs";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import "../rc.css";
@@ -107,6 +108,7 @@ export default function SecurityPanel({
   );
   return (
     <main className={publicMode ? "rc compact" : "rc compact ks-member-settings"}>
+      {!publicMode&&me&&<MemberTabs roles={me.roles} active="/akun/keamanan"/>}
       <Link href={publicMode ? "/akun/login" : "/akun"}>
         ← {publicMode ? "Masuk" : "Beranda"}
       </Link>

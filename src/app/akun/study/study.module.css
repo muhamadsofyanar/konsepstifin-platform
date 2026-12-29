@@ -123,3 +123,7 @@ body .panel button:disabled {
 body .share button{border:none;background:transparent;color:#075b44;cursor:pointer;font-weight:650;min-height:44px;width:100%;padding:6px}
 .share input{width:100%;max-width:100%}
 .share small{display:block;text-align:center}
+.fit canvas{width:100%;height:auto;background:white}
+.fit .actions{justify-content:center;gap:16px}
+.fit{margin-block:10px}
+.panel small{letter-spacing:normal;text-transform:none}

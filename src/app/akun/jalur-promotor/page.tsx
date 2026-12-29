@@ -1,3 +1,4 @@
+import PublicInterestAction from "../../public-interest-action";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAccountPrincipal} from '@/lib/identity/server';
@@ -15,6 +16,14 @@ export default async function CandidatePage(){
  return <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/jalur-promotor"/><div className={styles.workspace}>
  <header className={styles.hero}><div><h1>Jalur calon promotor</h1><p>Lihat tahapan, pengajuan, dan akses pelatihan Anda.</p></div><Link href="/jadi-promotor">Informasi resmi program</Link></header>
  <section className={styles.card}><h2>Status akun</h2>{activated===null?<p className={styles.warning} role="alert">Status aktivasi belum dapat diverifikasi.</p>:activated&&p.roles.includes('promoter')?<><p className={styles.pill}>Role dan pemetaan promotor tercatat aktif</p><p>Mulai orientasi dan persiapan pelayanan klien pertama.</p><div className={styles.filters}><Link href="/akun#first-client-plan">Panduan klien pertama</Link><Link href="/akun/mitra?tab=growth">Business Center</Link><Link href="/akun/mitra/agenda">Agenda promotor</Link></div></>:<p>Aktivasi role promotor belum tercatat. Setelah pelatihan, konfirmasikan aktivasi dengan tim.</p>}</section>
+ {!activated&&<section className={styles.card}>
+ <h2>Apakah peran ini cocok untuk saya?</h2>
+ <p>Belajar memandu sesi tes dan membahas hasil bersama peserta. Anda juga perlu mencari peserta, menyusun jadwal, menjaga privasi dan mendampingi mereka setelah tes.</p>
+ <details><summary>Biaya dan persiapan</summary>
+ <p>Periksa harga dan isi tiap tahap sebelum memilih paket. Tanyakan biaya yang sudah termasuk, jadwal, dan syarat aktivasi kepada trainer.</p>
+ <div className={styles.filters}>{[["previewPromotor","Preview"],["wsl1","WSL 1"],["wsl2","WSL 2"],["idDanAlat","ID dan alat"],["paketPromotor","Paket lengkap"]].map(([key,label])=><Link key={key} href={"/produk/layanan/"+key}>{label}</Link>)}</div></details>
+ <div className={styles.filters}><PublicInterestAction leadType="promoter_candidate" captureLead className="public-cta" linkKey="previewPromotor" label="Minta konsultasi promotor" service="Bantuan memahami tahapan promotor"/><Link href="/promotor">Cari promotor di kota saya</Link></div>
+ </section>}
  <section className={styles.card}><h2>Tahapan menuju promotor</h2><p className={styles.caption}>Daftar ini menampilkan hingga 50 pengajuan terakhir dan akses belajar. Konfirmasikan kelulusan, aktivasi, atau kegiatan di luar platform dengan tim.</p>
  <div className={styles.grid}>{promoterStepsPlan.map((s,i)=>{const latest=requests?.find(r=>s.id==='test'?r.lead_type==='test_service':r.lead_type==='promoter_candidate'&&r.product_key===s.id),hasAccess=access?.some(a=>a.product===s.id);
  return <article className={styles.card} key={s.id}><span className={styles.pill}>Tahap {i+1}</span><h3>{s.title}</h3><p>{s.detail}</p>{requests===null?<p className={styles.warning}>Catatan pengajuan belum dapat dibaca.</p>:latest?<p>Pengajuan KSF-{String(latest.id)} · {String(latest.status).replaceAll('_',' ')} · {String(latest.date_wib)}</p>:<p className={styles.caption}>Belum tercatat di sini.</p>}

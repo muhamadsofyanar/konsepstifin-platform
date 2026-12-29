@@ -476,3 +476,20 @@ body main.lr-classroom.ks-course-room .lr-lesson-content h2{margin-block:6px 10p
  body main.lr-classroom.ks-course-room .ks-tools>button,body main.lr-classroom.ks-course-room .ks-tools summary{font-size:13px;width:auto;flex:none;padding:10px;min-height:44px}
  body main.lr-classroom.ks-course-room .ks-tools>button{max-width:100%;white-space:normal}
 }
+
+/* One mobile workspace bar. Leave the secondary links available without JS. */
+@media(max-width:760px){
+ body:has([data-quick="mitra"]) .ks-partner-menu{display:none!important}
+ body:has([data-quick]) main.lr-classroom:not(.v3-focus) .ks-mobile-lesson{position:static;box-shadow:none}
+ body main.lr-classroom.ks-single-book .lr-lesson-content{padding:8px}
+ body main.lr-classroom.ks-single-book [data-reader]{padding:4px;margin:0;border:0;box-shadow:none}
+ body main.lr-classroom .ks-tools details:not([open]){padding:0;background:none;border:none;box-shadow:none;margin:0}
+ body main.lr-classroom .ks-tools details summary{min-height:44px}
+ body main.lr-classroom .ks-tools{align-items:center}
+}
+body main.learning-app.ks-single-book .lr-class-outline{display:none}
+body main.learning-app.ks-single-book .lr-classroom-layout{grid-template-columns:minmax(0,1fr);max-width:960px;margin-inline:auto}
+body main.learning-app.ks-single-book .lr-lesson-content{grid-column:1}
+body main.learning-app .lr-video-frame{position:relative;width:100%;overflow:hidden;aspect-ratio:16/9}
+body main.learning-app .lr-video-frame iframe:not(:fullscreen){position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;transform:none;margin:0}
+body main.learning-app [data-reader] iframe{display:block;width:100%;border:0}

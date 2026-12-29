@@ -102,3 +102,55 @@ export function ShareFree({
     </div>
   );
 }
+
+// A public campaign link, separate from signed partner attribution and commission.
+export function invitation(origin: string) {
+  const url = new URL("/akun/daftar", origin);
+  url.search = new URLSearchParams({
+    next: "/akun/ebook?filter=gratis",
+    utm_source: "member",
+    utm_medium: "invite",
+    utm_campaign: "baca_gratis",
+  }).toString();
+  return url.href;
+}
+export function InviteFriend() {
+  const [status, set] = useState("");
+  async function send() {
+    const url = invitation(window.location.origin);
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Belajar STIFIn",
+          text: "Yuk, baca e-book STIFIn gratis bersama saya.",
+          url,
+        });
+        set("Menu berbagi dibuka.");
+      } else {
+        await navigator.clipboard.writeText(url);
+        set("Tautan undangan disalin.");
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") set(url);
+    }
+  }
+  return (
+    <div className={css.share}>
+      <button type="button" onClick={send}>
+        Ajak teman baca gratis ↗
+      </button>
+      {status.startsWith("http") ? (
+        <input
+          readOnly
+          aria-label="Salin undangan"
+          value={status}
+          onFocus={(e) => e.target.select()}
+        />
+      ) : (
+        <small role="status">
+          {status || "Undangan tanpa komisi. Anda memilih penerimanya."}
+        </small>
+      )}
+    </div>
+  );
+}
