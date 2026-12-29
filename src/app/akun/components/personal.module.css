@@ -1,0 +1,151 @@
+.setup {
+  border: 1px solid #c9e0d6;
+  background: white;
+  border-radius: 18px;
+  margin: 14px 0 20px;
+  overflow: hidden;
+}
+.setup button,
+.setup select {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  cursor: pointer;
+  background: white;
+  color: #075a47;
+  border: 1px solid #bdd8ce;
+  max-width: 100%;
+}
+.setup button.toggle {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #f1faf5;
+  font-weight: 700;
+  border: 0;
+  padding: 14px 18px;
+}
+.toggle span:last-child {
+  font-size: 13px;
+  text-decoration: underline;
+}
+.setup form {
+  padding: 0 18px 18px;
+}
+.setup fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+  margin: 0;
+}
+.setup label,
+.setup legend {
+  font-size: 14px;
+  font-weight: 650;
+}
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+.setup button[aria-pressed="true"],
+.setup button.save {
+  background: #08614e;
+  color: white;
+  border-color: #08614e;
+  font-weight: 700;
+}
+.setup button.save {
+  margin-right: 8px;
+}
+.setup :focus-visible {
+  outline: 3px solid #ae650c;
+  outline-offset: 2px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 14px;
+}
+.fields select {
+  width: 100%;
+  margin-top: 5px;
+  display: block;
+  font-size: 16px;
+}
+.setup p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.tabs {
+  display: none;
+}
+.badge,
+.new {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 7px;
+  background: #ffdc8c;
+  color: #543800;
+  border-radius: 18px;
+}
+@media (max-width: 760px) {
+  body:has(.tabs) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  body .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+    background: white;
+    border-top: 1px solid #cce1d7;
+    box-shadow: 0 -4px 22px #103d3410;
+    z-index: 45;
+  }
+  body .tabs a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 52px;
+    font: 600 11px system-ui;
+    color: #30544a;
+    text-decoration: none;
+    padding: 2px 0;
+    border-radius: 12px;
+  }
+  body .tabs svg {
+    width: 21px;
+    height: 21px;
+  }
+  body .tabs a[aria-current="page"] {
+    background: #d8f4e8;
+    color: #004738;
+  }
+  body .tabs .badge {
+    position: absolute;
+    top: 0;
+    right: 6%;
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+  body:has(dialog[open]) .tabs,
+  body:has(.portal-links.is-open) .tabs {
+    display: none;
+  }
+}

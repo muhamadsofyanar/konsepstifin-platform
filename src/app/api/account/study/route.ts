@@ -2,7 +2,8 @@ import { getAccountPrincipal } from "@/lib/identity/server";
 import { resolveAccountOrigin } from "@/lib/account-origin";
 import { getDatabaseClient } from "@/lib/article-store";
 import { readAdminJson } from "@/lib/admin-json";
-import { validMark } from "@/lib/member-study";
+import { choices } from "@/lib/reading-choice";
+import { validMark, goals } from "@/lib/member-study";
 import { checkRateLimit } from "@/lib/rate-limit";
 const reply = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -63,6 +64,54 @@ export async function PUT(request: Request) {
     }
     await sql`INSERT INTO ks_study_marks(user_id,kind,target,value) VALUES(${p.userId},${kind},${target},${value})
  ON CONFLICT(user_id,kind,target) DO UPDATE SET value=excluded.value,updated_at=now()`;
+    return reply({ saved: true });
+  } catch {
+    return unavailable();
+  }
+}
+
+// Only changes reading preferences. Test records, permissions and contact fields stay untouched.
+export async function POST(request: Request) {
+  try {
+    const p = await getAccountPrincipal();
+    if (!p?.active || !p.sessionValid) return reply({}, 401);
+    if (!(await resolveAccountOrigin(request))) return reply({}, 403);
+    if (!checkRateLimit(request, "study-setup", 20, 60000).allowed)
+      return reply({}, 429);
+    const input = await readAdminJson(request, 2000).catch(() => null);
+    if (!input || typeof input !== "object") return reply({}, 400);
+    const { goal, reading, weekly, skip } = input;
+    if (
+      skip !== true &&
+      (typeof goal !== "string" ||
+        (reading !== undefined &&
+          (typeof reading !== "string" || !choices.includes(reading))) ||
+        typeof weekly !== "string" ||
+        !goals.includes(goal) ||
+        !["", "1", "3", "5", "7"].includes(weekly))
+    )
+      return reply({}, 400);
+    const sql = getDatabaseClient();
+    await sql.begin(async (tx) => {
+      if (
+        skip !== true &&
+        typeof goal === "string" &&
+        typeof weekly === "string"
+      ) {
+        await tx`INSERT INTO ks_study_marks(user_id,kind,target,value) VALUES (${p.userId},'goal','primary',${goal})
+ ON CONFLICT(user_id,kind,target) DO UPDATE SET value=excluded.value,updated_at=now()`;
+        if (weekly)
+          await tx`INSERT INTO ks_study_marks(user_id,kind,target,value) VALUES (${p.userId},'goal','weekly',${weekly})
+ ON CONFLICT(user_id,kind,target) DO UPDATE SET value=excluded.value,updated_at=now()`;
+        else
+          await tx`DELETE FROM ks_study_marks WHERE user_id=${p.userId} AND kind='goal' AND target='weekly'`;
+        if (typeof reading === "string")
+          await tx`INSERT INTO platform_contact_profiles(user_id,reading_type) VALUES(${p.userId},${reading})
+ ON CONFLICT(user_id) DO UPDATE SET reading_type=excluded.reading_type,updated_at=now()`;
+      }
+      await tx`INSERT INTO ks_study_marks(user_id,kind,target,value) VALUES (${p.userId},'goal','intro','1')
+ ON CONFLICT(user_id,kind,target) DO NOTHING`;
+    });
     return reply({ saved: true });
   } catch {
     return unavailable();

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Weekly from "./weekly";
 import { dayWib, goals } from "@/lib/member-study";
 import type { useMarks } from "./use-marks";
 import css from "./study.module.css";
@@ -145,6 +146,7 @@ export function Daily({
       </small>
       <h2>{title}</h2>
       <p>{tip}</p>
+      {store.state==="ready"&&<Weekly goal={store.get("goal","weekly")} total={total}/>}
       <details>
         <summary>
           {done ? "✓ Sudah dicoba" : "Buka latihan"} · {goal}
@@ -181,9 +183,7 @@ export function Daily({
           </button>
           <Link href={"/edukasi/" + slug}>Bacaan tentang {topic} →</Link>
         </div>
-        {store.state === "ready" && (
-          <p>Latihan dilakukan {total} dari 7 hari terakhir</p>
-        )}
+
       </details>
       <SaveStatus store={store} />
     </section>

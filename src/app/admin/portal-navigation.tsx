@@ -1,7 +1,9 @@
 'use client';
 
+import {ordinaryMember} from "@/lib/ordinary-member";
 import { rememberWorkspace } from '../akun/tujuan/preference';
 import { roleDestinations, workspaceTitle } from '@/lib/role-navigation';
+import {Unread} from "../akun/components/member-tabs";
 import MenuIcon from './menu-icon';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -195,7 +197,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
               aria-current={currentItem===child?'page':undefined}>{child.label}</Link>)}
           </details> :
           <Link key={item.href} href={item.href} onClick={closeMenu} aria-current={current===item?'page':undefined}>
-            <MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}
+            <MenuIcon href={item.href}/><span>{item.label}</span>{item.unread && <ChatUnreadBadge />}{item.href==="/akun/aktivitas"&&accountMode&&ordinaryMember(roles)&&<Unread/>}
           </Link>)}
       </nav>
       <div className="portal-account">{email&&<span title={email}>{email}</span>}

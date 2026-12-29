@@ -42,7 +42,13 @@ it("lanjutkan materi aktif dan cari koleksi tanpa menampilkan akses lama", async
   query.mockResolvedValue({
     grants: [
       course,
-      {...course,title:"Materi lanjutan",product_id:9,last_lesson_id:null,required_lessons:[]},
+      {
+        ...course,
+        title: "Materi lanjutan",
+        product_id: 9,
+        last_lesson_id: null,
+        required_lessons: [],
+      },
       { ...course, title: "Dicabut", product_id: 5, status: "revoked" },
       { ...course, title: "Lama", product_id: 6, expires_at: "2020-01-01" },
     ],
@@ -183,6 +189,28 @@ it("mengenali e-book yang pernah dibaca tanpa progres materi wajib", async () =>
     expect(await screen.findByText("Lanjutkan membaca")).toHaveAttribute(
       "href",
       "/belajar/kelas/4",
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+it("menampilkan jalur pengenalan sebelum tes jika dipilih member", async () => {
+  query.mockResolvedValue({ grants: [] });
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockImplementation(async () =>
+        Response.json({
+          marks: [{ kind: "goal", target: "primary", value: "Promotor" }],
+        }),
+      ),
+  );
+  try {
+    render(<MemberHome {...props} personalSetup />);
+    expect(await screen.findByText(/Pelajari jalurnya/)).toHaveAttribute(
+      "href",
+      "/akun/jalur-promotor",
     );
   } finally {
     vi.unstubAllGlobals();

@@ -37,12 +37,13 @@ export function recommend({
   const match = book ? courseCover(book, "ebook").theme : theme[goal];
   const items = courses.filter((c) => !finished.includes(c.id) && c.price >= 0);
   function score(c: Course) {
+    const t = courseCover(c.title, "course").theme;
+    if (t === theme[goal] && goal !== "Pengembangan diri") return 4;
     if (
       choices.slice(3).includes(code) &&
       (typeMatches(c.title, code) || c.title.startsWith(code + " "))
     )
       return 3;
-    const t = courseCover(c.title, "course").theme;
     return t === match ? 2 : t === theme[goal] ? 1 : 0;
   }
   const best = items
