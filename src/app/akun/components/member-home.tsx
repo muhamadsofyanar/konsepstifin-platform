@@ -1,4 +1,5 @@
 "use client";
+import LearningSetup from "./learning-setup";
 import { Daily, steps } from "../study/coach";
 import { useMarks } from "../study/use-marks";
 import { goals } from "@/lib/member-study";
@@ -163,6 +164,7 @@ function Collection({ rows }: { rows: Row[] }) {
   );
 }
 type Props = {
+  personalSetup?: boolean;
   firstName?: string;
   partner?: boolean;
   attended?: boolean;
@@ -179,7 +181,8 @@ export default function MemberHome({
   firstName,
   partner = false,
   attended = false,
-  code = "",
+  code: initialCode = "",
+  personalSetup = false,
   interests = [],
   courses = [],
   verify,
@@ -192,6 +195,8 @@ export default function MemberHome({
   const [practice, setPractice] = useState(false);
   const [opened, setOpened] = useState(false);
   const store = useMarks();
+  const [code,setCode] = useState(initialCode);
+  const [saved,setSaved] = useState("");
   const chosen = store.get("goal", "primary");
   const goal = goals.includes(chosen)
     ? chosen
@@ -208,7 +213,7 @@ export default function MemberHome({
     .map((id) => byId.get(id))
     .filter((r) => !!r);
   const lastBook = recent.find((r) => r.g.kind === "ebook");
-  const hasTest = tested || choices.slice(2).includes(code);
+  const hasTest = code ? choices.slice(2).includes(code) : tested;
   const focus =
     recent.find((r) => !r.finished) ??
     rows.find((r) => r.started && !r.finished) ??
@@ -238,7 +243,6 @@ export default function MemberHome({
     !data || failed || needsAttention
       ? null
       : !partner &&
-          hasTest &&
           (goal === "Promotor" || (!chosen && wantsPromotion))
         ? [
             "Ingin mendampingi orang lain?",
@@ -280,6 +284,10 @@ export default function MemberHome({
           </div>
         )}
       </header>
+      {personalSetup && !!data && !failed && !needsAttention && store.state==="ready" &&
+        <LearningSetup key={goal+code+store.get("goal","weekly")} initialOpen={!rows.length&&!chosen&&!store.get("goal","intro")&&!saved} goal={goal} code={code} weekly={store.get("goal","weekly")}
+          onSaved={choice=>{if(choice!==undefined)setCode(choice);setSaved(choice===undefined?"Pengaturan bisa dibuka lagi lewat Ubah.":"Pilihan belajar tersimpan.");store.again()}}/>}
+      {saved&&<p role="status">{saved}</p>}
       <div className={ui.grid}>
         <div>
           {needsAttention && (

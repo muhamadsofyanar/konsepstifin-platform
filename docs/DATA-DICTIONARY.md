@@ -47,3 +47,7 @@ Migrasi 060-member-study.sql menambah satu tabel dengan kunci (user_id, kind, ta
 ### 29 Desember 2026 WIB · P03/P04/P05 · Transfer belajar
 
 Tanpa migrasi. Pesanan berbayar manual ditandai learning_purchases.snapshot.manual=true dan awalan manual-learning: pada commerce_orders.create_key. confirmation_pending berasal dari tiket terbuka milik pemesan dengan subjek Konfirmasi transfer diikuti nomor pesanan. Nilai ini hanya untuk tampilan. Saldo tetap dihitung dari commerce_ledger. Kolom learning_lessons.file_path mendukung MP4 privat kelas dan tetap disaring dari respons materi peserta.
+
+## 29 Desember 2026 WIB · Pilihan belajar member
+
+Migrasi 060 yang sudah ada menampung penanda per user_id pada ks_study_marks. Untuk kind goal, primary berisi satu minat, weekly berisi 1, 3, 5 atau 7 hari (tanpa baris jika tanpa target), intro bernilai 1 setelah simpan atau lewati. Target alerts menyimpan ID learning_notifications terakhir yang ditandai dibaca. Server mengecek kepemilikan dan mempertahankan ID terbesar. Penanda ini tidak mengubah status pengiriman. Nilai reading_type di platform_contact_profiles diperbarui hanya jika pilihan tipe dikirim. Nilai kosong menghapus preferensi. Hasil tes resmi tidak berubah.

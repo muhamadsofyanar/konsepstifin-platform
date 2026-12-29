@@ -1,3 +1,4 @@
+import {MemberTabs} from "../components/member-tabs";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getDatabaseClient } from "@/lib/article-store";
@@ -46,7 +47,7 @@ export default async function Page() {
     });
   return (
     <main className="ks-connect ks-profile">
-      <Link href="/akun">← Beranda</Link>
+      <MemberTabs roles={p.roles} active="/akun/profil"/><Link href="/akun">← Beranda</Link>
       <h1>Profil saya</h1>
       {row ? (
         <Profile

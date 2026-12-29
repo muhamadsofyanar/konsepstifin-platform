@@ -82,7 +82,7 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
     <details><summary>Tampilan</summary>
     <button aria-pressed={night} onClick={toggleNight}>{night?'Mode terang':'Mode gelap'}</button>
     {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}</details>
-    {!isEbook&&nextOpen&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
+    {!isEbook&&nextOpen&&!completed(material?.id)&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
     {!isEbook&&grant?.kind==="course"&&<Link href={"/evaluasi?p="+productId}>Ujian, nilai & sertifikat</Link>}
     <Link href="/akun?ruang=pribadi">Beranda</Link>
    </div>
@@ -105,10 +105,13 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
      {!!material.hasFile&&<div className="lr-download-box"><div><h3>{isEbook?'Ebook siap diunduh':'File pendukung'}</h3><p className="lr-muted">Simpan file agar mudah dibaca kembali.</p></div><a className="lr-button" href={'/api/learning/files/'+material.id}>Unduh {isEbook?'ebook':'file'} ↓</a></div>}
      {Array.isArray(material.questions)&&<div className="academy-exam">{material.questions.map((q,i)=><fieldset key={i} disabled={busy||completed(material.id)}><legend>{i+1}. {q.question}</legend>{q.options.map((option:string,j:number)=><label key={j}><input type="radio" name={'q'+i} checked={answers[i]===j} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/>{option}</label>)}</fieldset>)}</div>}
      {isEbook&&<aside className="lr-card"><h3>Setelah membaca</h3><p>Catat satu gagasan yang ingin Anda coba minggu ini.</p><Link href="/akun/ebook#lanjut">Pilih kelas sesuai kebutuhan →</Link> · <Link href="/jadi-promotor">Jalur promotor</Link> · <Link href="/cek-biaya-tes">Biaya tes</Link></aside>}
+     {!isEbook&&completed(material.id)&&((finished&&total>0)||!nextOpen||nextOpen.id!==lessons[index+1]?.id)&&<div role="status" className="ks-after-lesson">
+      {finished&&total>0?<><strong>Semua materi wajib selesai</strong><Link href="#lanjutan">Pilih langkah berikutnya ↓</Link></>:nextOpen?<><button type="button" disabled={busy||reading} onClick={()=>read(nextOpen)}>Lanjut ke {String(nextOpen.title)} →</button></>:<Link href="/belajar?tab=classes">Kembali ke koleksi →</Link>}
+     </div>}
      <div className="lr-lesson-footer">{!isEbook&&<button disabled={busy||reading||completed(material.id)} onClick={complete}>{busy?'Menyimpan…':completed(material.id)?'✓ Materi selesai':Array.isArray(material.questions)?'Kirim jawaban':'Tandai materi selesai'}</button>}{lessons.length>1&&<div className="lr-actions"><button className="lr-secondary" disabled={reading||busy||index<=0||!unlocked(lessons[index-1])} onClick={()=>read(lessons[index-1])}>← Sebelumnya</button><button className="lr-secondary" disabled={reading||busy||index<0||index>=lessons.length-1||!unlocked(lessons[index+1])} onClick={()=>read(lessons[index+1])}>Berikutnya →</button></div>}</div>
     </>:!error&&<EmptyState title="Pilih materi yang tersedia" description={lessons.length?'Buka daftar materi untuk memilih pelajaran Anda.':'Pengelola sedang menyiapkan materi untuk kelas ini.'}/>}</section>
    </div>
-   {!isEbook&&finished&&total>0&&<details className="lr-card lr-next-steps"><summary>Langkah berikutnya</summary><p>Gunakan materi sebagai bahan refleksi. Pilih langkah lanjutan sesuai kebutuhan Anda.</p><div className="lr-actions"><Link className="lr-button" href="/tes-stifin">Kenali layanan tes STIFIn</Link><Link className="lr-button lr-secondary" href="/jadi-promotor">Pelajari jalur promotor</Link><Link href="/belajar?tab=catalog">Jelajahi kelas lainnya</Link></div></details>}
+   {!isEbook&&finished&&total>0&&<details open id="lanjutan" className="lr-card lr-next-steps"><summary>Langkah berikutnya</summary><p>Pilih satu hal dari kelas ini untuk dicoba hari ini. Jika ingin berbagi dengan orang lain, kenali dulu peran promotor.</p><div className="lr-actions"><Link className="lr-button" href="/tes-stifin">Kenali layanan tes STIFIn</Link><Link className="lr-button lr-secondary" href="/akun/jalur-promotor">Pelajari jalur promotor</Link><Link href="/belajar?tab=catalog">Jelajahi kelas lainnya</Link></div></details>}
   </>}
  </main>;
 }

@@ -409,3 +409,9 @@ Koreksi P04 pada 29 Desember 2026 WIB. CI awal menemukan perubahan bentuk respon
 Basis 7d29ca4. Perubahan pada public-site-shell, public-account-link, mobile-navigation, tes-stifin, sudah-tes, edukasi, wilayah, login, akun/daftar, admin/portal-navigation, belajar/portal, akun, growth dan visitor-member.css mengurangi navigasi ganda, memisahkan notifikasi dari tiket, meringkas katalog serta rak e-book dan memperbaiki kontras. Tanpa perubahan skema, izin, gateway atau data produksi.
 
 Lokal lulus TypeScript, lint terarah, 213 tes Node dan 62 tes Vitest. Chromium awal pada 320, 390, 1024 dan 1440 piksel tanpa luapan horizontal pada 13 tampilan, termasuk komponen member dengan data simulasi. Uji ulang di staging dengan akun nyata setelah CI. Periksa tautan kembali setelah pendaftaran, izin peran, status pengajuan, percakapan dan tiket. Waktu pemuatan wilayah bergantung pada sumber data eksternal. Belum merge atau deploy. Untuk membatalkan, revert commit ini dan deploy ulang.
+
+## 29 Desember 2026 WIB · P03/P04/P05/P12 · Member personal
+
+Basis 727c95a. Beranda dan pilihan belajar di akun/components, sasaran mingguan dan rekomendasi di akun/study, penanda notifikasi di akun/aktivitas dan api/account/study, navigasi member di akun/profil dan admin/portal-navigation, langkah lanjutan di belajar/kelas dan ringkasan silabus di produk. Perlu migrasi 060 yang sudah tersedia. Tanpa migrasi tambahan.
+
+Lokal lulus TypeScript, lint berkas berubah, 213 tes Node dan 145 tes Vitest termasuk SQL dengan PGlite. Chromium menggunakan data simulasi untuk beranda, e-book, katalog dan bantuan pada 320, 390, 1024 dan 1440 piksel. Sebelum rilis periksa kembali simpan dan lewati pada akun uji, notifikasi setelah masuk ulang, serta impor kalender pada perangkat tujuan. Belum diuji terhadap data produksi.

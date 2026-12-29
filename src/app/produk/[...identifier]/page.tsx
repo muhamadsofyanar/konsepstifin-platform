@@ -240,7 +240,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {product.kind==='course'&&curriculum.length>0&&<a href="#silabus25">{curriculum.length} materi · Lihat silabus ↓</a>}
           {Number(product.access_days)>0&&<span>Akses {Number(product.access_days)} hari sejak aktivasi</span>}
           {owned?<span>Akses aktif di akun ini</span>:<span>{amount===0?'Gratis untuk member':amount!=null?'Akses setelah pembayaran terkonfirmasi':'Hubungi tim untuk rincian'}</span>}</div>}
-          <p className="ks-step14">{service?'Ajukan kebutuhan → Konfirmasi dengan tim → Ikuti layanan':product.kind==='ebook'?'Periksa detail → Dapatkan akses → Buka e-book di Akses Saya':product.kind==='course'?'Pelajari silabus → Daftar → Lanjutkan di Akses Saya':product.kind==='bundle'?'Tinjau isi paket → Daftar → Buka kelas dari Akses Saya':''}</p>
+          {(!signedIn||service)&&<p className="ks-step14">{service?'Ajukan kebutuhan → Konfirmasi dengan tim → Ikuti layanan':product.kind==='ebook'?'Periksa detail → Dapatkan akses → Buka e-book di Akses Saya':product.kind==='course'?'Pelajari silabus → Daftar → Lanjutkan di Akses Saya':product.kind==='bundle'?'Tinjau isi paket → Daftar → Buka kelas dari Akses Saya':''}</p>}
           {period && <b className="ks-period">Promo · {period}</b>}
           {familyPromo ? <div className="ks-options">
             {familyPromo.schemes.map(item => <div key={item.key} data-selected={selectedScheme?.key===item.key}>
@@ -258,7 +258,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {promoterHelp?<Link className="lr-button" href="/akun/aktivitas?bantuan=alat#bantuan">Bantuan ID dan alat →</Link>:service ? <PublicInterestAction priceLabel={displayPrice} trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={selectedScheme ? "Ajukan "+selectedScheme.label : familyPromo ? 'Pilih paket dan ajukan jadwal' : legacy?.action || 'Tanyakan jadwal dan biaya'} className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} />
               : signedIn&&!owned&&amount===0&&['course','ebook'].includes(String(product.kind))?<FreeAccess id={Number(product.id)} contact={contact} path={productPath(product)}/>: <Link className="lr-button" href={orderLink}>{actionText} →</Link>}
             <a target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text='+encodeURIComponent(String(product.title)+' · '+new URL(productPath(product),'https://konsepstifin.com').href)}>Bagikan via WhatsApp</a>
-            <a href="#rincian">{curriculum.length ? 'Lihat materi' : 'Lihat rincian'} ↓</a>
+            {(!signedIn||!curriculum.length||product.kind!=='course')&&<a href="#rincian">{curriculum.length ? 'Lihat materi' : 'Lihat rincian'} ↓</a>}
           </div>
         </div>
         <div className="ks-art">
@@ -275,7 +275,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {extra.bonus&&<section><h2>Fasilitas tambahan</h2><p>{extra.bonus}</p></section>}
           {extra.question&&<details><summary>{extra.question}</summary><p>{extra.answer}</p></details>}
           {!service&&product.kind==='course'&&(extra.goal||practiceFor(product.title))&&<section><h2>Yang akan Anda praktikkan</h2><p>{extra.goal||practiceFor(product.title)?.goal}.</p></section>}
-          {curriculum.length > 0 && <section id="silabus25" aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol><p className="lr-muted">Isi materi tersedia setelah akses aktif.</p></section>}
+          {curriculum.length > 0 && <section id="silabus25" aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol>{signedIn&&!service?<div className="ks-course-choice"><strong>{owned?'Sudah tersedia di akun Anda':displayPrice}</strong><a href={owned?orderLink:'#akses-produk'}>{owned?'Buka materi →':'Lihat pilihan akses →'}</a></div>:<p className="lr-muted">Isi materi tersedia setelah akses aktif.</p>}</section>}
           {!extra.audience&&<div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}

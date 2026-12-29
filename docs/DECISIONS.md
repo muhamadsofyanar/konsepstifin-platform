@@ -254,3 +254,9 @@ Transfer manual hanya ditawarkan jika LEARNING_MANUAL_TRANSFER=true, data rekeni
 ### 29 Desember 2026 WIB · P01–P05 · Pengunjung dan member
 
 Header publik memakai satu pemeriksaan sesi untuk menu HP dan desktop. Status tes tidak menentukan status masuk atau hak akses. Menu ruang belajar tetap memakai tujuan dan aturan peran yang ada. Aktivitas menjadi tempat membaca notifikasi belajar, tiket dan balasan tetap di Bantuan, percakapan singkat di Pesan Admin. Filter tambahan tetap tersedia melalui elemen details. Halaman wilayah memuat daftar wilayah turunan secara terpisah agar informasi promotor tidak perlu menunggu daftar tersebut.
+
+## 29 Desember 2026 WIB · P03/P04/P05/P12 · Belajar sesuai pilihan
+
+Member baru boleh melewati pengaturan di beranda dan membukanya lagi. Akses belajar dan transaksi tertunda tetap diprioritaskan. Minat promotor memberi tautan pengenalan tanpa mengajukan pendaftaran atau mengubah peran. Target menghitung hari latihan unik selama tujuh hari terakhir menurut WIB. Kalender opsional mengingatkan setiap hari selama seminggu setelah impor file ICS. Tidak ada pengiriman pesan atau penjadwalan di server.
+
+Navigasi bawah khusus member hingga 760 piksel. Aktivitas menandai notifikasi belajar melalui tindakan eksplisit. Tab lain yang masih terbuka tidak dapat memundurkan posisi baca. Pembatalan rilis cukup dengan revert commit. Penanda tambahan tetap tersimpan dan diabaikan versi lama.

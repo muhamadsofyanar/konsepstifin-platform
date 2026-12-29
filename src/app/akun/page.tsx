@@ -1,3 +1,4 @@
+import {ordinaryMember} from "@/lib/ordinary-member";
 import Horizon from './components/horizon';
 import Dock from './components/dock';
 import ContactSearch from './components/contact-search';
@@ -43,7 +44,7 @@ export default async function PromoterPortalPage({searchParams}:{searchParams?:P
         Promise.resolve().then(async()=> (await getDatabaseClient()`SELECT p.id,p.title,p.slug,p.price, EXISTS(SELECT 1 FROM learning_grants g WHERE g.product_id=p.id AND g.user_id=${principal.userId} AND g.status='active' AND (g.expires_at IS NULL OR g.expires_at>now())) AS owned
         FROM learning_products p WHERE p.kind='course' AND p.source_product_key IS NULL AND p.state='published' AND p.price>=0 AND EXISTS(SELECT 1 FROM learning_lessons l WHERE l.product_id=p.id AND l.state='published') ORDER BY owned DESC,p.price,p.id LIMIT 150`).map(c=>({id:Number(c.id),title:String(c.title),slug:String(c.slug),price:Number(c.price),owned:!!c.owned}))).catch(()=>[])])
         return <main className="portal-shell">{menu}
-          <MemberHome key={principal.userId} firstName={String(stage?.display_name??"").trim().split(/\s+/)[0].slice(0,40)} partner={principal.roles.some(role=>role==="promoter"||role==="branch_manager")} attended={/\bwsl\s*1\b|workshop\s+level\s+1\b/i.test(String(stage?.workshops??""))} next={next} courses={courses} code={String(stage?.reading_type??"")} interests={Array.isArray(stage?.interests)?stage.interests:[]}
+          <MemberHome personalSetup={!!stage&&ordinaryMember(principal.roles)} key={principal.userId} firstName={String(stage?.display_name??"").trim().split(/\s+/)[0].slice(0,40)} partner={principal.roles.some(role=>role==="promoter"||role==="branch_manager")} attended={/\bwsl\s*1\b|workshop\s+level\s+1\b/i.test(String(stage?.workshops??""))} next={next} courses={courses} code={String(stage?.reading_type??"")} interests={Array.isArray(stage?.interests)?stage.interests:[]}
             verify={!!stage&&!stage.verified_at} tested={stage?.test_state==='yes'}
             wantsPromotion={Array.isArray(stage?.interests)&&stage.interests.includes('Promotor')}/>
         </main>;

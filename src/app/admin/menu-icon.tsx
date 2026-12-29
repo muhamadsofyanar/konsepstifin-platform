@@ -7,9 +7,11 @@ const paths = {
   bag:'M4 8h16l1 13H3z M8 10V6a4 4 0 1 1 8 0v4',
   tune:'M3 7h4m4 0h10M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z',
   award:'M18 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M8 14l-1 8 5-3 5 3-1-8',
+  bell:'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 20q2 2 4 0',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'
 };
 const icons:Record<string,keyof typeof paths>={
+ '/akun/profil':'people','/akun/aktivitas':'bell',
  '/admin':'home','/akun':'home','/akun?ruang=pribadi':'home','/admin/leads':'people',
  '/admin/pesanan':'order','/admin/pesan':'chat','/admin/konten':'book','/admin/kelas':'bag',
  '/admin/pengaturan':'tune','/akun/pesan':'chat','/belajar?tab=classes':'book',
