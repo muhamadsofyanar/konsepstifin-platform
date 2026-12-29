@@ -77,7 +77,7 @@ export async function GET(request: Request) {
             return learningJson(await s.partner(user));
         if(view==='classroom') {
             const d=await s.classroom(user,positive(u.searchParams.get('id')),u.searchParams.has('lesson')?positive(u.searchParams.get('lesson')):undefined);
-            const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),isMp4:typeof file_path==='string'&&/\.mp4$/i.test(file_path),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
+            const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),...(typeof file_path==='string'&&/\.mp4$/i.test(file_path)?{isMp4:true}:{}),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
             const exercise=d.material&&d.grant?.kind==='course'?await publicCopy(String(positive(u.searchParams.get('id')))):null;
             return learningJson({...d,material,...(exercise?.goal?{exercise:{goal:exercise.goal,work:exercise.work,check:exercise.check}}:{})});
         }
@@ -86,7 +86,7 @@ export async function GET(request: Request) {
         if (view === 'material') {
             const l = await s.material(user, positive(u.searchParams.get('id')));
             const { file_path, ...safe } = l;
-            return learningJson({ material: { ...safe, hasFile: Boolean(file_path), isMp4:typeof file_path==='string'&&/\.mp4$/i.test(file_path), isPdf: typeof file_path==='string'&&/\.pdf$/i.test(file_path) } });
+            return learningJson({ material: { ...safe, hasFile: Boolean(file_path), ...(typeof file_path==='string'&&/\.mp4$/i.test(file_path)?{isMp4:true}:{}), isPdf: typeof file_path==='string'&&/\.pdf$/i.test(file_path) } });
         }
         throw new LearningError('Tampilan tidak dikenal.');
     }
