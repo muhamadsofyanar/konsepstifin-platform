@@ -70,7 +70,7 @@ export default function Dock({
   return (
     <section className={ui.dock} aria-label="Pintasan saya">
       <div>
-        <strong>Pintasan saya</strong>
+        {scope!=="peserta"&&<strong>Pintasan saya</strong>}
         <button
           type="button"
           aria-expanded={!!draft}

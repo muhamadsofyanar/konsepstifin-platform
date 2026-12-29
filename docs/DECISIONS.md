@@ -238,3 +238,9 @@ Gunakan kembali tanda belajar 060. Saat materi dibuka, ambil status favorit buku
 ## 28 Desember 2026 WIB · P04/P05/P12 · Beranda member biasa
 
 Tampilkan satu materi utama dan maksimal dua materi aktif lain, utamakan akses segera berakhir kemudian riwayat baca. Penanda baca dipakai untuk label sudah mulai tanpa menambah progres wajib. Mode cari menggantikan daftar ringkas. Jadwal dan tagihan mengalahkan tawaran baru ketika koleksi kosong. Riwayat transaksi tetap tersedia di Pembelian. Latihan hari ini menampilkan ringkasan dengan pilihan fokus dan refleksi saat dibuka. Berlaku untuk beranda belajar pribadi, termasuk bila dipilih oleh pemilik beberapa peran. Dashboard pekerjaan dan navigasi peran tetap.
+
+## 29 Desember 2026 WIB · P03/P04/P05/P12 · Satu ringkasan per langkah
+
+Gunakan langkah milik ProductCheckout agar status mengikuti hasil pesanan. Pada beranda dengan satu akses yang sedang dibuka, sembunyikan panel koleksi kosong. Satukan petunjuk Moota di panel tagihan belum lunas dan tempatkan data teknis, operasi internal serta pencatatan manual di bagian yang dibuka sesuai kebutuhan. Pertahankan seluruh pemeriksaan ledger dan mekanisme pembayaran. HTTP 422 memerlukan pemeriksaan kontrak endpoint dan konfigurasi rekening. Jangan menebak field atau membuat transaksi ulang untuk diagnosis.
+
+Resource hanya menampilkan video yang tidak sementara di kelas. Editor tetap bisa memeriksa video contoh. Kirim origin melalui strict-origin-when-cross-origin pada iframe HTTPS sesuai pedoman https://developers.google.com/youtube/terms/required-minimum-functionality. Materi, PDF dan tujuan belajar tetap tersedia.

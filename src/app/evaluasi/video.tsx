@@ -21,6 +21,7 @@ export function Video({
       <iframe
         title="Video pembelajaran"
         loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
         style={{
           width: "100%",
@@ -69,8 +70,8 @@ export default function Resource({
   }, [url]);
   return m ? (
     <aside>
-      {show && <Video {...m} />}
-      <p>{m.objective}</p>
+      {show && !m.temporary && <Video {...m} />}
+      {m.objective && <p>{m.objective}</p>}
       {m.books.map((k) => (
         <p key={k}>
           <a href={url + "&book=" + k} target="_blank" rel="noreferrer">

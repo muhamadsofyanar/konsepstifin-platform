@@ -372,7 +372,7 @@ export default function MemberHome({
             )}
           </div>
 
-          {rows.length > 0 && (
+          {(preview.length > 0 || rows.length>1) && (
             <section className={ui.library} aria-label="Koleksi belajar">
               <button
                 type="button"
@@ -441,7 +441,7 @@ export default function MemberHome({
               )}
             </section>
           )}
-          {data && !rows.length && (
+          {data && !rows.length && needsAttention && (
             <Link className={ui.more} href="/belajar?tab=classes">
               Kelas dan e-book saya →
             </Link>
@@ -492,7 +492,7 @@ export default function MemberHome({
               action="study_recommend"
             />
           )}
-          <details className={ui.card}>
+          <details className={ui.card} name="member-options">
             <summary>Kelas, tes dan pendampingan</summary>
             <nav aria-label="Jelajahi layanan">
               {[
@@ -503,7 +503,7 @@ export default function MemberHome({
                 ["/kontak", "Hubungi tim layanan"],
                 ["/affiliate#program", "Program affiliate"],
                 ["/belajar?tab=support", "Bantuan akses"],
-              ].map(([url, label]) => (
+              ].filter(([url])=>url!==offer?.[3]?.split("#")[0]).map(([url, label]) => (
                 <Link key={url} href={url}>
                   {label} →
                 </Link>
@@ -511,7 +511,7 @@ export default function MemberHome({
             </nav>
           </details>
           <details
-            className={ui.card}
+            className={ui.card} name="member-options"
             onToggle={(e) => {
               if (e.currentTarget.open) showShortcuts(true);
             }}

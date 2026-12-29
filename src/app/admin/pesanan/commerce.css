@@ -10,3 +10,26 @@
 .commerce-shell .order-search button{min-height:44px}
 .commerce-shell .order-search a{padding:10px;color:#164b3a;text-decoration:underline}
 .commerce-shell .order-search+p{overflow-wrap:anywhere}
+
+.commerce-shell summary{cursor:pointer;font-weight:700;color:#164b3a;line-height:1.5;padding-block:10px}
+.commerce-shell details.commerce-panel{padding-block:10px}
+.commerce-shell details.commerce-panel[open]>summary{margin-bottom:12px;border-bottom:1px solid #dae6de}
+.commerce-shell .order-filters{align-items:flex-start}
+.commerce-shell .order-filters details{min-width:0}
+.commerce-shell .order-filters details[open]{flex-basis:100%}
+.commerce-shell .order-filters details>div{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.commerce-shell .order-filters a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.commerce-shell .order-filters a:hover{text-decoration:underline}
+.commerce-shell .ks-invoice-failure{display:block;color:#923800;font-weight:700}
+.commerce-shell .commerce-invoice :is(h2,h3,p),.commerce-shell details p{overflow-wrap:anywhere;margin-block:6px}
+.commerce-shell .commerce-invoice .commerce-heading{margin-bottom:14px}
+.commerce-shell .commerce-panel .commerce-panel{border:none;padding:0;box-shadow:none}
+.commerce-shell .commerce-totals p{padding-block:6px}
+@media(max-width:640px){
+.commerce-shell{padding:18px 12px 52px;min-width:0}
+.commerce-shell .commerce-panel{padding-inline:14px;min-width:0}
+.commerce-shell .commerce-heading{flex-wrap:wrap;gap:8px}
+.commerce-shell .commerce-heading>div{min-width:0}
+.commerce-shell .commerce-scroll{max-width:100%;overflow:auto}
+.commerce-shell .order-filters a{padding:8px 10px;font-size:13px}
+}

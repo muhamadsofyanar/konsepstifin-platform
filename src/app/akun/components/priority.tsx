@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { Children, createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { promoterPriority, type Action } from '@/lib/priority';
 import css from './priority.module.css';
 
@@ -26,7 +26,7 @@ export function Priority({label,title,detail,href,cta,action,children}:Props){
       <div><span className={css.label}>{label}</span><h3>{title}</h3><p>{detail}</p></div>
       <Link className={css.cta} href={href} onClick={report}>{cta}<span aria-hidden>→</span></Link>
     </div>
-    {children && <div className={css.links}>{children}</div>}
+    {Children.toArray(children).length>0 && <div className={css.links}>{children}</div>}
     {enabled && <label className={css.opt}><input type="checkbox" checked={allow} onChange={e=>setAllow(e.target.checked)}/>
       Izinkan PostHog menghitung klik tombol utama ini tanpa identitas akun.</label>}
   </section>;
