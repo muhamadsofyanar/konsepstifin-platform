@@ -415,3 +415,7 @@ Lokal lulus TypeScript, lint terarah, 213 tes Node dan 62 tes Vitest. Chromium a
 Basis 727c95a. Beranda dan pilihan belajar di akun/components, sasaran mingguan dan rekomendasi di akun/study, penanda notifikasi di akun/aktivitas dan api/account/study, navigasi member di akun/profil dan admin/portal-navigation, langkah lanjutan di belajar/kelas dan ringkasan silabus di produk. Perlu migrasi 060 yang sudah tersedia. Tanpa migrasi tambahan.
 
 Lokal lulus TypeScript, lint berkas berubah, 213 tes Node dan 145 tes Vitest termasuk SQL dengan PGlite. Chromium menggunakan data simulasi untuk beranda, e-book, katalog dan bantuan pada 320, 390, 1024 dan 1440 piksel. Sebelum rilis periksa kembali simpan dan lewati pada akun uji, notifikasi setelah masuk ulang, serta impor kalender pada perangkat tujuan. Belum diuji terhadap data produksi.
+
+## 29 Desember 2026 WIB · P05 · Video contoh
+
+Basis cde2d3a. src/app/evaluasi/video.tsx dan video.test.tsx menampilkan kembali contoh YouTube pada kelas tanpa pemutar utama agar tampilan dapat diperiksa selama pengembangan. Lulus 23 tes lokal terkait, ESLint terarah dan TypeScript. Tes memeriksa iframe dan tautan, belum memverifikasi pemutaran langsung YouTube. Uji perangkat setelah rilis. Batalkan dengan revert commit tanpa migrasi.

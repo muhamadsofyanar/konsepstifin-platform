@@ -15,11 +15,11 @@ export function Video({
     <div style={{ marginBlock: 16 }}>
       <strong>
         {temporary
-          ? "Video sementara · contoh pemutar YouTube"
+          ? "Video contoh · Materi video sedang disiapkan"
           : "Video pembelajaran"}
       </strong>
       <iframe
-        title="Video pembelajaran"
+        title={temporary ? "Video contoh" : "Video pembelajaran"}
         loading="lazy"
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
@@ -70,7 +70,7 @@ export default function Resource({
   }, [url]);
   return m ? (
     <aside>
-      {show && !m.temporary && <Video {...m} />}
+      {show && <Video {...m} />}
       {m.objective && <p>{m.objective}</p>}
       {m.books.map((k) => (
         <p key={k}>
