@@ -1,3 +1,4 @@
+import { allowStudy } from "./study-reminder.mjs";
 import { actionURL } from "../src/lib/identity/action-link.ts";
 export function decision(status, attempts) {
   if (!status || status === 408 || status >= 500 || status < 400)
@@ -5,6 +6,8 @@ export function decision(status, attempts) {
   return status === 429 && attempts < 4 ? "pending" : "failed";
 }
 export async function hydrate(sql, job) {
+  if (job.event_type === "study_weekly")
+    return job.created_by==="study" && await allowStudy(sql,job) ? job.content : null;
   if (job.created_by !== "rc1" || !["verify", "reset"].includes(job.event_type))
     return job.content;
   const [a] =

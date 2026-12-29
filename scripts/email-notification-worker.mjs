@@ -1,3 +1,4 @@
+import { prepareStudy } from "./study-reminder.mjs";
 import { deliver, deadlines } from "./rc1-mail.mjs";
 /** Transactional email outbox worker. Marketing consent and campaigns use separate rules. */
 import { prepareMail, stillValid } from "./email-studio.mjs";
@@ -39,6 +40,7 @@ async function tick() {
         try {
           await prepareMail(sql);
           if (rc) await deadlines(sql);
+          if (rc) await prepareStudy(sql).catch(()=>console.error("Pengingat belajar tertunda."));
         } catch {
           if (rc)
             await sql`update ks_mail_control set problem='Periksa skema dan antrean'`;

@@ -82,6 +82,22 @@ insert into learning_lessons(product_id,module,title,kind,state) values(1,'A','B
       (await GET(new Request(origin + "/api/v15?admin=1"))).json();
     expect((await adminList())[0].samples).toBeGreaterThan(0);
     expect(data.lessons[0].main_video).toBe(false);
+    await db.exec(
+      "update learning_grants set last_lesson_id=1 where product_id=1",
+    );
+    const snapshot = async () =>
+      (await (await get("&admin=1")).json()).lessons.find(
+        (l: { id: string }) => Number(l.id) === 1,
+      );
+    expect((await snapshot()).pending_members).toBe(1);
+    await db.exec(
+      `insert into learning_progress(user_id,lesson_id) values('${u}',1)`,
+    );
+    expect(await snapshot()).toMatchObject({
+      pending_members: 0,
+      completed_members: 1,
+    });
+    await db.exec("delete from learning_progress where lesson_id=1");
     const count = (await adminList())[0].samples;
     await db.exec(
       "update learning_lessons set kind='video',url='https://youtu.be/abcdefghijk' where id=1",

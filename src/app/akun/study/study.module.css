@@ -108,3 +108,18 @@ body .panel button:disabled {
   outline-offset: 3px;
 }
 .panel .step summary {cursor:pointer;padding:8px 0;color:#075945}.panel details.step{padding-block:8px}.panel .step[open] summary {color:#142f2a}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.days span{background:#eff5f2;text-align:center;border-radius:10px;line-height:32px;font-size:14px;font-weight:650}
+.days [aria-current]{outline:2px solid #05735a;outline-offset:1px}
+.days [data-done="true"]{background:#07634f;color:white}
+.panel .mission summary{color:white;background:#07634f;border-radius:12px;padding:12px 14px;min-height:46px}
+.panel .mission[open] summary{margin-bottom:10px}
+.plan{padding-left:21px;font-size:14px}
+.plan li{margin:0 0 12px}
+.plan [aria-current]{color:#075b44;border-left:3px solid #238268;padding-left:10px}
+.reward{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.reward:not(:empty){margin-top:10px}
+.reward span{background:#fff0c4;color:#68460b;padding:5px 10px;border-radius:18px;font-weight:650}
+body .share button{border:none;background:transparent;color:#075b44;cursor:pointer;font-weight:650;min-height:44px;width:100%;padding:6px}
+.share input{width:100%;max-width:100%}
+.share small{display:block;text-align:center}

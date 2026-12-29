@@ -38,12 +38,13 @@ export function recommend({
   const items = courses.filter((c) => !finished.includes(c.id) && c.price >= 0);
   function score(c: Course) {
     const t = courseCover(c.title, "course").theme;
-    if (t === theme[goal] && goal !== "Pengembangan diri") return 4;
-    if (
+    const topic = t === theme[goal] && goal !== "Pengembangan diri";
+    const profile =
       choices.slice(3).includes(code) &&
-      (typeMatches(c.title, code) || c.title.startsWith(code + " "))
-    )
-      return 3;
+      (typeMatches(c.title, code) || c.title.startsWith(code + " "));
+    if (topic && profile) return 5;
+    if (topic) return 4;
+    if (profile) return 3;
     return t === match ? 2 : t === theme[goal] ? 1 : 0;
   }
   const best = items

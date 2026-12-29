@@ -270,3 +270,11 @@ Menggantikan keputusan menyembunyikan pemutar sementara. Selama pengembangan, ta
 Gunakan pemutar YouTube yang sama untuk URL utama dan video tambahan di kelas. API iframe mengingat detik terakhir di browser per akses, materi dan ID video. Memutar contoh tidak menandai materi selesai. Jika API gagal, tautan langsung tetap tersedia. Kontrol layar penuh mengikuti dukungan browser.
 
 Diskusi berupa tanya jawab pribadi dengan admin melalui tiket yang ada. Ambil maksimal 50 tiket terbaru milik pengguna untuk pasangan kelas dan materi tersebut. Kelas setopik yang sudah dimiliki dan belum selesai didahulukan jika tersedia. Daftar pemeriksaan admin memakai prioritas pemutar kelas dan tidak menghapus contoh, mengubah izin atau memblokir penerbitan.
+
+## 29 Desember 2026 WIB · P05/P12 · Kebiasaan belajar
+
+Satu panel latihan memakai progres per tanggal WIB yang sudah ada. Tujuh hari latihan dapat diselingi jeda. Rencana berubah menurut pilihan tes, sementara lencana tetap menghitung hari latihan pribadi. Jalur promotor tersedia sebagai pilihan setelah tiga hari atau saat minat promotor dipilih. Berbagi memakai halaman publik e-book gratis tanpa data akun, tautan file atau atribusi baru.
+
+Pengingat email nonaktif secara bawaan. Untuk peluncuran terpisah, siapkan Mailketing, verifikasi alamat, pastikan kontrol email tidak dijeda dan set STUDY_REMINDERS_ENABLED=true di aplikasi serta worker. Pengingat memerlukan izin email yang masih aktif dan pilihan tambahan di Pengingat dan privasi. Antrean diproses Senin pukul 19.00 hingga sebelum 20.00 WIB. Sebelum mengirim, periksa ulang tanggal, persetujuan, status akun, alamat, jeda, daftar blokir dan latihan hari itu. Matikan flag untuk menghentikan pengingat. Biarkan worker baru membatalkan antrean atau tunggu kedaluwarsa sebelum rollback ke worker lama.
+
+Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif dan tidak ada sinyal DNT atau GPC. Laporan internal Aktivitas per materi hanya memakai progres dan akses kelas yang sudah tersimpan. Posisi terakhir bukan bukti peserta berhenti.

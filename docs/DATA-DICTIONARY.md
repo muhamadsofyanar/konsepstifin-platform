@@ -55,3 +55,9 @@ Migrasi 060 yang sudah ada menampung penanda per user_id pada ks_study_marks. Un
 ## 29 Desember 2026 WIB · P05 · Materi kelas
 
 Posisi YouTube di localStorage menggunakan ks:video:{grant}:{lesson}:{video}, dalam detik. Hapus saat video selesai. learning_tickets.subject memakai awalan [Kelas {product} / Materi {lesson}] diikuti spasi dan judul. Pengguna ditentukan dari sesi. ks_media.video tetap ID YouTube 11 karakter. Jumlah contoh dihitung dari materi terbit dan draf tanpa video utama atau MP4, bila ks_media belum ada, temporary aktif atau ID masih contoh bawaan. Tidak ada perubahan skema.
+
+## 29 Desember 2026 WIB · P05/P12 · Latihan dan pengingat
+
+ks_study_marks jenis goal memakai target reminder dan metrics dengan nilai 1 untuk pilihan aktif. Pembatalan menghapus baris. Delapan tanggal daily terakhir cukup untuk menghitung tujuh hari latihan dan pembatalan hari ini. Target mingguan tetap memakai tujuh hari kalender terakhir. email_notification_outbox memakai event_type study_weekly, created_by study dan kunci unik per akun dan Senin WIB. PostHog member_study_action hanya menerima kategori tindakan yang diizinkan dengan ID acak per kejadian. Tidak ada konten, identitas member atau tipe STIFIn.
+
+Panel evaluasi admin menghitung completed_members dan pending_members untuk tiap materi terbit dari akses aktif terbaru per akun. Angka kedua hanya menghitung akun yang terakhir membuka materi itu dan belum mencatat penyelesaian.

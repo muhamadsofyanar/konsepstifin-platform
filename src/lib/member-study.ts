@@ -28,7 +28,8 @@ export function validMark(
   const numeric = /^[1-9]\d{0,14}$/.test(target);
   const valid =
     kind === "goal"
-      ? target === "primary" && (value === "" || goals.includes(value))
+      ? (target === "primary" && (value === "" || goals.includes(value))) ||
+        (["reminder", "metrics"].includes(target) && flag)
       : kind === "daily"
         ? target === day && flag
         : kind === "step"

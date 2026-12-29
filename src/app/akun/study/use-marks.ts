@@ -7,6 +7,7 @@ export function useMarks(lesson?: number) {
     [busy, block] = useState(false),
     [error, say] = useState(""),
     [attempt, retry] = useState(0);
+  const [features, configure] = useState({ email: false, analytics: false });
   const writing = useRef(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -19,6 +20,10 @@ export function useMarks(lesson?: number) {
         const data = await r.json();
         if (!Array.isArray(data.marks)) throw Error();
         if (!controller.signal.aborted) {
+          configure({
+            email: data.features?.email === true,
+            analytics: data.features?.analytics === true,
+          });
           set(data.marks);
           status("ready");
         }
@@ -59,6 +64,7 @@ export function useMarks(lesson?: number) {
   );
   return {
     marks,
+    features,
     state,
     busy,
     error,

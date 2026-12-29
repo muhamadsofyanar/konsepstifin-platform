@@ -1,3 +1,4 @@
+import { canMeasureBooking } from "@/lib/priority-analytics";
 import { getAccountPrincipal } from "@/lib/identity/server";
 import { resolveAccountOrigin } from "@/lib/account-origin";
 import { getDatabaseClient } from "@/lib/article-store";
@@ -25,8 +26,19 @@ export async function GET(request: Request) {
           (kind IN ('note','page') AND target=${lesson})
           OR (kind='favorite' AND target=(SELECT product_id::text FROM learning_lessons WHERE id=${lesson}::bigint AND state='published'))
         )`
-      : await sql`SELECT kind,target,value FROM ks_study_marks WHERE user_id=${p.userId} AND kind NOT IN ('note','page') AND (kind<>'daily' OR updated_at>now()-interval '8 days') ORDER BY updated_at DESC`;
-    return reply({ marks });
+      : await sql`SELECT kind,target,value FROM ks_study_marks WHERE user_id=${p.userId} AND kind NOT IN ('note','page') AND (kind<>'daily' OR target IN (SELECT target FROM ks_study_marks WHERE user_id=${p.userId} AND kind='daily' ORDER BY target DESC LIMIT 8)) ORDER BY updated_at DESC`;
+    if (lesson) return reply({ marks });
+    const email =
+      process.env.STUDY_REMINDERS_ENABLED === "true" &&
+      !!(
+        await sql`SELECT 1 FROM ks_member_index WHERE id=${p.userId} AND marketing='allowed'`.catch(
+          () => [],
+        )
+      ).length;
+    return reply({
+      marks,
+      features: { email, analytics: canMeasureBooking(request.headers) },
+    });
   } catch {
     return unavailable();
   }
@@ -48,6 +60,18 @@ export async function PUT(request: Request) {
       await sql`DELETE FROM ks_study_marks WHERE user_id=${p.userId} AND kind=${kind} AND target=${target}`;
       return reply({ saved: true });
     }
+    if (kind === "goal" && target === "reminder") {
+      if (process.env.STUDY_REMINDERS_ENABLED !== "true") return reply({}, 403);
+      const [allowed] =
+        await sql`SELECT 1 FROM ks_member_index WHERE id=${p.userId} AND marketing='allowed'`;
+      if (!allowed) return reply({}, 403);
+    }
+    if (
+      kind === "goal" &&
+      target === "metrics" &&
+      !canMeasureBooking(request.headers)
+    )
+      return reply({}, 403);
     if (kind === "favorite") {
       const [book] =
         await sql`SELECT 1 FROM learning_products WHERE id=${target} AND kind='ebook' AND state='published' AND source_product_key IS NULL`;

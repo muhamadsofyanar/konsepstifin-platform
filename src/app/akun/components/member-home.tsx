@@ -288,6 +288,7 @@ export default function MemberHome({
         <LearningSetup key={goal+code+store.get("goal","weekly")} initialOpen={!rows.length&&!chosen&&!store.get("goal","intro")&&!saved} goal={goal} code={code} weekly={store.get("goal","weekly")}
           onSaved={choice=>{if(choice!==undefined)setCode(choice);setSaved(choice===undefined?"Pengaturan bisa dibuka lagi lewat Ubah.":"Pilihan belajar tersimpan.");store.again()}}/>}
       {saved&&<p role="status">{saved}</p>}
+      {personalSetup&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
       <div className={ui.grid}>
         <div>
           {needsAttention && (
@@ -486,8 +487,8 @@ export default function MemberHome({
           </div>
         </div>
         <aside>
-          <div id="latihan">
-            <Daily store={store} code={code} goal={goal} />
+          <div id="latihan" className={ui.training} tabIndex={-1}>
+            <Daily personal={personalSetup} tested={hasTest} store={store} code={code} goal={goal} />
           </div>
           {offer && (
             <Priority

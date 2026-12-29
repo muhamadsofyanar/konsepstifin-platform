@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { journey } from "./journey";
+import { Preferences, measure } from "./engage";
 import Weekly from "./weekly";
 import { dayWib, goals } from "@/lib/member-study";
 import type { useMarks } from "./use-marks";
@@ -106,10 +108,14 @@ const cues: Record<string, string> = {
 };
 export function Daily({
   store,
+  personal = false,
+  tested = false,
   goal,
   code,
 }: {
   store: State;
+  personal?: boolean;
+  tested?: boolean;
   goal: string;
   code: string;
 }) {
@@ -126,6 +132,9 @@ export function Daily({
   const [topic, tip, slug] = themes[goal] || themes["Pengembangan diri"];
   const [title, task, question] =
     exercises[Math.floor(Date.parse(day) / 86400000) % 7];
+  const guide = journey(store.marks, day, tested);
+  const active = personal && store.state === "ready";
+  const mission = active ? guide.mission : undefined;
   const done = store.get("daily", day);
   const total = store.marks.filter(
     (m) =>
@@ -144,10 +153,35 @@ export function Daily({
         })}{" "}
         WIB
       </small>
-      <h2>{title}</h2>
+      {mission && (
+        <div
+          className={css.days}
+          aria-label={guide.count + " dari 7 hari latihan selesai"}
+        >
+          {guide.plan.map(([name], i) => (
+            <span
+              key={i}
+              title={name}
+              aria-current={i === guide.index ? "step" : undefined}
+              data-done={i < guide.count}
+            >
+              {i < guide.count ? "✓" : i + 1}
+            </span>
+          ))}
+        </div>
+      )}
+      <h2>{mission ? mission[0] : title}</h2>
       <p>{tip}</p>
-      {store.state==="ready"&&<Weekly goal={store.get("goal","weekly")} total={total}/>}
-      <details>
+      <details
+        className={css.mission}
+        onToggle={(e) => {
+          if (active && e.currentTarget.open)
+            measure(
+              store,
+              mission ? "day_" + (guide.index + 1) + "_open" : "mission_open",
+            );
+        }}
+      >
         <summary>
           {done ? "✓ Sudah dicoba" : "Buka latihan"} · {goal}
         </summary>
@@ -163,7 +197,7 @@ export function Daily({
             ))}
           </select>
         </label>
-        <p>{task}</p>
+        <p>{mission ? mission[1] : task}</p>
         {Object.hasOwn(cues, code) && (
           <p>
             <strong>Ide untuk {code}</strong> · {cues[code]}
@@ -177,14 +211,122 @@ export function Daily({
             type="button"
             disabled={store.state !== "ready" || store.busy}
             aria-pressed={!!done}
-            onClick={() => void store.save("daily", day, done ? "" : "1")}
+            onClick={async () => {
+              if (
+                (await store.save("daily", day, done ? "" : "1")) &&
+                !done &&
+                active
+              )
+                measure(
+                  store,
+                  mission
+                    ? "day_" + (guide.index + 1) + "_done"
+                    : "mission_done",
+                );
+            }}
           >
             {done ? "✓ Sudah dicoba · Urungkan" : "Tandai sudah dicoba"}
           </button>
-          <Link href={"/edukasi/" + slug}>Bacaan tentang {topic} →</Link>
+          {mission && guide.index === 0 ? (
+            <Link
+              onClick={() => measure(store, "reading_open")}
+              href={tested ? "/sudah-tes" : "/akun/ebook?filter=gratis"}
+            >
+              {tested ? "Panduan setelah tes" : "Baca e-book gratis"} →
+            </Link>
+          ) : (
+            <Link
+              onClick={() => {
+                if (active) measure(store, "reading_open");
+              }}
+              href={
+                mission && guide.index === 5
+                  ? "/akun/ebook?filter=gratis"
+                  : "/edukasi/" + slug
+              }
+            >
+              {mission && guide.index === 5
+                ? "Pilih bacaan untuk dibagikan"
+                : "Bacaan tentang " + topic}{" "}
+              →
+            </Link>
+          )}
         </div>
-
       </details>
+      {active && (
+        <>
+          <div className={css.reward} role="status">
+            {done && (
+              <strong>
+                {guide.count === 7
+                  ? "Tujuh hari latihan tercapai."
+                  : "Latihan hari ini selesai."}
+              </strong>
+            )}
+            {guide.badges.length > 0 && <span>★ {guide.badges.at(-1)}</span>}
+          </div>
+          <details
+            onToggle={(e) => {
+              if (e.currentTarget.open) measure(store, "guide_open");
+            }}
+          >
+            <summary>
+              {tested ? "Setelah tes" : "Panduan 7 hari"} · {guide.count}/7
+            </summary>
+            <p>
+              Latihan boleh dijeda. Satu hari latihan dihitung sekali, mengikuti
+              waktu WIB.
+            </p>
+            <ol className={css.plan}>
+              {guide.plan.map(([name, description], i) => (
+                <li
+                  key={name}
+                  aria-current={guide.index === i ? "step" : undefined}
+                >
+                  <strong>
+                    {i < guide.count ? "✓ " : ""}
+                    {name}
+                  </strong>
+                  <div>{description}</div>
+                </li>
+              ))}
+            </ol>
+            <p>
+              Lencana pribadi diperoleh setelah 1, 3 dan 7 hari.{" "}
+              {guide.badges.join(" · ")}
+            </p>
+            {tested && <Link href="/sudah-tes">Buka panduan hasil tes →</Link>}
+            {!tested && (
+              <Link href="/edukasi/alur-tes-stifin-offline">
+                Cara mengikuti tes →
+              </Link>
+            )}
+            {(goal === "Promotor" || guide.count >= 3) && (
+              <details>
+                <summary>Ingin mendampingi orang lain?</summary>
+                <p>
+                  Mulai dengan mendengarkan kebutuhan teman. Minta izin sebelum
+                  membahas hasil dan jaga kerahasiaannya. Untuk mengenal
+                  profesinya, pelajari tugas dan biaya pelatihan lebih dulu.
+                </p>
+                <Link
+                  onClick={() => measure(store, "promoter_intro")}
+                  href="/akun/jalur-promotor"
+                >
+                  Kenali peran promotor tanpa mendaftar →
+                </Link>
+              </details>
+            )}
+          </details>
+        </>
+      )}
+      {store.state === "ready" && (
+        <Weekly
+          goal={store.get("goal", "weekly")}
+          total={total}
+          preferences={active ? <Preferences store={store} /> : undefined}
+        />
+      )}
       <SaveStatus store={store} />
     </section>
   );

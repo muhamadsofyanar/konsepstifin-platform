@@ -530,6 +530,37 @@ export default function Panel({ admin, p }: { admin: boolean; p: number }) {
           {tab === "Progres" && (
             <section>
               <h2>Progres member</h2>
+              <details className="ks-check-media">
+                <summary>Aktivitas per materi</summary>
+                <p>
+                  Member dengan akses aktif, diurutkan dari jumlah terbanyak
+                  yang terakhir membuka materi ini dan belum menyelesaikannya.
+                  Angka ini tidak menunjukkan alasan mereka berhenti.
+                </p>
+                <ol>
+                  {d.lessons
+                    .filter(
+                      (l) =>
+                        l.state === "published" &&
+                        find(l.module + " " + l.title),
+                    )
+                    .sort(
+                      (a, b) =>
+                        (b.pending_members ?? 0) - (a.pending_members ?? 0),
+                    )
+                    .map((l) => (
+                      <li key={l.id}>
+                        <strong>
+                          {l.module} · {l.title}
+                        </strong>
+                        <p>
+                          {l.pending_members ?? 0} terakhir di sini dan belum
+                          selesai · {l.completed_members ?? 0} selesai
+                        </p>
+                      </li>
+                    ))}
+                </ol>
+              </details>
               {d.progress
                 .filter((r) => find(r.email))
                 .map((r) => (

@@ -417,3 +417,12 @@ body .home {
     padding-inline: 14px;
   }
 }
+.home .quickPractice{display:none}
+.home .training{scroll-margin-top:76px;border-radius:18px}
+.home .training:focus-visible{outline:3px solid #986420}
+@media(max-width:760px){
+.home .quickPractice{display:flex;align-items:center;justify-content:space-between;min-height:46px;border-radius:14px;padding:10px 15px;background:#dff3eb;color:#084738;font-size:14px;font-weight:650;text-decoration:none;margin:0 0 12px}
+.home .quickPractice span{letter-spacing:normal;font-size:13px}
+.home .training{scroll-margin-bottom:96px}
+.home .training :is(button,summary,a,select){scroll-margin-bottom:100px}
+}

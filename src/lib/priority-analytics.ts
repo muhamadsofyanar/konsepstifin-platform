@@ -37,8 +37,14 @@ export function recordBooking(status: number) {
   );
 }
 
+export function recordStudy(action: string) {
+  return capture("member_study_action", action);
+}
 async function capture(
-  event: "dashboard_priority_clicked" | "booking_submission_result",
+  event:
+    | "member_study_action"
+    | "dashboard_priority_clicked"
+    | "booking_submission_result",
   action: string,
 ) {
   if (!analyticsReady()) return;

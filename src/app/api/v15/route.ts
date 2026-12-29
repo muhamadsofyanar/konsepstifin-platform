@@ -102,7 +102,19 @@ export async function GET(req: Request) {
     const certs =
       await s`select code,participant_name,issued_at,revoked_at,ks_template from learning_certificates where product_id=${p} and (${admin} or user_id=${u})`;
     const lessons = admin
-      ? await s`select l.id,l.title,l.module,l.state,${primaryVideo} as main_video,m.* from learning_lessons l left join ks_media m on m.lesson=l.id where product_id=${p} order by position,l.id`
+      ? await s`with active_members as (
+        select distinct on (user_id) user_id,last_lesson_id from learning_grants where product_id=${p}
+        and status='active' and (expires_at is null or expires_at>now()) order by user_id,id desc
+      ), finished as (
+        select lesson_id,count(*)::int as total from learning_progress join active_members using(user_id)
+        join learning_lessons on id=lesson_id where product_id=${p} group by lesson_id
+      ), pending as (
+        select last_lesson_id,count(*)::int as total from active_members a where last_lesson_id is not null and not exists
+        (select 1 from learning_progress r where r.user_id=a.user_id and r.lesson_id=a.last_lesson_id) group by last_lesson_id
+      )
+      select l.id,l.title,l.module,l.state,${primaryVideo} as main_video,m.*,coalesce(f.total,0) as completed_members,coalesce(b.total,0) as pending_members
+      from learning_lessons l left join ks_media m on m.lesson=l.id left join finished f on f.lesson_id=l.id
+      left join pending b on b.last_lesson_id=l.id where l.product_id=${p} order by position,l.id`
       : [];
     const progress = admin
       ? await s`select email,count(distinct r.lesson_id)::int done,ks_ready(g.user_id,${p}) ready from learning_grants g join platform_users a on a.id=g.user_id left join learning_lessons l on l.product_id=g.product_id left join learning_progress r on r.lesson_id=l.id and r.user_id=g.user_id where g.product_id=${p} group by email,g.user_id`

@@ -11,6 +11,7 @@ export type Save = (
 ) => Promise<boolean>;
 export type Lesson = Partial<Media> & {
   main_video?: boolean;
+  completed_members?:number;pending_members?:number;
   state?: string;
   id: number;
   title: string;

@@ -35,9 +35,11 @@ export function practiceCalendar(hour: number, now: Date) {
 export default function Weekly({
   goal,
   total,
+  preferences,
 }: {
   goal: string;
   total: number;
+  preferences?: React.ReactNode;
 }) {
   const [hour, set] = useState(19);
   return (
@@ -58,7 +60,8 @@ export default function Weekly({
         <span>Latihan {total} dari 7 hari terakhir</span>
       )}
       <details>
-        <summary>Ingatkan saya setiap hari</summary>
+        <summary>Pengingat dan privasi</summary>
+        {preferences}
         <label>
           Waktu latihan (WIB)
           <select value={hour} onChange={(e) => set(Number(e.target.value))}>
