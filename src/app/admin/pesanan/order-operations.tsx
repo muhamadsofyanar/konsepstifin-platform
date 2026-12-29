@@ -7,7 +7,6 @@ const eventLabels:Record<string,string>={payment_link_created:'Instruksi pembaya
 export default function OrderOperationsPanel({data,simulation}:{data:OrderOperations;simulation:boolean}){
  const a=data.access;
  return <section className="commerce-panel" aria-label="Kontrol pemenuhan pesanan">
-  <h2>Akses, notifikasi & referral</h2>
   <p>Ringkasan saat halaman dibuka. Tidak memicu pembayaran atau pengiriman email.</p>
   {simulation&&<p role="status">Transaksi simulasi; bukan transaksi operasional atau target edukasi.</p>}
   {!data.available?<p role="alert">Data pembelian belum dapat diperiksa.</p>:!data.linked?<p>Pesanan tidak memiliki pembelian LMS yang tertaut. Periksa CRM atau voucher.</p>:<>

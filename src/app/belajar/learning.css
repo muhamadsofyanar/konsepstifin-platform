@@ -397,3 +397,21 @@ body main.learning-app.lr-classroom [data-reader]:fullscreen iframe{height:75dvh
  body main.learning-app.lr-classroom .lr-lesson-footer .lr-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
  body main.learning-app.lr-classroom .lr-lesson-footer .lr-actions button{padding:8px 4px;min-height:46px;font-size:14px;white-space:normal}
 }
+
+body .learning-app .ks-orders{max-width:1060px;margin-inline:auto}
+body .learning-app .ks-orders article.lr-card{padding:clamp(14px,2vw,22px);margin-block:12px;overflow-wrap:anywhere}
+body .learning-app .ks-orders .lr-section-title{margin-bottom:8px;gap:8px;flex-wrap:wrap}
+body .learning-app .ks-orders .lr-section-title>div{min-width:0}
+body .learning-app .ks-orders .lr-payment{margin-block:8px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+body .learning-app .ks-orders :is(.lr-payment p,.lr-inline-notice p){margin-block:5px}
+body .learning-app .ks-orders .lr-inline-notice{margin:10px 0 0;padding:10px 14px}
+body .learning-app .ks-orders .lr-payment summary,body .lr-classroom .ks-tools summary{cursor:pointer;font-weight:650;color:#086454}
+body .lr-classroom .ks-tools{flex-wrap:wrap;gap:8px}
+body .lr-classroom .ks-tools summary{padding:11px 14px;border-radius:12px;border:1px solid var(--lr-line,#c5dbd0);min-height:44px}
+body .lr-classroom .ks-tools details[open] button{margin:6px 5px 0 0}
+body .lr-classroom .lr-lesson-content [data-reader]:not(:has(iframe)){padding:0;box-shadow:none;border:0;background:transparent;margin-block:12px}
+body .learning-app.lr-checkout-page{width:min(100%,760px);margin-inline:auto;padding:clamp(14px,3vw,30px)}
+body .learning-app.lr-checkout-page h1{font:750 clamp(25px,4vw,34px)/1.2 system-ui,sans-serif;letter-spacing:-.03em;margin:16px 0}
+body .lr-checkout-page .lr-card{padding:clamp(14px,3vw,28px)}
+body .lr-checkout-page .ks25-checkout{margin:0 auto;padding:0;border:none}
+body .lr-checkout-page .ks25-checkout h2{font-size:clamp(19px,3vw,24px);line-height:1.3}

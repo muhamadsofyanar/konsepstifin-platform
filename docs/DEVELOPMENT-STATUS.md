@@ -387,3 +387,9 @@ Lokal lulus lint, typecheck, build, 213 tes Node dan 228 tes Vitest terarah. Set
 Basis 29aca5a. member-home.tsx, member-home.module.css, member-home.test.tsx dan study/coach.tsx mengutamakan satu materi, menampilkan dua pilihan lain dan memisahkan pencarian dari daftar ringkas. Riwayat baca membantu mengenali e-book yang sudah dibuka. Latihan diringkas dan riwayat pembelian hanya di menu Pembelian. Dashboard kerja promotor tetap.
 
 Lokal lulus 81 tes akun, ESLint berkas terkait dan typecheck. Simulasi Chromium pada 320, 390, 1024 dan 1440 piksel menguji akun baru, aktif dan bertagihan, cari, reset serta membuka latihan. Belum merge, staging atau deploy. Periksa CI dan uji staging dengan akun member biasa sebelum rilis. Tanpa perubahan basis data. Batalkan dengan revert commit dan deploy ulang.
+
+### 29 Desember 2026 WIB · P03/P04/P05/P12 · Alur member dan admin
+
+Basis 0563c8b. Perubahan pada akun/components, produk dan product-checkout, belajar/portal, classroom dan CSS, evaluasi/video serta admin/pesanan menyederhanakan tampilan berulang. Pengujian di member-home, order-filter, video dan batch55. Lokal typecheck, lint terarah dan 213 tes Node lulus. Vitest terarah 240/241, lalu setelah koreksi judul data contoh pencarian, 23/23 tes terkait lulus. Chromium lokal dengan data simulasi memeriksa daftar dan detail admin, checkout, pembelian serta kelas di 320, 390, 1024 dan 1440 piksel tanpa luapan halaman. Tidak menguji pembayaran nyata atau pemutaran video eksternal.
+
+Cek CI dan staging. Periksa konfigurasi serta daftar kesalahan lengkap Moota 422 sebelum menguji penerbitan tautan di lingkungan uji. Verifikasi video asli dengan izin embed. Belum merge atau deploy. Tidak ada perubahan skema maupun data produksi. Revert commit dan deploy ulang untuk rollback.

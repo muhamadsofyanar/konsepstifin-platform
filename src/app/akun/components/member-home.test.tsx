@@ -42,6 +42,7 @@ it("lanjutkan materi aktif dan cari koleksi tanpa menampilkan akses lama", async
   query.mockResolvedValue({
     grants: [
       course,
+      {...course,title:"Materi lanjutan",product_id:9,last_lesson_id:null,required_lessons:[]},
       { ...course, title: "Dicabut", product_id: 5, status: "revoked" },
       { ...course, title: "Lama", product_id: 6, expires_at: "2020-01-01" },
     ],
@@ -115,6 +116,7 @@ it("menyapa member dan tidak menawarkan ulang kelas utama", async () => {
   expect(screen.getByText("Halo, Nisa!")).toBeVisible();
   expect(screen.getByText(/Thinking Introvert/)).toBeVisible();
   expect(screen.queryByText("Buka kelas saya")).toBeNull();
+  expect(screen.queryByText("Cari & filter")).toBeNull();
 });
 it("tidak menggandakan jadwal atau menawarkan pesanan baru", async () => {
   query.mockResolvedValue({ grants: [], summary: [{ unpaid: 1 }] });

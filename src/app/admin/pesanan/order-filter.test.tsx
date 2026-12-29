@@ -37,3 +37,9 @@ it('keeps customer search and lead scope for operational views',()=>{
  expect(screen.getByText(label).getAttribute('href')).toBe('/admin/pesanan?page=1&leadId=17&doit='+key+'&q=ABC');
  }
 });
+it('shows one failed invoice warning and keeps manual entries closed',()=>{
+ render(<CommerceWorkspace initialOrder={{id:5,number:'P5',leadId:null,customerName:'Demo',customerPhone:'',customerEmail:'',state:'issued',lines:[],total:75000,balance:0,paymentStatus:'unpaid',createdAt:'2026-12-13',mootaInvoiceStatus:'failed',mootaInvoiceError:'HTTP 422',ledger:[],audit:[]}}/>);
+ expect(screen.getAllByText(/Moota menolak/)).toHaveLength(1);
+ expect(screen.getByText('Simpan transaksi').closest('details')?.open).toBe(false);
+ expect(screen.getByText('HTTP 422').closest('details')?.open).toBe(false);
+});
