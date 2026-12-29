@@ -425,3 +425,9 @@ Basis cde2d3a. src/app/evaluasi/video.tsx dan video.test.tsx menampilkan kembali
 Basis 772c3b3. Pemutar dan navigasi di belajar/kelas, learning.css, youtube, video-player dan evaluasi/video. Tanya jawab dan rekomendasi di lesson-extras, api/learning dan learning-service. Pemeriksaan contoh dan input tautan di evaluasi/editor, panel, ui.css, learning-video dan api/v15.
 
 Lulus 87 tes lokal dalam 10 berkas termasuk kelas-nyaman, service dan API evaluasi, TypeScript dan lint terarah. Simulasi Chromium pada 320, 390, 1024 dan 1440 piksel menguji perpindahan materi, formulir diskusi dan lebar halaman. API YouTube disimulasikan. Verifikasi pemutaran, layar penuh, lanjut dari posisi terakhir dan balasan admin pada perangkat nyata sebelum rilis. Belum deploy. Batalkan dengan revert commit, tanpa migrasi.
+
+## 29 Desember 2026 WIB · P05/P12 · Keterlibatan member
+
+Basis 6979e32. Beranda, akun/study dan akun/ebook menampilkan panduan tujuh hari, latihan, lencana, rekomendasi, pilihan setelah tes, jalur promotor, pintasan HP dan berbagi halaman publik. api/account/study, member-study, priority-analytics dan privasi mengelola izin serta pengukuran. scripts/study-reminder.mjs, email-notification-worker.mjs dan rc1-mail.mjs mengatur jadwal dan pemeriksaan kirim. api/v15 dan evaluasi menampilkan progres agregat per materi.
+
+Lokal lulus TypeScript, lint terarah, 113 tes Vitest dan 214 tes Node. Chromium simulasi memeriksa beranda sebelum dan sesudah tes serta perpustakaan pada 320, 390, 1024 dan 1440 piksel. Tidak ada pengiriman email nyata atau aktivasi layanan. Sebelum rilis, periksa persetujuan dan pembatalan dengan akun uji. Tanpa migrasi tambahan pada basis 060. Untuk membatalkan, nonaktifkan pengingat, pastikan tidak ada antrean study_weekly tertunda lalu revert commit.

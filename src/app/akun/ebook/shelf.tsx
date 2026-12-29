@@ -1,4 +1,5 @@
 "use client";
+import {ShareFree} from "../study/engage";
 import { useMarks } from "../study/use-marks";
 import { SaveStatus } from "../study/coach";
 import { courseCover } from "@/lib/course-cover";
@@ -229,6 +230,7 @@ export default function Shelf({
                   Lihat rincian
                 </Link>
               )}
+              {b.price===0&&b.slug&&<ShareFree path={productPath(b)} title={b.title} store={store}/>}
               {filter === "recent" && (
                 <button
                   type="button"
