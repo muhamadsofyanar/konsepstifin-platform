@@ -84,3 +84,13 @@
 .shelf20 a.book-resume small{color:#ccefe4;letter-spacing:.12em}
 .shelf20 a.book-resume b{color:#ffde90}
 .shelf20 a.book-resume:hover b{text-decoration:underline}
+.shelf20 .shelf-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));margin-block:16px}
+.shelf20 .shelf-grid article{min-width:0;overflow-wrap:anywhere;gap:8px;box-shadow:0 5px 16px #0a413508}
+.shelf20 .shelf-grid img,.shelf20 .ks-book-art{width:100%;height:clamp(195px,20vw,260px);background:#eef5f0;padding:10px;box-sizing:border-box;margin-bottom:6px}
+.shelf20 .ks-book-art{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:radial-gradient(circle at right top,transparent 25%,#ffffff12 25% 41%,transparent 41%),linear-gradient(132deg,#113d35,#147365);color:white;border-radius:5px 13px 13px 5px;border-left:7px solid #0a3a34;padding:18px}
+.shelf20 .ks-book-art span{font-size:12px;letter-spacing:.08em;color:#d4f6e8}
+.shelf20 .ks-book-art b{font-size:20px;line-height:1.25}
+.shelf20 .shelf-grid article:nth-child(3n+2) .ks-book-art{background:linear-gradient(145deg,#1b3752,#266788);border-left-color:#132c46}
+.shelf20 .shelf-grid article:nth-child(3n) .ks-book-art{background:linear-gradient(145deg,#6b4024,#98552c);border-left-color:#4e311b}
+.shelf20 .shelf-grid h2{margin-block:0 10px}
+.shelf20 .shelf-grid a:focus-visible,.shelf20 button:focus-visible{outline:3px solid #b67e26;outline-offset:3px}

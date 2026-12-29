@@ -1,8 +1,8 @@
 'use client';
 import { useRef, useState } from 'react';
 import { learningVideo } from '@/lib/learning-video';
-export default function VideoPlayer({url,title,bookmark}:{bookmark?:string;url:string;title:string}){
-  const video=learningVideo(url),[failed,setFailed]=useState(false);
+export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=>void;bookmark?:string;url:string;title:string}){
+  const video=/^\/api\/learning\/files\/[1-9]\d*\?view=inline$/.test(url)?{type:'file',src:url}:learningVideo(url),[failed,setFailed]=useState(false);
   const player=useRef<HTMLVideoElement>(null);
   const [resume,setResume]=useState(0);
   const last=useRef(-1);
@@ -40,7 +40,7 @@ export default function VideoPlayer({url,title,bookmark}:{bookmark?:string;url:s
     onTimeUpdate={e=>save(e.currentTarget)}
     onPause={e=>save(e.currentTarget,true)}
     onSeeked={e=>save(e.currentTarget,true)}
-    onEnded={e=>save(e.currentTarget,true)}
+    onEnded={e=>{save(e.currentTarget,true);onFinish?.()}}
     key={video.src} src={video.src} controls playsInline preload="metadata" onError={()=>setFailed(true)}>Browser Anda tidak mendukung pemutar video ini.</video>}</div>
     {resume>0 && !failed && <div className="lr-resume">
       <span>Posisi terakhir di perangkat ini</span>

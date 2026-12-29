@@ -28,6 +28,8 @@ export default function Shelf({
 }) {
   const [q, search] = useState(""),
     [filter, select] = useState(freeOnly ? "free" : "all");
+  const [sort,sortBy]=useState("default");
+  const [limit,more]=useState(12);
   const store = useMarks();
   const history = store.marks
     .filter((m) => m.kind === "read")
@@ -54,6 +56,8 @@ export default function Shelf({
     visible.sort(
       (a, b) => history.indexOf(String(a.id)) - history.indexOf(String(b.id)),
     );
+  else if(sort==="title")visible.sort((a,b)=>a.title.localeCompare(b.title,"id"));
+  else if(sort==="price")visible.sort((a,b)=>Number(b.owned)-Number(a.owned)||a.price-b.price);
   const last = history
     .map((id) => books.find((b) => String(b.id) === id))
     .find((b) => !!b);
@@ -74,10 +78,11 @@ export default function Shelf({
     preference.length === 2 &&
     books.some((b) => typeMatches(b.title, preference));
   return (
-    <section className="shelf20">
+    <section className="shelf20" onChangeCapture={()=>more(12)}>
       <small>RUANG BELAJAR</small>
       <h1>Perpustakaan ebook</h1>
       <div className="book-shortcuts">
+      <button type="button" aria-pressed={filter==="mine"} onClick={()=>{select(filter==="mine"?"all":"mine");pick("all");search("");more(12)}}>Buku saya · {books.filter(b=>b.owned).length}</button>
         <button
           type="button"
           aria-pressed={filter === "saved"}
@@ -167,6 +172,9 @@ export default function Shelf({
             </option>
           ))}
         </select>
+       <select aria-label="Urutkan buku" disabled={filter==="recent"} value={filter==="recent"?"recent":sort} onChange={e=>sortBy(e.target.value)}>
+       {filter==="recent"&&<option value="recent">Baru dibaca</option>}
+       <option value="default">Urutan awal</option><option value="title">Judul A–Z</option><option value="price">Milik saya, lalu termurah</option></select>
       </div>
       <SaveStatus store={store} />
       <p role="status">
@@ -174,12 +182,12 @@ export default function Shelf({
           ? visible.length + " buku ditemukan"
           : "Belum ada buku yang sesuai. Coba lihat semua ebook."}
       </p>
-      {(!visible.length || q || theme !== "all" || filter !== "all") && (
+      {(!visible.length || q || theme !== "all" || filter !== "all"||sort!=="default") && (
         <button
           type="button"
           className="ks-fav"
           onClick={() => {
-            search("");
+            search("");sortBy("default");more(12);
             pick("all");
             select("all");
           }}
@@ -189,10 +197,10 @@ export default function Shelf({
       )}
       <div className="shelf-grid">
         {visible
-          .filter((b) => b.id !== resume?.id)
+          .filter((b) => b.id !== resume?.id).slice(0,limit)
           .map((b) => (
             <article key={b.id}>
-              {b.cover && (
+              {b.cover ? (
                 <RcImage
                   unoptimized
                   width={640}
@@ -201,7 +209,7 @@ export default function Shelf({
                   alt=""
                   loading="lazy"
                 />
-              )}
+              ) : <div aria-hidden="true" className="ks-book-art"><span>KonsepSTIFIn</span><b>{category(b).label}</b><span>E-BOOK</span></div>}
               <small>
                 {b.owned
                   ? "AKSES AKTIF"
@@ -256,6 +264,7 @@ export default function Shelf({
             </article>
           ))}
       </div>
+      {visible.length-(resume?1:0)>limit&&<button className="lr-button" type="button" onClick={()=>more(n=>n+12)}>Lihat buku lainnya</button>}
       <p>
         <Link href="/belajar?tab=classes">Semua akses saya</Link> ·{" "}
         <Link href="/tes-stifin">Belum tes? Lihat jadwal dan biaya</Link>

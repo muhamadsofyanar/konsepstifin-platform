@@ -48,3 +48,10 @@ it('keeps public certificate verification available',async()=>{
  expect((await r.json()).certificate.code).toBe('test');
  expect(principal).not.toHaveBeenCalled();
 });
+it('marks a private MP4 for playback without exposing the storage location',async()=>{
+ principal.mockResolvedValue(member);
+ const classroom=vi.fn().mockResolvedValue({material:{id:2,file_path:'db19/private.mp4'}});
+ store.mockReturnValue({classroom});
+ const response=await get('classroom');
+ expect((await response.json()).material).toEqual({id:2,isPdf:false,isMp4:true,hasFile:true});
+});

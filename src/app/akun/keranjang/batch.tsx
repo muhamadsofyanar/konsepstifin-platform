@@ -125,7 +125,7 @@ export default function Batch({
             <>
               <input type="hidden" name="gateway" value={methods[0]} />
               <p>
-                Pembayaran melalui {methods[0] === "doit" ? "Doit.id" : "Moota"}
+                Pembayaran melalui {methods[0] === "manual" ? "transfer bank" : methods[0] === "doit" ? "Doit.id" : "Moota"}
               </p>
             </>
           ) : (

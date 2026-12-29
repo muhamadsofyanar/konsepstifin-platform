@@ -9,6 +9,7 @@ import { getLearningService } from '@/lib/learning-store';
 import { learningGuard, learningJson, learningFailure } from '@/lib/learning-http';
 import { REFERRAL_COOKIE } from '@/lib/referral-service';
 import { LearningError, positive } from '@/lib/learning-service';
+import {transferAccount} from '@/lib/learning-transfer';
 import { createMootaPaymentForOrder } from '@/lib/moota-store';
 import { formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
 import { getActivePromotion, workshopOffer } from '@/lib/promotion-store';
@@ -59,7 +60,13 @@ export async function GET(request: Request) {
             try { whatsappContact = (await getPublicIntegrationSettings()).starsender.businessNumber || ''; } catch { /* Contact CTA is optional and must not block account data. */ }
             if(u.searchParams.get('section')==='orders'&&dashboard.purchases){
                 const options=await checkoutOptions().catch(()=>({doit:null,moota:false}));
+                const bank=dashboard.purchases.some(p=>(p.snapshot as Record<string,unknown>)?.manual===true)?await transferAccount():null;
                 for(const p of dashboard.purchases){
+                    if((p.snapshot as Record<string,unknown>)?.manual===true){
+                        p.retry_disabled=true;
+                        if(p.order_state==='issued'&&!p.has_refund&&Number(p.total)>Number(p.balance))p.transfer=bank;
+                        continue;
+                    }
                     const gateway=p.doit as Record<string,unknown>|null;
                     p.retry_disabled=gateway?(!options.doit||gateway.mode!==options.doit):!options.moota;
                 }
@@ -70,7 +77,7 @@ export async function GET(request: Request) {
             return learningJson(await s.partner(user));
         if(view==='classroom') {
             const d=await s.classroom(user,positive(u.searchParams.get('id')),u.searchParams.has('lesson')?positive(u.searchParams.get('lesson')):undefined);
-            const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
+            const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),...(typeof file_path==='string'&&/\.mp4$/i.test(file_path)?{isMp4:true}:{}),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
             const exercise=d.material&&d.grant?.kind==='course'?await publicCopy(String(positive(u.searchParams.get('id')))):null;
             return learningJson({...d,material,...(exercise?.goal?{exercise:{goal:exercise.goal,work:exercise.work,check:exercise.check}}:{})});
         }
@@ -79,7 +86,7 @@ export async function GET(request: Request) {
         if (view === 'material') {
             const l = await s.material(user, positive(u.searchParams.get('id')));
             const { file_path, ...safe } = l;
-            return learningJson({ material: { ...safe, hasFile: Boolean(file_path), isPdf: typeof file_path==='string'&&/\.pdf$/i.test(file_path) } });
+            return learningJson({ material: { ...safe, hasFile: Boolean(file_path), ...(typeof file_path==='string'&&/\.mp4$/i.test(file_path)?{isMp4:true}:{}), isPdf: typeof file_path==='string'&&/\.pdf$/i.test(file_path) } });
         }
         throw new LearningError('Tampilan tidak dikenal.');
     }
@@ -87,7 +94,7 @@ export async function GET(request: Request) {
         return learningFailure(e);
     }
 }
-const adminActions = new Set(['product.publish', 'product.save', 'product.delete', 'lesson.delete', 'lesson.save', 'coupon.save', 'grant', 'commission', 'payout', 'certificate.issue', 'certificate.revoke', 'ticket.reply', 'reconcile']);
+const adminActions = new Set(['lesson.reorder','product.publish', 'product.save', 'product.delete', 'lesson.delete', 'lesson.save', 'coupon.save', 'grant', 'commission', 'payout', 'certificate.issue', 'certificate.revoke', 'ticket.reply', 'reconcile']);
 export async function POST(request: Request) {
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 120000)
@@ -111,11 +118,13 @@ export async function POST(request: Request) {
                 const options=await checkoutOptions();
                 const selected=input.gateway??options.primary;
                 const mode=selected==='doit'?options.doit:null;
-                if (selected!=='moota'&&selected!=='doit')
+                const manual=selected==='manual'&&options.manual===true;
+                if (!manual&&selected!=='moota'&&selected!=='doit')
                     throw new LearningError('Penyedia pembayaran tidak tersedia.');
-                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode, selected==="doit"?!!mode:options.moota);
+                const purchase = await s.checkout(user, input, (await cookies()).get(REFERRAL_COOKIE)?.value ?? null, mode, manual || (selected==="doit"?!!mode:options.moota),manual);
                 await clearOrderedItem(user,Number(input.productId)).catch(()=>undefined);
-                if (!purchase.free && purchase.id) {
+                if(!purchase.free && manual)result={...purchase,paymentSetupStatus:'manual'};
+                else if (!purchase.free && purchase.id) {
                     try {
                         const payment = await (mode ? createDoitPayment : createMootaPaymentForOrder)(Number(purchase.id), user);
                         result = { ...purchase, paymentUrl: payment.invoice.paymentUrl, paymentExpiresAt: payment.invoice.expiresAt, paymentStatus: payment.order.paymentStatus, paymentSetupStatus: 'ready' };
@@ -141,6 +150,7 @@ export async function POST(request: Request) {
             case 'product.publish': result = await s.publishReadyProduct(positive(input.id), user); break;
             case 'product.delete': result = await s.removeProduct(positive(input.id), user); break;
             case 'lesson.delete': result = await s.removeLesson(positive(input.id), user); break;
+            case 'lesson.reorder': result=await s.reorderLessons(user,positive(input.productId),input.before,input.after); break;
             case 'lesson.save':
                 result = await s.saveLesson(input, user);
                 break;

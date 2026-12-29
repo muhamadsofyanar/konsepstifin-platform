@@ -61,3 +61,13 @@ it("opens the free selection from member home without hiding the full catalogue 
   await userEvent.selectOptions(filter, "all");
   expect(screen.getByText("Buku tambahan")).toBeInTheDocument();
 });
+it('limits a long shelf, loads more, then narrows it to owned books',async()=>{
+ const books=Array.from({length:15},(_,i)=>({...book,id:i+1,title:'Bacaan '+i,slug:'book-'+i,owned:i===1}));
+ render(<Shelf books={books} preference="" />);
+ expect(screen.queryByText('Bacaan 14')).toBeNull();
+ await userEvent.click(screen.getByText('Lihat buku lainnya'));
+ expect(screen.getByText('Bacaan 14')).toBeVisible();
+ await userEvent.click(screen.getByRole('button',{name:/Buku saya · 1/}));
+ expect(screen.queryByText('Bacaan 14')).toBeNull();
+ expect(screen.getByText('Bacaan 1')).toBeVisible();
+});

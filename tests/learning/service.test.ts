@@ -215,3 +215,26 @@ it('shows order-only email status and account-level list sync without content or
  await db.query('UPDATE ks_mail_opt SET stopped_at=now() WHERE user_id=$1',[buyer]);
  expect((await readOrderOperations(q,o.id!)).lists?.every(x=>!x.opted)).toBe(true);
 });
+
+it('keeps a manual transfer pending until a receipt and protects retries',async()=>{
+ const p=await product();await lesson(p.id);
+ const input={productId:p.id,key:'transfer1',name:'Peserta',phone:'08123',preventDuplicate:true};
+ const o=await s.checkout(buyer,input,null,null,true,true);
+ expect((await c.get(o.id!))?.manualTransfer).toBe(true);
+ await s.ticket(buyer,'Konfirmasi transfer '+(await c.get(o.id!))!.number,'Uji');
+ expect((await s.dashboard(buyer)).purchases[0].confirmation_pending).toBe(true);
+ expect((await s.dashboard(buyer)).grants).toHaveLength(0);
+ expect((await s.checkout(buyer,input,null,null,true,true)).id).toBe(o.id);
+ await expect(s.checkout(buyer,{...input,key:'another'},null,null,true,true)).rejects.toThrow(/Masih ada/);
+ await pay(o.id!);
+ expect((await s.dashboard(buyer)).grants).toHaveLength(1);
+});
+it('reorders lessons atomically and rejects stale or invalid selections',async()=>{
+ const p=await product();
+ const a=await lesson(p.id),b=await lesson(p.id,{title:'Video',position:2,kind:'file',filePath:'demo.mp4'});
+ const ids=[Number(a.id),Number(b.id)],next=[...ids].reverse();
+ await s.reorderLessons('admin',Number(p.id),ids,next);
+ expect((await db.query<{id:number}>('SELECT id FROM learning_lessons ORDER BY position')).rows.map(r=>Number(r.id))).toEqual(next);
+ await expect(s.reorderLessons('admin',Number(p.id),ids,next)).rejects.toThrow(/Urutan/);
+ await expect(s.reorderLessons('admin',Number(p.id),next,[ids[0],ids[0]])).rejects.toThrow();
+});
