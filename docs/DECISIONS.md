@@ -260,3 +260,7 @@ Header publik memakai satu pemeriksaan sesi untuk menu HP dan desktop. Status te
 Member baru boleh melewati pengaturan di beranda dan membukanya lagi. Akses belajar dan transaksi tertunda tetap diprioritaskan. Minat promotor memberi tautan pengenalan tanpa mengajukan pendaftaran atau mengubah peran. Target menghitung hari latihan unik selama tujuh hari terakhir menurut WIB. Kalender opsional mengingatkan setiap hari selama seminggu setelah impor file ICS. Tidak ada pengiriman pesan atau penjadwalan di server.
 
 Navigasi bawah khusus member hingga 760 piksel. Aktivitas menandai notifikasi belajar melalui tindakan eksplisit. Tab lain yang masih terbuka tidak dapat memundurkan posisi baca. Pembatalan rilis cukup dengan revert commit. Penanda tambahan tetap tersimpan dan diabaikan versi lama.
+
+## 29 Desember 2026 WIB · P05 · Contoh YouTube di kelas
+
+Menggantikan keputusan menyembunyikan pemutar sementara. Selama pengembangan, tampilkan video contoh dengan label yang jelas jika kelas tidak memakai pemutar utama. Gunakan ID dari API yang sudah ada. Admin dapat mengganti ID YouTube dan menghapus centang Referensi sementara saat video final tersedia. Pertahankan pemeriksaan akses, tautan langsung dan kebijakan referrer.
