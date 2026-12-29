@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import MenuIcon from "../../admin/menu-icon";
 import ui from "./personal.module.css";
 
+import { createPortal } from "react-dom";
 const tabs = [
   ["/akun", "Beranda"],
   ["/belajar?tab=classes", "Belajar"],
@@ -11,7 +12,67 @@ const tabs = [
   ["/akun/aktivitas", "Aktivitas"],
   ["/akun/profil", "Akun"],
 ];
-import { ordinaryMember } from "@/lib/ordinary-member";
+const business = [
+  ["/akun/mitra?tab=growth", "Beranda"],
+  ["/akun/mitra?tab=products", "Produk"],
+  ["/akun/mitra?tab=activity", "Referral"],
+  ["/akun/mitra?tab=commissions", "Komisi"],
+  ["/akun/mitra?tab=links", "Tautan"],
+];
+const management = [
+  ["/admin", "Beranda"],
+  ["/admin/leads", "Klien"],
+  ["/admin/pesanan", "Pesanan"],
+  ["/admin/pesan", "Pesan"],
+  ["/admin/pengaturan", "Setelan"],
+];
+export function quickLinks(roles: readonly string[], active = "") {
+  const admin = roles.some((r) => r === "admin" || r === "super_admin");
+  const partner = roles.some((r) => r === "promoter" || r === "affiliate");
+  if (admin && (active === "/admin" || active.startsWith("/admin/"))) {
+    return {
+      name: "admin",
+      links: management,
+      current: management.find(
+        ([url]) =>
+          url === active || (url !== "/admin" && active.startsWith(url + "/")),
+      )?.[0],
+    };
+  }
+  if (
+    partner &&
+    (active === "/akun" ||
+      active.startsWith("/akun/mitra") ||
+      active === "/admin/whatsapp" ||
+      active === "/akun/voucher")
+  ) {
+    return {
+      name: "mitra",
+      links: business,
+      current:
+        active === "/akun/mitra" || active === "/akun"
+          ? business[0][0]
+          : active,
+    };
+  }
+  const links = tabs.map(([url, label]) => [
+    url === "/akun" && (admin || partner || roles.includes("branch_manager"))
+      ? "/akun?ruang=pribadi"
+      : url,
+    label,
+  ]);
+  const current =
+    active === "/akun/ebook" ||
+    active.startsWith("/belajar/kelas/") ||
+    active === "/akun/perjalanan"
+      ? links[1][0]
+      : active === "/belajar?tab=orders" || active === "/akun/pesan"
+        ? links[3][0]
+        : active === "/akun/keamanan" || active === "/akun/metode-masuk"
+          ? links[4][0]
+          : active;
+  return { name: "member", links, current };
+}
 export function MemberTabs({
   active,
   roles,
@@ -28,21 +89,27 @@ export function MemberTabs({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  if (!mobile || !ordinaryMember(roles)) return null;
-  return (
-    <nav className={ui.tabs} aria-label="Navigasi cepat member">
-      {tabs.map(([href, label]) => (
+  if (!mobile) return null;
+  const { links, current, name } = quickLinks(roles, active);
+  return createPortal(
+    <nav
+      className={ui.tabs}
+      aria-label={"Navigasi cepat " + name}
+      data-quick={name}
+    >
+      {links.map(([href, label]) => (
         <Link
           key={href}
           href={href}
-          aria-current={href === active ? "page" : undefined}
+          aria-current={href === current ? "page" : undefined}
         >
           <MenuIcon href={href} />
           {label}
           {href === "/akun/aktivitas" && <Unread />}
         </Link>
       ))}
-    </nav>
+    </nav>,
+    document.body,
   );
 }
 let pending: Promise<number> | undefined;

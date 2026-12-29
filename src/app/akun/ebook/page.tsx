@@ -10,7 +10,7 @@ export default async function Books({searchParams}: {searchParams:Promise<{filte
   const freeOnly = (await searchParams).filter === "gratis";
   const p = await getAccountPrincipal();
   if (!p?.active || !p.sessionValid)
-    redirect("/akun/login?next=%2Fakun%2Febook");
+    redirect("/akun/login?next="+encodeURIComponent(freeOnly?"/akun/ebook?filter=gratis":"/akun/ebook"));
   const books = await getDatabaseClient()`
  SELECT p.id,p.slug,p.title,p.price,p.cover_url,
  to_jsonb(c)->>'reading_type' AS preference,c.display_name,c.whatsapp_phone,

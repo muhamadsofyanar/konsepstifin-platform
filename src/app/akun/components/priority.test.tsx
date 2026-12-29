@@ -10,7 +10,7 @@ it('routes overlapping contacts to due first, then new, agenda or fallback',()=>
   expect(promoterPriority({due:0,fresh:0})).toBe('promoter_agenda');
   expect(promoterPriority(null)).toBe('promoter_contacts');
   render(<PromoterFocus pipeline={{due:2,fresh:4}}/>);
-  expect(screen.getByRole('link',{name:'Tindak lanjuti'})).toHaveAttribute('href','/akun?ruang=pribadi&kontak=due#my-leads');
+  expect(screen.getByRole('link',{name:'Tindak lanjuti'})).toHaveAttribute('href','/akun?kontak=due#my-leads');
   expect(screen.queryByRole('checkbox')).toBeNull();
 });
 it('limits action names to the current role',()=>{

@@ -1,8 +1,14 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { FitPdf } from "./fit-pdf";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useMarks } from "./use-marks";
 import { SaveStatus } from "./coach";
 import css from "./study.module.css";
+function onResize(update: () => void) {
+  const mq = window.matchMedia?.("(max-width:760px)");
+  mq?.addEventListener("change", update);
+  return () => mq?.removeEventListener("change", update);
+}
 export default function Reader({
   lesson,
   product,
@@ -23,6 +29,13 @@ export default function Reader({
     [message, say] = useState("");
   const container = useRef<HTMLElement>(null);
   const favorite = !!store.get("favorite", product);
+  const small = useSyncExternalStore(
+    onResize,
+    () => !!window.matchMedia?.("(max-width:760px)").matches,
+    () => false,
+  );
+  const [choice, setFit] = useState<boolean>();
+  const fit = choice ?? small;
   const [full, setFull] = useState(false);
   useEffect(() => {
     const changed = () =>
@@ -70,7 +83,7 @@ export default function Reader({
       )}
       {pdf && (
         <>
-          <h3>{ebook ? "Baca ebook online" : "Baca PDF materi"}</h3>
+          {!ebook && <h3>Baca PDF materi</h3>}
           <div className={css.actions}>
             <button
               type="button"
@@ -86,12 +99,31 @@ export default function Reader({
             >
               {full ? "Keluar dari layar penuh" : "Layar penuh"}
             </button>
+            <button
+              type="button"
+              aria-pressed={fit}
+              onClick={() => setFit(!fit)}
+            >
+              {state === "loading"
+                ? "Tampilan PDF"
+                : fit
+                  ? "PDF asli"
+                  : "Pas lebar"}
+            </button>
             <a href={source} target="_blank" rel="noopener noreferrer">
               Buka PDF di tab baru ↗
             </a>
           </div>
           {state === "loading" ? (
             <p role="status">Memuat penanda…</p>
+          ) : fit ? (
+            <FitPdf
+              key={lesson}
+              title={title}
+              file={source.split("#")[0]}
+              start={Number(oldPage) || 1}
+              onPage={choose}
+            />
           ) : (
             <iframe key={source} title={title} src={source} />
           )}
@@ -127,8 +159,9 @@ export default function Reader({
           </form>
           <small>
             {oldPage && <strong>Halaman {oldPage} tersimpan. </strong>}
-            Masukkan nomor halaman secara manual. Pembaca PDF yang mendukung
-            penanda akan membukanya saat Anda kembali.
+            {fit
+              ? "Simpan halaman untuk melanjutkan nanti."
+              : "Isi nomor halaman untuk menandai bacaan."}
           </small>
         </>
       )}

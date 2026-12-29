@@ -50,12 +50,18 @@ test("Monday reminders are optional, deduplicated and rechecked before delivery"
   await prepareStudy(run, mon, true);
   assert.equal((await jobs()).length, 0);
   await run`insert into ks_study_marks(user_id,kind,target,value) values(${user},'goal','reminder','1')`;
+  await run`insert into ks_study_marks(user_id,kind,target,value,updated_at) values(${user},'read','7','1','2026-12-26')`;
   await prepareStudy(run, mon, false);
   assert.equal((await jobs()).length, 0);
   await prepareStudy(run, mon, true);
   await prepareStudy(run, mon, true);
   const [job] = await jobs();
   assert.equal((await jobs()).length, 1);
+  assert.match(job.content, /Lanjutkan membaca/);
+  await db.exec("delete from email_notification_outbox");
+  await run`insert into ks_study_marks(user_id,kind,target,value) values(${user},'daily','2026-12-24','1')`;
+  await prepareStudy(run, mon, true);
+  assert.match((await jobs())[0].content,/latihan minggu lalu/);
   assert.equal(await allowStudy(run, job, mon, true), true);
   assert.equal(await allowStudy(run, job, mon, false), false);
   for (const [change, restore] of [

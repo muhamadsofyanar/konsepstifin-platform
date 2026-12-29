@@ -223,7 +223,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     ? 'Ajukan permintaan untuk mengonfirmasi jadwal dan rincian layanan'
     : 'Kelas dan ebook digital · Akses dikelola melalui akun KonsepSTIFIn';
 
-  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke detail produk</Link><h1>Periksa pesanan</h1>
+  if (!service && (await searchParams).checkout === '1') return <div className="public-site journey-site product-landing-site"><PublicHeader active="catalog" announcement="Pemesanan produk digital" ctaHref="/belajar?tab=catalog" ctaLabel="Lihat katalog"/><main id="main-content" className="learning-app lr-checkout-page"><Link href={productPath(product)}>← Kembali ke detail produk</Link><h1>{owned?"Akses Anda":amount===0?"Aktifkan akses gratis":"Periksa pesanan"}</h1>
       {(!signedIn||owned)&&<section className="v3-order"><div><small>{digital[0]}</small><h2>{String(product.title)}</h2></div><strong>{owned?'Akses aktif':displayPrice}</strong></section>}<article className="lr-card"><ProductCheckout contact={contact} {...gateways} product={product} signedIn={signedIn} owned={owned} path={productPath(product)+'?checkout=1'}/></article></main><PublicFooter/></div>;
 
   return <div className="public-site journey-site product-landing-site">
@@ -256,7 +256,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </>}
           <div className="ks-actions">
             {promoterHelp?<Link className="lr-button" href="/akun/aktivitas?bantuan=alat#bantuan">Bantuan ID dan alat →</Link>:service ? <PublicInterestAction priceLabel={displayPrice} trackLead={Boolean(familyPromo)} linkKey={key as ProductKey} service={String(product.title)} label={selectedScheme ? "Ajukan "+selectedScheme.label : familyPromo ? 'Pilih paket dan ajukan jadwal' : legacy?.action || 'Tanyakan jadwal dan biaya'} className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} />
-              : signedIn&&!owned&&amount===0&&['course','ebook'].includes(String(product.kind))?<FreeAccess id={Number(product.id)} contact={contact} path={productPath(product)}/>: <Link className="lr-button" href={orderLink}>{actionText} →</Link>}
+              : signedIn&&!owned&&amount===0&&['course','ebook'].includes(String(product.kind))?<FreeAccess id={Number(product.id)} contact={contact} path={productPath(product)}/>: <Link className="lr-button" href={!signedIn&&amount===0?"/akun/daftar?next="+encodeURIComponent(orderLink):orderLink}>{actionText} →</Link>}
             <a target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text='+encodeURIComponent(String(product.title)+' · '+new URL(productPath(product),'https://konsepstifin.com').href)}>Bagikan via WhatsApp</a>
             {(!signedIn||!curriculum.length||product.kind!=='course')&&<a href="#rincian">{curriculum.length ? 'Lihat materi' : 'Lihat rincian'} ↓</a>}
           </div>

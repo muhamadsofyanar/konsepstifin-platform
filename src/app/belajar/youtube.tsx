@@ -79,6 +79,8 @@ export default function Youtube({
     src.searchParams.set("rel", "0");
     frame.src = src.href;
     frame.title = title;
+    frame.width = "100%";
+    frame.height = "100%";
     frame.allowFullscreen = true;
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.referrerPolicy = "strict-origin-when-cross-origin";

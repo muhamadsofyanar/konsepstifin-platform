@@ -17,7 +17,7 @@ export default function Horizon({
   children?: React.ReactNode;
 }) {
   return (
-    <header className={ui.sky}>
+    <header className={ui.sky} data-dashboard-title="">
       <svg
         aria-hidden="true"
         viewBox="0 0 240 150"

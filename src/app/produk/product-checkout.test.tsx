@@ -61,3 +61,10 @@ it('creates a manual order with no automatic gateway',async()=>{
  await userEvent.click(screen.getByRole('button',{name:'Buat pesanan transfer'}));
  expect(action.mock.calls[0][0]).toMatchObject({gateway:'manual'});
 });
+it('requires a coupon when every payment method is paused and offers a safe exit',async()=>{
+ render(<ProductCheckout {...props} moota={false} contact={{name:'Amin',phone:'628123456789'}}/>);
+ expect(screen.getByLabelText(/Kode kupon gratis/)).toBeRequired();
+ expect(screen.getByText('Tanya admin')).toHaveAttribute('href','/akun/pesan');
+ await userEvent.click(screen.getByRole('button',{name:'Gunakan kupon gratis'}));
+ expect(action).not.toHaveBeenCalled();
+});

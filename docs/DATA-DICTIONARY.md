@@ -61,3 +61,11 @@ Posisi YouTube di localStorage menggunakan ks:video:{grant}:{lesson}:{video}, da
 ks_study_marks jenis goal memakai target reminder dan metrics dengan nilai 1 untuk pilihan aktif. Pembatalan menghapus baris. Delapan tanggal daily terakhir cukup untuk menghitung tujuh hari latihan dan pembatalan hari ini. Target mingguan tetap memakai tujuh hari kalender terakhir. email_notification_outbox memakai event_type study_weekly, created_by study dan kunci unik per akun dan Senin WIB. PostHog member_study_action hanya menerima kategori tindakan yang diizinkan dengan ID acak per kejadian. Tidak ada konten, identitas member atau tipe STIFIn.
 
 Panel evaluasi admin menghitung completed_members dan pending_members untuk tiap materi terbit dari akses aktif terbaru per akun. Angka kedua hanya menghitung akun yang terakhir membuka materi itu dan belum mencatat penyelesaian.
+
+## 29 Desember 2026 WIB · P04, P05, P07, P11 · Indikator member
+
+Tidak ada migrasi baru. Tautan undangan menggunakan utm_source=member, utm_medium=invite dan utm_campaign=baca_gratis. Atribusi awal akun tetap berlaku. Angka undangan dari acquisition adalah indikator kampanye dan tidak boleh menjadi dasar komisi.
+
+memberConversionQuery menghitung ID unik ks_member_index menurut created_at 7/30/90 hari kalender WIB termasuk hari ini, kecuali admin/super_admin. verified memakai verified_at, access dan paid memakai access_kind saat ini. interested memerlukan pengajuan promoter_candidate terkait requestOwner pada riwayat created. promoted memerlukan akun aktif, peran promoter dan pemetaan platform_promoter_accounts. Kelompok dapat beririsan. Laporan tidak menyimpulkan urutan atau penyebab aktivasi.
+
+Pengingat memakai ks_study_marks.daily tujuh hari kalender sebelumnya atau read sejak awal hari ketujuh sebelumnya, dengan prioritas pada latihan. Hanya templat yang berubah. Tidak memasukkan judul, catatan, tipe atau identitas ke tautan email. Opt-in, penghentian, verifikasi, jeda, deduplikasi, jam WIB dan pemeriksaan sebelum pengiriman tetap berlaku.

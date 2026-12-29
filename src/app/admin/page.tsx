@@ -40,10 +40,10 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  (select count(*) from email_notification_outbox where status in ('failed','unknown'))::int attention
  from ks_member_index where not roles && array['admin','super_admin','branch_manager','instructor']`).then(r=>r[0]).catch(()=>null):null;
  return <main className="portal-page ks-overview">
- <header className="portal-heading"><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1><p>Periksa antrean, jadwal, dan hasil layanan cabang.</p></div>
+ <header className="portal-heading" data-dashboard-title=""><div><span className="portal-eyebrow">KONSEP STIFIn</span><h1>Ringkasan operasional</h1><p>Periksa antrean, jadwal, dan hasil layanan cabang.</p></div>
  <Link className="portal-primary" href="/admin/leads">Buka CRM →</Link></header>
- {actor.roles.includes('super_admin')&&<section className={ui.board}>
- <small>SUPER ADMIN · KUALITAS LAYANAN</small><h2>Perlu ditinjau</h2>
+ {actor.roles.includes('super_admin')&&<details className={ui.board}>
+ <summary>Kualitas layanan dan akses member{overview?.attention?" · "+overview.attention+" email perlu diperiksa":""}</summary>
  {overview?<><div className={ui.grid}>
  <Link className={ui.tile} href="/admin/member"><strong>{overview.verified} / {overview.accounts}</strong>Member terverifikasi</Link>
  <Link className={ui.tile} href="/admin/member"><strong>{overview.optin}</strong>Member dengan izin email</Link>
@@ -51,9 +51,10 @@ export default async function Overview({searchParams}:{searchParams:Promise<{har
  <Link className={ui.tile} href="/admin/member?segment=mail"><strong>{overview.attention}</strong>Email gagal atau belum pasti</Link>
  </div><small>Closing mengikuti status CRM. Pembayaran tercatat terpisah. Data member mencakup seluruh periode.</small></>:<p>Ringkasan layanan belum tersedia. Buka daftar member untuk memeriksa data.</p>}
  <div className={ui.actions}><Link className={ui.cta} href="/admin/member?segment=access">Periksa lunas tanpa akses</Link><Link href="/admin/member?segment=review">Belum verifikasi</Link><Link href="/admin/member?segment=promoter">Potensi promotor</Link></div>
- </section>}
- <nav aria-label="Tugas harian"  className="portal-card" style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:16}}>
- <strong>Tugas harian</strong>{actor.roles.includes("super_admin")&&<Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link>}<Link href="/admin/kelas?section=products">Periksa produk</Link><Link href="/admin/kelas?section=lessons">Edit materi</Link><Link href="/admin/kelas?section=students">Akses member</Link><Link href="/admin/pengaturan#payment-gateway">Gateway</Link><Link href="/admin/kelas?section=system">Status sistem</Link></nav>
+ </details>}
+ {actor.roles.includes("super_admin")&&<Link className="ks-conversion-link" href="/admin/pertumbuhan/konversi">Konversi member dan promotor →</Link>}
+ <details className="ks-dashboard-more"><summary>Tugas harian</summary><nav aria-label="Tugas harian"  className="portal-card" style={{display:'flex',gap:18,flexWrap:'wrap',marginBottom:16}}>
+ {actor.roles.includes("super_admin")&&<Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link>}<Link href="/admin/kelas?section=products">Periksa produk</Link><Link href="/admin/kelas?section=lessons">Edit materi</Link><Link href="/admin/kelas?section=students">Akses member</Link><Link href="/admin/pengaturan#payment-gateway">Gateway</Link><Link href="/admin/kelas?section=system">Status sistem</Link></nav></details>
  {(!crm||!commerce)&&<div className="portal-error" role="alert">{!crm?'Data CRM belum tersedia. ':''}{!commerce?'Data pesanan belum tersedia. ':''}Periksa koneksi database dan jalankan migrasi sebelum mulai bekerja. <Link href="/admin/pengaturan">Periksa pengaturan</Link></div>}
  <section className="ks-totals" aria-label="Total tercatat">{[
  ['Calon klien',crm?.groups.prospect,'/admin/leads'],['Calon promotor',crm?.groups.candidate,'/admin/leads?group=candidate'],

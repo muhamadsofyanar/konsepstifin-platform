@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getAdminPrincipal} from '@/lib/admin-auth';
-import {readConversions} from '@/lib/conversion-store';
+import {readConversions,readMemberConversions} from '@/lib/conversion-store';
 import {reportPeriod,reportPeriods} from '@/lib/dashboard-reports';
 import styles from '../../../components/growth/growth.module.css';
 import Followup from './followup';
@@ -12,9 +12,15 @@ const cash=(v:unknown)=>{try{return 'Rp'+BigInt(String(v??0)).toLocaleString('id
 const ratio=(n:number,d:number)=>d>0?Math.round(n/d*100)+'%':'—';
 export default async function ConversionPage({searchParams}:{searchParams:Promise<{hari?:string|string[]}>}){
  const actor=await getAdminPrincipal();if(!actor)redirect('/admin/login');if(!actor.roles.includes('super_admin'))redirect('/admin');
- const days=reportPeriod((await searchParams).hari),rows=await readConversions(String(days)).catch(()=>null);
+ const days=reportPeriod((await searchParams).hari),[rows,members]=await Promise.all([readConversions(String(days)).catch(()=>null),readMemberConversions(String(days)).catch(()=>null)]);
  return <main className="portal-page"><div className={styles.workspace}><header className={styles.hero}><div><h1>Konversi layanan</h1><p>Tinjau hubungan pengajuan CRM, tindak lanjut, pesanan dan penerimaan tercatat pada satu cohort layanan.</p></div><Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link></header>
  <nav className={styles.filters}>{reportPeriods.map(d=><Link key={d} aria-current={days===d?'page':undefined} href={'/admin/pertumbuhan/konversi?hari='+d}>{d} hari</Link>)}</nav>
+ <section className={styles.card}><h2>Member yang mendaftar dalam {days} hari terakhir</h2>
+ {members?<><p><strong>{Number(members.registered)} akun</strong> · {Number(members.invited)} dari tautan undangan baca gratis</p>
+ <div className={styles.grid}>{[["verified","Email terverifikasi"],["access","Akses aktif"],["paid","Akses berbayar aktif"],["interested","Mengajukan minat promotor"],["promoted","Promotor aktif"]].map(([key,label])=>
+ <article className={styles.card} key={key}><h3>{label}</h3><strong>{Number(members[key])} · {ratio(Number(members[key]),Number(members.registered))}</strong></article>)}</div>
+ <p className={styles.caption}>Persentase dari akun member yang terdaftar pada periode WIB ini, di luar admin. Status saat ini dapat tumpang tindih. Undangan berdasarkan penanda kampanye. Minat dihitung dari pengajuan yang terhubung ke akun.</p></>:<p role="alert">Ringkasan member belum tersedia.</p>}
+ </section>
  <section className={styles.card}><h2>Performa pengajuan {days} hari WIB</h2><p className={styles.caption}>Cohort menurut tanggal pengajuan, status CRM dan saldo pesanan nyata saat ini. Satu lead dihitung sekali pada setiap milestone; bukan urutan funnel wajib, bukan jumlah pengunjung atau hasil tes resmi. Pembayaran hanya pesanan CRM bertaut lead, bukan semua transaksi LMS.</p>
  {rows?<div className={styles.grid}>{['test_service','promoter_candidate'].map(t=>{const r=rows.find(row=>Number(row.summary)===1&&row.lead_type===t),n=Number(r?.requests??0);
  return <article className={styles.card} key={t}><h3>{label(t)}</h3><strong className={styles.metric}>{n}</strong><p>Pengajuan · {Number(r?.consented??0)} berizin kontak</p><p>{Number(r?.contacted??0)} sudah tercatat dihubungi · {ratio(Number(r?.contacted??0),n)}</p>{t==='test_service'&&<p>{Number(r?.scheduled_or_finished??0)} terjadwal/selesai menurut CRM</p>}<p>{Number(r?.finished??0)} status selesai CRM</p><p>{Number(r?.ordered_leads??0)} memiliki pesanan issued · {Number(r?.paid_leads??0)} memiliki pesanan lunas tanpa refund ({ratio(Number(r?.paid_leads??0),n)})</p><b>{cash(r?.net_receipts)}</b><small className={styles.caption}> · penerimaan bersih ledger tercatat, bukan profit</small></article>})}</div>:<p className={styles.warning} role="alert">Data konversi belum tersedia. Jangan anggap sebagai nol.</p>}</section>

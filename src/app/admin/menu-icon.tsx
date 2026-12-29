@@ -1,4 +1,6 @@
 const paths = {
+  link:'M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2 M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
+  wallet:'M3 6h18v14H3z M3 6l14-4v4 M21 11h-7v5h7',
   home:'M3 10 12 3l9 7v11H3z M9 21v-7h6v7',
   people:'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2',
   order:'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h5',
@@ -11,6 +13,7 @@ const paths = {
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'
 };
 const icons:Record<string,keyof typeof paths>={
+ '/akun/mitra?tab=growth':'home','/akun/mitra?tab=products':'bag','/akun/mitra?tab=activity':'people','/akun/mitra?tab=commissions':'wallet','/akun/mitra?tab=links':'link',
  '/akun/profil':'people','/akun/aktivitas':'bell',
  '/admin':'home','/akun':'home','/akun?ruang=pribadi':'home','/admin/leads':'people',
  '/admin/pesanan':'order','/admin/pesan':'chat','/admin/konten':'book','/admin/kelas':'bag',

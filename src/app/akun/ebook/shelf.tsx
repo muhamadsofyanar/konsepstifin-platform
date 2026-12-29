@@ -83,6 +83,7 @@ export default function Shelf({
       <small>RUANG BELAJAR</small>
       <h1>Perpustakaan ebook</h1>
       <div className="book-shortcuts">
+      <button type="button" aria-pressed={filter==="free"} onClick={()=>{select(filter==="free"?"all":"free");pick("all");search("");more(12)}}>Gratis · {books.filter(b=>b.price===0).length}</button>
       <button type="button" aria-pressed={filter==="mine"} onClick={()=>{select(filter==="mine"?"all":"mine");pick("all");search("");more(12)}}>Buku saya · {books.filter(b=>b.owned).length}</button>
         <button
           type="button"

@@ -1,4 +1,5 @@
 "use client";
+import { InviteFriend } from "../study/engage";
 import LearningSetup from "./learning-setup";
 import { Daily, steps } from "../study/coach";
 import { useMarks } from "../study/use-marks";
@@ -266,9 +267,9 @@ export default function MemberHome({
               ]));
   return (
     <div className={ui.home} id="ruang-belajar">
-      <header className={ui.heading}>
+      <header className={ui.heading} data-dashboard-title="">
         <div>
-          <span>RUANG BELAJAR</span>
+          <span className={ui.kicker}>RUANG BELAJAR</span>
           <h1>{firstName ? "Halo, " + firstName + "!" : "Belajar hari ini"}</h1>
           <Link href="/akun/profil" className={ui.profile}>
             {profile
@@ -510,6 +511,7 @@ export default function MemberHome({
                 ["/tes-stifin", "Paket tes keluarga"],
                 ["/promotor", "Cari promotor"],
                 ["/kontak", "Hubungi tim layanan"],
+                ["/akun/jalur-promotor", "Kenali profesi promotor"],
                 ["/affiliate#program", "Program affiliate"],
                 ["/belajar?tab=support", "Bantuan akses"],
               ].filter(([url])=>url!==offer?.[3]?.split("#")[0]).map(([url, label]) => (
@@ -518,6 +520,7 @@ export default function MemberHome({
                 </Link>
               ))}
             </nav>
+            {personalSetup&&<InviteFriend/>}
           </details>
           <details
             className={ui.card} name="member-options"

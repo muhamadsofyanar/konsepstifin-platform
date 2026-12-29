@@ -145,7 +145,13 @@
     padding: 2px 5px;
   }
   body:has(dialog[open]) .tabs,
-  body:has(.portal-links.is-open) .tabs {
+  body:has([role="dialog"][aria-modal="true"]) .tabs {
     display: none;
   }
+}
+@media(max-width:760px) {
+ body:has(:global(.v3-focus)) .tabs,body:has(:global(.portal-links.is-open)) .tabs{display:none}
+ body .tabs a:focus-visible{outline:3px solid #08614e;outline-offset:-3px}
+ body .tabs a{min-width:0;font-size:clamp(10px,2.9vw,12px);line-height:1.2;overflow-wrap:anywhere}
+ body:has(.tabs) {scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }

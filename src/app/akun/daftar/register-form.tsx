@@ -37,7 +37,7 @@ export default function RegisterForm({
         <p>
           {success
             ? "Masuk untuk melanjutkan. Periksa email verifikasi atau kirim ulang melalui Keamanan dan preferensi."
-            : "Mulai dengan kelas atau e-book gratis. Anda bisa belajar meski belum pernah tes STIFIn."}
+            : next==="/akun/ebook?filter=gratis" ? "Daftar dengan nama, email dan kata sandi. Setelah masuk, Anda langsung ke e-book gratis." : next.startsWith("/produk/") ? "Isi nama, email dan kata sandi. Setelah masuk, Anda kembali ke produk pilihan Anda." : "Mulai dengan kelas atau e-book gratis. Anda bisa belajar meski belum pernah tes STIFIn."}
         </p>
         {!success && (
           <AlternativeLogin options={options} intent="register" next={next} />
@@ -64,11 +64,6 @@ export default function RegisterForm({
               e.preventDefault();
               if (busy) return;
               const d = Object.fromEntries(new FormData(e.currentTarget));
-              if (d.confirm !== d.password) {
-                setMessage("Konfirmasi kata sandi belum cocok.");
-                return;
-              }
-              delete d.confirm;
               setBusy(true);
               setMessage("");
               try {
@@ -135,15 +130,6 @@ export default function RegisterForm({
                 maxLength={1024}
                 required
                 autoComplete="new-password"
-              />
-            </label>
-            <label>
-              Konfirmasi kata sandi
-              <input
-                name="confirm"
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                required
               />
             </label>
             <button

@@ -54,3 +54,26 @@ SELECT EXISTS(SELECT 1 FROM platform_users u JOIN platform_promoter_accounts a O
  JOIN platform_user_roles r ON r.user_id=u.id AND r.role='promoter'
  WHERE u.active AND u.id=$1::uuid) AS active
 `;
+
+// Registration cohort. Only the account owner link counts, never match on phone/email.
+export const memberConversionQuery = `
+WITH cohort AS (
+ SELECT id, verified_at, acquisition, active, roles, access_kind
+ FROM ks_member_index
+ WHERE created_at BETWEEN (((now() AT TIME ZONE 'Asia/Jakarta')::date-($1::int-1))::timestamp AT TIME ZONE 'Asia/Jakarta') AND now()
+ AND NOT (roles && ARRAY['admin','super_admin']::text[])
+), candidates AS (
+ SELECT DISTINCT h.details->>'requestOwner' AS owner
+ FROM lead_status_history h JOIN public_interest_leads l ON l.id=h.lead_id
+ WHERE h.event_type='created' AND l.lead_type='promoter_candidate'
+)
+SELECT count(DISTINCT c.id) AS registered,
+ count(DISTINCT c.id) FILTER (WHERE c.verified_at IS NOT NULL) AS verified,
+ count(DISTINCT c.id) FILTER (WHERE c.acquisition->>'utm_source'='member' AND c.acquisition->>'utm_campaign'='baca_gratis') AS invited,
+ count(DISTINCT c.id) FILTER (WHERE c.access_kind<>'none') AS access,
+ count(DISTINCT c.id) FILTER (WHERE c.access_kind='paid') AS paid,
+ count(DISTINCT c.id) FILTER (WHERE q.owner IS NOT NULL) AS interested,
+ count(DISTINCT c.id) FILTER (WHERE c.active AND 'promoter'=ANY(c.roles) AND a.user_id IS NOT NULL) AS promoted
+FROM cohort c LEFT JOIN candidates q ON q.owner=c.id::text
+LEFT JOIN platform_promoter_accounts a ON a.user_id=c.id
+`;
