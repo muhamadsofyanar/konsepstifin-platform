@@ -1,4 +1,5 @@
 'use client';
+import {Questions,NextCourse} from "../../lesson-extras";
 import Reader from "../../../akun/study/reader";
 import PracticeSteps from '../../practice-steps';
 import {practiceFor} from '@/lib/practice20';
@@ -72,19 +73,20 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
   catch(e){setError(e instanceof Error?e.message:'Progres belum tersimpan. Coba kembali.');}
   finally{setBusy(false);}
  }
- return <main className={'learning-app lr-classroom'+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
+ return <main className={'learning-app lr-classroom'+(!isEbook?' ks-course-room':'')+(focus?' v3-focus':'')+(large?' v3-large':'')+(night?' ks-night':'')}>
   <header className="lr-topbar"><Link className="lr-brand" href="/">KonsepSTIFIn</Link>{isEbook?<Link href="/akun/ebook">← Perpustakaan e-book</Link>:<Link href="/belajar?tab=classes">← Kembali ke akses saya</Link>}</header>
   <div className="lr-classroom-title"><div><span className="lr-eyebrow">{presentation.heading}</span><h1>{grant?String(grant.title):'Materi Anda'}</h1></div><Link className="lr-secondary lr-button" href="/belajar?tab=support">Bantuan</Link></div>
   {loading?<div className="lr-skeleton" role="status">Menyiapkan ruang belajar…</div>:!grant||!access?.active?<section className="lr-card"><EmptyState title={error&&!grant?'Ruang belajar belum dapat dimuat':grant?'Akses kelas belum aktif':'Kelas belum ada di akun Anda'} description={error&&!grant?'Coba muat ulang kelas. Jika kendala berlanjut, hubungi pengelola melalui Bantuan.':grant?'Akses berakhir atau ditangguhkan. Hubungi pengelola untuk memeriksa akses.':'Gunakan akun yang memiliki akses kelas ini atau pilih produk di katalog.'}><Link className="lr-button" href="/belajar?tab=classes">Lihat akses saya</Link></EmptyState><Notice message={error} error/>{error&&<button className="lr-secondary" onClick={reload}>Coba lagi</button>}</section>:<>
    <section className="lr-learning-summary ks-progress14" aria-label="Progres kelas"><span>{isEbook?'File untuk Anda':total?`${done} dari ${total} materi wajib selesai`:'Materi pilihan'}</span>{!isEbook&&total>0&&<progress aria-label="Progres kelas" value={done} max={total}/>}{!isEbook&&total>0&&<span>{percent}%{finished?' · Semua materi wajib selesai':''}</span>}<small>{grant.expires_at?'Akses sampai '+date(grant.expires_at):'Akses tanpa tanggal berakhir'}</small></section>
    <div className="study-tabs ks-tools" role="group" aria-label="Alat belajar">
     <button aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?'Tampilkan daftar materi':'Mode fokus'}</button>
-    <details><summary>Tampilan</summary>
+    <details><summary>{isEbook?"Tampilan":"Opsi kelas"}</summary><div className="ks-tool-options">
     <button aria-pressed={night} onClick={toggleNight}>{night?'Mode terang':'Mode gelap'}</button>
-    {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}</details>
-    {!isEbook&&nextOpen&&!completed(material?.id)&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
+    {!!material?.body&&<button aria-pressed={large} onClick={toggleLarge}>{large?'Ukuran normal':'Perbesar teks'}</button>}
+
     {!isEbook&&grant?.kind==="course"&&<Link href={"/evaluasi?p="+productId}>Ujian, nilai & sertifikat</Link>}
-    <Link href="/akun?ruang=pribadi">Beranda</Link>
+    <Link href="/akun?ruang=pribadi">Beranda</Link></div></details>
+    {!isEbook&&nextOpen&&nextOpen.id!==lessons[index+1]?.id&&!completed(material?.id)&&<button disabled={busy||reading} onClick={()=>read(nextOpen)}>Materi belum selesai berikutnya →</button>}
    </div>
    {Boolean(String(grant.access_instructions??"").trim())&&<details className="ks-plan14"><summary>{String(grant.access_heading||"Panduan kelas")}</summary><p>{String(grant.access_instructions)}</p></details>}
    <div className="lr-classroom-layout">
@@ -94,13 +96,14 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
      {!isEbook&&total>0&&<div className="ks-lesson-type">{required.has(Number(material.id))?'Materi wajib':'Materi pilihan'} · {completed(material.id)?'Selesai':'Belum selesai'}</div>}
      <span className="lr-eyebrow">{String(material.module)} · {index+1} dari {lessons.length}</span><h2 ref={heading} tabIndex={-1}>{String(material.title)}</h2>
      {(material.isMp4===true||(material.kind==='video'&&!!material.url))&&<VideoPlayer bookmark={grant?.id && material.id ? `ks:video:${grant.id}:${material.id}` : undefined} key={JSON.stringify([grant?.id,material.id,material.url])} url={material.isMp4?'/api/learning/files/'+material.id+'?view=inline':String(material.url)} onFinish={()=>{if(!isEbook&&!reading&&!completed(material.id)&&!Array.isArray(material.questions))void complete()}} title={String(material.title)}/>}
+     {!isEbook&&<Resource key={"media"+material.id} bookmark={grant.id?`ks:video:${grant.id}:${material.id}`:undefined} p={productId} l={Number(material.id)} show={!material.isMp4&&(material.kind!=="video"||!material.url)}/> }
      {!isEbook&&(exercise||practiceFor(grant?.title))&&<details className="lr-card"><summary style={{cursor:'pointer',fontWeight:700}}>Latihan kelas · {(exercise||practiceFor(grant?.title))?.goal}</summary><p>{(exercise||practiceFor(grant?.title))?.work}</p>{!lessons.some(l=>l.module==='Praktik terpandu')&&<PracticeSteps title={String(grant?.title)}/>}<strong>Evaluasi mandiri</strong><p>{(exercise||practiceFor(grant?.title))?.check}</p><small>Catat jawaban secara pribadi. Latihan tambahan ini tidak memengaruhi kelulusan.</small></details>}
-     {!isEbook&&<Resource key={String(material.id)} p={productId} l={Number(material.id)} show={!material.isMp4&&(material.kind!=="video"||!material.url)}/> }
      {!!material.body&&<article className="lr-material-body">{String(material.body).split(/\n{2,}/).map((text,i)=>{
       const [first,...lines]=text.split('\n');
       return lines.length&&first.length<75&&!/^[0-9•]/.test(first)?<section key={i}><h3>{first}</h3><p>{lines.join('\n')}</p></section>:<p key={i}>{text}</p>
      })}</article>}
      {!!material.url&&material.kind!=='video'&&<p><a className="lr-button lr-secondary" href={String(material.url)} target="_blank" rel="noopener noreferrer">Buka tautan pendukung ↗</a></p>}
+     {!isEbook&&<Questions key={"discussion"+material.id} product={productId} lesson={Number(material.id)} title={String(material.title)}/>}
      <Reader key={String(material.id)} product={productId} lesson={Number(material.id)} ebook={isEbook} pdf={!!material.isPdf} title={String(material.title)}/>
      {!!material.hasFile&&<div className="lr-download-box"><div><h3>{isEbook?'Ebook siap diunduh':'File pendukung'}</h3><p className="lr-muted">Simpan file agar mudah dibaca kembali.</p></div><a className="lr-button" href={'/api/learning/files/'+material.id}>Unduh {isEbook?'ebook':'file'} ↓</a></div>}
      {Array.isArray(material.questions)&&<div className="academy-exam">{material.questions.map((q,i)=><fieldset key={i} disabled={busy||completed(material.id)}><legend>{i+1}. {q.question}</legend>{q.options.map((option:string,j:number)=><label key={j}><input type="radio" name={'q'+i} checked={answers[i]===j} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/>{option}</label>)}</fieldset>)}</div>}
@@ -108,10 +111,10 @@ export default function Classroom({productId,initialLesson}: {productId:number;i
      {!isEbook&&completed(material.id)&&((finished&&total>0)||!nextOpen||nextOpen.id!==lessons[index+1]?.id)&&<div role="status" className="ks-after-lesson">
       {finished&&total>0?<><strong>Semua materi wajib selesai</strong><Link href="#lanjutan">Pilih langkah berikutnya ↓</Link></>:nextOpen?<><button type="button" disabled={busy||reading} onClick={()=>read(nextOpen)}>Lanjut ke {String(nextOpen.title)} →</button></>:<Link href="/belajar?tab=classes">Kembali ke koleksi →</Link>}
      </div>}
-     <div className="lr-lesson-footer">{!isEbook&&<button disabled={busy||reading||completed(material.id)} onClick={complete}>{busy?'Menyimpan…':completed(material.id)?'✓ Materi selesai':Array.isArray(material.questions)?'Kirim jawaban':'Tandai materi selesai'}</button>}{lessons.length>1&&<div className="lr-actions"><button className="lr-secondary" disabled={reading||busy||index<=0||!unlocked(lessons[index-1])} onClick={()=>read(lessons[index-1])}>← Sebelumnya</button><button className="lr-secondary" disabled={reading||busy||index<0||index>=lessons.length-1||!unlocked(lessons[index+1])} onClick={()=>read(lessons[index+1])}>Berikutnya →</button></div>}</div>
+     <div className={"lr-lesson-footer"+(!isEbook?" ks-mobile-lesson":"")}>{!isEbook&&<button disabled={busy||reading||completed(material.id)} onClick={complete}>{busy?'Menyimpan…':completed(material.id)?'✓ Materi selesai':Array.isArray(material.questions)?'Kirim jawaban':'Tandai materi selesai'}</button>}{lessons.length>1&&<div className="lr-actions"><button className="lr-secondary" disabled={reading||busy||index<=0||!unlocked(lessons[index-1])} onClick={()=>read(lessons[index-1])}>← Sebelumnya</button><button className="ks-jump-list" onClick={()=>{setOutline(true);setFocus(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>(".lr-outline-toggle")?.focus())}}>Daftar</button><button className="lr-secondary" disabled={reading||busy||index<0||index>=lessons.length-1||!unlocked(lessons[index+1])} onClick={()=>read(lessons[index+1])}>Berikutnya →</button></div>}</div>
     </>:!error&&<EmptyState title="Pilih materi yang tersedia" description={lessons.length?'Buka daftar materi untuk memilih pelajaran Anda.':'Pengelola sedang menyiapkan materi untuk kelas ini.'}/>}</section>
    </div>
-   {!isEbook&&finished&&total>0&&<details open id="lanjutan" className="lr-card lr-next-steps"><summary>Langkah berikutnya</summary><p>Pilih satu hal dari kelas ini untuk dicoba hari ini. Jika ingin berbagi dengan orang lain, kenali dulu peran promotor.</p><div className="lr-actions"><Link className="lr-button" href="/tes-stifin">Kenali layanan tes STIFIn</Link><Link className="lr-button lr-secondary" href="/akun/jalur-promotor">Pelajari jalur promotor</Link><Link href="/belajar?tab=catalog">Jelajahi kelas lainnya</Link></div></details>}
+   {!isEbook&&finished&&total>0&&<details open id="lanjutan" className="lr-card lr-next-steps"><summary>Langkah berikutnya</summary><NextCourse product={productId} title={String(grant.title)}/><p>Pilih satu hal dari kelas ini untuk dicoba hari ini. Jika ingin berbagi dengan orang lain, kenali dulu peran promotor.</p><div className="lr-actions"><Link className="lr-button" href="/tes-stifin">Kenali layanan tes STIFIn</Link><Link className="lr-button lr-secondary" href="/akun/jalur-promotor">Pelajari jalur promotor</Link><Link href="/belajar?tab=catalog">Jelajahi kelas lainnya</Link></div></details>}
   </>}
  </main>;
 }

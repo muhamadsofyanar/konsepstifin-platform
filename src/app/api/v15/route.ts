@@ -55,9 +55,12 @@ export async function GET(req: Request) {
       if (!c) fail("Sertifikat tidak tersedia.");
       return await certificate(c);
     }
+    // Match classroom precedence without exposing file paths.
+    const primaryVideo = s`(lower(right(l.file_path,4))='.mp4' or (l.kind='video' and l.url<>''))`;
     if (admin && !q.has("p"))
       return json(
-        await s`select id,title from learning_products where kind='course' order by title`,
+        await s`select p.id,p.title,count(l.id) filter(where l.state<>'archived' and not ${primaryVideo} and (coalesce(m.temporary,true) or m.video='M7lc1UVf-VE'))::int as samples
+          from learning_products p left join learning_lessons l on l.product_id=p.id left join ks_media m on m.lesson=l.id where p.kind='course' group by p.id,p.title order by p.title`,
       );
     const p = positive(q.get("p"));
     if (!admin && !(await getLearningService().hasProductAccess(u, p)))
@@ -99,7 +102,7 @@ export async function GET(req: Request) {
     const certs =
       await s`select code,participant_name,issued_at,revoked_at,ks_template from learning_certificates where product_id=${p} and (${admin} or user_id=${u})`;
     const lessons = admin
-      ? await s`select l.id,l.title,l.module,m.* from learning_lessons l left join ks_media m on m.lesson=l.id where product_id=${p} order by position,l.id`
+      ? await s`select l.id,l.title,l.module,l.state,${primaryVideo} as main_video,m.* from learning_lessons l left join ks_media m on m.lesson=l.id where product_id=${p} order by position,l.id`
       : [];
     const progress = admin
       ? await s`select email,count(distinct r.lesson_id)::int done,ks_ready(g.user_id,${p}) ready from learning_grants g join platform_users a on a.id=g.user_id left join learning_lessons l on l.product_id=g.product_id left join learning_progress r on r.lesson_id=l.id and r.user_id=g.user_id where g.product_id=${p} group by email,g.user_id`

@@ -108,3 +108,6 @@
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
+.ks15 .ks-check-media {padding:14px 18px;background:#fff7e4;color:#563a12;border-radius:12px;margin-block:12px}
+.ks15 .ks-check-media summary {cursor:pointer;font-weight:700}
+.ks15 .ks-check-media button {display:block;text-align:left;white-space:normal;margin-block:6px}

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Exam } from "@/lib/v15/model";
+import { youtubeId } from "@/lib/learning-video";
 import { Video, type Media } from "./video";
 import books from "@/lib/v15/books.json";
 export type Save = (
@@ -9,6 +10,8 @@ export type Save = (
   data?: unknown,
 ) => Promise<boolean>;
 export type Lesson = Partial<Media> & {
+  main_video?: boolean;
+  state?: string;
   id: number;
   title: string;
   module: string;
@@ -20,13 +23,15 @@ export function Content({ lesson: l, save }: { lesson: Lesson; save: Save }) {
     books: l.books ?? [],
     objective: l.objective ?? "",
   });
+  const id = youtubeId(m.video);
+  const blocked = !id || (!m.temporary && id === "M7lc1UVf-VE");
   return (
     <section>
       <h3>
         {l.module} / {l.title}
       </h3>
       <label>
-        ID YouTube
+        Tautan atau ID YouTube
         <input
           value={m.video}
           onChange={(e) => set({ ...m, video: e.target.value.trim() })}
@@ -40,7 +45,24 @@ export function Content({ lesson: l, save }: { lesson: Lesson; save: Save }) {
         />{" "}
         Referensi sementara
       </label>
-      <Video {...m} />
+      {l.main_video && (
+        <p role="note">
+          Video utama dari editor kelas diputar lebih dulu. Video ini hanya
+          cadangan.
+        </p>
+      )}
+      {id ? (
+        <Video {...m} video={id} />
+      ) : (
+        <p role="alert">
+          Tempel tautan YouTube yang valid atau ID 11 karakter.
+        </p>
+      )}
+      {id === "M7lc1UVf-VE" && !m.temporary && (
+        <p role="alert">
+          Ganti video contoh bawaan sebelum menandainya sebagai video final.
+        </p>
+      )}
       <label>
         Tujuan dan petunjuk
         <textarea
@@ -68,7 +90,12 @@ export function Content({ lesson: l, save }: { lesson: Lesson; save: Save }) {
           </label>
         ))}
       </details>
-      <button onClick={() => save("media", l.id, m)}>Simpan materi</button>
+      <button
+        disabled={blocked}
+        onClick={() => save("media", l.id, { ...m, video: id })}
+      >
+        Simpan materi
+      </button>
     </section>
   );
 }

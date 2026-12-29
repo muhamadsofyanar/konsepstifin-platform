@@ -51,3 +51,7 @@ Tanpa migrasi. Pesanan berbayar manual ditandai learning_purchases.snapshot.manu
 ## 29 Desember 2026 WIB · Pilihan belajar member
 
 Migrasi 060 yang sudah ada menampung penanda per user_id pada ks_study_marks. Untuk kind goal, primary berisi satu minat, weekly berisi 1, 3, 5 atau 7 hari (tanpa baris jika tanpa target), intro bernilai 1 setelah simpan atau lewati. Target alerts menyimpan ID learning_notifications terakhir yang ditandai dibaca. Server mengecek kepemilikan dan mempertahankan ID terbesar. Penanda ini tidak mengubah status pengiriman. Nilai reading_type di platform_contact_profiles diperbarui hanya jika pilihan tipe dikirim. Nilai kosong menghapus preferensi. Hasil tes resmi tidak berubah.
+
+## 29 Desember 2026 WIB · P05 · Materi kelas
+
+Posisi YouTube di localStorage menggunakan ks:video:{grant}:{lesson}:{video}, dalam detik. Hapus saat video selesai. learning_tickets.subject memakai awalan [Kelas {product} / Materi {lesson}] diikuti spasi dan judul. Pengguna ditentukan dari sesi. ks_media.video tetap ID YouTube 11 karakter. Jumlah contoh dihitung dari materi terbit dan draf tanpa video utama atau MP4, bila ks_media belum ada, temporary aktif atau ID masih contoh bawaan. Tidak ada perubahan skema.
