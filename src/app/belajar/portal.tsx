@@ -108,7 +108,7 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
  {signedIn && <MemberMenu roles={roles} active={'/belajar?tab='+tab}/>}
  <header className={signedIn?"ks-learning-title":"lr-heading v3-study-title"}>
  <div>{!signedIn&&<span className="lr-eyebrow">KONSEP STIFIn · KATALOG</span>}
- <h1>{tab==='catalog'?'Katalog':tab==='classes'?'Kelas dan e-book saya':tab==='orders'?'Pembelian saya':tab==='certificates'?'Sertifikat saya':'Bantuan kelas dan pembelian'}</h1>
+ <h1>{tab==='catalog'?(signedIn?'Jelajahi':'Katalog'):tab==='classes'?'Koleksi saya':tab==='orders'?'Pembelian saya':tab==='certificates'?'Sertifikat saya':'Bantuan kelas dan pembelian'}</h1>
  {tab==='classes'&&!loading&&!accountError&&!!grants.length&&<p role="status">{activeGrants.length} akses aktif{grants.length>activeGrants.length&&' · '+(grants.length-activeGrants.length)+' tidak aktif'}</p>}
  {tab==='catalog'&&<p>{signedIn?'Pilih kelas, bacaan, atau layanan STIFIn.':'Jelajahi pilihan tanpa akun. Masuk atau daftar untuk mulai belajar.'}</p>}</div>
   {tab==='classes'?<button className="lr-refresh" onClick={load} disabled={loading}>Perbarui data ↻</button>:null}

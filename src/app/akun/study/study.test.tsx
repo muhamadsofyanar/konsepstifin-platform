@@ -29,6 +29,8 @@ it("opens a saved page, preserves notes and requests only the selected lesson", 
   );
   vi.stubGlobal("fetch", fetcher);
   render(<Reader product={2} lesson={7} title="Buku" ebook pdf />);
+  fireEvent.click(await screen.findByText("Opsi membaca"));
+  fireEvent.click(screen.getByText("PDF asli"));
   await waitFor(() =>
     expect(screen.getByTitle("Buku")).toHaveAttribute(
       "src",
@@ -120,10 +122,10 @@ it("mengubah favorit buku tanpa mengubah halaman atau catatan", async () => {
   );
   vi.stubGlobal("fetch", fetcher);
   render(<Reader product={2} lesson={7} title="Buku" ebook pdf />);
-  const button = await screen.findByRole("button", { name: "★ Favorit" });
+  const button = await screen.findByRole("button", { name: "Favorit" });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
-  expect(await screen.findByText("☆ Simpan ke favorit")).toBeVisible();
+  await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "false"));
   expect(JSON.parse(String(fetcher.mock.calls.at(-1)?.[1].body))).toEqual({
     kind: "favorite",
     target: "2",

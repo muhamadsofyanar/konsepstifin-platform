@@ -7,14 +7,14 @@ import {promoterStepsPlan} from '@/lib/conversion-plan';
 import MemberMenu from '../components/member-menu';
 import styles from '../../components/growth/growth.module.css';
 export const dynamic='force-dynamic';
-export const metadata={title:'Jalur calon promotor | KonsepSTIFIn',robots:{index:false,follow:false}};
+export const metadata={title:'Kenali peluang promotor | KonsepSTIFIn',robots:{index:false,follow:false}};
 export default async function CandidatePage(){
  const p=await getAccountPrincipal();if(!p?.active||!p.sessionValid)redirect('/akun/login?next=%2Fakun%2Fjalur-promotor');
  const requests=await readCandidateRequests(p.userId).catch(()=>null);
  const access=await readCandidateAccess(p.userId).catch(()=>null);
  const activated=await readCandidateActivation(p.userId).catch(()=>null);
  return <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/jalur-promotor"/><div className={styles.workspace}>
- <header className={styles.hero}><div><h1>Jalur calon promotor</h1><p>Lihat tahapan, pengajuan, dan akses pelatihan Anda.</p></div><Link href="/jadi-promotor">Informasi resmi program</Link></header>
+ <header className={styles.hero}><div><h1>Kenali peluang promotor</h1><p>Lihat tahapan, pengajuan, dan akses pelatihan Anda.</p></div><Link href="/jadi-promotor">Informasi resmi program</Link></header>
  <section className={styles.card}><h2>Status akun</h2>{activated===null?<p className={styles.warning} role="alert">Status aktivasi belum dapat diverifikasi.</p>:activated&&p.roles.includes('promoter')?<><p className={styles.pill}>Role dan pemetaan promotor tercatat aktif</p><p>Mulai orientasi dan persiapan pelayanan klien pertama.</p><div className={styles.filters}><Link href="/akun#first-client-plan">Panduan klien pertama</Link><Link href="/akun/mitra?tab=growth">Business Center</Link><Link href="/akun/mitra/agenda">Agenda promotor</Link></div></>:<p>Aktivasi role promotor belum tercatat. Setelah pelatihan, konfirmasikan aktivasi dengan tim.</p>}</section>
  {!activated&&<section className={styles.card}>
  <h2>Apakah peran ini cocok untuk saya?</h2>

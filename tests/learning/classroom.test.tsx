@@ -17,8 +17,8 @@ it('keeps the access library separate from the classroom and links to a real rou
 });
 it('opens an inline player, persists progress, and navigates lessons without returning to the library',async()=>{
  render(<Classroom productId={7}/>);expect(await screen.findByTitle('Pendahuluan')).toHaveAttribute('src',expect.stringContaining('youtube-nocookie.com/embed'));expect(api.query).toHaveBeenCalledTimes(1);expect(api.query).toHaveBeenCalledWith('view=classroom&id=7');
- expect(screen.getByRole('link',{name:'← Kembali ke akses saya'})).toHaveAttribute('href','/belajar?tab=classes');
- await userEvent.click(screen.getByRole('button',{name:'Tandai materi selesai'}));expect(await screen.findByRole('button',{name:'✓ Materi selesai'})).toBeDisabled();expect(api.action).toHaveBeenCalledWith({action:'complete',id:1});
+ expect(screen.getByRole('link',{name:'← Koleksi saya'})).toHaveAttribute('href','/belajar?tab=classes');
+ await userEvent.click(screen.getByRole('button',{name:'Selesai'}));expect(await screen.findByRole('button',{name:'✓ Materi selesai'})).toBeDisabled();expect(api.action).toHaveBeenCalledWith({action:'complete',id:1});
  expect(screen.getByText('1 dari 2 materi wajib selesai')).toBeVisible();await userEvent.click(screen.getByRole('button',{name:'Berikutnya →'}));expect(await screen.findByRole('heading',{name:'Latihan'})).toBeVisible();expect(window.location.search).toBe('?materi=2');expect(screen.getByRole('button',{name:'Berikutnya →'})).toBeDisabled();
 });
 it('never fetches material for an expired grant or an unavailable deep link',async()=>{
@@ -40,7 +40,7 @@ it('combines required and unfinished filters and restores optional lessons',asyn
  await screen.findByTitle('Pendahuluan');
  await userEvent.click(screen.getByRole('button',{name:'Materi wajib saja'}));
  expect(screen.queryByRole('button',{name:/^Hari berikutnya/})).toBeNull();
- await userEvent.click(screen.getByRole('button',{name:'Tandai materi selesai'}));
+ await userEvent.click(screen.getByRole('button',{name:'Selesai'}));
  await userEvent.click(screen.getByRole('button',{name:'Hanya yang belum selesai'}));
  expect(screen.queryByRole('button',{name:/^Pendahuluan/})).toBeNull();
  expect(screen.getByRole('button',{name:/^Latihan/})).toBeEnabled();

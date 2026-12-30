@@ -29,7 +29,7 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  const agenda=requests?.find(r=>r.status==='dijadwalkan'&&r.scheduled_at&&new Date(r.scheduled_at)>=new Date(r.checked_at));
  return <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/aktivitas"/>
  <section className="hub17">
- <h1>Aktivitas saya</h1>
+ <h1>Kabar saya</h1>
  <nav className="ks-activity-tabs" aria-label="Ringkasan aktivitas">
  <a href="#notifikasi">Belajar</a>
  <a href="#tagihan">Tagihan {orders?.length===10?'10+':orders?.length??'–'}</a>

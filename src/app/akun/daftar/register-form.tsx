@@ -49,7 +49,7 @@ export default function RegisterForm({
               Masuk dan lanjutkan →
             </Link>
             <p>
-              Bacaan gratis tersedia di Perpustakaan e-book setelah Anda masuk.
+              Bacaan gratis tersedia di Rak buku setelah Anda masuk.
             </p>
           </>
         ) : (

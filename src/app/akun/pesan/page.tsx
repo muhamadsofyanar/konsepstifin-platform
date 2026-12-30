@@ -5,9 +5,9 @@ import MemberMenu from '../components/member-menu';
 import LogoutButton from '../logout-button';
 import ChatWorkspace from '@/app/components/dashboard-chat/chat-workspace';
 export const dynamic='force-dynamic';
-export const metadata={title:'Pesan Admin | KonsepSTIFIn'};
+export const metadata={title:'Ruang ngobrol | KonsepSTIFIn'};
 export default async function MemberMessages(){
  const p=await getAccountPrincipal();if(!p?.active||!p.sessionValid)redirect('/akun/login');
  if(p.roles.some(r=>r==='admin'||r==='super_admin'))redirect('/admin/pesan');
- return <main className="dc-page ks-member-chat"><header className="portal-header"><Link className="portal-brand" href="/akun">KonsepSTIFIn</Link><LogoutButton/></header><MemberMenu roles={p.roles} active="/akun/pesan"/><div className="dc-page-heading"><h1>Pesan Admin</h1><p>Untuk kendala kelas atau pembayaran, <Link href="/belajar?tab=support">ajukan tiket bantuan</Link>.</p></div><ChatWorkspace isAdmin={false} userId={p.userId}/></main>;
+ return <main className="dc-page ks-member-chat"><header className="portal-header"><Link className="portal-brand" href="/akun">KonsepSTIFIn</Link><LogoutButton/></header><MemberMenu roles={p.roles} active="/akun/pesan"/><div className="dc-page-heading"><h1>Ruang ngobrol</h1><p>Untuk kendala kelas atau pembayaran, <Link href="/belajar?tab=support">ajukan tiket bantuan</Link>.</p></div><ChatWorkspace isAdmin={false} userId={p.userId}/></main>;
 }

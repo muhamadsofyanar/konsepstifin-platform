@@ -206,7 +206,7 @@ export default function Requests({
             >
               Salin nomor KSF
             </button>
-            <Link href="/akun/pesan">Pesan admin</Link>
+            <Link href="/akun/pesan">Ruang ngobrol</Link>
           </div>
         </div>
       ))}

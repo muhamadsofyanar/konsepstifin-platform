@@ -109,24 +109,24 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   const menu: MenuGroup[] = memberMode ? [
     {href:home,label:admin?'Ringkasan pribadi':'Beranda'},
-    {href:'/belajar?tab=classes',label:'Kelas dan e-book saya'},
-    {href:'/akun/ebook',label:'Perpustakaan e-book'},
-    {href:'/belajar?tab=catalog',label:'Katalog'},
+    {href:'/belajar?tab=classes',label:'Koleksi saya'},
+    {href:'/akun/ebook',label:'Rak buku'},
+    {href:'/belajar?tab=catalog',label:'Jelajahi'},
     {href:'/akun/perjalanan',label:'Progres belajar',items:[
       {href:'/akun/perjalanan',label:'Perjalanan saya'},
       {href:'/belajar?tab=certificates',label:'Sertifikat'}]},
     {href:'/belajar?tab=orders',label:'Transaksi',items:[
       {href:'/belajar?tab=orders',label:'Pembelian'},
       {href:'/akun/keranjang',label:'Keranjang'}]},
-    {href:'/akun/aktivitas',label:'Aktivitas saya'},
+    {href:'/akun/aktivitas',label:'Kabar saya'},
     {href:'/akun/pesan',label:'Pesan & bantuan',unread:true,items:[
-      {href:'/akun/pesan',label:'Pesan Admin'},
+      {href:'/akun/pesan',label:'Ruang ngobrol'},
       {href:'/belajar?tab=support',label:'Tiket bantuan'}]},
     {href:'/akun/profil',label:'Akun saya',items:[
       {href:'/akun/profil',label:'Profil saya'},
       {href:'/akun/keamanan',label:'Keamanan & preferensi'},
       {href:'/akun/metode-masuk',label:'Metode masuk'},
-      {href:'/akun/jalur-promotor',label:'Jalur promotor'}]},
+      {href:'/akun/jalur-promotor',label:'Kenali peluang promotor'}]},
     ...(workLinks.length?[{href:'work',label:'Ruang kerja',items:workLinks}]:[])
   ] : [...groups.slice(0,1),...(roles.includes('super_admin')?[{href:'/admin/pertumbuhan',label:'Pusat Pertumbuhan'}]:[]),...groups.slice(1),{href:'/belajar?tab=classes',label:'Beralih ke ruang belajar'}];
   const destinationsByRole = roleDestinations(roles);

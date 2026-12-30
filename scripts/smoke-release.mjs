@@ -251,7 +251,7 @@ try{
  check(!conv50.includes('Data konversi belum tersedia')&&!conv50.includes('Laporan kampanye belum tersedia'),'Conversion query unavailable');
  check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/konversi',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read conversion data');
  const pathway50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:memberCookie}});const pathwayHtml50=await pathway50.text();
- check(pathway50.ok&&pathwayHtml50.includes('Jalur calon promotor')&&pathwayHtml50.includes('Aktivasi role promotor belum tercatat')&&!pathwayHtml50.includes('Catatan pengajuan belum dapat dibaca')&&!pathwayHtml50.includes('Data akses belum tersedia'),'Candidate path unavailable');
+ check(pathway50.ok&&pathwayHtml50.includes('Kenali peluang promotor')&&pathwayHtml50.includes('Aktivasi role promotor belum tercatat')&&!pathwayHtml50.includes('Catatan pengajuan belum dapat dibaca')&&!pathwayHtml50.includes('Data akses belum tersedia'),'Candidate path unavailable');
  const activated50=await fetch(origin+'/akun/jalur-promotor',{headers:{Cookie:promoterCookie}});check((await activated50.text()).includes('Role dan pemetaan promotor tercatat aktif'),'Promoter mapping not detected');
  const estimate50=await fetch(origin+'/cek-biaya-tes?utm_source=smoke&utm_campaign=qa');const estimateHtml50=await estimate50.text();check(estimate50.ok&&estimateHtml50.includes('Sesuaikan dengan kebutuhan Anda')&&estimateHtml50.includes('Jumlah calon peserta'),'Calculator unavailable');
  console.log('PASS V41–V50 estimated packages, conversions, candidate path and guards');
@@ -366,7 +366,7 @@ try{
  await db.query("INSERT INTO lead_status_history(lead_id,old_status,new_status,note,actor,event_type,details) VALUES($1,'baru','dijadwalkan','QA','QA','created',jsonb_build_object('requestOwner',$2::text))",[serviceFixture.id,member40]);
  const owned=await (await fetch(origin+'/akun/aktivitas',{headers:{Cookie:memberCookie}})).text();
  const unrelated=await (await fetch(origin+'/akun/aktivitas',{headers:{Cookie:promoterCookie}})).text();
- check(owned.includes('Jadwal Contoh QA') && owned.includes('Unduh pengingat kalender') && !unrelated.includes('Jadwal Contoh QA'),'Private service schedule ownership failed '+JSON.stringify([owned.includes('Jadwal Contoh QA'),owned.includes('Unduh pengingat kalender'),unrelated.includes('Jadwal Contoh QA'),owned.includes('Riwayat belum'),owned.includes('Aktivitas saya')]));
+ check(owned.includes('Jadwal Contoh QA') && owned.includes('Unduh pengingat kalender') && !unrelated.includes('Jadwal Contoh QA'),'Private service schedule ownership failed '+JSON.stringify([owned.includes('Jadwal Contoh QA'),owned.includes('Unduh pengingat kalender'),unrelated.includes('Jadwal Contoh QA'),owned.includes('Riwayat belum'),owned.includes('Kabar saya')]));
  console.log('PASS private service schedule');
  console.log('PASS: canonical service/digital detail, legacy product redirects and shared checkout destination.');
  if(process.env.LAUNCH_QA_MODULE){
@@ -501,7 +501,7 @@ try{
   const repeat=await (await part('publish')).json();
   check(repeat.books.every(b=>b.status==='Sudah ada'),'PG import not idempotent');
   const shelf=await fetch(origin+'/akun/ebook',{headers:{Cookie:memberCookie}});
-  check(shelf.ok&&(await shelf.text()).includes('Perpustakaan ebook'),'Member library unavailable');
+  check(shelf.ok&&(await shelf.text()).includes('Rak buku'),'Member library unavailable');
   for(const b of m.books){
    const row=(await db.query('select p.id,l.id as lid from learning_products p join learning_lessons l on l.product_id=p.id where p.slug=$1 and p.price=0 and p.state=\'published\'',[b.slug])).rows[0];
    const url=origin+'/api/learning/files/'+row.lid;

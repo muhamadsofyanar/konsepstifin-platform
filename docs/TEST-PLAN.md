@@ -27,3 +27,9 @@ Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settle
 3. Pada HP buka PDF privat dengan Pas lebar, perbesar dan pindah dua halaman. Tunggu status tersimpan, tutup, buka lagi. Coba PDF asli dan penanda manual. Periksa kegagalan koneksi dan akses akun lain.
 4. Periksa YouTube contoh dan materi terkunci. Buka rekomendasi bacaan. Pastikan kelas aktif yang belum selesai didahulukan dan harga kosong tidak muncul gratis.
 5. Verifikasi agregat konversi dengan super admin dan penolakan untuk peran lain. Pada staging periksa cache BuildKit, startup worker, akses tulis storage dan healthcheck. Catat waktu build pertama dan ulang.
+
+## 30 Desember 2026 WIB · P04/P05/P12 · Fokus belajar
+
+1. Gunakan akun uji untuk membuka kelas berisi video contoh, video utama, dan file video. Pastikan tidak ada tautan tambahan ke YouTube. Uji jeda, buka ulang, layar penuh, galat dan coba lagi di perangkat fisik. Bedakan kontrol bawaan penyedia dari tombol aplikasi.
+2. Buka buku pada HP dan desktop. Geser di 100%, 125% dan batas halaman. Pastikan gulir vertikal tidak mengubah halaman. Buka kembali setelah penanda tersimpan. Uji favorit, catatan, PDF asli, mode gelap serta jalur pemulihan saat render gagal.
+3. Coba Beranda, Belajar, Jelajahi, Kabar, Saya. Periksa menu aktif pada halaman turunan, akses admin dan promotor, serta kembali dari kelas ke koleksi. Pastikan penyelesaian kuis mengikuti penilaian sebelumnya.

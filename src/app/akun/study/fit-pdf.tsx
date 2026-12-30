@@ -9,13 +9,16 @@ export function FitPdf({
   title,
   start,
   onPage,
+  onFallback,
 }: {
   file: string;
   title: string;
   start: number;
+  onFallback?: () => void;
   onPage: (page: string) => void;
 }) {
   const notify = useEffectEvent(onPage);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
   const [doc, loaded] = useState<PDFDocumentProxy>();
   const [number, go] = useState(start);
@@ -73,6 +76,9 @@ export function FitPdf({
         if (moved.current) {
           moved.current = false;
           notify(String(number));
+          const viewport = viewportRef.current;
+          if (viewport && viewport.getBoundingClientRect().top < 0)
+            viewport.scrollIntoView?.({ block: "start" });
         }
       }
     }
@@ -92,7 +98,14 @@ export function FitPdf({
   }
   if (failed)
     return (
-      <p role="alert">Halaman tidak bisa ditampilkan. Buka PDF di tab baru.</p>
+      <div role="alert">
+        Halaman belum bisa ditampilkan.{" "}
+        {onFallback && (
+          <button type="button" onClick={onFallback}>
+            Baca dengan tampilan asli
+          </button>
+        )}
+      </div>
     );
   return (
     <div className={css.fit}>
@@ -126,6 +139,35 @@ export function FitPdf({
       )}
       <div
         ref={viewportRef}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swipe.current =
+            zoom === 100 && !drawing && e.touches.length === 1
+              ? { x: t.clientX, y: t.clientY }
+              : null;
+        }}
+        onTouchCancel={() => {
+          swipe.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = swipe.current;
+          swipe.current = null;
+          const t = e.changedTouches[0];
+          if (
+            !doc ||
+            !start ||
+            !t ||
+            drawing ||
+            zoom !== 100 ||
+            e.touches.length
+          )
+            return;
+          const dx = t.clientX - start.x,
+            dy = t.clientY - start.y;
+          if (Math.abs(dx) < 55 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+          const next = number + (dx < 0 ? 1 : -1);
+          if (next >= 1 && next <= doc.numPages) change(next);
+        }}
         className={css.viewport}
         tabIndex={zoom > 100 ? 0 : undefined}
       >

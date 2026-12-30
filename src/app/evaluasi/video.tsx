@@ -14,11 +14,7 @@ export function Video({
 }: Pick<Media, "video" | "temporary">) {
   return /^[\w-]{11}$/.test(video) ? (
     <div style={{ marginBlock: 16 }}>
-      <strong>
-        {temporary
-          ? "Video contoh · Materi video sedang disiapkan"
-          : "Video pembelajaran"}
-      </strong>
+      {temporary && <small>Video contoh</small>}
       <iframe
         title={temporary ? "Video contoh" : "Video pembelajaran"}
         loading="lazy"
@@ -34,16 +30,9 @@ export function Video({
         }}
         src={"https://www.youtube-nocookie.com/embed/" + video}
       />
-      <a
-        href={"https://www.youtube.com/watch?v=" + video}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Video tidak tampil? Buka YouTube ↗
-      </a>
     </div>
   ) : (
-    <p>Masukkan ID YouTube 11 karakter.</p>
+    <p>Video sedang disiapkan.</p>
   );
 }
 export default function Resource({
@@ -95,11 +84,7 @@ export default function Resource({
       {show &&
         (bookmark && /^[\w-]{11}$/.test(m.video) ? (
           <>
-            <strong>
-              {m.temporary
-                ? "Video contoh · Materi video sedang disiapkan"
-                : "Video pembelajaran"}
-            </strong>
+            {m.temporary && <small>Video contoh</small>}
             <Youtube
               id={m.video}
               title={m.temporary ? "Video contoh" : "Video pembelajaran"}

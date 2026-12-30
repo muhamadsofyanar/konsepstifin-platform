@@ -66,6 +66,7 @@ export default function Youtube({
   const box = useRef<HTMLDivElement>(null),
     player = useRef<Player | null>(null);
   const [attempt, retry] = useState(0),
+    [hint, setHint] = useState(""),
     [error, warn] = useState(""),
     [resume, setResume] = useState(0),
     [ready, setReady] = useState(false);
@@ -100,10 +101,7 @@ export default function Youtube({
       } catch {}
     }
     function failed() {
-      if (live)
-        warn(
-          "Video belum bisa diputar di sini. Coba lagi atau buka langsung di YouTube.",
-        );
+      if (live) warn("Video belum bisa diputar. Yuk, coba lagi.");
     }
     frame.onerror = failed;
     load()
@@ -146,10 +144,7 @@ export default function Youtube({
         timer = window.setInterval(save, 5000);
       })
       .catch(() => {
-        if (live)
-          warn(
-            "Posisi terakhir tidak tersedia. Gunakan kontrol video atau buka YouTube.",
-          );
+        // The inline player works independently of the optional progress API.
       });
     window.addEventListener("pagehide", save);
     return () => {
@@ -179,19 +174,14 @@ export default function Youtube({
           <button onClick={() => jump(0)}>Dari awal</button>
         </div>
       )}
+      {hint && !error && <p role="status">{hint}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="ks-video-tools">
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href={"https://www.youtube.com/watch?v=" + id}
-        >
-          Buka YouTube ↗
-        </a>
         {error ? (
           <button
             onClick={() => {
               warn("");
+              setHint("");
               setReady(false);
               setResume(0);
               retry((v) => v + 1);
@@ -207,7 +197,7 @@ export default function Youtube({
                 if (!el?.requestFullscreen) throw Error();
                 await el.requestFullscreen();
               } catch {
-                warn("Gunakan tombol layar penuh di pemutar YouTube.");
+                setHint("Gunakan tombol layar penuh di dalam video.");
               }
             }}
           >

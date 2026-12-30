@@ -8,9 +8,9 @@ import { createPortal } from "react-dom";
 const tabs = [
   ["/akun", "Beranda"],
   ["/belajar?tab=classes", "Belajar"],
-  ["/belajar?tab=catalog", "Katalog"],
-  ["/akun/aktivitas", "Aktivitas"],
-  ["/akun/profil", "Akun"],
+  ["/belajar?tab=catalog", "Jelajahi"],
+  ["/akun/aktivitas", "Kabar"],
+  ["/akun/profil", "Saya"],
 ];
 const business = [
   ["/akun/mitra?tab=growth", "Beranda"],
@@ -64,11 +64,11 @@ export function quickLinks(roles: readonly string[], active = "") {
   const current =
     active === "/akun/ebook" ||
     active.startsWith("/belajar/kelas/") ||
-    active === "/akun/perjalanan"
+    active === "/akun/perjalanan" || active === "/belajar?tab=certificates"
       ? links[1][0]
-      : active === "/belajar?tab=orders" || active === "/akun/pesan"
+      : active === "/belajar?tab=orders" || active === "/akun/pesan" || active === "/belajar?tab=support"
         ? links[3][0]
-        : active === "/akun/keamanan" || active === "/akun/metode-masuk"
+        : active === "/akun/keamanan" || active === "/akun/metode-masuk" || active === "/akun/jalur-promotor"
           ? links[4][0]
           : active;
   return { name: "member", links, current };
