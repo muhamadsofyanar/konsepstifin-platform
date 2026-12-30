@@ -292,16 +292,14 @@ export default function MemberHome({
           </div>
         )}
       </header>
-      {personalSetup && !!data && !failed && !needsAttention && store.state==="ready" &&
-        <LearningSetup key={goal+code+store.get("goal","weekly")} initialOpen={!rows.length&&!chosen&&!store.get("goal","intro")&&!saved} goal={goal} code={code} weekly={store.get("goal","weekly")}
-          onSaved={choice=>{if(choice!==undefined)setCode(choice);setSaved(choice===undefined?"Pengaturan bisa dibuka lagi lewat Ubah.":"Pilihan belajar tersimpan.");store.again()}}/>}
-      {starter && <details className="ks-start-guide"><summary>Mulai belajar · {milestones.filter(Boolean).length} dari 3 langkah</summary>
-        <ol><li>{milestones[0]?"✓ Pilihan awal tersimpan":"Pilih fokus belajar atau lewati pengaturan awal."}</li>
+      {starter&&!milestones[0]&&!rows.length&&<p className="ks-welcome">Senang bisa belajar bersama Anda. Kita mulai dengan satu bacaan singkat, yuk.</p>}
+      {starter && milestones[0] && <details className="ks-start-guide"><summary>Mulai belajar · {milestones.filter(Boolean).length} dari 3 langkah</summary>
+        <ol><li>✓ Pilihan awal tersimpan</li>
         <li>{milestones[1]?"✓ Materi pertama dibuka":focus?"Buka materi pertama di bawah.":"Pilih bacaan gratis di bawah."}</li>
         <li>Coba latihan lima menit dan tandai setelah selesai.</li></ol>
       </details>}
       {saved&&<p role="status">{saved}</p>}
-      {personalSetup&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
+      {personalSetup&&(!starter||milestones[0])&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
       <div className={ui.grid}>
         <div>
           {needsAttention && (
@@ -345,7 +343,7 @@ export default function MemberHome({
                       focus.stats.total +
                       " materi wajib"
                     : focus.started
-                      ? "Lanjutkan dari materi yang sudah Anda buka."
+                      ? "Yuk, lanjutkan dari bagian terakhir."
                       : "Mulai dari materi pertama."
                 }
                 action={focus.started ? "study_resume" : "study_start"}
@@ -381,7 +379,7 @@ export default function MemberHome({
                 detail={
                   rows.length
                     ? "Pilih topik baru atau ulangi materi dari koleksi Anda."
-                    : choices.slice(3).includes(code) ? "Cari bacaan untuk tipe "+code+" atau pilih topik lain yang Anda sukai." : "Pilih satu e-book. Setelah akses aktif, Anda bisa membukanya lagi dari halaman ini."
+                    : choices.slice(3).includes(code) ? "Cari bacaan untuk tipe "+code+" atau pilih topik lain yang Anda sukai." : "Pilih buku yang menarik bagi Anda. Nanti, kita lanjutkan dari halaman terakhir."
                 }
                 action="study_guide"
                 cta={rows.length ? "Jelajahi kelas" : "Pilih e-book gratis"}
@@ -499,11 +497,14 @@ export default function MemberHome({
             </details>
           </div>
         </div>
-        <aside>
+        <aside id="fokus-belajar">
+      {personalSetup && !!data && !failed && store.state==="ready" &&
+        <LearningSetup key={goal+code+store.get("goal","weekly")} initialOpen={false} goal={goal} code={code} weekly={store.get("goal","weekly")}
+          onSaved={choice=>{if(choice!==undefined)setCode(choice);setSaved(choice===undefined?"Pengaturan bisa dibuka lagi lewat Ubah.":"Pilihan belajar tersimpan.");store.again()}}/>}
           <div id="latihan" className={ui.training} tabIndex={-1}>
             <Daily personal={personalSetup} tested={hasTest} store={store} code={code} goal={goal} />
           </div>
-          {offer && (
+          {offer && !(starter&&!milestones[0]&&!rows.length) && (
             <Priority
               key={offer[3]}
               label="Untuk Anda"

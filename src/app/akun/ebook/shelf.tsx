@@ -1,4 +1,5 @@
 "use client";
+import {useReturnPosition} from "../components/return-position";
 import {ShareFree} from "../study/engage";
 import { useMarks } from "../study/use-marks";
 import { SaveStatus } from "../study/coach";
@@ -17,18 +18,18 @@ type Book = {
   owned: boolean;
 };
 export default function Shelf({
-  freeOnly = false,
+  owner="", favorites=false, freeOnly = false,
   books,
   contact,
   preference,
 }: {
-  freeOnly?: boolean;
+  owner?:string; favorites?:boolean; freeOnly?: boolean;
   preference: string;
   books: Book[];
   contact?: { name: string; phone: string };
 }) {
   const [q, search] = useState(""),
-    [filter, select] = useState(freeOnly ? "free" : "all");
+    [filter, select] = useState(favorites?"saved":freeOnly ? "free" : "all");
   const [sort,sortBy]=useState("default");
   const [limit,more]=useState(12);
   const store = useMarks();
@@ -36,6 +37,8 @@ export default function Shelf({
     .filter((m) => m.kind === "read")
     .map((m) => m.target);
   const [theme, pick] = useState("all");
+  const remember=useReturnPosition(owner,store.state!=="loading",{q,filter,sort,limit,theme},s=>{search(s.q);select(s.filter);sortBy(s.sort);more(s.limit);pick(s.theme)});
+  const openBook=(id:number)=>"/belajar/kelas/"+id+(freeOnly?"?dari=gratis":favorites?"?dari=favorit":"");
   const category = (b: Book) => courseCover(b.title, "ebook");
   const themes = new Map(
     books.map((b) => [category(b).theme, category(b).label]),
@@ -80,7 +83,7 @@ export default function Shelf({
     preference.length === 2 &&
     books.some((b) => typeMatches(b.title, preference));
   return (
-    <section className="shelf20" onChangeCapture={()=>more(12)}>
+    <section onClickCapture={remember} className="shelf20" onChangeCapture={()=>more(12)}>
       <small>RUANG BELAJAR</small>
       <h1>Rak buku</h1>
       <div className="book-shortcuts">
@@ -112,7 +115,7 @@ export default function Shelf({
         <Link href="/akun/profil">Atur pilihan tipe</Link>
       </div>
       {resume && (
-        <Link className="book-resume" href={"/belajar/kelas/" + resume.id}>
+        <Link className="book-resume" href={openBook(resume.id)}>
           <span>
             <small>TERAKHIR DIBACA</small>
             <strong>{resume.title}</strong>
@@ -158,7 +161,7 @@ export default function Shelf({
       </div></details></div>
       <SaveStatus store={store} />
       <p role="status">
-        {visible.length
+        {filter==="saved" && store.state==="loading"?"Menyiapkan buku favorit…":filter==="saved"&&store.state==="ready"&&!visible.length&&!q&&theme==="all"?"Tekan bintang pada buku yang Anda suka agar mudah ditemukan di sini.":visible.length
           ? visible.length + " buku ditemukan"
           : "Belum ada buku yang sesuai. Coba lihat semua ebook."}
       </p>
@@ -199,7 +202,7 @@ export default function Shelf({
               </small>
               <h2>
                 <Link
-                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
+                  href={b.owned ? openBook(b.id) : productPath(b)}
                 >
                   {b.title}
                 </Link>
@@ -222,7 +225,7 @@ export default function Shelf({
                 {store.get("favorite", b.id) ? "★" : "☆"}
               </button>
               {b.owned ? (
-                <Link className="lr-button" href={"/belajar/kelas/" + b.id}>
+                <Link className="lr-button" href={openBook(b.id)}>
                   Baca ebook →
                 </Link>
               ) : b.price === 0 ? (
@@ -256,7 +259,7 @@ export default function Shelf({
             {related.map((b) => (
               <p key={b.id}>
                 <Link
-                  href={b.owned ? "/belajar/kelas/" + b.id : productPath(b)}
+                  href={b.owned ? openBook(b.id) : productPath(b)}
                 >
                   {b.title} ·{" "}
                   {b.owned
@@ -271,10 +274,7 @@ export default function Shelf({
           </details>
         )}
       {visible.length-(resume?1:0)>limit&&<button className="lr-button" type="button" onClick={()=>more(n=>n+12)}>Lihat buku lainnya</button>}
-      <p>
-        <Link href="/belajar?tab=classes">Semua akses saya</Link> ·{" "}
-        <Link href="/tes-stifin">Belum tes? Lihat jadwal dan biaya</Link>
-      </p>
+
     </section>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import {useReturnPosition} from "../akun/components/return-position";
 import Explore from '../explore';
 import ManualTransfer from './manual-transfer';
 import FreeAccess from '../produk/free-access';
@@ -21,7 +22,9 @@ const tracks = [
  {name:'Bisnis promotor',desc:'Dari prospek pertama hingga arus kas',keys:['edukasi-v012-promotor-37','edukasi-v012-promotor-38','edukasi-v012-promotor-39','edukasi-v012-promotor-40','edukasi-v012-career-31',...['32','33','34','35'].map(id=>'edukasi-v012-business-'+id)]}
 ];
 const tabs = [['classes', 'Akses saya'], ['catalog', 'Katalog'], ['orders', 'Pembelian'], ['certificates', 'Sertifikat'], ['support', 'Bantuan']];
-export default function LearningPortal({ contact, ownedIds=[], signedIn, roles = [], initialTab, initialProduct, initialKind }: {
+export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[], signedIn, roles = [], initialTab, initialProduct, initialKind }: {
+    owner?:string;
+    notes?:{product:string;lesson:string;title:string}[]|null;
     signedIn: boolean;
     contact?:{name:string;phone:string};
     ownedIds?:number[];
@@ -46,6 +49,10 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
     const [search, setSearch] = useState(''), [kindFilter, setKindFilter] = useState(catalogKind(initialKind)), [productFocus, setProductFocus] = useState(initialProduct ?? ''), [whatsappContact,setWhatsappContact]=useState(''), [refresh,setRefresh]=useState(0), [catalogPage,setCatalogPage]=useState(1), [paymentBusy,setPaymentBusy]=useState<number|null>(null);
 
 
+    const [notesOpen,setNotesOpen]=useState(false);
+    const remember=useReturnPosition(tab==='classes'||tab==='catalog'?owner:"",!loading&&!accountError&&!catalogError,
+      {notesOpen:Number(notesOpen),ownedSearch,ownedKind,accessFilter,search,priceFilter,track,topic,sort,kindFilter,catalogPage},
+      s=>{setNotesOpen(!!s.notesOpen);setOwnedSearch(s.ownedSearch);setOwnedKind(s.ownedKind);setAccessFilter(s.accessFilter);setSearch(s.search);setPriceFilter(s.priceFilter);setTrack(s.track);setTopic(s.topic);setSort(s.sort);setKindFilter(s.kindFilter);setCatalogPage(s.catalogPage)});
     function load() {setLoading(true);setRefresh(v=>v+1);}
     async function retryPayment(orderId: number) {
       if (!Number.isSafeInteger(orderId) || orderId < 1 || paymentBusy !== null) return;
@@ -104,7 +111,7 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
     const catalogPages=Math.max(1,Math.ceil(matchingProducts.length/12)),page=Math.min(catalogPage,catalogPages),visibleProducts=orderedProducts.slice((page-1)*12,page*12);
     const advanced = topic!=='all'||priceFilter!=='all'||sort!=='default'||track>=0;
     const filtered = advanced||!!search||kindFilter!=='all'||!!productFocus;
-    return <main className="learning-app lr-commerce-portal">{!signedIn&&<header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions"><Explore/><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></div></header>}
+    return <main onClickCapture={remember} className="learning-app lr-commerce-portal">{!signedIn&&<header className="lr-topbar"><Link href="/" className="lr-brand">KonsepSTIFIn</Link><div className="lr-actions"><Explore/><Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk</Link><Link className="lr-button" href="/akun/daftar">Daftar peserta</Link></div></header>}
  {signedIn && <MemberMenu roles={roles} active={'/belajar?tab='+tab}/>}
  <header className={signedIn?"ks-learning-title":"lr-heading v3-study-title"}>
  <div>{!signedIn&&<span className="lr-eyebrow">KONSEP STIFIn · KATALOG</span>}
@@ -124,11 +131,16 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
  <Notice message={error} error/><Notice message={message}/>
 
 
- {loading && <div className="lr-skeleton" role="status">Memuat kelas dan data akun…</div>}
+ {loading && <div className="lr-skeleton" role="status">{tab==='classes'?'Menyiapkan koleksi Anda…':tab==='orders'?'Mencari pesanan Anda…':'Sebentar, ya…'}</div>}
  {visibleError && <div className="lr-card"><Notice message={visibleError} error/><div className="lr-actions"><button className="lr-secondary" disabled={loading} onClick={load}>Coba lagi</button>{signedIn && <Link href="/akun/login?next=%2Fbelajar%3Ftab%3Dclasses">Masuk ulang</Link>}</div></div>}
 
  {signedIn&&tab==='classes'&&<section aria-label="Koleksi belajar">
- {!loading && !accountError && !grants.length && <EmptyState title="Mulai perjalanan belajar Anda" description="Kelas yang Anda daftarkan akan muncul di sini. Pilih kelas di katalog untuk mulai belajar."><Link className="lr-button" href="/belajar?tab=catalog">Lihat katalog kelas →</Link></EmptyState>}
+ {!loading&&!accountError&&<div className="ks-saved-links"><Link href="/akun/ebook?filter=favorit">★ Buku favorit</Link>
+ {notes===null?<span>Catatan belum bisa dimuat.</span>:notes.some(n=>activeGrants.some(g=>String(g.product_id)===n.product))&&<details open={notesOpen} onToggle={e=>setNotesOpen(e.currentTarget.open)}><summary>Catatan saya</summary>
+ {notes.length===100&&<small>100 catatan terbaru</small>}
+ {notes.map(n=>{const row=activeGrants.find(g=>String(g.product_id)===n.product);return row?<Link key={n.lesson} href={'/belajar/kelas/'+n.product+'?materi='+n.lesson+'&dari=koleksi#catatan'}>{String(row.title)} · {n.title} →</Link>:null})}
+ </details>}</div>}
+ {!loading && !accountError && !grants.length && <EmptyState title="Mulai perjalanan belajar Anda" description="Yuk, buka satu bacaan gratis. Buku yang Anda pilih akan tersimpan di sini."><Link className="lr-button" href="/akun/ebook?filter=gratis">Pilih bacaan gratis →</Link></EmptyState>}
 
  {!loading&&!accountError&&grants.length>0&&<div className="ks-library-tools">
  <label>Cari di koleksi<input type="search" value={ownedSearch} onChange={e=>setOwnedSearch(e.target.value)} placeholder="Judul kelas atau buku"/></label>
@@ -137,7 +149,7 @@ export default function LearningPortal({ contact, ownedIds=[], signedIn, roles =
  <button className="lr-secondary" disabled={!ownedSearch&&ownedKind==='all'&&accessFilter==='all'} onClick={()=>{setOwnedSearch('');setOwnedKind('all');setAccessFilter('all')}}>Reset filter</button>
  </div>}
  {!loading&&!accountError&&grants.length>0&&!visibleGrants.length&&<EmptyState title="Tidak ada akses pada filter ini" description="Pilih filter lain untuk melihat produk Anda."/>}
- <div className="lr-grid lr-owned-grid">{!loading&&!accountError&&orderedGrants.map(g => { const {total,done,percent}=lessonSummary(g.required_lessons,(data.progress ?? []).filter(p=>Number(p.product_id)===Number(g.product_id))); const access = learningAccess(g); return <article className="lr-card" key={String(g.product_id)}><CourseCover showTitle={false} coverUrl={g.cover_url} title={g.title} kind={g.kind}/>{g===continueItem?<strong className="ks-current-course">Sedang dipelajari</strong>:<StatusBadge value={access.active ? 'active' : g.status === 'active' ? 'expired' : g.status}/>}<h3 style={{ marginTop: 12 }}>{String(g.title)}</h3><span className="lr-eyebrow">{g.kind==='ebook'?'E-book':g.source_product_key?'Workshop':g.kind==='course'?'E-course':g.kind==='bundle'?'Paket kelas':'Produk'}</span><p className="lr-muted">{g.expires_at ? 'Akses sampai ' + date(g.expires_at) : 'Tanpa batas waktu'}</p>{g.kind !== 'ebook' && <><div className="lr-progress-label"><span>{total ? `${done} dari ${total} materi wajib` : 'Belum ada materi wajib'}</span>{total > 0 && <b>{percent}%</b>}</div>{total > 0 && <progress aria-label={'Progres ' + g.title} value={done} max={total}/>}</>}<div className="lr-course-actions">{access.active ? <Link className="lr-button" href={'/belajar/kelas/'+g.product_id+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')}>{g===continueItem || (g.kind === 'course' && done) ? 'Lanjutkan belajar' : accessPresentation(g.source_product_key?'course':g.kind).action} →</Link> : <Link className="lr-button lr-secondary" href="/belajar?tab=support">Minta bantuan akses</Link>}</div>{!access.active && <p className="lr-budget-note">Akses belum aktif. Hubungi pengelola melalui menu Bantuan.</p>}</article>; })}</div>
+ <div className="lr-grid lr-owned-grid">{!loading&&!accountError&&orderedGrants.map(g => { const {total,done,percent}=lessonSummary(g.required_lessons,(data.progress ?? []).filter(p=>Number(p.product_id)===Number(g.product_id))); const access = learningAccess(g); return <article className="lr-card" key={String(g.product_id)}><CourseCover showTitle={false} coverUrl={g.cover_url} title={g.title} kind={g.kind}/>{g===continueItem?<strong className="ks-current-course">Sedang dipelajari</strong>:<StatusBadge value={access.active ? 'active' : g.status === 'active' ? 'expired' : g.status}/>}<h3 style={{ marginTop: 12 }}>{String(g.title)}</h3><span className="lr-eyebrow">{g.kind==='ebook'?'E-book':g.source_product_key?'Workshop':g.kind==='course'?'E-course':g.kind==='bundle'?'Paket kelas':'Produk'}</span><p className="lr-muted">{g.expires_at ? 'Akses sampai ' + date(g.expires_at) : 'Tanpa batas waktu'}</p>{g.kind !== 'ebook' && <><div className="lr-progress-label"><span>{total ? `${done} dari ${total} materi wajib` : 'Belum ada materi wajib'}</span>{total > 0 && <b>{percent}%</b>}</div>{total > 0 && <progress aria-label={'Progres ' + g.title} value={done} max={total}/>}</>}<div className="lr-course-actions">{access.active ? <Link className="lr-button" href={'/belajar/kelas/'+g.product_id+(Number(g.last_lesson_id)>0?'?materi='+Number(g.last_lesson_id):'')+(g.kind==='ebook'?(Number(g.last_lesson_id)>0?'&':'?')+'dari=koleksi':'')}>{g===continueItem || (g.kind === 'course' && done) ? 'Lanjutkan belajar' : accessPresentation(g.source_product_key?'course':g.kind).action} →</Link> : <Link className="lr-button lr-secondary" href="/belajar?tab=support">Minta bantuan akses</Link>}</div>{!access.active && <p className="lr-budget-note">Akses belum aktif. Hubungi pengelola melalui menu Bantuan.</p>}</article>; })}</div>
 
  <details className="ks-access-help"><summary>Akses belum muncul setelah membayar?</summary><p>Periksa akun dan status pesanan. Jika sudah lunas, siapkan nomor pesanan untuk tim bantuan. Hindari pembayaran ulang.</p><Link href="/belajar?tab=orders">Cek pembelian</Link> · <Link href="/belajar?tab=support">Minta bantuan</Link></details>
  </section>}

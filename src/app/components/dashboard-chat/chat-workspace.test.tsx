@@ -14,6 +14,10 @@ it('lets a member send through the dashboard and keeps the conversation visible'
   return response({messages:[]});
  });vi.stubGlobal('fetch',fetcher);
  render(<ChatWorkspace isAdmin={false} userId="member"/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Hasil tes'}));
+ expect(screen.getByLabelText('Tulis pesan')).toHaveValue("Saya ingin berkonsultasi tentang hasil tes. ");
+ expect(fetcher.mock.calls.some(([,init])=>init?.method==="POST")).toBe(false);
+ expect(fetcher.mock.calls.some(([url])=>String(url).includes("/contact"))).toBe(false);
  fireEvent.change(screen.getByLabelText('Tulis pesan'),{target:{value:'Halo admin'}});
  await waitFor(()=>expect(screen.getByRole('button',{name:'Kirim pesan'})).not.toBeDisabled());
  fireEvent.click(screen.getByRole('button',{name:'Kirim pesan'}));
@@ -61,7 +65,7 @@ it('keeps new messages unread while the member is scrolled into older history',a
  Object.defineProperties(history,{scrollHeight:{value:1000,configurable:true},clientHeight:{value:200,configurable:true}});
  history.scrollTop=100;fireEvent.scroll(history);
  fireEvent(document,new Event('visibilitychange'));
- await screen.findByText('Admin 2');expect(reads).not.toContain('2');
+ await screen.findByText('Admin 2');expect(screen.getByText(/Lihat pesan baru/)).toBeVisible();expect(reads).not.toContain('2');
  history.scrollTop=800;fireEvent.scroll(history);
  await waitFor(()=>expect(reads).toContain('2'));
 });

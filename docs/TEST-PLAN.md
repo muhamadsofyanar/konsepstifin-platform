@@ -33,3 +33,11 @@ Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settle
 1. Gunakan akun uji untuk membuka kelas berisi video contoh, video utama, dan file video. Pastikan tidak ada tautan tambahan ke YouTube. Uji jeda, buka ulang, layar penuh, galat dan coba lagi di perangkat fisik. Bedakan kontrol bawaan penyedia dari tombol aplikasi.
 2. Buka buku pada HP dan desktop. Geser di 100%, 125% dan batas halaman. Pastikan gulir vertikal tidak mengubah halaman. Buka kembali setelah penanda tersimpan. Uji favorit, catatan, PDF asli, mode gelap serta jalur pemulihan saat render gagal.
 3. Coba Beranda, Belajar, Jelajahi, Kabar, Saya. Periksa menu aktif pada halaman turunan, akses admin dan promotor, serta kembali dari kelas ke koleksi. Pastikan penyelesaian kuis mengikuti penilaian sebelumnya.
+
+## 30 Desember 2026 WIB · P04/P05/P12 · Kenyamanan member
+
+- Masuk sebagai member baru. Buka bacaan gratis tanpa mengisi fokus. Periksa sapaan, lalu ganti nama dan coba pratinjau foto sebelum menyimpan.
+- Cari di koleksi, katalog dan rak. Gulir, buka materi atau detail, lalu kembali dalam tab yang sama. Pastikan filter dan posisi pulih. Ulangi dengan akun lain dan pastikan filter sebelumnya tidak ikut.
+- Dari koleksi buka favorit, lalu buka catatan pada materi tertentu. Periksa tujuan kembali, panel catatan dan materi berikutnya. Periksa catatan akun lain, akses kedaluwarsa dan jadwal mendatang tidak muncul.
+- Pada akun uji, pilih topik chat tanpa mengirim. Saat membaca riwayat uji balasan baru, tombol menuju balasan, kirim gagal dan coba lagi. Pastikan draf tetap ada bila gagal.
+- Pada HP dan desktop periksa menu, kolom pesan, tombol lanjut, pemutar contoh dan pembaca PDF. Ulangi di perangkat fisik sebelum rilis.

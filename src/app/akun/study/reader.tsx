@@ -22,6 +22,12 @@ export default function Reader({
   const [note, edit] = useState<string>(),
     [page, choose] = useState<string>(),
     [message, say] = useState("");
+  const notes=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    if(state!=="ready"||location.hash!=="#catatan"||!notes.current)return;
+    notes.current.open=true;
+    notes.current.scrollIntoView?.({block:"center"});
+  },[state]);
   const container = useRef<HTMLElement>(null);
   const favorite = !!store.get("favorite", product);
   const [pending, queue] = useState("");
@@ -182,7 +188,7 @@ export default function Reader({
           )}
         </>
       )}
-      <details>
+      <details ref={notes} id="catatan">
         <summary>Catatan pribadi {oldNote ? "· tersimpan" : ""}</summary>
         <label>
           Gagasan yang ingin saya ingat

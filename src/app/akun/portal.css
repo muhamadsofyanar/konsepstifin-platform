@@ -99,3 +99,17 @@
 @media(max-width:660px){.promoter-portal .hub17 nav.ks-activity-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .promoter-portal .hub17 nav.ks-activity-tabs a {padding:13px 4px;font-size:14px;font-weight:700}
 .hub17 [id]{scroll-margin-top:6rem}
+
+.ks-welcome{margin:0 0 16px;color:#28534a;line-height:1.6}
+.promoter-portal .ks-profile .ks-identity{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.promoter-portal .ks-profile .ks-identity img{object-fit:cover;border-radius:50%;flex-shrink:0}
+.promoter-portal .ks-profile .ks-identity div{min-width:0}
+.promoter-portal .ks-profile progress{accent-color:#08745c}
+.promoter-portal .ks-profile-form :is(input,select,textarea){max-width:100%;min-width:0}
+.promoter-portal .ks-member-chat .dc-messages{height:clamp(230px,45dvh,560px)}
+.promoter-portal .ks-member-chat .dc-message {overflow-wrap:anywhere;max-width:min(85%,40rem)}
+.promoter-portal .ks-member-chat .dc-topics{display:flex;justify-content:center;gap:6px;padding:8px;flex-wrap:wrap}
+.dc-topics button{border:1px solid #c5ded5;border-radius:24px;background:#f2fbf6;color:#07564a;min-height:44px;padding:8px 14px;cursor:pointer}
+.promoter-portal :is(.ks-profile,.ks-member-chat,.shelf20,.hub17) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #b47921;outline-offset:3px}
+.promoter-portal .portal-shell .ks-profile{width:min(100%,640px);margin:16px auto;box-sizing:border-box;overflow-wrap:anywhere}
+.promoter-portal .ks-profile-form>*{min-width:0}

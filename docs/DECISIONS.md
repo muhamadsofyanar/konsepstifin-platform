@@ -298,3 +298,9 @@ Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif d
 - Pertahankan video contoh dan kontrol bawaan penyedia. Aplikasi tidak lagi menambahkan tautan ke YouTube. Kesalahan pemutar yang terdeteksi menawarkan coba lagi di kelas. Kegagalan API penanda tidak menghalangi penggunaan iframe.
 - Jadikan Pas lebar sebagai tampilan awal di HP dan desktop. Geser mendatar berpindah halaman hanya pada zoom 100%. Pada zoom lebih besar, geser untuk menelusuri halaman. PDF asli tetap tersedia di Opsi membaca dan saat render gagal, tanpa tombol tab baru.
 - Gunakan sapaan WIB saat beranda dimuat. Pertahankan tujuan navigasi dan hak akses. Akhiri materi dengan langkah belajar, sementara informasi promotor tetap tersedia melalui akun.
+
+## 30 Desember 2026 WIB · P04/P05/P12 · Pendampingan member
+
+- Dahulukan bacaan pertama. Pilihan fokus tetap dapat diubah tanpa menghalangi materi. Tampilkan tindakan berikutnya setelah materi selesai dan biarkan member memilih kapan berpindah.
+- Simpan posisi satu daftar terakhir dalam memori tab selama 30 menit. Cocokkan akun dan URL, hormati tujuan dengan fragmen, dan ambil ulang hak akses dari server. Muat ulang penuh akan menghapus posisi.
+- Di koleksi, tampilkan judul materi yang punya catatan. Isi pribadi baru dibuka lewat pembaca. Pertahankan posisi baca percakapan dan sediakan tombol untuk menuju balasan baru. Contoh pertanyaan hanya mengisi draf.

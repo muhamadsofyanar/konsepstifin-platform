@@ -218,3 +218,13 @@ it("menampilkan jalur pengenalan sebelum tes jika dipilih member", async () => {
     vi.unstubAllGlobals();
   }
 });
+it("welcomes a new member before offering additional choices",async()=>{
+  query.mockResolvedValue({grants:[]});
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({marks:[]})));
+  try {
+    render(<MemberHome {...props} personalSetup />);
+    expect(await screen.findByText(/Senang bisa belajar/)).toBeVisible();
+    expect(screen.queryByText("Untuk Anda")).toBeNull();
+    expect(screen.queryByText(/Hitung biaya/)).toBeNull();
+  } finally {vi.unstubAllGlobals()}
+});
