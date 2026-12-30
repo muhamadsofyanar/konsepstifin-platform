@@ -89,7 +89,7 @@ async function subscriberLoop() {
       process.env.MAILKETING_SYNC_ENABLED === "true" &&
       (await sql`select 1 from ks_mail_control where not paused`).length
     )
-      await sync(sql);
+      await syncBatch(sql, () => stopping);
   } catch {
     console.error(
       "Sinkronisasi list tertunda. Periksa migrasi 057 dan token Mailketing.",
@@ -97,5 +97,5 @@ async function subscriberLoop() {
   }
   if (!stopping) setTimeout(subscriberLoop, 10000).unref();
 }
-import { sync } from "./mail-sync.mjs";
+import { syncBatch } from "./mail-sync.mjs";
 void subscriberLoop();

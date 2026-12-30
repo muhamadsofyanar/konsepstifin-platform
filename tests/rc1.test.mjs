@@ -1,3 +1,6 @@
+import { memberMailReport } from "../src/lib/member-mail-report.ts";
+import { fingerprint } from "../src/lib/mail-lists.ts";
+import { syncBatch } from "../scripts/mail-sync.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
@@ -40,6 +43,10 @@ test("RC1 additive upgrade, login, consent, reset, old records and replay", asyn
   assert.equal((await q("select * from ks_actions")).length, 0);
   for (let i = 0; i < 8; i++)
     assert.ok(await store.login("old@example.test", pass));
+  const sql = (parts,...params)=>q(parts.reduce((a,x,i)=>a+(i?'$'+i:'')+x,''),params);
+  sql.begin=fn=>fn(sql);
+  const report = async()=>Object.fromEntries((await memberMailReport(sql,"demo")).counts.map(x=>[x.state,x.n]));
+  await sql`update ks_mail_rules set list_id=96087, fingerprint=${fingerprint("demo")}, since=now() where event='member'`;
   const uid = await store.createAccount(
     "new@example.test",
     hash,
@@ -51,12 +58,35 @@ test("RC1 additive upgrade, login, consent, reset, old records and replay", asyn
   const member = async () =>
     (await q("select * from ks_member_index where id=$1", [uid]))[0];
   assert.equal((await member()).marketing, "waiting");
+  assert.deepEqual(await report(), {none:1,verify:1});
   assert.equal((await q("select * from ks_actions")).length, 1);
   await q("update platform_users set verified_at=now() where id=$1", [uid]);
   assert.equal((await member()).marketing, "allowed");
+  assert.deepEqual(await report(),{none:1,ready:1});
+  const saved={...process.env};
+  t.after(()=>{process.env=saved});
+  delete process.env.DATABASE_URL;
+  process.env.MAILKETING_API_TOKEN="demo";
+  process.env.MAILKETING_SYNC_ENABLED="true";
+  const sent=[];
+  t.mock.method(globalThis,"fetch",async(_,options)=>{
+    const body=JSON.parse(options.body);
+    sent.push(body);
+    return Response.json({success:true,data:{list_id:96087,status:"added"}});
+  });
+  await syncBatch(sql);
+  assert.equal(sent.length,0);
+  await sql`update ks_mail_control set paused=false`;
+  await syncBatch(sql); await syncBatch(sql);
+  assert.deepEqual(sent,[{email:"new@example.test",list_id:96087}]);
+  assert.deepEqual(await report(),{none:1,added:1});
+  await sql`update ks_mail_jobs set note='already_exists'`;
+  assert.deepEqual(await report(),{none:1,existing:1});
+  assert.equal((await memberMailReport(sql,"changed")).changed,true);
   await q("select ks_issue_action($1,'reset')", [uid]);
   await q("update ks_mail_opt set stopped_at=now() where user_id=$1", [uid]);
   assert.equal((await member()).marketing, "stopped");
+  assert.deepEqual(await report(),{none:1,stopped:1});
   assert.equal((await q("select * from ks_suppression")).length, 1);
   assert.equal((await q("select * from ks_consent_log")).length, 2);
   await q("update platform_users set password_hash=$1 where id=$2", [

@@ -1,5 +1,5 @@
 import { beforeEach, it, expect, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({createAccount:vi.fn(),supportsRegion:vi.fn().mockResolvedValue(false),consumeLoginAttempt:vi.fn(),cookie:vi.fn(),hashPassword:vi.fn(),getAccountPrincipal:vi.fn(),activity:vi.fn()}));
+const mocks=vi.hoisted(()=>({mailOptReady:vi.fn(),createAccount:vi.fn(),supportsRegion:vi.fn().mockResolvedValue(false),consumeLoginAttempt:vi.fn(),cookie:vi.fn(),hashPassword:vi.fn(),getAccountPrincipal:vi.fn(),activity:vi.fn()}));
 vi.mock('@/lib/identity/server',()=>({getIdentityStore:()=>mocks,getAccountPrincipal:mocks.getAccountPrincipal}));
 vi.mock('@/lib/identity/password',()=>({hashPassword:mocks.hashPassword}));
 vi.mock('next/headers',()=>({cookies:async()=>({get:mocks.cookie})}));
@@ -40,4 +40,17 @@ it('requires both region fields after migration 053',async()=>{
  mocks.supportsRegion.mockResolvedValueOnce(true);
  expect((await POST(request({province:'Jawa Barat',city:'Sumedang'}))).status).toBe(200);
  expect(mocks.createAccount.mock.calls.at(-1)?.[5]).toMatchObject({province:'Jawa Barat',city:'Sumedang'});
+});
+it('records a requested subscription and explains the verification step',async()=>{
+ mocks.mailOptReady.mockResolvedValueOnce(true);
+ const result=await POST(request({mailOpt:'yes'}));
+ expect(await result.text()).toContain('Verifikasi email');
+ expect(mocks.createAccount.mock.calls.at(-1)?.[5].mailOpt).toBe(true);
+});
+it('leaves registration available without claiming consent when the option is unavailable',async()=>{
+ mocks.mailOptReady.mockRejectedValueOnce(new Error('connection'));
+ const result=await POST(request({mailOpt:'yes'}));
+ expect(result.status).toBe(200);
+ expect(await result.text()).toContain('belum tersimpan');
+ expect(mocks.createAccount.mock.calls.at(-1)?.[5]).not.toHaveProperty('mailOpt');
 });

@@ -203,3 +203,11 @@ Sinkronisasi subscriber berhenti jika kontrol migrasi 059 belum tersedia atau di
 | Pengujian lainnya di bagian 5 | ⚠️ Belum diulang pada revisi 2 | Hasil dasar RC1 | Batasan produksi tetap berlaku |
 
 Untuk kembali ke paket RC1 pertama, hentikan worker dan pertahankan sinkronisasi nonaktif. Versi pertama berpotensi mengulang permintaan subscriber dengan hasil tidak pasti.
+
+### Bila member bertambah tetapi list tetap · 30 Desember 2026
+
+Buka /admin/member?segment=mail sebagai Super Admin. Tekan Perbarui dan lihat Member baru · 30 hari terakhir. Cocokkan nama dan ID tujuan, lalu cek apakah server terkunci, kontrol dijeda atau proses email tidak terpantau. Periksa log worker bila jumlah siap antre terus bertambah. Proses email yang aktif saja belum menjamin list tersinkron.
+
+Gunakan Ambil list dari Mailketing untuk memeriksa koneksi dan tujuan. Pilih 4 list STIFIn Mulia hanya menyiapkan pilihan 96087 member, 96088 gratis, 95072 pemesan dan 95073 lunas. Periksa nama sebelum menyimpan. Pemetaan baru berlaku ke depan dan bisa memicu autoresponder. Jangan mengubah pemetaan yang sudah benar untuk mencoba ulang.
+
+Periksa detail member → Email. Tanpa izin, biarkan member memilih sendiri di Keamanan dan preferensi. Jika menunggu verifikasi, member dapat mengirim ulang tautan. Jika sudah terdaftar, angka tidak naik. Bila hasil belum pasti, cocokkan langsung dengan Mailketing. Tinjau kegagalan sebelum mencoba lagi. Ikuti syarat aktivasi dan penghentian di atas.

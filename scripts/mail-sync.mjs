@@ -60,4 +60,13 @@ export async function sync(db) {
   }
   await db`update ks_mail_jobs set status=${status},note=${note},updated=now(),
  ready=now()+interval '1 minute' * power(2,least(attempts-1,6)) where id=${job.id} and status='sending' and attempts=${job.attempts}`;
+  return status;
+}
+
+// Drain small bursts sequentially. Stop on rate limits, uncertain delivery or a pause.
+// Each job rechecks the active token, permission, current list and withdrawal status.
+export async function syncBatch(db, stopping = () => false) {
+  for (let i = 0; i < 5 && !stopping(); i++) {
+    if ((await sync(db)) !== "done") break;
+  }
 }

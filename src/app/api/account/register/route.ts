@@ -102,6 +102,8 @@ export async function POST(request: Request) {
         409,
       );
     const extra = hasPreferences ? { district, readingType } : {};
+    const wantsMail = d.mailOpt === "yes";
+    const saveMail = wantsMail && await store.mailOptReady().catch(() => false);
     const id = await store.createAccount(
       email,
       await hashPassword(d.password),
@@ -111,7 +113,7 @@ export async function POST(request: Request) {
       {
         name,
         phone,
-        ...(d.mailOpt === "yes" && (await store.mailOptReady())
+        ...(saveMail
           ? { mailOpt: true }
           : {}),
         ...(region ? { province, city } : {}),
@@ -126,7 +128,13 @@ export async function POST(request: Request) {
       if (Object.keys(data).length)
         await store.acquisition(id, data).catch(() => undefined);
     }
-    return learningJson({ message: "Akun peserta dibuat. Silakan masuk." });
+    return learningJson({
+      message: wantsMail && !saveMail
+        ? "Pilihan email belum tersimpan. Setelah masuk, Anda bisa berlangganan lewat Keamanan dan preferensi."
+        : saveMail
+          ? "Izin email tersimpan. Verifikasi email Anda agar bisa menerima edukasi dan promosi."
+          : "Akun peserta dibuat. Silakan masuk.",
+    });
   } catch (error) {
     if (error instanceof SyntaxError)
       return learningJson({ message: "Data pendaftaran tidak valid." }, 400);

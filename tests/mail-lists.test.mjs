@@ -4,7 +4,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {IdentityStore} from '../src/lib/identity/store.ts';
 import {lists, fingerprint,subscribe} from '../src/lib/mail-lists.ts';
-import {sync} from '../scripts/mail-sync.mjs';
+import {sync,syncBatch} from '../scripts/mail-sync.mjs';
 test('V31 list, consent, events, de-duplication, simulation and withdrawal',async t=>{
  const db=new PGlite();
  const old=process.env.MAILKETING_API_TOKEN;
@@ -46,7 +46,7 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  await sql`insert into commerce_orders values (2,true,10,'issued'),(3,false,10,'issued')`;
  await sql`insert into learning_grants(user_id,source,purchase_id) values (${id},'free',1),(${id},'payment',2),(${id},'payment',3)`;
  await sql`insert into commerce_ledger values(2,10),(3,5)`;
- await sync(sql);await sync(sql);await sync(sql);
+ await syncBatch(sql);
  assert.deepEqual(sent.map(x=>x.list_id).sort(),[1,2,3]);
  await sql`insert into commerce_ledger values(3,5)`;
  assert.equal((await sql`select * from ks_mail_candidates where event='paid'`).length,1);
@@ -59,6 +59,17 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  await sync(sql);
  assert.equal(attempts,1);
  assert.equal((await sql`select status from ks_mail_jobs where list_id=4`)[0].status,'unknown');
+ // Do not continue draining the batch when the provider throttles requests.
+ await account('first',true);await account('second',true);
+ let throttled=0;
+ t.mock.method(globalThis,'fetch',async()=>{throttled++;return new Response('',{status:429})});
+ await syncBatch(sql);
+ assert.equal(throttled,1);
+ assert.equal((await sql`select count(*)::int n from ks_mail_jobs where status='pending' and ready>now()`)[0].n,1);
+ await sql`update ks_mail_control set paused=true`;
+ await syncBatch(sql);
+ assert.equal(throttled,1);
+ await sql`update ks_mail_control set paused=false`;
  await sql`update ks_mail_opt set stopped_at=now()`;
  await sync(sql);assert.equal(sent.length,3);
  t.mock.method(globalThis,'fetch',async()=>Response.json({success:false}));
