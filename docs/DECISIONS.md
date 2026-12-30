@@ -311,3 +311,7 @@ Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif d
 - Jaga batas waktu pemetaan dan izin. Tidak ada impor historis otomatis. Pemeriksaan ulang dari detail member tidak mengirim ulang status done atau unknown. Izin baru tetap mengikuti aturan worker yang sudah ada.
 - Proses maksimal lima pekerjaan secara berurutan per putaran. Cek ulang kontrol sebelum setiap pekerjaan. Hentikan putaran bila hasil tidak pasti, dibatasi, gagal, dibatalkan atau kosong.
 - Pratinjau empat ID STIFIn Mulia hanya bila semuanya tersedia pada akun penyedia. Simpan memerlukan konfirmasi dan validasi ulang oleh server. Tidak ada aktivasi otomatis.
+
+## 30 Desember 2026 WIB · P11/P12 · Seri edukasi 90 hari
+
+Gunakan antrean dan renderer V32 yang ada, satu jalur berdasarkan penambahan pertama, izin aktif dan tanggal mulai eksplisit. Pengiriman bawaan nonaktif. Pisahkan draf manual dari naskah worker. Jadwal tidak mengulang sambutan layanan. Cegah pengiriman bertumpuk dengan jeda 72 jam bersama pengingat belajar, tanpa menghambat verifikasi atau transaksi. Jangan menawarkan jalur promotor pada hari 82 kepada promotor atau BM. Kampanye eksternal tetap harus diperiksa terpisah.

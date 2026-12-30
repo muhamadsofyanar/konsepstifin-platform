@@ -32,3 +32,21 @@ test('promoter own week and branch scope exclude inactive, out of window and oth
  assert.deepEqual((await db.query(branchWeekQuery,[otherManager])).rows.map(r=>r.promoter_code),['B-1']);
  assert.equal((await db.query(branchWeekQuery,[a])).rows.length,0);
 });
+
+import {journeySteps,journeyHtml} from '../src/lib/education-series.ts';
+test('90 day plan keeps V32 separate and renders one safe action for each lesson',()=>{
+ for(const key of keys){
+  const steps=journeySteps(key);
+  assert.equal(steps.length,20);
+  assert.equal(steps.at(-1).day,90);
+  assert.equal(new Set(steps.map(s=>s.subject)).size,20);
+  for(const [index,s] of steps.entries()){
+    assert.ok(validLetter(s));
+    if(index)assert.ok(s.day-steps[index-1].day>=3);
+    const html=journeyHtml(key,s.day,s,"<script> Test");
+    assert.ok(!html.includes("<script>"));
+    assert.equal(html.match(/href="https:\/\/konsepstifin.com/g).length,1);
+    if(s.day===82)assert.ok(html.includes('/akun/jalur-promotor'));
+  }
+ }
+});

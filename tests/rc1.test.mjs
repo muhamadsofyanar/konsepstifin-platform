@@ -1,6 +1,7 @@
 import { memberMailReport } from "../src/lib/member-mail-report.ts";
 import { fingerprint } from "../src/lib/mail-lists.ts";
 import { syncBatch } from "../scripts/mail-sync.mjs";
+import { prepareEducation, educationContent } from "../scripts/education-journey.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
@@ -80,6 +81,43 @@ test("RC1 additive upgrade, login, consent, reset, old records and replay", asyn
   await syncBatch(sql); await syncBatch(sql);
   assert.deepEqual(sent,[{email:"new@example.test",list_id:96087}]);
   assert.deepEqual(await report(),{none:1,added:1});
+  process.env.PLATFORM_ORIGIN="https://konsepstifin.com";
+  process.env.ACCOUNT_LINK_SECRET="s".repeat(36);
+  process.env.EDUCATION_SERIES_START="2020-01-01T00:00:00Z";
+  await sql`update platform_users set created_at=now()-interval '4 days' where id=${uid}`;
+  await sql`update ks_mail_rules set since=now()-interval '5 days'`;
+  await sql`update ks_mail_opt set agreed_at=now()-interval '4 days'`;
+  await sql`update ks_mail_jobs set updated=now()-interval '73 hours'`;
+  process.env.EDUCATION_SERIES_ENABLED="false";
+  const queued=()=>sql`select * from email_notification_outbox where created_by='edu90'`;
+  await prepareEducation(sql);
+  assert.equal((await queued()).length,0);
+  process.env.EDUCATION_SERIES_ENABLED="true";
+  process.env.EDUCATION_SERIES_START="2099-01-01T00:00:00Z";
+  await prepareEducation(sql);
+  assert.equal((await queued()).length,0);
+  process.env.EDUCATION_SERIES_START="2020-01-01T00:00:00Z";
+  await sql`insert into ks_mail_jobs(user_id,event,list_id,fingerprint,status,note,updated)
+    values(${uid},'free',96088,${fingerprint("demo")},'done','added',now()-interval '72 hours')`;
+  await prepareEducation(sql);await prepareEducation(sql);
+  assert.equal((await queued()).length,1);
+  const [letter]=await queued();
+  assert.equal(letter.content,"member");
+  await sql`delete from ks_mail_jobs where list_id=96088`;
+  const html=await educationContent(sql,letter);
+  assert.match(html,/Halo, Demo!/);
+  assert.match(html,/konfirmasi#stop[/]/);
+  await sql`update ks_mail_control set paused=true`;
+  assert.equal(await educationContent(sql,letter),null);
+  await sql`update ks_mail_control set paused=false`;
+  await sql`update ks_mail_opt set stopped_at=now() where user_id=${uid}`;
+  assert.equal(await educationContent(sql,letter),null);
+  await sql`update ks_suppression set resolved_at=now()`;
+  await sql`update ks_mail_opt set stopped_at=null where user_id=${uid}`;
+  await sql`update email_notification_outbox set status='sent',sent_at=now() where created_by='edu90'`;
+  await sql`update ks_mail_jobs set updated=now()-interval '169 hours'`;
+  await prepareEducation(sql);
+  assert.equal((await queued()).length,1);
   await sql`update ks_mail_jobs set note='already_exists'`;
   assert.deepEqual(await report(),{none:1,existing:1});
   assert.equal((await memberMailReport(sql,"changed")).changed,true);
@@ -88,7 +126,7 @@ test("RC1 additive upgrade, login, consent, reset, old records and replay", asyn
   assert.equal((await member()).marketing, "stopped");
   assert.deepEqual(await report(),{none:1,stopped:1});
   assert.equal((await q("select * from ks_suppression")).length, 1);
-  assert.equal((await q("select * from ks_consent_log")).length, 2);
+  assert.equal((await q("select * from ks_consent_log")).length, 5);
   await q("update platform_users set password_hash=$1 where id=$2", [
     await hashPassword("different-password"),
     old,

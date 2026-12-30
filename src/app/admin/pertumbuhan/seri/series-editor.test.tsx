@@ -14,3 +14,10 @@ it('selects segment and day, keeps edits isolated and does not send requests',()
  fireEvent.click(screen.getByRole('button',{name:'Pulihkan draf'}));expect((screen.getByLabelText('Subjek') as HTMLTextAreaElement).value).toBe('Kenali kebiasaan belajar Anda');
  expect(fetcher).not.toHaveBeenCalled();expect(screen.getByTitle('Pratinjau email seri edukasi').getAttribute('sandbox')).toBe('');
 });
+it("shows the shared final month and keeps the draft editor offline",()=>{
+ const fetcher=vi.fn();vi.stubGlobal("fetch",fetcher);render(<SeriesEditor/>);
+ fireEvent.click(screen.getByRole("button",{name:"Hari 90"}));
+ expect(screen.getByLabelText("Subjek")).toHaveValue("Terima kasih sudah belajar bersama kami");
+ expect(screen.getByText(/Email 20 dari 20/)).toBeVisible();
+ expect(fetcher).not.toHaveBeenCalled();
+});
