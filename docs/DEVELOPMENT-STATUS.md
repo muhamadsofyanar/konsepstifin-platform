@@ -474,3 +474,7 @@ Basis main 444547b. Satu paket untuk mengurangi perpindahan menu dan menghubungk
 - Lanjutan lokal 39ba51b. src/lib/education-series.ts, src/app/admin/{pertumbuhan,pengaturan/email-studio.tsx} memperpanjang seri, pratinjau dan ringkasan. Dockerfile dan scripts/{education-journey,rc1-mail,email-notification-worker,study-reminder}.mjs memakai satu antrean dengan pemeriksaan izin saat akan mengirim.
 - 216 tes Node, 120 tes Vitest terarah, typecheck, ESLint berkas berubah dan build Next lulus lokal. Uji ulang 8 tes Node terarah setelah penyesuaian tujuan dan skenario dua list. Cakupan tes baru di tests/{rc1,growth-operations}.test.mjs dan src/app/admin/pertumbuhan/seri/series-editor.test.tsx.
 - Tidak ada perubahan data atau konfigurasi produksi, aktivasi, migrasi atau kontak eksternal. Belum diuji dengan penyedia langsung. Panduan aktivasi dan rollback di docs/panduan/PANDUAN-RC1.md. Matikan fitur dan pastikan antrean edu90 selesai sebelum git revert. Kriteria operasional di docs/TEST-PLAN.md.
+
+### 30 Desember 2026 WIB · P11/P12 · Monitor tanpa token
+
+GitHub Actions menemukan respons 503 saat konfigurasi Mailketing tidak memiliki apiToken. src/app/api/admin/members/route.ts kini memberi nilai kosong pada laporan sehingga Super Admin dapat melihat status token belum tersedia. tests/learning/rc1.integration.test.ts memeriksa HTTP 200 dan tokenReady=false. Tiga tes terarah dan ESLint lulus lokal. Batalkan dengan git revert commit ini.

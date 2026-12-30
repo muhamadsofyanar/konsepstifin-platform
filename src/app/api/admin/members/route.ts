@@ -141,7 +141,7 @@ export async function GET(req: Request) {
         from ks_service_mail s order by case s.event when 'member' then 1 when 'free' then 2 when 'order' then 3 else 4 end`;
       const config = (await getIntegrationConfig()).mailketing;
       return reply({
-        memberMail: await memberMailReport(db, config.apiToken),
+        memberMail: await memberMailReport(db, config.apiToken ?? ""),
         journey,
         control,
         queue,
