@@ -53,7 +53,7 @@ async function tick() {
       await sql`UPDATE email_notification_outbox SET status='unknown',last_error='Worker berhenti saat email sedang diproses; status pengiriman perlu diperiksa.',updated_at=now() WHERE status='sending' AND updated_at<now()-interval '5 minutes'`;
       const [job] = await sql.begin(async (tx) => {
         const [claimed] =
-          await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND (event_type NOT IN ('reset','verify') OR ${(process.env.ACCOUNT_LINK_SECRET?.length ?? 0) >= 32}) AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY (created_by='edu90'),id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
+          await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND (event_type NOT IN ('reset','verify') OR ${(process.env.ACCOUNT_LINK_SECRET?.length ?? 0) >= 32}) AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY (created_by in ('edu90','broadcast')),id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
         return claimed ? [claimed] : [];
       });
       if (job && (await stillValid(sql, job))) {

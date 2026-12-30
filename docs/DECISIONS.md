@@ -318,3 +318,6 @@ Gunakan antrean dan renderer V32 yang ada, satu jalur berdasarkan penambahan per
 
 ### 2026-12-30 · P11 · Kontrol kontak Mailketing
 Super Admin mengatur sinkronisasi semua list dari satu tab. ks_mail_control.contact_sync bernilai null atau belum ada mengikuti kombinasi lama MAILKETING_SYNC_ENABLED dan paused. Pilihan eksplisit mengungguli konfigurasi lama hanya untuk kontak. Kolom ditambahkan saat penyimpanan pertama, dalam transaksi dengan audit rc1.resume atau rc1.pause. Worker membaca ulang per kontak. Tidak mengubah status seri, pengingat, validasi persetujuan maupun pemetaan list.
+
+### 2026-12-31 · P11 · Pusat email
+Kontrol pengingat dan seri serta salinan naskah tersimpan di ks_mail_control.mail_preferences. Nilai lama tetap berlaku selama belum ada pilihan eksplisit. Hanya Super Admin dapat mengubah pengaturan dan mengantrekan pesan. Broadcast menggunakan antrean email yang ada, tinjauan daftar penerima, konfirmasi, deduplikasi, audit, pemeriksaan ulang izin dan tautan berhenti per penerima. Prioritas antrean layanan dan keamanan tetap lebih tinggi. Kredensial dan rahasia tautan tidak dikirim ke editor.

@@ -1,5 +1,7 @@
+import {preferences} from "../src/lib/mail-center.ts";
 import {
   journeySteps,
+  letterId,
   journeyHtml,
   seriesListIds,
 } from "../src/lib/education-series.ts";
@@ -13,10 +15,9 @@ const schedule = JSON.stringify(
   ),
 );
 async function due(sql, job = null) {
-  const start = process.env.EDUCATION_SERIES_START;
+  const {start,series,sync,letters}=await preferences(sql);
   if (
-    process.env.EDUCATION_SERIES_ENABLED !== "true" ||
-    process.env.MAILKETING_SYNC_ENABLED !== "true" ||
+    !series || !sync ||
     !start ||
     !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(start) ||
     !Number.isFinite(Date.parse(start)) ||
@@ -28,7 +29,7 @@ async function due(sql, job = null) {
   const token = (await getIntegrationConfig()).mailketing.apiToken;
   if (!token) return [];
   // Anchor permanently to the first addition. No catch-up, no new series on later purchases.
-  return sql`with first_list as (
+  const rows=await sql`with first_list as (
   select distinct on(user_id) user_id,event,list_id,updated,fingerprint
   from ks_mail_jobs where status='done' and note='added'
   order by user_id,updated,id
@@ -45,23 +46,23 @@ async function due(sql, job = null) {
   where u.active and u.verified_at is not null and u.created_at>=${start}::timestamptz
    and o.agreed_at>=${start}::timestamptz and o.agreed_at<=j.updated and o.stopped_at is null
    and j.fingerprint=${fingerprint(token)}
-   and exists(select from ks_mail_control where not paused)
    and exists(select from platform_user_roles where user_id=u.id and role='member')
    and not exists(select from platform_user_roles where user_id=u.id and role in ('admin','super_admin'))
    and (s.day<>82 or not exists(select from platform_user_roles where user_id=u.id and role in ('promoter','branch_manager')))
    and exists(select from ks_mail_candidates c where c.user_id=u.id and c.event=j.event and c.list_id=j.list_id and c.fingerprint=j.fingerprint)
    and not exists(select from ks_suppression where email=u.email and resolved_at is null)
    and not exists(select from email_notification_outbox b where b.recipient_email=u.email
-    and b.created_by in ('study','edu90') and b.id<>${job?.id ?? 0}
-    and (b.status in ('sending','pending') or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
+    and b.created_by in ('study','edu90','broadcast') and b.id<>${job?.id ?? 0}
+    and ((b.status='sending' or (b.status='pending' and b.available_at<now()+interval '72 hours')) or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
  )
  select * from eligible e where case when ${!!job}::boolean then
  e.dedupe=${job?.dedupe_key ?? ""} and e.email=${job?.recipient_email ?? ""}
  else not exists(select from email_notification_outbox b where b.dedupe_key=e.dedupe) end
  order by expiry,id limit 20`;
+  return rows.map(row=>({...row,custom:letters[letterId(row.event,row.day)]}));
 }
 function letter(row) {
-  return journeySteps(row.event).find((step) => step.day === row.day);
+  return row.custom ?? journeySteps(row.event).find((step) => step.day === row.day);
 }
 export async function prepareEducation(sql) {
   for (const row of await due(sql)) {
@@ -83,6 +84,5 @@ export async function educationContent(sql, job) {
  values(${row.id},${row.email},'stop',now()+interval '365 days') returning id`;
   const url = actionURL("stop", action.id);
   return journeyHtml(row.event, row.day, letter(row), row.display_name ?? "")
-    .replace("mailto:cs@stifinmulia.com?subject=Berhenti%20berlangganan", url)
-    .replace("Ajukan berhenti berlangganan", "Berhenti berlangganan");
+    .replace('href="mailto:cs@stifinmulia.com?subject=Berhenti%20berlangganan">Ajukan berhenti berlangganan', 'href="'+url+'">Berhenti berlangganan');
 }

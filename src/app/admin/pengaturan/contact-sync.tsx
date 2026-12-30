@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 
 const endpoint = "/api/admin/members";
 
-export default function ContactSync() {
+export default function ContactSync({
+  onChange,
+}: { onChange?: (value: boolean) => void } = {}) {
   const [active, setActive] = useState<boolean>();
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
@@ -61,6 +63,7 @@ export default function ContactSync() {
         return;
       }
       setActive(!active);
+      onChange?.(!active);
       setMessage(
         active
           ? "Sinkronisasi dijeda."

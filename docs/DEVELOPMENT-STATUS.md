@@ -485,3 +485,9 @@ scripts/smoke-release.mjs menyertakan education-series.ts seperti Dockerfile, me
 
 ### 2026-12-30 · P11/P12 · Kontrol Mailketing · diuji lokal
 src/app/admin/{pengaturan,member}, src/app/api/admin/members, src/lib/mail-lists.ts, scripts/{email-notification-worker,mail-sync}.mjs dan tests/mail-lists.test.mjs. Satu tab untuk mengaktifkan atau menjeda kontak tanpa redeploy berulang. 8 tes Vitest dan 4 tes Node lulus, termasuk simulasi PGlite dengan skema lama, hak akses, audit, izin dan deduplikasi. TypeScript dan ESLint untuk perubahan TS lulus. Belum diuji dengan penyedia atau produksi. Uji staging terisolasi mengikuti PANDUAN-RC1.md. Rollback dengan menghentikan worker, memastikan konfigurasi lama nonaktif dan mengembalikan commit aplikasi. Kolom opsional dapat dibiarkan.
+
+### 2026-12-31 · P11/P12 · Pusat email · uji lokal
+Basis main 121b7473 (PR #41). src/app/admin/pengaturan, admin/pertumbuhan/seri dan api/admin/mail-center menyatukan ringkasan, pengingat, seri dan broadcast. src/lib/{mail-center,education-series}, scripts/{rc1-mail,email-notification-worker,education-journey,study-reminder}, Dockerfile dan smoke-release menangani pilihan tersimpan, pengiriman dan pengujian. Tidak ada perubahan konfigurasi produksi.
+- 19 Vitest dan 9 tes Node terarah lulus. TypeScript dan lint perubahan TS lulus. Paket standalone lulus uji akses Super Admin, simpan contoh tanpa mengirim, larangan akses member serta panel seri V36–V40.
+- Uji lengkap PGlite terhenti pada Conversion query unavailable, juga tercatat pada versi sebelumnya. Verifikasi CI PostgreSQL sebelum merge. Pengiriman ke penyedia nyata dan pencabutan eksternal belum diuji.
+- Batalkan sesuai PANDUAN-RC1, amankan semua antrean dan hentikan worker sebelum revert. Jangan mencampur versi worker lama dengan antrean baru.

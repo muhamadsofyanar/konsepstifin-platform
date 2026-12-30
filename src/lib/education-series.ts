@@ -60,3 +60,7 @@ export function journeyHtml(key:Key,day:number,letter:Letter,name=""){
  const html=renderLetter(key,letter,true,first?"Halo, "+first+"!":"");
  return path?html.replace('href="https://konsepstifin.com'+target[key]+'"','href="https://konsepstifin.com'+path+'"'):html;
 }
+
+export function letterId(key:Key,day:number){
+ return (day>30?'shared':key)+'-'+day;
+}

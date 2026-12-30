@@ -53,6 +53,10 @@ test("Monday reminders are optional, deduplicated and rechecked before delivery"
   await run`insert into ks_study_marks(user_id,kind,target,value,updated_at) values(${user},'read','7','1','2026-12-26')`;
   await prepareStudy(run, mon, false);
   assert.equal((await jobs()).length, 0);
+  await db.exec("alter table ks_mail_control add column mail_preferences jsonb; update ks_mail_control set paused=true,mail_preferences=jsonb_build_object('study',true)");
+  await prepareStudy(run,mon);
+  assert.equal((await jobs()).length,1);
+  await db.exec("update ks_mail_control set paused=false,mail_preferences=null");
   await prepareStudy(run, mon, true);
   await prepareStudy(run, mon, true);
   const [job] = await jobs();

@@ -24,7 +24,7 @@ COPY --chown=node:node --from=builder /app/.next/static ./.next/static
 # Operator commands run from this exact runner, using Node 24 native TypeScript support.
 COPY --chown=node:node --from=builder /app/scripts ./scripts
 COPY --chown=node:node --from=builder /app/src/lib/email-studio.ts /app/src/lib/education-series.ts ./src/lib/
-COPY --chown=node:node --from=builder /app/src/lib/mail-lists.ts ./src/lib/
+COPY --chown=node:node --from=builder /app/src/lib/mail-center.ts /app/src/lib/mail-lists.ts ./src/lib/
 COPY --chown=node:node --from=builder /app/src/lib/identity ./src/lib/identity
 COPY --chown=node:node --from=builder /app/src/lib/network-domain.ts /app/src/lib/network-service.ts ./src/lib/
 COPY --chown=node:node --from=builder /app/src/lib/voucher-domain.ts /app/src/lib/voucher-api.ts /app/src/lib/voucher-service.ts ./src/lib/
