@@ -1,3 +1,4 @@
+import {preferences} from "../src/lib/mail-center.ts";
 // Separate opt-in. No marketing enrollment, contacts or extra provider calls.
 export function reminderDay(now = new Date()) {
   const local = new Date(now.getTime() + 7 * 3600000);
@@ -8,10 +9,10 @@ export function reminderDay(now = new Date()) {
 export async function prepareStudy(
   sql,
   now = new Date(),
-  enabled = process.env.STUDY_REMINDERS_ENABLED === "true",
+  enabled,
 ) {
   const day = reminderDay(now);
-  if (!enabled || !day) return;
+  if (!day || !(enabled ?? (await preferences(sql)).study)) return;
   function message(text, path = "/akun#latihan", label = "Buka latihan") {
     return `<h2>Waktu latihan Anda</h2><p>${text}</p><p><a href="https://konsepstifin.com${path}">${label}</a></p><p>Anda memilih pengingat mingguan. Untuk berhenti, buka <a href="https://konsepstifin.com/akun#latihan">Pengingat dan privasi</a> dan hapus centang pengingat email.</p>`;
   }
@@ -33,10 +34,10 @@ export async function prepareStudy(
  else ${body}::text end,'study:'||u.id||':'||${day}::text,'study',${day + "T20:00:00+07:00"}::timestamptz
  from ks_study_marks m join platform_users u on u.id=m.user_id join ks_mail_opt o on o.user_id=u.id and o.email=u.email
  where m.kind='goal' and m.target='reminder' and m.value='1' and m.updated_at>=o.agreed_at and o.stopped_at is null
- and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control where id and not paused)
+ and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control c where id and coalesce((to_jsonb(c)->'mail_preferences'->>'study')::boolean,not paused))
  and not exists(select from ks_suppression where email=u.email and resolved_at is null)
- and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by='edu90'
-    and (b.status in ('sending','pending') or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
+ and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by in ('edu90','broadcast')
+    and ((b.status='sending' or (b.status='pending' and b.available_at<now()+interval '72 hours')) or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
  and not exists(select from ks_study_marks d where d.user_id=u.id and d.kind='daily' and d.target=${day})
  and not exists(select from email_notification_outbox where dedupe_key='study:'||u.id||':'||${day}::text)
  order by m.updated_at limit 10 on conflict(dedupe_key) do nothing`;
@@ -45,18 +46,18 @@ export async function allowStudy(
   sql,
   job,
   now = new Date(),
-  enabled = process.env.STUDY_REMINDERS_ENABLED === "true",
+  enabled,
 ) {
   const day = reminderDay(now);
-  if (!enabled || !day) return false;
+  if (!day || !(enabled ?? (await preferences(sql)).study)) return false;
   const [valid] =
     await sql`select 1 from ks_study_marks m join platform_users u on u.id=m.user_id
  join ks_mail_opt o on o.user_id=u.id and o.email=u.email
  where 'study:'||u.id||':'||${day}::text=${job.dedupe_key} and u.email=${job.recipient_email}
  and m.kind='goal' and m.target='reminder' and m.value='1' and m.updated_at>=o.agreed_at and o.stopped_at is null
- and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control where id and not paused)
+ and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control c where id and coalesce((to_jsonb(c)->'mail_preferences'->>'study')::boolean,not paused))
  and not exists(select from ks_suppression where email=u.email and resolved_at is null)
- and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by='edu90'
+ and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by in ('edu90','broadcast')
     and (b.status='sending' or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
  and not exists(select from ks_study_marks d where d.user_id=u.id and d.kind='daily' and d.target=${day})`;
   return !!valid;

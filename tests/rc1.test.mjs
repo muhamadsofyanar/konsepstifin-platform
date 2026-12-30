@@ -1,3 +1,4 @@
+import {savePreference} from "../src/lib/mail-center.ts";
 import { memberMailReport } from "../src/lib/member-mail-report.ts";
 import { fingerprint } from "../src/lib/mail-lists.ts";
 import { syncBatch } from "../scripts/mail-sync.mjs";
@@ -107,6 +108,8 @@ test("RC1 additive upgrade, login, consent, reset, old records and replay", asyn
   const html=await educationContent(sql,letter);
   assert.match(html,/Halo, Demo!/);
   assert.match(html,/konfirmasi#stop[/]/);
+  await savePreference(sql,'member-3',{subject:letter.subject,title:"Judul uji",body:"Naskah tersimpan",cta:"Buka"});
+  assert.match(await educationContent(sql,letter),/Naskah tersimpan/);
   await sql`update ks_mail_control set paused=true`;
   assert.equal(await educationContent(sql,letter),null);
   await sql`update ks_mail_control set paused=false`;
