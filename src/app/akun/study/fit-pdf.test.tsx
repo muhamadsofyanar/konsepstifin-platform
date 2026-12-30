@@ -7,10 +7,14 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react";
+import Reader from "./reader";
 import { FitPdf } from "./fit-pdf";
 import { getDocument } from "unpdf/pdfjs";
 vi.mock("unpdf/pdfjs", () => ({ getDocument: vi.fn() }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 it("fits one page locally, clamps stale bookmarks and reports page changes", async () => {
   const destroy = vi.fn(async () => {});
   const paint = vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() }));
@@ -43,6 +47,15 @@ it("fits one page locally, clamps stale bookmarks and reports page changes", asy
       isEvalSupported: false,
     }),
   );
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText("Perbesar halaman"));
+  expect(screen.getByLabelText("Demo · halaman 2")).toHaveStyle({
+    width: "125%",
+  });
+  fireEvent.click(screen.getByLabelText("Kembali ke lebar layar"));
+  expect(screen.getByLabelText("Demo · halaman 2")).toHaveStyle({
+    width: "100%",
+  });
   expect(getPage).toHaveBeenCalledWith(2);
   expect(screen.getByLabelText("Halaman berikutnya")).toBeDisabled();
   fireEvent.click(screen.getByLabelText("Halaman sebelumnya"));
@@ -69,4 +82,54 @@ it("offers the original reader if rendering fails", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Buka PDF di tab baru",
   );
+});
+it("saves a rendered page and resumes there on the next visit", async () => {
+  const pages: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method === "PUT") {
+        const mark = JSON.parse(String(init.body));
+        if (mark.kind === "page") pages.push(mark.value);
+        return Response.json({ saved: true });
+      }
+      return Response.json({
+        marks: pages.length
+          ? [{ kind: "page", target: "7", value: pages.at(-1) }]
+          : [],
+      });
+    }),
+  );
+  vi.mocked(getDocument).mockImplementation(
+    () =>
+      ({
+        promise: Promise.resolve({
+          numPages: 3,
+          getPage: async () => ({
+            getViewport: () => ({ width: 600, height: 800 }),
+            render: () => ({ promise: Promise.resolve(), cancel: vi.fn() }),
+          }),
+        }),
+        destroy: async () => {},
+      }) as unknown as ReturnType<typeof getDocument>,
+  );
+  const open = async () => {
+    const view = render(
+      <Reader product={5} lesson={7} ebook pdf title="Buku uji" />,
+    );
+    fireEvent.click(await screen.findByText("Pas lebar"));
+    return view;
+  };
+  const view = await open();
+  await waitFor(() =>
+    expect(screen.getByLabelText("Halaman berikutnya")).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByLabelText("Halaman berikutnya"));
+  await screen.findByText("Halaman 2 tersimpan.");
+  view.unmount();
+  await open();
+  expect(
+    await screen.findByLabelText("Buku uji · halaman 2"),
+  ).toBeInTheDocument();
+  expect(pages).toEqual(["2"]);
 });

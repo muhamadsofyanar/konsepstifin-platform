@@ -34,6 +34,7 @@ export default function Reader({
     () => !!window.matchMedia?.("(max-width:760px)").matches,
     () => false,
   );
+  const [pending, queue] = useState("");
   const [choice, setFit] = useState<boolean>();
   const fit = choice ?? small;
   const [full, setFull] = useState(false);
@@ -56,7 +57,20 @@ export default function Reader({
   useEffect(() => {
     if (state === "ready") void save("read", product, "1");
   }, [state, save, product]);
+  // Keep only the most recent page while another mark is being written.
+  useEffect(() => {
+    if (!pending || disabled) return;
+    const timer = window.setTimeout(() => {
+      void save("page", lesson, pending).then((ok) => {
+        queue((current) => (current === pending ? "" : current));
+        if (ok)
+          choose((current) => (current === pending ? undefined : current));
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [pending, disabled, save, lesson]);
   async function update(kind: "note" | "page", value: string) {
+    if (kind === "page") queue("");
     say("");
     if (await save(kind, lesson, value)) {
       if (kind === "note") edit(undefined);
@@ -121,46 +135,56 @@ export default function Reader({
               key={lesson}
               title={title}
               file={source.split("#")[0]}
-              start={Number(oldPage) || 1}
-              onPage={choose}
+              start={Number(pending || oldPage) || 1}
+              onPage={(value) => {
+                choose(value);
+                queue(value);
+                say("");
+              }}
             />
           ) : (
             <iframe key={source} title={title} src={source} />
           )}
-          <form
-            className={css.actions}
-            onSubmit={(e) => {
-              e.preventDefault();
-              void update("page", page ?? oldPage);
-            }}
-          >
-            <label>
-              Halaman terakhir{" "}
-              <input
-                type="number"
-                min={1}
-                max={99999}
-                required
-                value={page ?? oldPage}
-                disabled={disabled}
-                onChange={(e) => choose(e.target.value)}
-              />
-            </label>
-            <button disabled={disabled}>Simpan halaman</button>
-            {oldPage && (
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => void update("page", "")}
-              >
-                Hapus penanda
-              </button>
-            )}
-          </form>
+          {!fit && (
+            <form
+              className={css.actions}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void update("page", page ?? oldPage);
+              }}
+            >
+              <label>
+                Halaman terakhir{" "}
+                <input
+                  type="number"
+                  min={1}
+                  max={99999}
+                  required
+                  value={page ?? oldPage}
+                  disabled={disabled}
+                  onChange={(e) => choose(e.target.value)}
+                />
+              </label>
+              <button disabled={disabled}>Simpan halaman</button>
+              {oldPage && (
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => void update("page", "")}
+                >
+                  Hapus penanda
+                </button>
+              )}
+            </form>
+          )}
           <small>
             {oldPage && <strong>Halaman {oldPage} tersimpan. </strong>}
             {fit
-              ? "Simpan halaman untuk melanjutkan nanti."
+              ? pending
+                ? "Menyimpan posisi…"
+                : store.error
+                  ? "Pindah ke PDF asli untuk menyimpan manual."
+                  : "Posisi disimpan saat berganti halaman."
               : "Isi nomor halaman untuk menandai bacaan."}
           </small>
         </>

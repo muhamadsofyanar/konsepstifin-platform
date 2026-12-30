@@ -127,3 +127,8 @@ body .share button{border:none;background:transparent;color:#075b44;cursor:point
 .fit .actions{justify-content:center;gap:16px}
 .fit{margin-block:10px}
 .panel small{letter-spacing:normal;text-transform:none}
+
+.viewport{overflow:auto;max-width:100%;overscroll-behavior-x:contain}
+.viewport canvas{display:block}
+.viewport canvas[hidden]{display:none}
+.fit .actions button{min-width:44px;min-height:44px}

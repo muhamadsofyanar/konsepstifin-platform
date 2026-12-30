@@ -35,20 +35,51 @@ export function practiceCalendar(hour: number, now: Date) {
 export default function Weekly({
   goal,
   total,
+  days,
+  today,
   preferences,
 }: {
   goal: string;
   total: number;
+  today?: string;
+  days?: string[];
   preferences?: React.ReactNode;
 }) {
   const [hour, set] = useState(19);
   return (
     <div className="ks-weekly">
+      {today && days && (
+        <div className="ks-week-row" aria-label="Latihan tujuh hari terakhir">
+          {Array.from({ length: 7 }, (_, i) => {
+            const date = new Date(Date.parse(today) - (6 - i) * 86400000),
+              key = date.toISOString().slice(0, 10),
+              done = days.includes(key);
+            return (
+              <span
+                key={key}
+                data-done={done}
+                aria-label={key + (done ? " sudah latihan" : " belum latihan")}
+              >
+                {
+                  ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][
+                    date.getUTCDay()
+                  ]
+                }
+                <br />
+                {done ? "✓" : date.getUTCDate()}
+              </span>
+            );
+          })}
+        </div>
+      )}
       {goal ? (
         <>
           <span>
             {total >= Number(goal) ? "Target tercapai · " : ""}
             {total} hari latihan dalam 7 hari · Target {goal} hari
+            {total < Number(goal)
+              ? " · Kurang " + (Number(goal) - total) + " hari"
+              : ""}
           </span>
           <progress
             aria-label="Target latihan"

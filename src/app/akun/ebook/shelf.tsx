@@ -57,6 +57,7 @@ export default function Shelf({
     visible.sort(
       (a, b) => history.indexOf(String(a.id)) - history.indexOf(String(b.id)),
     );
+  else if(sort==="default" && preference.length===2)visible.sort((a,b)=>Number(typeMatches(b.title,preference))-Number(typeMatches(a.title,preference)));
   else if(sort==="title")visible.sort((a,b)=>a.title.localeCompare(b.title,"id"));
   else if(sort==="price")visible.sort((a,b)=>Number(b.owned)-Number(a.owned)||a.price-b.price);
   const last = history

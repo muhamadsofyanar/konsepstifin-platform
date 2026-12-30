@@ -66,14 +66,29 @@ WITH cohort AS (
  SELECT DISTINCT h.details->>'requestOwner' AS owner
  FROM lead_status_history h JOIN public_interest_leads l ON l.id=h.lead_id
  WHERE h.event_type='created' AND l.lead_type='promoter_candidate'
+), activity AS (
+ SELECT m.user_id,
+ bool_or(m.kind IN ('read','page','daily','step') AND m.updated_at BETWEEN now()-interval '168 hours' AND now()) AS learning,
+ bool_or(m.kind='favorite' AND m.updated_at BETWEEN now()-interval '168 hours' AND now()) AS saved,
+ bool_or(m.kind='goal' AND m.target='primary' AND m.value='Promotor') AS wants
+ FROM ks_study_marks m JOIN cohort c ON c.id=m.user_id
+ WHERE m.kind IN ('read','page','daily','step','favorite','goal') GROUP BY m.user_id
+), signals AS (
+ SELECT c.*,m.saved,m.wants,coalesce(m.learning,false) OR EXISTS(
+ SELECT 1 FROM learning_progress p WHERE p.user_id=c.id AND p.completed_at BETWEEN now()-interval '168 hours' AND now()) AS studying
+ FROM cohort c LEFT JOIN activity m ON c.id=m.user_id
 )
 SELECT count(DISTINCT c.id) AS registered,
+ count(DISTINCT c.id) FILTER (WHERE c.studying) AS engaged,
+ count(DISTINCT c.id) FILTER (WHERE NOT c.studying) AS quiet,
+ count(DISTINCT c.id) FILTER (WHERE c.active AND c.studying AND c.saved AND c.access_kind<>'paid') AS exploring,
+ count(DISTINCT c.id) FILTER (WHERE c.active AND (c.wants OR q.owner IS NOT NULL) AND NOT ('promoter'=ANY(c.roles) AND a.user_id IS NOT NULL)) AS potential,
  count(DISTINCT c.id) FILTER (WHERE c.verified_at IS NOT NULL) AS verified,
  count(DISTINCT c.id) FILTER (WHERE c.acquisition->>'utm_source'='member' AND c.acquisition->>'utm_campaign'='baca_gratis') AS invited,
  count(DISTINCT c.id) FILTER (WHERE c.access_kind<>'none') AS access,
  count(DISTINCT c.id) FILTER (WHERE c.access_kind='paid') AS paid,
  count(DISTINCT c.id) FILTER (WHERE q.owner IS NOT NULL) AS interested,
  count(DISTINCT c.id) FILTER (WHERE c.active AND 'promoter'=ANY(c.roles) AND a.user_id IS NOT NULL) AS promoted
-FROM cohort c LEFT JOIN candidates q ON q.owner=c.id::text
+FROM signals c LEFT JOIN candidates q ON q.owner=c.id::text
 LEFT JOIN platform_promoter_accounts a ON a.user_id=c.id
 `;
