@@ -184,14 +184,7 @@ export default function Shelf({
           .map((b) => (
             <article key={b.id}>
               {b.cover ? (
-                <RcImage
-                  unoptimized
-                  width={640}
-                  height={400}
-                  src={b.cover}
-                  alt=""
-                  loading="lazy"
-                />
+                <CourseCover artKey={b.slug} title={b.title} kind="ebook" coverUrl={b.cover} showTitle={false}/>
               ) : <div aria-hidden="true" className="ks-book-art"><span>KonsepSTIFIn</span><b>{category(b).label}</b><span>E-BOOK</span></div>}
               <small>
                 {b.owned
@@ -279,4 +272,4 @@ export default function Shelf({
   );
 }
 
-import RcImage from "next/image";
+import CourseCover from "../../belajar/course-cover";

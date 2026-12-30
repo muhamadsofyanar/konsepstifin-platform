@@ -1,8 +1,9 @@
+import {studyCase} from '@/lib/study-guide';
 import {publicCopy} from '@/lib/site-store';
 import {syncedCart,clearOrderedItem} from '@/lib/member-cart';
 import { checkoutOptions } from '@/lib/doit';
 import { createDoitPayment } from '@/lib/doit-store';
-import { familyTestPrice } from '@/lib/family-test-price';
+import { familyTestPrice,featuredFamily } from '@/lib/family-test-price';
 import { getManagedProducts } from '@/lib/product-store';
 import { cookies } from 'next/headers';
 import { getLearningService } from '@/lib/learning-store';
@@ -11,7 +12,7 @@ import { REFERRAL_COOKIE } from '@/lib/referral-service';
 import { LearningError, positive } from '@/lib/learning-service';
 import {transferAccount} from '@/lib/learning-transfer';
 import { createMootaPaymentForOrder } from '@/lib/moota-store';
-import { formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
+import { currentPublicCopy, formatRupiah, promoterInvestment } from '@/lib/catalog-presentation';
 import { getActivePromotion, workshopOffer } from '@/lib/promotion-store';
 import { getPublicIntegrationSettings } from '@/lib/integration-settings';
 export const dynamic = 'force-dynamic';
@@ -23,15 +24,16 @@ export async function GET(request: Request) {
             const regularInvestment = promoterInvestment(products.filter(product => product.source_product_key).map(product => ({
                 productKey: String(product.source_product_key), price: formatRupiah(Number(product.price)),
             })));
-            return learningJson({ products: products.filter(product => product.source_product_key !== 'wst' || promo.workshopActive).map(product => {
+            return learningJson({ products: products.filter(product => product.source_product_key !== 'wst' || promo.workshopActive).map(row => {
+            const product={...row,price_note:currentPublicCopy(String(row.price_note??'')),description:currentPublicCopy(String(row.description??''))} as typeof row;
                 if (promo.familyActive && promo.settings.familySchemes.length &&
                     ['paketKeluarga', 'paketKeluargaPlus'].includes(String(product.source_product_key))) {
                     const schemes = promo.settings.familySchemes;
                     const priceOf = (scheme: typeof schemes[number]) => familyTestPrice(scheme, promo.settings.minimumPaidTestPrice);
-                    const first = schemes.reduce((a,b) => priceOf(a) <= priceOf(b) ? a : b);
+                    const first = featuredFamily(schemes,promo.settings.minimumPaidTestPrice,product.source_product_key==='paketKeluargaPlus');
                     return { ...product, price: priceOf(first), compare_at_price: null,
-                        price_note: 'Family Test · ' + first.label + ' (' + (first.paidTests + first.freeTests) + ' peserta) · Lihat pilihan paket',
-                        description: 'Pilih paket Family Test dan ajukan jadwal tes tatap muka bersama keluarga.' };
+                        price_note: 'Contoh paket · ' + first.label + ' (' + (first.paidTests + first.freeTests) + ' peserta) · Lihat pilihan paket',
+                        description: product.source_product_key==='paketKeluargaPlus'?'Bandingkan kapasitas untuk keluarga besar. Pilihan tersedia untuk '+schemes.map(s=>s.paidTests+s.freeTests).join(', ')+' peserta.':'Pilih paket Family Test dan ajukan jadwal tes tatap muka bersama keluarga.' };
                 }
                 const offer = workshopOffer(promo, String(product.source_product_key ?? ''));
                 if (offer) return { ...product, price: offer.price, compare_at_price: offer.compareAt };
@@ -81,7 +83,7 @@ export async function GET(request: Request) {
             const d=await s.classroom(user,positive(u.searchParams.get('id')),u.searchParams.has('lesson')?positive(u.searchParams.get('lesson')):undefined);
             const material=d.material?(({file_path,...safe})=>({...safe,hasFile:Boolean(file_path),...(typeof file_path==='string'&&/\.mp4$/i.test(file_path)?{isMp4:true}:{}),isPdf:typeof file_path==='string'&&/\.pdf$/i.test(file_path)}))(d.material):null;
             const exercise=d.material&&d.grant?.kind==='course'?await publicCopy(String(positive(u.searchParams.get('id')))):null;
-            return learningJson({...d,material,...(exercise?.goal?{exercise:{goal:exercise.goal,work:exercise.work,check:exercise.check}}:{})});
+            return learningJson({...d,material,...(material && d.grant ? {study:studyCase(d.grant.slug)} : {}),...(exercise?.goal?{exercise:{goal:exercise.goal,work:exercise.work,check:exercise.check}}:{})});
         }
         if (view === 'syllabus')
             return learningJson({ lessons: await s.syllabus(user, positive(u.searchParams.get('id'))) });

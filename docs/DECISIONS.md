@@ -321,3 +321,9 @@ Super Admin mengatur sinkronisasi semua list dari satu tab. ks_mail_control.cont
 
 ### 2026-12-31 · P11 · Pusat email
 Kontrol pengingat dan seri serta salinan naskah tersimpan di ks_mail_control.mail_preferences. Nilai lama tetap berlaku selama belum ada pilihan eksplisit. Hanya Super Admin dapat mengubah pengaturan dan mengantrekan pesan. Broadcast menggunakan antrean email yang ada, tinjauan daftar penerima, konfirmasi, deduplikasi, audit, pemeriksaan ulang izin dan tautan berhenti per penerima. Prioritas antrean layanan dan keamanan tetap lebih tinggi. Kredensial dan rahasia tautan tidak dikirim ke editor.
+
+## 31 Desember 2026 · P03/P05/P12 · Materi pendamping dan harga contoh
+
+Gunakan slug yang sudah diterbitkan untuk memetakan studi kasus dan sampul lokal. Halaman publik hanya menerima judul kasus. API ruang belajar menambahkan satu kasus setelah materi dapat dibuka. Pembahasan bisa dibaca tanpa menyelesaikan ujian dan tidak menjadi syarat sertifikat. Latihan terpisah dari berkas penerbit, soal dan rekaman. Perubahan slug memerlukan pemeriksaan pemetaan. Admin tetap dapat menimpa gambar dengan sampul unggahan. Gambar baru merupakan ilustrasi dan simulasi, tidak mewakili testimoni.
+
+Saat promo Family Test aktif, pilih contoh berdasarkan skema yang tersedia dan gunakan logika sama pada kartu serta detail. Parameter paket valid mendahului pilihan bawaan. Jangan salin harga hasil audit ke data transaksi. Nilai pesanan tetap mengikuti alur yang sudah ada.
