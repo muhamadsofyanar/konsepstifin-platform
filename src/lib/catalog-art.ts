@@ -1,9 +1,9 @@
 const art = new Map(
   Object.entries({
     tesPersonal: "dokumentasi/pendampingan-peserta",
-    tesPasangan: "hero-tes-v2",
+    tesPasangan: "kelas/pasangan",
     paketKeluarga: "dokumentasi/tes-keluarga",
-    paketKeluargaPlus: "keluarga-membaca",
+    paketKeluargaPlus: "kelas/keluarga",
     sekolahKomunitas: "dokumentasi/kegiatan-kelompok",
     previewPromotor: "hero-promotor-v2",
     wsl1: "dokumentasi/workshop-edukasi",

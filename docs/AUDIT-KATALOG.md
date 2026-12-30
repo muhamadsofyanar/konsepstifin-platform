@@ -160,3 +160,11 @@ Ilustrasi dan adegan simulasi untuk pemilihan sampul. Foto layanan yang sudah te
 | Ie | Fi | Fe | In |
 |---|---|---|---|
 | ![Ie](../public/images/kelas/Ie.webp) | ![Fi](../public/images/kelas/Fi.webp) | ![Fe](../public/images/kelas/Fe.webp) | ![In](../public/images/kelas/In.webp) |
+
+## Tinjauan sampul · 31 Desember 2026
+
+Periksa subjek utama dan latar belakang pada gambar asli serta potongan kartu. Pilih pakaian longgar dan tertutup, hijab menutup rambut, leher dan dada, serta lengan panjang bagi perempuan. Gunakan celana panjang untuk adegan pria yang menampilkan kaki. Pertahankan tema kelas melalui aktivitas atau benda yang digunakan. Periksa kembali setiap unggahan khusus admin karena gambar tersebut mendapat prioritas.
+
+| Tes Pasangan | Keluarga Plus |
+|---|---|
+| ![Pasangan](../public/images/kelas/pasangan.webp) | ![Keluarga](../public/images/kelas/keluarga.webp) |

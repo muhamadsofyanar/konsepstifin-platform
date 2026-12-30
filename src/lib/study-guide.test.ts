@@ -52,3 +52,14 @@ it("uses next available larger family, respecting overrides and single scheme", 
   expect(featuredFamily([a], 500000, true)).toEqual(a);
   expect(both).toEqual([b, a]);
 });
+
+it("uses the reviewed couple and family covers in the catalog", async () => {
+  for (const [key, file] of [
+    ["tesPasangan", "pasangan"],
+    ["paketKeluargaPlus", "keluarga"],
+  ]) {
+    const src = catalogArt(key, null)?.src;
+    expect(src).toBe("/images/kelas/" + file + ".webp");
+    expect((await sharp("public" + src).metadata()).format).toBe("webp");
+  }
+});
