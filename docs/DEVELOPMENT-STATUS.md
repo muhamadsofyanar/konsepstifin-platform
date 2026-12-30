@@ -478,3 +478,7 @@ Basis main 444547b. Satu paket untuk mengurangi perpindahan menu dan menghubungk
 ### 30 Desember 2026 WIB · P11/P12 · Monitor tanpa token
 
 GitHub Actions menemukan respons 503 saat konfigurasi Mailketing tidak memiliki apiToken. src/app/api/admin/members/route.ts kini memberi nilai kosong pada laporan sehingga Super Admin dapat melihat status token belum tersedia. tests/learning/rc1.integration.test.ts memeriksa HTTP 200 dan tokenReady=false. Tiga tes terarah dan ESLint lulus lokal. Batalkan dengan git revert commit ini.
+
+### 30 Desember 2026 WIB · P11/P12 · Pemeriksaan rilis seri edukasi
+
+scripts/smoke-release.mjs menyertakan education-series.ts seperti Dockerfile, memeriksa judul 90 hari, pratinjau 20 email, panel pengiriman dan ID list. ESLint serta pemeriksaan lokal V36–V40 lulus. Uji lokal PGlite selanjutnya berhenti pada laporan konversi. Verifikasi menyeluruh memakai PostgreSQL di CI. Batalkan dengan git revert commit ini.

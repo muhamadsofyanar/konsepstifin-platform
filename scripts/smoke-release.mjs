@@ -34,7 +34,7 @@ try{
  await command(['scripts/identity-admin.mjs','migrate']);
  await command(['scripts/member-preferences.mjs']);
  await command(['scripts/partner-work.mjs']);await command(['scripts/partner-work.mjs']);
- for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts','mail-lists.ts','email-studio.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
+ for(const file of ['network-domain.ts','network-service.ts','voucher-domain.ts','voucher-api.ts','voucher-service.ts','learning-service.ts','workshop.ts','product-readiness.ts','product-cover-url.ts','slug.ts','portal-ui.ts','starsender-client.ts','whatsapp-media.ts','integration-settings.ts','whatsapp-store.ts','mailketing-client.ts','mail-lists.ts','email-studio.ts','education-series.ts'])await cp(app+'/src/lib/'+file,image+'/src/lib/'+file);
  const credentials={email:'admin@konsepstifin.com',password:'SyntheticOnly-'+randomUUID(),roles:['super_admin']};
  await command(['scripts/identity-admin.mjs','provision'],JSON.stringify(credentials));
  await command(['scripts/identity-admin.mjs','verify'],JSON.stringify(credentials));
@@ -196,7 +196,7 @@ try{
  check(memberJourney.ok&&journeyHtml.includes('Perjalanan saya')&&journeyHtml.includes('Pilih materi pertama')&&!journeyHtml.includes('Status perjalanan belum tersedia'),'Member journey unavailable');
  check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can read growth administration');
  check(await pageRedirects(await fetch(origin+'/akun/perjalanan',{redirect:'manual'}),'/akun/login',true),'Guest can read own journey');
- const series40=await privatePage('/admin/pertumbuhan/seri','Seri edukasi 30 hari');check(series40.includes('Mode draf')&&series40.includes('96087'),'Series preview missing');
+ const series40=await privatePage('/admin/pertumbuhan/seri','Seri edukasi 90 hari');check(series40.includes('Pratinjau · 20 email per kontak.')&&series40.includes('Pengiriman dari aplikasi')&&series40.includes('96087'),'Series preview missing');
  const ops40=await privatePage('/admin/pertumbuhan/operasional','Ruang kerja pertumbuhan');check(ops40.includes('Segmentasi member saat ini')&&!ops40.includes('Data segmentasi belum tersedia')&&!ops40.includes('Antrean CRM belum tersedia'),'Operations data unavailable');
  check(await pageRedirects(await fetch(origin+'/admin/pertumbuhan/seri',{headers:{Cookie:memberCookie},redirect:'manual'}),'/admin/login'),'Member can view series');
  const denied40=await fetch(origin+'/akun/cabang/pembinaan',{headers:{Cookie:memberCookie}});check((await denied40.text()).includes('Akses kepala cabang diperlukan'),'Member can access coaching');
