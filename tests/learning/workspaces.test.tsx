@@ -92,3 +92,10 @@ it('limits the course list to classes and opens the matching lesson filter', asy
   await userEvent.click(await screen.findByRole('button',{name:'Kelola materi'}));
   expect(screen.getByLabelText('Filter daftar materi')).toHaveValue('13');
 });
+it("links notes to accessible lessons only",async()=>{
+ api.query.mockResolvedValueOnce({grants:[{product_id:9,title:"Karier",kind:"course",required_lessons:[],status:"active"}],progress:[]});
+ render(<Portal signedIn notes={[{product:"9",lesson:"11",title:"Praktik pertama"},{product:"8",lesson:"12",title:"Kelas lama"}]}/>);
+ await userEvent.click(await screen.findByText("Catatan saya"));
+ expect(await screen.findByText(/Praktik pertama/)).toHaveAttribute("href","/belajar/kelas/9?materi=11&dari=koleksi#catatan");
+ expect(screen.queryByText(/Kelas lama/)).toBeNull();
+});

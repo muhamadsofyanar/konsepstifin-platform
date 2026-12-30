@@ -77,3 +77,7 @@ Pada src/lib/conversion-query.ts, setiap indikator menghitung akun unik dalam pe
 - engaged dan quiet membagi akun menurut ada atau tidaknya read, page, daily, step yang diperbarui di ks_study_marks atau materi selesai di learning_progress dalam 168 jam terakhir. Aktivitas di luar aplikasi tidak teramati.
 - exploring mencakup akun aktif yang belajar dan menyimpan favorit dalam jangka itu tanpa akses paid saat ini. Favorit bisa berupa produk gratis.
 - potential mencakup akun aktif dengan fokus Promotor atau pengajuan promotor atas akun sendiri, kecuali yang sudah punya peran dan pemetaan aktif. Tidak menandakan kelulusan, persetujuan kontak, atau probabilitas pembelian.
+
+## 30 Desember 2026 WIB · P05 · Pintasan catatan
+
+Koleksi membaca hingga 100 penanda note terbaru berdasarkan ks_study_marks.updated_at untuk akun aktif yang sedang masuk. Target adalah ID materi. Judul dan ID materi serta produk dikirim hanya untuk materi terbit yang tersedia dengan akses aktif, sesuai jadwal atau pratinjau. Isi catatan tidak dikirim lewat daftar. Tidak ada tabel, kolom atau migrasi baru.

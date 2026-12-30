@@ -1,4 +1,5 @@
-import {MemberTabs} from "../components/member-tabs";
+import { ordinaryMember } from "@/lib/ordinary-member";
+import MemberMenu from "../components/member-menu";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getDatabaseClient } from "@/lib/article-store";
@@ -46,8 +47,7 @@ export default async function Page() {
       return null;
     });
   return (
-    <main className="ks-connect ks-profile">
-      <MemberTabs roles={p.roles} active="/akun/profil"/><Link href="/akun">← Beranda</Link>
+    <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/profil"/><section className="ks-connect ks-profile">
       <h1>Profil saya</h1>
       {row ? (
         <Profile
@@ -63,7 +63,8 @@ export default async function Page() {
           atau <Link href="/kontak">hubungi tim</Link>.
         </p>
       )}
+      {ordinaryMember(p.roles)&&<Link href="/akun#fokus-belajar">Atur minat belajar</Link>}
       <Link href="/akun/metode-masuk">Kelola metode masuk</Link>
-    <a href="/akun/keamanan">Keamanan dan preferensi email</a>{subscribed&&<MailStop/>}</main>
+    <a href="/akun/keamanan">Keamanan dan preferensi email</a>{subscribed&&<MailStop/>}</section></main>
   );
 }
