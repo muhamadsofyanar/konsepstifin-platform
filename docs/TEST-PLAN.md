@@ -19,3 +19,11 @@ Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settle
 2. Gunakan data uji untuk membuka undangan, daftar, masuk dan sampai ke filter gratis. Buka produk gratis dan produk berbayar dengan seluruh metode dinonaktifkan. Pastikan tidak ada permintaan checkout tanpa kupon. Jangan gunakan uang sungguhan.
 3. Uji e-book satu dan banyak berkas, PDF asli dan pas lebar, simpan halaman, buka kembali, putar YouTube contoh, periksa layar penuh, ganti materi, periksa catatan serta progres. Verifikasi langsung pada Android dan iOS sebelum menyatakan kompatibilitas perangkat.
 4. Periksa tautan biaya dan formulir konsultasi. Pastikan izin dihubungi wajib dan tidak ada pengiriman otomatis. Uji tiga variasi pengingat dengan outbox lokal, opt-out dan deduplikasi. Bandingkan angka konversi 7/30/90 hari dengan akun uji termasuk duplikat lead. Admin biasa tidak boleh mengakses laporan super admin.
+
+## 30 Desember 2026 WIB · P04/P05/P07/P12/P13 · Verifikasi sebelum rilis
+
+1. Akun uji baru, simpan atau lewati pilihan awal. Periksa satu pintasan latihan, centang latihan dan muat ulang kalender tujuh hari WIB. Periksa prioritas saat ada tagihan.
+2. Periksa agenda terdekat milik sendiri dan tautan pesan. Buka tiap tahap promotor. Pengajuan atau akses WSL saja tidak membuka peran.
+3. Pada HP buka PDF privat dengan Pas lebar, perbesar dan pindah dua halaman. Tunggu status tersimpan, tutup, buka lagi. Coba PDF asli dan penanda manual. Periksa kegagalan koneksi dan akses akun lain.
+4. Periksa YouTube contoh dan materi terkunci. Buka rekomendasi bacaan. Pastikan kelas aktif yang belum selesai didahulukan dan harga kosong tidak muncul gratis.
+5. Verifikasi agregat konversi dengan super admin dan penolakan untuk peran lain. Pada staging periksa cache BuildKit, startup worker, akses tulis storage dan healthcheck. Catat waktu build pertama dan ulang.

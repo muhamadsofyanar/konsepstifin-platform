@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
-import { NextCourse, Questions } from "./lesson-extras";
+import { NextCourse, Questions, ReadingSuggestion } from "./lesson-extras";
 import Youtube from "./youtube";
 import { Content } from "../evaluasi/editor";
 import { youtubeId } from "@/lib/learning-video";
@@ -115,25 +115,48 @@ it("filters private answers and sends the lesson reference", async () => {
   });
 });
 it("suggests owned unfinished classes before catalog products", async () => {
-  api.query
-    .mockResolvedValueOnce({
-      grants: [5, 6].map((product_id) => ({
-        product_id,
-        kind: "course",
-        title: "Bisnis",
-        status: "active",
-        required_lessons: [3],
-      })),
-      progress: [],
-    })
-    .mockResolvedValueOnce({
-      products: [
-        { id: 9, title: "Bisnis", slug: "bisnis", kind: "course", price: 0 },
-      ],
-    });
+  api.query.mockResolvedValueOnce({
+    grants: [5, 6].map((product_id) => ({
+      product_id,
+      kind: "course",
+      title: "Bisnis",
+      status: "active",
+      required_lessons: [3],
+    })),
+    progress: [],
+  });
   render(<NextCourse title="Bisnis" product={5} />);
   expect(await screen.findByRole("link")).toHaveAttribute(
     "href",
     "/belajar/kelas/6",
   );
+  expect(api.query).not.toHaveBeenCalledWith("view=catalog");
+});
+it("loads recommendations on demand and skips missing prices", async () => {
+  api.query
+    .mockReset()
+    .mockResolvedValueOnce({ grants: [], progress: [] })
+    .mockResolvedValueOnce({
+      products: [
+        {
+          id: 7,
+          title: "Bisnis lama",
+          slug: "lama",
+          kind: "course",
+          price: null,
+        },
+        {
+          id: 8,
+          title: "Bisnis baru",
+          slug: "baru",
+          kind: "course",
+          price: 50000,
+        },
+      ],
+    });
+  render(<ReadingSuggestion title="Bisnis" product={5} />);
+  expect(api.query).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText(/Kelas yang sesuai/));
+  expect(await screen.findByText("Bisnis baru")).toBeInTheDocument();
+  expect(screen.queryByText("Bisnis lama")).not.toBeInTheDocument();
 });

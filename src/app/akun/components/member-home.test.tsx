@@ -208,6 +208,8 @@ it("menampilkan jalur pengenalan sebelum tes jika dipilih member", async () => {
   );
   try {
     render(<MemberHome {...props} personalSetup />);
+    expect(await screen.findByText(/Mulai belajar · 1 dari 3 langkah/)).toBeInTheDocument();
+    expect(document.querySelectorAll('a[href="#latihan"]')).toHaveLength(1);
     expect(await screen.findByText(/Pelajari jalurnya/)).toHaveAttribute(
       "href",
       "/akun/jalur-promotor",

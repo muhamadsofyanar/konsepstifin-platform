@@ -1,4 +1,5 @@
 "use client";
+import { catalogPrice } from "@/lib/public-catalog";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { action, query, type DataRow, rupiah } from "./ui";
@@ -110,12 +111,32 @@ export function Questions({
     </details>
   );
 }
+export function ReadingSuggestion(props: { title: string; product: number }) {
+  const [show, setShow] = useState(false);
+  return (
+    <details onToggle={(e) => setShow(e.currentTarget.open)}>
+      <summary>Kelas yang sesuai dengan bacaan ini</summary>
+      {show && (
+        <NextCourse
+          {...props}
+          fallback={
+            <Link href="/akun/ebook#lanjut">
+              Pilih kelas sesuai kebutuhan →
+            </Link>
+          }
+        />
+      )}
+    </details>
+  );
+}
 export function NextCourse({
+  fallback = null,
   product,
   title,
 }: {
   product: number;
   title: string;
+  fallback?: React.ReactNode;
 }) {
   const [choice, set] = useState<{
     href: string;
@@ -124,11 +145,9 @@ export function NextCourse({
   }>();
   useEffect(() => {
     let active = true;
-    Promise.all([
-      query("view=dashboard&section=classes"),
-      query("view=catalog"),
-    ])
-      .then(([data, catalog]) => {
+    query("view=dashboard&section=classes")
+      .then(async (data) => {
+        if (!active) return;
         const theme = courseCover(title, "course").theme;
         const related = (p: DataRow) =>
           Number(p.product_id ?? p.id) !== product &&
@@ -146,11 +165,21 @@ export function NextCourse({
               ),
             ).finished,
         );
+        if (owned) {
+          set({
+            href: "/belajar/kelas/" + owned.product_id,
+            name: String(owned.title),
+            label: "Buka kelas saya",
+          });
+          return;
+        }
+        const catalog = await query("view=catalog");
         const item = catalog.products
           .filter(
             (p: DataRow) =>
               related(p) &&
               p.slug &&
+              catalogPrice(p) !== null &&
               !data.grants.some(
                 (g: DataRow) => Number(g.product_id) === Number(p.id),
               ),
@@ -159,13 +188,7 @@ export function NextCourse({
             (a: DataRow, b: DataRow) => Number(a.price) - Number(b.price),
           )[0];
         if (!active) return;
-        if (owned)
-          set({
-            href: "/belajar/kelas/" + owned.product_id,
-            name: String(owned.title),
-            label: "Buka kelas saya",
-          });
-        else if (item)
+        if (item)
           set({
             href: productPath(item),
             name: String(item.title),
@@ -190,5 +213,7 @@ export function NextCourse({
         {choice.label} →
       </Link>
     </div>
-  ) : null;
+  ) : (
+    fallback
+  );
 }

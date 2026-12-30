@@ -69,3 +69,11 @@ Tidak ada migrasi baru. Tautan undangan menggunakan utm_source=member, utm_mediu
 memberConversionQuery menghitung ID unik ks_member_index menurut created_at 7/30/90 hari kalender WIB termasuk hari ini, kecuali admin/super_admin. verified memakai verified_at, access dan paid memakai access_kind saat ini. interested memerlukan pengajuan promoter_candidate terkait requestOwner pada riwayat created. promoted memerlukan akun aktif, peran promoter dan pemetaan platform_promoter_accounts. Kelompok dapat beririsan. Laporan tidak menyimpulkan urutan atau penyebab aktivasi.
 
 Pengingat memakai ks_study_marks.daily tujuh hari kalender sebelumnya atau read sejak awal hari ketujuh sebelumnya, dengan prioritas pada latihan. Hanya templat yang berubah. Tidak memasukkan judul, catatan, tipe atau identitas ke tautan email. Opt-in, penghentian, verifikasi, jeda, deduplikasi, jam WIB dan pemeriksaan sebelum pengiriman tetap berlaku.
+
+## 30 Desember 2026 WIB · P04/P07 · Ringkasan super admin
+
+Pada src/lib/conversion-query.ts, setiap indikator menghitung akun unik dalam periode pendaftaran WIB yang dipilih, di luar admin dan super admin. Tidak ada kolom baru.
+
+- engaged dan quiet membagi akun menurut ada atau tidaknya read, page, daily, step yang diperbarui di ks_study_marks atau materi selesai di learning_progress dalam 168 jam terakhir. Aktivitas di luar aplikasi tidak teramati.
+- exploring mencakup akun aktif yang belajar dan menyimpan favorit dalam jangka itu tanpa akses paid saat ini. Favorit bisa berupa produk gratis.
+- potential mencakup akun aktif dengan fokus Promotor atau pengajuan promotor atas akun sendiri, kecuali yang sudah punya peran dan pemetaan aktif. Tidak menandakan kelulusan, persetujuan kontak, atau probabilitas pembelian.

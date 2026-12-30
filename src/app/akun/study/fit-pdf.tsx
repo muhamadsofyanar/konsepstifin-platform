@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "unpdf/pdfjs";
 import css from "./study.module.css";
 
@@ -15,10 +15,14 @@ export function FitPdf({
   start: number;
   onPage: (page: string) => void;
 }) {
+  const notify = useEffectEvent(onPage);
+  const moved = useRef(false);
   const [doc, loaded] = useState<PDFDocumentProxy>();
   const [number, go] = useState(start);
+  const [zoom, setZoom] = useState(100);
   const [failed, fail] = useState(false);
   const [drawing, draw] = useState(true);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let live = true;
@@ -64,7 +68,13 @@ export function FitPdf({
       const render = page.render({ canvas: el, viewport });
       cancel = () => render.cancel();
       await render.promise;
-      if (live) draw(false);
+      if (live) {
+        draw(false);
+        if (moved.current) {
+          moved.current = false;
+          notify(String(number));
+        }
+      }
     }
     void paint(doc).catch(() => {
       if (live) fail(true);
@@ -75,9 +85,10 @@ export function FitPdf({
     };
   }, [doc, number]);
   function change(n: number) {
+    if (viewportRef.current) viewportRef.current.scrollLeft = 0;
     draw(true);
+    moved.current = true;
     go(n);
-    onPage(String(n));
   }
   if (failed)
     return (
@@ -86,11 +97,45 @@ export function FitPdf({
   return (
     <div className={css.fit}>
       {drawing && <p role="status">Memuat halaman…</p>}
-      <canvas
-        ref={canvas}
-        hidden={drawing}
-        aria-label={title + " · halaman " + number}
-      />
+      {doc && (
+        <div className={css.actions} role="group" aria-label="Ukuran halaman">
+          <button
+            type="button"
+            aria-label="Perkecil halaman"
+            disabled={zoom === 100}
+            onClick={() => setZoom(zoom - 25)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(100)}
+            aria-label="Kembali ke lebar layar"
+          >
+            {zoom}%
+          </button>
+          <button
+            type="button"
+            disabled={zoom === 250}
+            aria-label="Perbesar halaman"
+            onClick={() => setZoom(zoom + 25)}
+          >
+            +
+          </button>
+        </div>
+      )}
+      <div
+        ref={viewportRef}
+        className={css.viewport}
+        tabIndex={zoom > 100 ? 0 : undefined}
+      >
+        <canvas
+          style={{ width: zoom + "%", maxWidth: "none" }}
+          ref={canvas}
+          hidden={drawing}
+          aria-label={title + " · halaman " + number}
+        />
+      </div>
       {doc && (
         <div className={css.actions}>
           <button

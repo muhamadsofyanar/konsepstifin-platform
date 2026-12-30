@@ -16,7 +16,11 @@ export default async function ConversionPage({searchParams}:{searchParams:Promis
  return <main className="portal-page"><div className={styles.workspace}><header className={styles.hero}><div><h1>Konversi layanan</h1><p>Tinjau hubungan pengajuan CRM, tindak lanjut, pesanan dan penerimaan tercatat pada satu cohort layanan.</p></div><Link href="/admin/pertumbuhan">Pusat pertumbuhan</Link></header>
  <nav className={styles.filters}>{reportPeriods.map(d=><Link key={d} aria-current={days===d?'page':undefined} href={'/admin/pertumbuhan/konversi?hari='+d}>{d} hari</Link>)}</nav>
  <section className={styles.card}><h2>Member yang mendaftar dalam {days} hari terakhir</h2>
- {members?<><p><strong>{Number(members.registered)} akun</strong> · {Number(members.invited)} dari tautan undangan baca gratis</p>
+ {members?<>
+ <details><summary>Aktivitas belajar · {Number(members.engaged??0)} aktif dalam 7 hari terakhir</summary>
+ <p>{Number(members.quiet??0)} tanpa aktivitas belajar tercatat · {Number(members.exploring??0)} aktif tanpa akses berbayar yang juga menyimpan favorit baru · {Number(members.potential??0)} calon promotor berdasarkan fokus atau pengajuan, di luar promotor aktif.</p>
+ <p className={styles.caption}>Aktivitas mencakup bacaan, halaman tersimpan, latihan, langkah belajar dan materi selesai. Angka ini tidak memastikan niat beli atau izin menghubungi.</p></details>
+ <p><strong>{Number(members.registered)} akun</strong> · {Number(members.invited)} dari tautan undangan baca gratis</p>
  <div className={styles.grid}>{[["verified","Email terverifikasi"],["access","Akses aktif"],["paid","Akses berbayar aktif"],["interested","Mengajukan minat promotor"],["promoted","Promotor aktif"]].map(([key,label])=>
  <article className={styles.card} key={key}><h3>{label}</h3><strong>{Number(members[key])} · {ratio(Number(members[key]),Number(members.registered))}</strong></article>)}</div>
  <p className={styles.caption}>Persentase dari akun member yang terdaftar pada periode WIB ini, di luar admin. Status saat ini dapat tumpang tindih. Undangan berdasarkan penanda kampanye. Minat dihitung dari pengajuan yang terhubung ke akun.</p></>:<p role="alert">Ringkasan member belum tersedia.</p>}

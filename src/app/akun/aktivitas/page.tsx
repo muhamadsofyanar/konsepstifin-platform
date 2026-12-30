@@ -1,5 +1,6 @@
 import {ordinaryMember} from "@/lib/ordinary-member";
 import {AlertList} from '../components/member-tabs';
+import ChatUnreadBadge from '../../components/dashboard-chat/unread-badge';
 import Requests from './requests';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
@@ -25,9 +26,17 @@ export default async function Activity({searchParams}:{searchParams:Promise<{ban
  AND o.total>coalesce((SELECT sum(amount) FROM commerce_ledger WHERE order_id=o.id),0) ORDER BY o.id DESC LIMIT 10`.catch(()=>null),
  !ordinaryMember(p.roles)?null:sql`SELECT value FROM ks_study_marks WHERE user_id=${user} AND kind='goal' AND target='alerts'`.catch(()=>null)
  ]);
+ const agenda=requests?.find(r=>r.status==='dijadwalkan'&&r.scheduled_at&&new Date(r.scheduled_at)>=new Date(r.checked_at));
  return <main className="portal-shell"><MemberMenu roles={p.roles} active="/akun/aktivitas"/>
  <section className="hub17">
  <h1>Aktivitas saya</h1>
+ <nav className="ks-activity-tabs" aria-label="Ringkasan aktivitas">
+ <a href="#notifikasi">Belajar</a>
+ <a href="#tagihan">Tagihan {orders?.length===10?'10+':orders?.length??'–'}</a>
+ <a href="#permintaan">Agenda</a>
+ {!p.roles.some(r=>r==='admin'||r==='super_admin')&&<Link href="/akun/pesan">Pesan<ChatUnreadBadge/></Link>}
+ </nav>
+ {agenda&&<p><strong>Agenda terdekat</strong> · {agenda.service} · {date(agenda.scheduled_at)}</p>}
  {orders?.length===0 ? <p id="tagihan">Tidak ada tagihan tertunda. <Link href="/belajar?tab=orders">Riwayat pembelian →</Link></p> : <section><h2 id="tagihan">Pembayaran</h2>
  {orders&&orders.length>0&&<p>Periksa pembayaran terakhir sebelum transfer agar tidak membayar dua kali. Menampilkan hingga 10 tagihan digital terbaru.</p>}
  {!orders?<p>Tagihan belum dapat dimuat.</p>:orders.map(o=><article key={o.number}><strong>{o.title} · {o.number}</strong><span>Sisa Rp{Number(o.remaining).toLocaleString('id-ID')}</span><Link href="/belajar?tab=orders">Periksa tagihan →</Link></article>)}

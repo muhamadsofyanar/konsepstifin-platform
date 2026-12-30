@@ -136,12 +136,12 @@ export function Daily({
   const active = personal && store.state === "ready";
   const mission = active ? guide.mission : undefined;
   const done = store.get("daily", day);
-  const total = store.marks.filter(
+  const days = store.marks.filter(
     (m) =>
       m.kind === "daily" &&
       Date.parse(day) - Date.parse(m.target) < 7 * 86400000 &&
       day >= m.target,
-  ).length;
+  ).map(m=>m.target);
   return (
     <section className={css.panel}>
       <small>
@@ -323,7 +323,7 @@ export function Daily({
       {store.state === "ready" && (
         <Weekly
           goal={store.get("goal", "weekly")}
-          total={total}
+          total={days.length} days={days} today={day}
           preferences={active ? <Preferences store={store} /> : undefined}
         />
       )}

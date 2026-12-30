@@ -285,3 +285,10 @@ Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif d
 - Daftar dengan tiga isian wajib. Syarat sandi dan persetujuan tetap diperiksa seperti sebelumnya. Tautan undangan untuk member memakai sumber kampanye umum dan tujuan tetap. Tidak menerbitkan alias mitra, komisi atau identitas pengundang. Konsultasi menggunakan formulir minat dan persetujuan yang sama.
 - Render satu halaman PDF dari rute privat dengan unpdf yang sudah tersedia. Mode asli dan tautan tab baru tetap tersedia. Pemutar YouTube contoh tetap memakai iframe, tanpa mengubah aturan akses.
 - Ringkasan konversi hanya untuk super admin. Hitung per akun dalam periode pendaftaran, terpisah dari laporan lead. Pertahankan pemeriksaan pemilik, aktivasi dan jadwal pengingat. Hindari pengiriman tambahan dan perubahan konfigurasi pembayaran.
+
+## 30 Desember 2026 WIB · P04/P05/P07/P12/P13 · Member aktif
+
+- Gunakan data belajar dan akses yang ada. Di beranda, lanjutkan materi yang sudah dibuka dahulu. Untuk pilihan baru, dahulukan yang segera kedaluwarsa lalu tipe bacaan pilihan member. Panduan awal dapat dilipat dan menghilang setelah latihan atau penyelesaian kelas.
+- Penanda otomatis hanya untuk mode Pas lebar setelah halaman berhasil digambar. Tunggu 350 ms agar perpindahan cepat tidak mengirim setiap halaman. Di PDF asli, nomor halaman tetap diisi manual karena pemutar peramban mengendalikan posisi. Pertahankan tautan ke PDF privat.
+- Rekomendasi e-book dimuat saat diminta. Periksa kelas milik akun sebelum membaca katalog. Abaikan harga yang belum valid. Tahapan calon promotor merangkum bukti pengajuan dan akses tanpa memberi peran.
+- Gunakan cache BuildKit terpisah untuk npm dan Next. Runner tetap memakai node dengan direktori penyimpanan dan cache yang dapat ditulis. Bandingkan build dingin dan ulang pada server yang sama sebelum menyimpulkan penghematan.
