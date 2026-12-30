@@ -315,3 +315,6 @@ Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif d
 ## 30 Desember 2026 WIB · P11/P12 · Seri edukasi 90 hari
 
 Gunakan antrean dan renderer V32 yang ada, satu jalur berdasarkan penambahan pertama, izin aktif dan tanggal mulai eksplisit. Pengiriman bawaan nonaktif. Pisahkan draf manual dari naskah worker. Jadwal tidak mengulang sambutan layanan. Cegah pengiriman bertumpuk dengan jeda 72 jam bersama pengingat belajar, tanpa menghambat verifikasi atau transaksi. Jangan menawarkan jalur promotor pada hari 82 kepada promotor atau BM. Kampanye eksternal tetap harus diperiksa terpisah.
+
+### 2026-12-30 · P11 · Kontrol kontak Mailketing
+Super Admin mengatur sinkronisasi semua list dari satu tab. ks_mail_control.contact_sync bernilai null atau belum ada mengikuti kombinasi lama MAILKETING_SYNC_ENABLED dan paused. Pilihan eksplisit mengungguli konfigurasi lama hanya untuk kontak. Kolom ditambahkan saat penyimpanan pertama, dalam transaksi dengan audit rc1.resume atau rc1.pause. Worker membaca ulang per kontak. Tidak mengubah status seri, pengingat, validasi persetujuan maupun pemetaan list.

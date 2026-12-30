@@ -14,9 +14,9 @@ const report = {
   ],
 };
 it("shows consent and server blockers independently", () => {
-  render(<MailSummary report={report} enabled={false} paused alive={false} />);
-  expect(screen.getByText(/MAILKETING_SYNC_ENABLED/)).toBeVisible();
-  expect(screen.getByText(/dijeda oleh admin/)).toBeVisible();
+  render(<MailSummary report={report} enabled={false} alive={false} />);
+  expect(screen.getByText(/Sinkronisasi kontak nonaktif/)).toBeVisible();
+  expect(screen.getByText(/Aktifkan di Pengaturan/)).toHaveAttribute("href","/admin/pengaturan#mailketing");
   expect(screen.getByText(/belum terpantau/)).toBeVisible();
   expect(screen.getByText("3 akun member")).toBeVisible();
   expect(screen.getByText("Sudah terdaftar")).toBeVisible();
@@ -27,7 +27,6 @@ it("warns about stale mapping without showing a token", () => {
     <MailSummary
       report={{ ...report, changed: true }}
       enabled
-      paused={false}
       alive
     />,
   );

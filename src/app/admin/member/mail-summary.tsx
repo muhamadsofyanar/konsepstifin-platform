@@ -28,20 +28,16 @@ const reasons: Record<string, string> = {
 export function MailSummary({
   report: r,
   enabled,
-  paused,
   alive,
 }: {
   report: MailSummaryData;
   enabled: boolean;
-  paused: boolean;
   alive: boolean;
 }) {
   const total = r.counts.reduce((sum, row) => sum + row.n, 0);
   const mapped = Number(r.list) > 0;
   const issues = [
-    !enabled &&
-      "Sinkronisasi terkunci. Periksa MAILKETING_SYNC_ENABLED di Coolify.",
-    paused && "Sinkronisasi dijeda oleh admin.",
+    !enabled && "Sinkronisasi kontak nonaktif.",
     !alive && "Proses email belum terpantau. Periksa log email worker.",
     !r.tokenReady && "Token Mailketing belum tersedia.",
     !mapped && "Pilih list Member baru agar izin berikutnya dapat diproses.",
@@ -103,6 +99,7 @@ export function MailSummary({
         berubah di Mailketing.
       </small>
       <p>
+        {!enabled && <><a href="/admin/pengaturan#mailketing">Aktifkan di Pengaturan →</a><br /></>}
         <a href="#tujuan-mailketing">Periksa list dan riwayat ↓</a>
       </p>
     </section>

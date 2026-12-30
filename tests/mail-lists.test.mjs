@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {IdentityStore} from '../src/lib/identity/store.ts';
-import {lists, fingerprint,subscribe} from '../src/lib/mail-lists.ts';
+import {contactSyncActive,lists, fingerprint,subscribe} from '../src/lib/mail-lists.ts';
 import {sync,syncBatch} from '../scripts/mail-sync.mjs';
 test('V31 list, consent, events, de-duplication, simulation and withdrawal',async t=>{
  const db=new PGlite();
@@ -39,7 +39,15 @@ test('V31 list, consent, events, de-duplication, simulation and withdrawal',asyn
  await sync(sql);assert.equal(sent.length,0);
  await db.exec("create table ks_mail_control(paused boolean,installed_at timestamptz default now());insert into ks_mail_control(paused) values(true); create view ks_member_index as select id,email,'allowed'::text marketing from platform_users");
  await sync(sql);assert.equal(sent.length,0);
- await sql`update ks_mail_control set paused=false`;
+ process.env.MAILKETING_SYNC_ENABLED='false';
+ await sql`alter table ks_mail_control add column contact_sync boolean`;
+ await sync(sql); assert.equal(sent.length,0);
+ await sql`update ks_mail_control set contact_sync=true`;
+ await sync(sql); assert.equal(sent.length,1);
+ process.env.MAILKETING_SYNC_ENABLED='true';
+ await sql`update ks_mail_control set paused=false,contact_sync=false`;
+ assert.equal(await contactSyncActive(sql),false);
+ await sql`update ks_mail_control set contact_sync=null`;
  await sync(sql);await sync(sql);
  assert.deepEqual(sent,[{email:'opt@example.org',list_id:1}]);
  await sql`insert into learning_purchases(id,user_id,order_id) values (1,${id},null),(2,${id},2),(3,${id},3)`;

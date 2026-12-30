@@ -1,15 +1,11 @@
-import { fingerprint, subscribe } from "../src/lib/mail-lists.ts";
+import { contactSyncActive, fingerprint, subscribe } from "../src/lib/mail-lists.ts";
 import { getIntegrationConfig } from "../src/lib/integration-settings.ts";
 export async function sync(db) {
   const [schema] = await db`select to_regclass('ks_mail_candidates') present`;
   if (!schema.present) return;
   const [rc] = await db`select to_regclass('ks_mail_control') present`;
   if (!rc.present) return;
-  {
-    if (process.env.MAILKETING_SYNC_ENABLED !== "true") return;
-    const [ok] = await db`select 1 from ks_mail_control where not paused`;
-    if (!ok) return;
-  }
+  if (!(await contactSyncActive(db))) return;
   const token = (await getIntegrationConfig()).mailketing.apiToken;
   if (!token) return;
   const fp = fingerprint(token);
@@ -18,7 +14,7 @@ export async function sync(db) {
   await db`update ks_mail_jobs set status='unknown',updated=now(),note='Periksa penerimaan di Mailketing'
     where status='sending' and updated<now()-interval '3 minutes'`;
   await db`update ks_mail_jobs j set status='pending',attempts=0,updated=now(),ready=now(),event=c.event,fingerprint=c.fingerprint,note='Izin baru'
- from ks_mail_candidates c join ks_mail_opt o on o.user_id=c.user_id join ks_mail_control ctl on not ctl.paused
+ from ks_mail_candidates c join ks_mail_opt o on o.user_id=c.user_id cross join ks_mail_control ctl
  where j.user_id=c.user_id and j.list_id=c.list_id and j.status in ('cancelled','failed','done')
  and o.agreed_at>j.updated and o.agreed_at>=ctl.installed_at and c.fingerprint=${fp}`;
   const [job] = await db.begin(async (q) => {
@@ -34,6 +30,12 @@ export async function sync(db) {
  order by j.ready,j.id for update of j skip locked limit 1) returning *`;
   });
   if (!job) return;
+  // A pause after claiming must not permanently cancel an eligible contact.
+  if (!(await contactSyncActive(db))) {
+    await db`update ks_mail_jobs set status='pending', attempts=attempts-1, updated=now()
+      where id=${job.id} and status='sending' and attempts=${job.attempts}`;
+    return;
+  }
   const [row] =
     await db`select u.email from ks_mail_candidates c join platform_users u on u.id=c.user_id
  where c.user_id=${job.user_id} and c.list_id=${job.list_id} and c.fingerprint=${fp} and c.event=${job.event}`;
@@ -43,7 +45,7 @@ export async function sync(db) {
     row &&
     (
       (
-        await db`select 1 from ks_member_index m join ks_mail_control s on not s.paused where m.id=${job.user_id} and m.marketing='allowed' and m.email=${row.email}`
+        await db`select 1 from ks_member_index m where m.id=${job.user_id} and m.marketing='allowed' and m.email=${row.email}`
       ).length)
   ) {
     try {

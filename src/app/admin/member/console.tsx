@@ -873,7 +873,7 @@ export default function Console({
       {d?.control && (
         <>
           <section>
-            {d.memberMail && <MailSummary report={d.memberMail} enabled={d.enabled} paused={d.control.paused} alive={d.control.alive}/>}
+            {d.memberMail && <MailSummary report={d.memberMail} enabled={d.enabled} alive={d.control.alive}/>}
             <h2>Mailketing</h2>
             <Link href="/admin/pengaturan#integrasi">
               Konfigurasi pengirim dan uji koneksi
@@ -889,19 +889,8 @@ export default function Console({
               Proses email {d.control.alive ? "terpantau" : "belum terpantau"} ·{" "}
               {fmt(d.control.heartbeat)} {d.control.problem}
             </p>
-            <p>
-              Sinkronisasi{" "}
-              {!d.enabled
-                ? "terkunci di server"
-                : d.control.paused
-                  ? "dijeda"
-                  : "diizinkan"}
-              . Jeda tidak menghentikan kampanye di Mailketing.
-            </p>
-            {d.enabled &&
-              (d.control.paused
-                ? button("resume", "Lanjutkan sinkronisasi")
-                : button("pause", "Jeda sinkronisasi"))}
+
+            {d.enabled && <Link href="/admin/pengaturan#mailketing">Sinkronisasi aktif · Kelola →</Link>}
             <h3>Antrean email</h3>
             <Rows rows={d.queue} />
             <details><summary>Semua antrean kontak lintas list</summary><Rows rows={d.sync} /></details>

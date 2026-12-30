@@ -22,3 +22,10 @@ export async function subscribe(token:string,id:number,email:string){
  if(Number(data.list_id)!==id||!['added','already_exists'].includes(data.status))throw Error('Respons tidak sesuai');
  return String(data.status);
 }
+
+// Old installations retain their previous state until the first explicit choice.
+// Only contact sync uses this preference. Reminders and series keep their own gates.
+export async function contactSyncActive(db: ReturnType<typeof import('./article-store').getDatabaseClient>) {
+  const [control] = await db`select paused, (to_jsonb(c)->>'contact_sync')::boolean as choice from ks_mail_control c`;
+  return control?.choice ?? (control?.paused === false && process.env.MAILKETING_SYNC_ENABLED === 'true');
+}

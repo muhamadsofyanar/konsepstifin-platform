@@ -87,11 +87,7 @@ await tick();
 async function subscriberLoop() {
   if (stopping || !sql) return;
   try {
-    if (
-      process.env.MAILKETING_SYNC_ENABLED === "true" &&
-      (await sql`select 1 from ks_mail_control where not paused`).length
-    )
-      await syncBatch(sql, () => stopping);
+    await syncBatch(sql, () => stopping);
   } catch {
     console.error(
       "Sinkronisasi list tertunda. Periksa migrasi 057 dan token Mailketing.",
