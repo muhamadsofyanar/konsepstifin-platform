@@ -1,0 +1,46 @@
+{
+  "tesPersonal": [
+    "Siapkan satu situasi yang ingin Anda pahami, misalnya sulit memulai belajar meski waktu tersedia.",
+    "Sebelum hadir, konfirmasikan tempat, waktu dan siapa yang akan mendampingi pembahasan. Setelah sesi, pilih satu saran untuk dicoba dan catat kapan saran itu membantu."
+  ],
+  "tesPasangan": [
+    "Pilih satu kebiasaan bersama yang sering menimbulkan salah paham. Masing-masing boleh menyiapkan contoh berbeda.",
+    "Sepakati bagian hasil yang nyaman dibagikan. Setelah pembahasan, ubah satu keluhan menjadi permintaan konkret dan tentukan waktu untuk meninjaunya bersama."
+  ],
+  "paketKeluarga": [
+    "Hitung semua peserta yang akan hadir, termasuk anggota keluarga yang masuk kuota tambahan.",
+    "Periksa jumlah tes berbayar, kuota tambahan, total biaya dan ketersediaan waktu untuk pembahasan setiap peserta. Konfirmasikan aturan pendampingan anak sebelum hadir."
+  ],
+  "paketKeluargaPlus": [
+    "Untuk keluarga besar, catat jumlah peserta dan pilihan waktu yang memungkinkan semua hadir.",
+    "Bandingkan kapasitas setiap skema dan totalnya. Tanyakan apakah sesi perlu dibagi, bagaimana pembahasan per orang dilakukan dan apa yang terjadi jika ada peserta berhalangan."
+  ],
+  "sekolahKomunitas": [
+    "Ajukan perkiraan jumlah peserta, rentang usia, kota dan tujuan kegiatan. Nama lengkap peserta belum diperlukan untuk membahas rencana awal.",
+    "Minta rincian biaya kegiatan dan pembagian sesi. Sepakati mekanisme izin, ruang pembahasan pribadi dan siapa saja yang boleh menerima laporan sebelum mengumpulkan data."
+  ],
+  "previewPromotor": [
+    "Gunakan sesi pengenalan untuk menilai kecocokan kegiatan promotor dengan waktu dan tanggung jawab Anda.",
+    "Tanyakan contoh kegiatan satu pekan, biaya tiap tahap, dukungan tim dan persyaratan aktivasi. Setelah sesi, bandingkan kebutuhan waktu dengan kalender Anda sebelum mendaftar pelatihan."
+  ],
+  "wsl1": [
+    "Siapkan contoh situasi belajar yang ingin Anda bahas dan satu istilah STIFIn yang belum dipahami.",
+    "Konfirmasikan tanggal, lokasi, fasilitas dan ketentuan peserta. Saat sesi berlangsung, tulis satu contoh penerapan dan satu pertanyaan lanjutan untuk trainer."
+  ],
+  "wsl2": [
+    "Bawa catatan dari pelatihan sebelumnya dan contoh percakapan yang ingin Anda latih tanpa identitas peserta.",
+    "Periksa prasyarat dan format latihan dengan penyelenggara. Mintalah umpan balik spesifik tentang cara membuka sesi, menjelaskan hasil dan menutup diskusi."
+  ],
+  "wst": [
+    "Tentukan tema pendalaman yang Anda butuhkan dan tanyakan apakah tema itu tersedia pada angkatan yang dipilih.",
+    "Pastikan lingkup materi, prasyarat, trainer, bentuk kegiatan dan biaya yang berlaku pada tanggal pendaftaran. Siapkan satu kasus anonim untuk dibahas bila format sesi memungkinkan."
+  ],
+  "idDanAlat": [
+    "Pastikan status kelulusan dan kelayakan aktivasi sudah dikonfirmasi tim sebelum mengajukan perangkat.",
+    "Minta daftar perangkat, kebutuhan sistem, rincian pengiriman, dukungan teknis dan prosedur pemeriksaan saat alat diterima. Simpan bukti penerimaan dan jangan bagikan kata sandi."
+  ],
+  "paketPromotor": [
+    "Petakan tahap yang sudah ditempuh sebelum membandingkan paket lengkap dengan pendaftaran satuan.",
+    "Minta rincian tertulis untuk WSL 1, WSL 2, ID dan alat. Tanyakan komponen di luar paket, ketentuan jika jadwal berubah dan proses aktivasi setelah persyaratan terpenuhi."
+  ]
+}

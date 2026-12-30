@@ -55,3 +55,11 @@ it('marks a private MP4 for playback without exposing the storage location',asyn
  const response=await get('classroom');
  expect((await response.json()).material).toEqual({id:2,isPdf:false,isMp4:true,hasFile:true});
 });
+it('keeps reading cases behind the accessible classroom material',async()=>{
+ principal.mockResolvedValue(member);
+ const grant={kind:'ebook',slug:'hasil-penjelasan-tes-ti'};
+ const classroom=vi.fn().mockResolvedValueOnce({grant,material:null}).mockResolvedValueOnce({grant,material:{id:1}});
+ store.mockReturnValue({classroom});
+ expect((await (await get('classroom')).json()).study).toBeUndefined();
+ expect((await (await get('classroom')).json()).study.title).toBe('Menemukan asumsi yang tersembunyi');
+});

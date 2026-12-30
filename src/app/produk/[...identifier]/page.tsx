@@ -1,3 +1,5 @@
+import {chapters,studyCase,prepareService} from '@/lib/study-guide';
+import {featuredFamily} from '@/lib/family-test-price';
 import {publicCopy} from '@/lib/site-store';
 import {practiceFor} from '@/lib/practice20';
 import {getIdentityStore} from '@/lib/identity/server';
@@ -190,7 +192,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const familyPromo = service && promo.familyActive && promo.settings.familySchemes.length > 0 && ['paketKeluarga', 'paketKeluargaPlus'].includes(key)
     ? { minimumPaidTestPrice: promo.settings.minimumPaidTestPrice, schemes: promo.settings.familySchemes } : undefined;
   const selectedKey = (await searchParams)?.paket;
-  const selectedScheme = familyPromo?.schemes.find(item=>item.key===selectedKey);
+  const selectedScheme = familyPromo?.schemes.find(item=>item.key===selectedKey) ??
+    (familyPromo ? featuredFamily(familyPromo.schemes,familyPromo.minimumPaidTestPrice,key==='paketKeluargaPlus') : undefined);
   const packageInvestment = service && key === 'paketPromotor'
     ? promoterInvestment(await getPublicManagedProducts('promoter')) : null;
   const regularTotal = offer ? offer.compareAt : packageInvestment?.individual;
@@ -210,6 +213,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const sections = splitLandingCopy(currentPublicCopy(String(product.description ?? '')));
   const intro = sections[0]?.heading === '' && sections[0].body.length <= 260 ? sections[0].body : '';
   const summary = intro || (service ? narrative.purpose : digital[1]);
+  const prep=service?prepareService(key):undefined;
+  const topic=service?undefined:studyCase(product.slug);
   const remainingCopy = currentPublicCopy(String(product.description ?? '')).replace(/\r\n/g, '\n').trim().slice(intro.length).trim();
   const amount = catalogPrice(product);
   const displayPrice = workshopPromoPrice !== null ? price : amount === null || (service && amount === 0)
@@ -262,12 +267,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
         </div>
         <div className="ks-art">
-          {service && !product.cover_url ? <RcImage unoptimized width={640} height={400} alt="" src={isPromoterProduct ? '/images/hero-promotor-v3.webp' : key.startsWith('paketKeluarga') ? '/images/keluarga-membaca.webp' : '/images/hero-tes-v3.webp'}/> :
-            <CourseCover coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>}
+          <CourseCover artKey={service?key:product.slug} coverUrl={product.cover_url} title={product.title} kind={product.kind} service={Boolean(service)} showTitle={false}/>
         </div>
       </section>
       <div id="rincian" className="lr-product-layout">
         <article className="lr-card lr-product-main-card">
+          {prep&&<section><h2>Siapkan sebelum mendaftar</h2><p>{prep[0]}</p><p>{prep[1]}</p></section>}
+          {topic&&<section><h2>{product.kind==='ebook'?'Teman baca':'Studi kasus di ruang belajar'}</h2><strong>{topic.title}</strong><p>Pelajari situasinya, coba latihan mandiri, lalu buka pembahasan untuk meninjau jawaban Anda.</p></section>}
           {remainingCopy && <LandingCopy copy={remainingCopy}/>}
           {!service && <section aria-label="Informasi produk"><h2>Informasi akses</h2><dl><dt>Jenis produk</dt><dd>{product.kind === 'ebook' ? 'Ebook' : product.kind === 'course' ? 'E-course' : product.kind === 'webinar' ? 'Webinar' : product.kind === 'bundle' ? 'Paket kelas' : 'Konsultasi'}</dd><dt>Cara mengakses</dt><dd>{product.kind === 'ebook' ? 'Unduh file privat melalui akun setelah akses aktif.' : product.kind === 'webinar' || product.kind === 'consultation' ? 'Koordinasikan jadwal dengan pengelola setelah pemesanan.' : 'Melalui akun setelah akses diaktifkan.'}</dd><dt>Durasi akses</dt><dd>{Number(product.access_days) > 0 ? `${product.access_days} hari` : 'Sesuai ketentuan produk'}</dd></dl></section>}{!service && <p className="lr-inline-notice">Gunakan akun yang sudah Anda miliki. Setelah akses aktif, buka <Link href="/belajar?tab=classes">Akses saya</Link> untuk belajar.</p>}
           {service&&extra.audience&&<section><h2>Untuk siapa?</h2><p>{extra.audience}</p></section>}
@@ -275,7 +281,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {extra.bonus&&<section><h2>Fasilitas tambahan</h2><p>{extra.bonus}</p></section>}
           {extra.question&&<details><summary>{extra.question}</summary><p>{extra.answer}</p></details>}
           {!service&&product.kind==='course'&&(extra.goal||practiceFor(product.title))&&<section><h2>Yang akan Anda praktikkan</h2><p>{extra.goal||practiceFor(product.title)?.goal}.</p></section>}
-          {curriculum.length > 0 && <section id="silabus25" aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p><ol className="lr-benefits">{curriculum.map((lesson,index)=><li key={index}><strong>{String(lesson.module ?? 'Materi')}</strong> — {String(lesson.title)}</li>)}</ol>{signedIn&&!service?<div className="ks-course-choice"><strong>{owned?'Sudah tersedia di akun Anda':displayPrice}</strong><a href={owned?orderLink:'#akses-produk'}>{owned?'Buka materi →':'Lihat pilihan akses →'}</a></div>:<p className="lr-muted">Isi materi tersedia setelah akses aktif.</p>}</section>}
+          {curriculum.length > 0 && <section id="silabus25" aria-label="Kurikulum kelas"><h2>Materi yang akan dipelajari</h2><p>{curriculum.length} materi tersedia.</p>{chapters(curriculum).map(({name,lessons},i)=><details className="catalog-chapter" key={i} open={i===0}>
+              <summary>{name} · {lessons.length} materi</summary>
+              <ol>{lessons.map((title,j)=><li key={j}>{title}</li>)}</ol>
+            </details>)}{signedIn&&!service?<div className="ks-course-choice"><strong>{owned?'Sudah tersedia di akun Anda':displayPrice}</strong><a href={owned?orderLink:'#akses-produk'}>{owned?'Buka materi →':'Lihat pilihan akses →'}</a></div>:<p className="lr-muted">Isi materi tersedia setelah akses aktif.</p>}</section>}
           {!extra.audience&&<div className="lr-product-audience"><small>COCOK UNTUK</small><p>{narrative.audience}</p></div>}
           {workshopPromoPrice !== null && <section className="lr-inline-notice"><h3>Harga promo pusat</h3><p>Harga ini berlaku selama periode promo yang ditampilkan. Tim akan mengonfirmasi format pelaksanaan, jadwal, persyaratan, dan instruksi pembayaran.</p></section>}
           {!!legacy?.features.length && <><h2>Yang Anda dapatkan</h2><ul className="lr-benefits">{legacy.features.map(item => <li key={item}>✓ {item}</li>)}</ul></>}
@@ -308,12 +317,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="lr-product-section-heading"><span className="lr-eyebrow">PERTANYAAN UMUM</span><h2>Yang sering ditanyakan.</h2></div>
         {narrative.faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
-      {related.length > 0 && <section className="lr-product-detail-section"><div className="lr-product-section-heading"><h2>Program terkait</h2><p>Pilihan berdasarkan tema dan jenis produk, bukan hasil tes pribadi.</p></div><div className="lr-grid lr-catalog-grid">{related.map(p => <article className="lr-card" key={String(p.id)}><CourseCover coverUrl={p.cover_url} title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div></section>}
+      {related.length > 0 && <section className="lr-product-detail-section"><div className="lr-product-section-heading"><h2>Program terkait</h2><p>Pilihan berdasarkan tema dan jenis produk, bukan hasil tes pribadi.</p></div><div className="lr-grid lr-catalog-grid">{related.map(p => <article className="lr-card" key={String(p.id)}><CourseCover artKey={p.slug} coverUrl={p.cover_url} title={p.title} kind={p.kind}/><h3>{String(p.title)}</h3><p className="lr-catalog-description">{currentPublicCopy(String(p.description ?? ''))}</p><div className="lr-price">{catalogPrice(p) === null ? 'Konfirmasi harga' : catalogPrice(p) === 0 ? 'Gratis' : formatRupiah(catalogPrice(p)!)}</div><Link className="lr-button" href={productPath(p)}>Lihat detail produk →</Link></article>)}</div></section>}
       <section className="lr-card"><h2>Jelajahi pilihan lainnya</h2><p>Bandingkan program sesuai kebutuhan Anda sebelum memilih.</p><div className="lr-actions"><Link className="lr-button lr-secondary" href="/belajar?tab=catalog">Katalog kelas dan produk</Link><Link href="/sudah-tes">Pengembangan setelah tes</Link></div></section>
       <div className="lr-product-bottom-cta"><div><span className="lr-eyebrow">LANGKAH SELANJUTNYA</span><h2>{service ? 'Mulai dengan permintaan sederhana.' : 'Buka produk melalui akun Anda'}</h2><p>{service ? 'Isi data inti saja. Tim mengonfirmasi detail sebelum Anda memutuskan.' : 'Periksa detail produk, buat pesanan, lalu pantau akses melalui akun.'}</p></div>{promoterHelp?<Link className="lr-button" href="/akun/aktivitas?bantuan=alat#bantuan">Bantuan ID dan alat →</Link>:service ? <PublicInterestAction linkKey={key as ProductKey} service={String(product.title)} label="Ajukan sekarang →" className="lr-button" familyPromo={familyPromo} initialScheme={selectedScheme?.key} /> : <Link className="lr-button" href={orderLink}>{actionText} →</Link>}</div>
     </main>
     <PublicFooter />
   </div>;
 }
-
-import RcImage from 'next/image';

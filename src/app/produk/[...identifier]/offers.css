@@ -48,3 +48,6 @@
 #checkout.ks25-checkout .lr-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #checkout.ks25-checkout button{white-space:normal}
 }
+#silabus25 .catalog-chapter{border-bottom:1px solid #dae6e1;overflow-wrap:anywhere}
+#silabus25 .catalog-chapter summary{cursor:pointer;padding:14px 0;font-weight:700}
+#silabus25 .catalog-chapter ol{padding-inline-start:1.6rem;line-height:1.7;margin:0 0 1rem}
