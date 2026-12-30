@@ -81,3 +81,11 @@ Pada src/lib/conversion-query.ts, setiap indikator menghitung akun unik dalam pe
 ## 30 Desember 2026 WIB · P05 · Pintasan catatan
 
 Koleksi membaca hingga 100 penanda note terbaru berdasarkan ks_study_marks.updated_at untuk akun aktif yang sedang masuk. Target adalah ID materi. Judul dan ID materi serta produk dikirim hanya untuk materi terbit yang tersedia dengan akses aktif, sesuai jadwal atau pratinjau. Isi catatan tidak dikirim lewat daftar. Tidak ada tabel, kolom atau migrasi baru.
+
+## 30 Desember 2026 WIB · P11 · Laporan list Member baru
+
+memberMail menghitung satu status per akun berperan member yang dibuat dalam 30 hari terakhir. Ringkasan memakai platform_users, platform_user_roles, ks_mail_opt, ks_suppression, ks_mail_rules dan ks_mail_jobs. Hanya label, ID tujuan, waktu pemetaan, indikator konfigurasi dan hitungan dikirim ke Super Admin. added menunjukkan kontak baru diterima, existing menunjukkan kontak sudah ada saat permintaan diproses. Keduanya catatan lokal, bukan jumlah pelanggan aktif di penyedia. Tanpa migrasi.
+
+## 30 Desember 2026 WIB · P11 · edu90
+
+email_notification_outbox memakai event_type education90, created_by edu90 dan dedupe_key edu90:<UUID pengguna>:<hari>. content menyimpan kode jalur. Pekerja merender naskah saat akan mengirim, setelah memeriksa ulang izin dan daftar. Tautan berhenti menggunakan ks_actions dengan purpose stop dan masa berlaku 365 hari. Token tidak disimpan dalam naskah antrean. Tidak ada migrasi baru.

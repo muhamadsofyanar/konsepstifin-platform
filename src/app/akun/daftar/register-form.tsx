@@ -195,10 +195,9 @@ export default function RegisterForm({
                   value="yes"
                 />
                 <span>
-                  Saya setuju email saya disinkronkan ke Mailketing untuk
-                  menerima edukasi dan promosi STIFIn Mulia sesuai aktivitas
-                  akun dan pembelian. Opsional. Anda bisa berhenti di preferensi
-                  akun.
+                  Saya ingin menerima tips dan penawaran STIFIn Mulia lewat email.
+                  Saya setuju alamat email saya disinkronkan ke Mailketing sesuai
+                  aktivitas akun dan pembelian. Opsional, bisa berhenti kapan saja.
                 </span>
               </label>
             )}

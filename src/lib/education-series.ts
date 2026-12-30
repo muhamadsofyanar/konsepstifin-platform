@@ -1,6 +1,6 @@
-import {renderLetter, type Key, type Letter} from './email-studio.ts';
+import {renderLetter, target, type Key, type Letter} from './email-studio.ts';
 
-/** Drafts for Mailketing only. Days are measured from NEW subscription, never from deployment.
+/** Default copy for the member journey and manual Mailketing previews. Days are measured from NEW subscription, never from deployment.
  * First V32 education and service letters are not repeated. Provider-side exclusions must
  * be verified before activating any sequence; an account can belong to multiple lists.
  */
@@ -34,3 +34,29 @@ export const educationSeries:Record<Key,readonly SeriesStep[]>={
 };
 export const seriesListIds:Record<Key,number>={member:96087,free:96088,order:95072,paid:95073};
 export function seriesHtml(key:Key,letter:Letter){return renderLetter(key,letter,true);}
+
+// Shared second and third month. Each person follows a single sequence.
+const continued = [
+ step(34,"Keluarga","Kalau anak menjawab “nggak tahu”","Coba pertanyaan yang lebih kecil","Sepulang sekolah, pertanyaan “Bagaimana tadi?” kadang sulit dijawab. Coba tanya, “Waktu istirahat tadi, kamu bermain dengan siapa?”\n\nBeri waktu untuk menjawab. Kalau anak belum ingin bercerita, Anda bisa mulai dengan satu kejadian lucu dari hari Anda sendiri.","Buka ruang belajar"),
+ step(38,"Cara belajar","Satu halaman, dua cara mengingat","Tutup dulu bukunya","Pilih satu halaman yang menarik. Setelah membaca, tutup bukunya dan gambar satu hal yang masih Anda ingat. Besok, coba ceritakan kembali tanpa melihat gambar.\n\nBuka halaman yang sama dan periksa bagian yang terlewat. Itulah bagian yang layak dibaca ulang.","Pilih bacaan"),
+ step(42,"Refleksi","Kapan Anda paling mudah mulai bekerja?","Amati lima menit pertama","Ingat satu pekerjaan yang kemarin mudah sekali Anda mulai. Apa yang sudah tersedia saat itu? Bisa jadi meja yang rapi, contoh hasil, atau teman untuk bertukar pikiran.\n\nSiapkan kondisi yang sama untuk satu pekerjaan yang selama ini tertunda. Cukup coba selama lima menit.","Buka ruang belajar"),
+ step(46,"Komunikasi","Mau didengarkan atau dibantu mencari jalan keluar?","Tanyakan dulu","Kadang kita sudah menyusun saran saat orang lain masih bercerita. Coba tunggu sampai ia selesai, lalu tanyakan apa yang ia perlukan.\n\nBila jawabannya hanya ingin didengarkan, simpan dulu saran Anda. Satu kalimat seperti “Bagian mana yang paling berat?” bisa membuka percakapan.","Lanjutkan belajar"),
+ step(50,"Penerapan STIFIn","Apa arti hasil tes dalam keseharian?","Cari contoh yang bisa diamati","Jika sudah mengikuti tes, pilih satu saran dari pembahasan hasil. Ingat satu keadaan ketika saran itu membantu dan satu keadaan ketika Anda perlu menyesuaikannya.\n\nJika belum tes, gunakan kebiasaan yang sudah Anda kenal. Catat apa yang terjadi tanpa perlu menebak tipe Anda.","Buka ruang belajar"),
+ step(54,"Belajar kembali","Lama tidak membuka materi? Mulai dari sini","Satu bagian saja","Ada hari ketika membaca satu bab terasa berat. Hari ini cukup cari judul terakhir yang Anda ingat dan baca paragraf pembukanya.\n\nKalau sudah menemukan satu ide yang ingin dicoba, tuliskan di catatan pribadi. Anda bisa kembali lagi saat ada waktu.","Kembali belajar"),
+ step(58,"Kerja sama","Saat satu tim punya dua cara kerja","Sepakati hasil akhirnya","Bayangkan Anda ingin langsung mencoba, sementara rekan Anda ingin membaca contoh dulu. Sepakati dulu hasil yang ingin dilihat sore ini.\n\nBagi waktu singkat untuk mencoba dan mencari contoh. Setelah itu, bandingkan temuan sebelum menentukan langkah bersama.","Buka materi"),
+ step(62,"Keluarga","Sebelum menyebut anak kurang fokus","Ubah satu hal di meja belajar","Coba perhatikan kapan perhatian anak mulai beralih. Apakah petunjuknya terlalu panjang, suasananya ramai, atau ia perlu beristirahat?\n\nAjak anak memilih satu perubahan kecil. Setelah belajar, tanyakan apa yang terasa lebih nyaman baginya.","Jelajahi materi"),
+ step(66,"Refleksi","Apa yang berubah sejak bulan lalu?","Baca satu catatan lama","Pilih satu ide yang pernah Anda catat. Apakah Anda masih memakainya? Jika iya, tuliskan kapan ide itu terakhir membantu.\n\nKalau belum sempat mencoba, pilih waktu yang mudah diingat, misalnya setelah sarapan besok.","Buka catatan belajar"),
+ step(70,"Praktik","Bisakah Anda menjelaskannya dalam satu menit?","Coba ajarkan kembali","Pilih konsep STIFIn yang paling sering Anda ingat. Bayangkan seorang teman baru pertama kali mendengarnya. Bagaimana Anda menjelaskannya tanpa singkatan?\n\nGunakan satu contoh dari pengalaman Anda sendiri. Tandai bagian yang masih perlu diperiksa di materi.","Tinjau materi"),
+ step(74,"Percakapan","Dua orang bisa memaknai pujian yang sama secara berbeda","Sebutkan tindakan yang Anda lihat","Coba ganti “Kamu hebat” dengan “Tadi kamu mencoba lagi setelah cara pertama gagal.” Perhatikan bagaimana lawan bicara menanggapinya.\n\nTanyakan bagian mana yang paling ia banggakan. Jawabannya mungkin berbeda dari dugaan Anda.","Lanjutkan belajar"),
+ step(78,"Berbagi","Saat teman bertanya tentang STIFIn","Mulai dari pengalamannya","Tanyakan apa yang ingin ia pahami. Mungkin ia sedang mencari cara mendampingi anak atau membagi tugas dengan pasangan.\n\nBagikan pengalaman yang relevan dan biarkan ia menilai sendiri. Hindari menyimpulkan tipe seseorang dari obrolan singkat.","Pelajari kembali materinya"),
+ step(82,"Pendampingan","Senang membantu orang memahami diri?","Coba peran pendamping","Saat seorang teman meminta pendapat, ajak ia merumuskan satu hal yang ingin dicoba pekan ini. Minta izin sebelum menanyakan perkembangannya nanti.\n\nJika Anda menikmati proses mendampingi, pelajari tugas promotor STIFIn, tahapan pelatihan, biaya, dan tanggung jawab menjaga privasi peserta.","Kenali jalur promotor"),
+ step(86,"Rencana belajar","Dari banyak pilihan kelas, mana yang Anda butuhkan?","Mulai dari satu pertanyaan","Tuliskan pertanyaan yang benar-benar ingin Anda jawab bulan ini. Baca kembali daftar isi kelas atau buku yang sudah Anda miliki.\n\nJika jawabannya belum ada, gunakan pertanyaan tadi untuk membandingkan isi dan manfaat materi lain sebelum memilih.","Jelajahi katalog"),
+ step(90,"Penutup","Terima kasih sudah belajar bersama kami","Satu kebiasaan untuk dibawa pulang","Sudah tiga bulan sejak rangkaian ini dimulai. Coba lengkapi kalimat ini. “Sekarang, ketika menghadapi situasi yang sulit, saya akan mencoba …”\n\nSimpan jawaban Anda. Kalau ada satu hal yang ingin Anda tanyakan kepada kami, ceritakan lewat Pesan Admin di ruang belajar. Saya senang mendengar pengalaman Anda.","Buka ruang belajar")
+];
+export function journeySteps(key:Key){return [...educationSeries[key],...continued]}
+export function journeyHtml(key:Key,day:number,letter:Letter,name=""){
+ const path=day===82?"/akun/jalur-promotor":day===86?"/belajar?tab=catalog":day===66?"/belajar?tab=classes":day>30?"/akun":key==="order"&&(day===16||day===30)?"/akun":key==="member"&&day===30?"/belajar?tab=catalog":"";
+ const first=name.trim().split(/\s+/)[0].slice(0,32);
+ const html=renderLetter(key,letter,true,first?"Halo, "+first+"!":"");
+ return path?html.replace('href="https://konsepstifin.com'+target[key]+'"','href="https://konsepstifin.com'+path+'"'):html;
+}

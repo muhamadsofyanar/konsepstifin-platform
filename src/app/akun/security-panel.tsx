@@ -218,7 +218,9 @@ export default function SecurityPanel({
                 <p>
                   {me.marketing === "allowed"
                     ? "Izin edukasi dan promosi tercatat."
-                    : "Izin belum dapat digunakan."}
+                    : !me.verified_at
+                      ? "Izin tersimpan. Buka tautan verifikasi di email Anda atau kirim ulang lewat tombol di atas."
+                      : "Izin tersimpan, tetapi pengiriman tertahan. Hubungi admin untuk memeriksa alamat ini."}
                 </p>
                 <button disabled={busy} onClick={() => send("optout")}>
                   Berhenti berlangganan

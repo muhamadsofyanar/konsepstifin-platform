@@ -1,3 +1,4 @@
+import { prepareEducation } from "./education-journey.mjs";
 import { prepareStudy } from "./study-reminder.mjs";
 import { deliver, deadlines } from "./rc1-mail.mjs";
 /** Transactional email outbox worker. Marketing consent and campaigns use separate rules. */
@@ -41,6 +42,7 @@ async function tick() {
           await prepareMail(sql);
           if (rc) await deadlines(sql);
           if (rc) await prepareStudy(sql).catch(()=>console.error("Pengingat belajar tertunda."));
+          if (rc) await prepareEducation(sql).catch(()=>console.error("Seri edukasi tertunda. Periksa konfigurasi dan antrean."));
         } catch {
           if (rc)
             await sql`update ks_mail_control set problem='Periksa skema dan antrean'`;
@@ -51,7 +53,7 @@ async function tick() {
       await sql`UPDATE email_notification_outbox SET status='unknown',last_error='Worker berhenti saat email sedang diproses; status pengiriman perlu diperiksa.',updated_at=now() WHERE status='sending' AND updated_at<now()-interval '5 minutes'`;
       const [job] = await sql.begin(async (tx) => {
         const [claimed] =
-          await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND (event_type NOT IN ('reset','verify') OR ${(process.env.ACCOUNT_LINK_SECRET?.length ?? 0) >= 32}) AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
+          await tx`UPDATE email_notification_outbox SET status='sending',attempts=attempts+1,updated_at=now() WHERE id=(SELECT id FROM email_notification_outbox WHERE status='pending' AND (event_type NOT IN ('reset','verify') OR ${(process.env.ACCOUNT_LINK_SECRET?.length ?? 0) >= 32}) AND available_at<=now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY (created_by='edu90'),id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`;
         return claimed ? [claimed] : [];
       });
       if (job && (await stillValid(sql, job))) {
@@ -89,7 +91,7 @@ async function subscriberLoop() {
       process.env.MAILKETING_SYNC_ENABLED === "true" &&
       (await sql`select 1 from ks_mail_control where not paused`).length
     )
-      await sync(sql);
+      await syncBatch(sql, () => stopping);
   } catch {
     console.error(
       "Sinkronisasi list tertunda. Periksa migrasi 057 dan token Mailketing.",
@@ -97,5 +99,5 @@ async function subscriberLoop() {
   }
   if (!stopping) setTimeout(subscriberLoop, 10000).unref();
 }
-import { sync } from "./mail-sync.mjs";
+import { syncBatch } from "./mail-sync.mjs";
 void subscriberLoop();

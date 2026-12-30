@@ -462,3 +462,23 @@ Basis main 444547b. Satu paket untuk mengurangi perpindahan menu dan menghubungk
 - Basis 42530a3. src/app/akun/{components,ebook,profil,study,portal.css} untuk langkah pertama, pemulihan daftar di tab yang sama, favorit, profil dan catatan. src/app/belajar untuk koleksi, judul catatan, navigasi asal dan tindakan berikutnya. src/app/components/dashboard-chat untuk draf, posisi baca dan balasan baru.
 - Uji lokal mencakup 172 tes Vitest di 41 berkas termasuk tests/learning/workspaces.test.tsx dan isolasi catatan memakai PGlite, 215 tes Node, ESLint berkas berubah, typecheck dan build Next. Simulasi Chromium pada 320, 390, 1024 dan 1440 piksel mencakup beranda sebelum dan sesudah tes, rak, profil, pesan, koleksi, katalog, bantuan, perjalanan dan kelas. Pembaca PDF diuji pada 390 piksel.
 - Gunakan docs/TEST-PLAN.md untuk uji perangkat fisik dan staging. Tidak ada pesan nyata, perubahan produksi, konfigurasi atau migrasi. Batalkan dengan git revert pada commit paket ini.
+
+## 30 Desember 2026 WIB · P11/P12 · Sinkronisasi member Mailketing
+
+- Basis 728e1a5. src/app/{akun/daftar,akun/security-panel.tsx,api/account/register} menjelaskan persetujuan dan verifikasi. src/app/{admin/member,admin/pengaturan/mail-lists.tsx,api/admin/members} dan src/lib/member-mail-report.ts menampilkan hambatan, hasil per akun, pilihan list dan status 30 hari. scripts/{email-notification-worker,mail-sync}.mjs membatasi pemrosesan berurutan dan menghentikan putaran bila hasil tidak sukses.
+- Lokal lulus 215 tes Node termasuk tests/{mail-lists,rc1}.test.mjs dan 111 tes Vitest terarah termasuk tests/learning/registration-api.test.ts, admin/member dan admin/pengaturan. Typecheck, ESLint berkas berubah dan build Next lulus. PGlite dan API simulasi, tanpa kiriman nyata.
+- Belum memastikan status produksi, konfigurasi atau persetujuan per akun yang dilaporkan. Lanjutkan dengan docs/panduan/PANDUAN-RC1.md dan docs/TEST-PLAN.md. Selesai operasional setelah alamat uji berizin terverifikasi masuk list yang sesuai tepat sekali dan pencabutan diuji. Tanpa migrasi. Batalkan kode dengan git revert commit ini.
+
+## 30 Desember 2026 WIB · P11/P12 · Catatan Belajar 90 hari
+
+- Lanjutan lokal 39ba51b. src/lib/education-series.ts, src/app/admin/{pertumbuhan,pengaturan/email-studio.tsx} memperpanjang seri, pratinjau dan ringkasan. Dockerfile dan scripts/{education-journey,rc1-mail,email-notification-worker,study-reminder}.mjs memakai satu antrean dengan pemeriksaan izin saat akan mengirim.
+- 216 tes Node, 120 tes Vitest terarah, typecheck, ESLint berkas berubah dan build Next lulus lokal. Uji ulang 8 tes Node terarah setelah penyesuaian tujuan dan skenario dua list. Cakupan tes baru di tests/{rc1,growth-operations}.test.mjs dan src/app/admin/pertumbuhan/seri/series-editor.test.tsx.
+- Tidak ada perubahan data atau konfigurasi produksi, aktivasi, migrasi atau kontak eksternal. Belum diuji dengan penyedia langsung. Panduan aktivasi dan rollback di docs/panduan/PANDUAN-RC1.md. Matikan fitur dan pastikan antrean edu90 selesai sebelum git revert. Kriteria operasional di docs/TEST-PLAN.md.
+
+### 30 Desember 2026 WIB · P11/P12 · Monitor tanpa token
+
+GitHub Actions menemukan respons 503 saat konfigurasi Mailketing tidak memiliki apiToken. src/app/api/admin/members/route.ts kini memberi nilai kosong pada laporan sehingga Super Admin dapat melihat status token belum tersedia. tests/learning/rc1.integration.test.ts memeriksa HTTP 200 dan tokenReady=false. Tiga tes terarah dan ESLint lulus lokal. Batalkan dengan git revert commit ini.
+
+### 30 Desember 2026 WIB · P11/P12 · Pemeriksaan rilis seri edukasi
+
+scripts/smoke-release.mjs menyertakan education-series.ts seperti Dockerfile, memeriksa judul 90 hari, pratinjau 20 email, panel pengiriman dan ID list. ESLint serta pemeriksaan lokal V36–V40 lulus. Uji lokal PGlite selanjutnya berhenti pada laporan konversi. Verifikasi menyeluruh memakai PostgreSQL di CI. Batalkan dengan git revert commit ini.

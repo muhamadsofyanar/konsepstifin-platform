@@ -35,6 +35,8 @@ export async function prepareStudy(
  where m.kind='goal' and m.target='reminder' and m.value='1' and m.updated_at>=o.agreed_at and o.stopped_at is null
  and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control where id and not paused)
  and not exists(select from ks_suppression where email=u.email and resolved_at is null)
+ and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by='edu90'
+    and (b.status in ('sending','pending') or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
  and not exists(select from ks_study_marks d where d.user_id=u.id and d.kind='daily' and d.target=${day})
  and not exists(select from email_notification_outbox where dedupe_key='study:'||u.id||':'||${day}::text)
  order by m.updated_at limit 10 on conflict(dedupe_key) do nothing`;
@@ -54,6 +56,8 @@ export async function allowStudy(
  and m.kind='goal' and m.target='reminder' and m.value='1' and m.updated_at>=o.agreed_at and o.stopped_at is null
  and u.active and u.verified_at is not null and exists(select 1 from ks_mail_control where id and not paused)
  and not exists(select from ks_suppression where email=u.email and resolved_at is null)
+ and not exists(select from email_notification_outbox b where b.recipient_email=u.email and b.created_by='edu90'
+    and (b.status='sending' or (b.status in ('sent','unknown') and coalesce(b.sent_at,b.updated_at)>now()-interval '72 hours')))
  and not exists(select from ks_study_marks d where d.user_id=u.id and d.kind='daily' and d.target=${day})`;
   return !!valid;
 }

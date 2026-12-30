@@ -41,3 +41,16 @@ Uji q literal, karakter berbahaya, identitas snapshot, scope lead, filter settle
 - Dari koleksi buka favorit, lalu buka catatan pada materi tertentu. Periksa tujuan kembali, panel catatan dan materi berikutnya. Periksa catatan akun lain, akses kedaluwarsa dan jadwal mendatang tidak muncul.
 - Pada akun uji, pilih topik chat tanpa mengirim. Saat membaca riwayat uji balasan baru, tombol menuju balasan, kirim gagal dan coba lagi. Pastikan draf tetap ada bila gagal.
 - Pada HP dan desktop periksa menu, kolom pesan, tombol lanjut, pemutar contoh dan pembaca PDF. Ulangi di perangkat fisik sebelum rilis.
+
+## 30 Desember 2026 WIB · P11/P12 · Pemeriksaan list
+
+1. Di staging gunakan alamat internal, list uji tanpa autoresponder dan layanan API tiruan. Periksa /admin/member?segment=mail dengan Super Admin. Uji kontrol terkunci, jeda, worker berhenti, token berubah dan list kosong.
+2. Daftar tanpa izin, lalu akun lain dengan izin. Pastikan hanya alamat kedua yang terverifikasi dapat masuk list. Uji pencabutan, batas waktu pemetaan dan verifikasi yang terlambat. Jangan mengubah waktu persetujuan untuk memasukkan akun lama.
+3. Simulasikan added, already_exists, HTTP 429 dan timeout. Periksa status laporan, jeda percobaan ulang, penghentian putaran, dan tidak ada pengiriman ulang otomatis untuk unknown.
+4. Verifikasi empat tujuan dengan pilihan pratinjau. Membatalkan konfirmasi tidak boleh mengubah pengaturan. Periksa kembali akun penyedia dan persetujuan operasional sebelum aktivasi.
+
+## 30 Desember 2026 WIB · P11/P12 · Catatan Belajar 90 hari
+
+- Uji empat jalur dengan tanggal relatif dan penerima simulasi. Pastikan satu jadwal dengan 20 langkah unik per jalur, hari terakhir 90, tombol tujuan sesuai materi, pratinjau tanpa pengiriman.
+- Uji akun sebelum batas waktu, beberapa list per akun, pengulangan worker, pembatasan 72 jam, pencabutan sebelum pengiriman, jeda dan tautan berhenti per pesan.
+- Sebelum aktivasi, verifikasi pengirim, izin, pemeriksaan laporan penyedia dan penghentian di kedua sistem memakai akun internal yang disetujui. Pastikan tidak ada kampanye eksternal tumpang tindih.

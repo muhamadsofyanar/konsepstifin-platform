@@ -1,3 +1,4 @@
+import { memberMailReport } from "@/lib/member-mail-report";
 import { memberWorkbook } from "@/lib/member-workbook";
 import { recordMailEvent } from "@/lib/mail-event";
 import { getAdminPrincipal } from "@/lib/admin-auth";
@@ -98,7 +99,7 @@ export async function GET(req: Request) {
       const emails =
         await db`select id,event_type,coalesce(outcome,case status when 'sent' then 'accepted' when 'sending' then 'processing' else status end) status,attempts,updated_at from email_notification_outbox where recipient_email=${me.email} order by id desc limit 50`;
       const sync =
-        await db`select event,list_id,status,updated from ks_mail_jobs where user_id=${id}`;
+        await db`select event,list_id,status,case note when 'added' then 'Kontak baru' when 'already_exists' then 'Sudah terdaftar' else note end as hasil,updated from ks_mail_jobs where user_id=${id}`;
       const consent =
         await db`select allowed,source,version,happened from ks_consent_log where user_id=${id} order by id desc limit 20`;
       const leads =
@@ -140,6 +141,7 @@ export async function GET(req: Request) {
         from ks_service_mail s order by case s.event when 'member' then 1 when 'free' then 2 when 'order' then 3 else 4 end`;
       const config = (await getIntegrationConfig()).mailketing;
       return reply({
+        memberMail: await memberMailReport(db, config.apiToken ?? ""),
         journey,
         control,
         queue,
@@ -325,7 +327,7 @@ export async function POST(req: Request) {
           await q`insert into ks_member_details(user_id,tags) values(${id},${q.array(tags)}::text[]) on conflict(user_id) do update set tags=excluded.tags`;
         } else if (action === "sync") {
           check(
-            await q`insert into ks_mail_jobs(user_id,event,list_id,fingerprint) select distinct on(c.list_id) c.user_id,c.event,c.list_id,c.fingerprint from ks_mail_candidates c join ks_member_index m on m.id=c.user_id where c.user_id=${id} and m.marketing='allowed' and c.fingerprint=${fp} order by c.list_id,c.event on conflict(user_id,list_id) do update set event=excluded.event,fingerprint=excluded.fingerprint,status='pending',attempts=0,ready=now(),updated=now(),note='Pemeriksaan ulang' where ks_mail_jobs.status in ('failed','cancelled','done') returning id`,
+            await q`insert into ks_mail_jobs(user_id,event,list_id,fingerprint) select distinct on(c.list_id) c.user_id,c.event,c.list_id,c.fingerprint from ks_mail_candidates c join ks_member_index m on m.id=c.user_id where c.user_id=${id} and m.marketing='allowed' and c.fingerprint=${fp} order by c.list_id,c.event on conflict(user_id,list_id) do update set event=excluded.event,fingerprint=excluded.fingerprint,status='pending',attempts=0,ready=now(),updated=now(),note='Pemeriksaan ulang' where ks_mail_jobs.status in ('failed','cancelled') returning id`,
           );
         } else if (action !== "note") return fail();
         await q`insert into ks_member_history(user_id,actor,event,detail) values(${id},${actor.userId},${action},${reason})`;

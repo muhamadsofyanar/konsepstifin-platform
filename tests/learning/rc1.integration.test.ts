@@ -108,9 +108,9 @@ it("RC1 real SQL routes, owner boundaries, one-use reset and subscription histor
     );
     expect(details.status).toBe(200);
     expect(JSON.stringify(await details.json())).not.toContain(hash);
-    expect(
-      (await GET(new Request("https://example.test/?monitor=1"))).status,
-    ).toBe(200);
+    const monitor = await GET(new Request("https://example.test/?monitor=1"));
+    expect(monitor.status).toBe(200);
+    expect((await monitor.json()).memberMail.tokenReady).toBe(false);
     const invoke = (action: string, extra = {}) =>
       account(req({ action, ...extra }));
     expect((await invoke("resend")).status).toBe(200);

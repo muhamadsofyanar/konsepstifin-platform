@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { MailSummary, type MailSummaryData } from "./mail-summary";
 import MailLists from "../pengaturan/mail-lists";
 import { educationDraft } from "@/lib/growth-insights";
 import ui from "../../components/growth.module.css";
@@ -21,6 +22,7 @@ type Data = {
     problem: string;
     heartbeat: string;
   };
+  memberMail?: MailSummaryData;
   enabled: boolean;
   configured: boolean;
   journey?: Row[];
@@ -52,7 +54,7 @@ const labels: Row = {
   allowed: "Izin aktif",
   stopped: "Berhenti",
   none: "Tidak ada",
-  waiting: "Menunggu verifikasi",
+  waiting: "Izin tertahan",
   manual: "Manual",
   unknown: "Belum diketahui",
   yes: "Sudah",
@@ -783,9 +785,10 @@ export default function Console({
               <p>Izin lokal · {labels[m.marketing]}</p>
               <Rows rows={d.consent} />
               <h3>Sinkronisasi</h3>
+              {m.marketing==="waiting" && <p>{m.verified_at?"Periksa blokir pengiriman dan status akun.":"Menunggu member memverifikasi email."}</p>}
               <Rows rows={d.sync} />
               {m.marketing === "allowed" &&
-                button("sync", "Antrekan sinkronisasi ulang")}
+                button("sync", "Antrekan kontak yang belum berhasil")}
               <h3>Email terakhir</h3>
               <Rows rows={d.emails} />
             </>
@@ -870,6 +873,7 @@ export default function Console({
       {d?.control && (
         <>
           <section>
+            {d.memberMail && <MailSummary report={d.memberMail} enabled={d.enabled} paused={d.control.paused} alive={d.control.alive}/>}
             <h2>Mailketing</h2>
             <Link href="/admin/pengaturan#integrasi">
               Konfigurasi pengirim dan uji koneksi
@@ -900,8 +904,7 @@ export default function Console({
                 : button("pause", "Jeda sinkronisasi"))}
             <h3>Antrean email</h3>
             <Rows rows={d.queue} />
-            <h3>Sinkronisasi kontak</h3>
-            <Rows rows={d.sync} />
+            <details><summary>Semua antrean kontak lintas list</summary><Rows rows={d.sync} /></details>
           </section>
           <details>
             <summary>Catat laporan Mailketing</summary>
@@ -971,7 +974,7 @@ export default function Console({
               </article>
             ))}
           </details>
-          <MailLists />
+          <MailLists onSaved={()=>refresh(x=>x+1)} />
           <section className={ui.board}>
             <small>OTOMATISASI · PEMANTAUAN</small>
             <h2>Perjalanan email member</h2>
