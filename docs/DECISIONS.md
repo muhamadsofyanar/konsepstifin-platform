@@ -327,3 +327,7 @@ Kontrol pengingat dan seri serta salinan naskah tersimpan di ks_mail_control.mai
 Gunakan slug yang sudah diterbitkan untuk memetakan studi kasus dan sampul lokal. Halaman publik hanya menerima judul kasus. API ruang belajar menambahkan satu kasus setelah materi dapat dibuka. Pembahasan bisa dibaca tanpa menyelesaikan ujian dan tidak menjadi syarat sertifikat. Latihan terpisah dari berkas penerbit, soal dan rekaman. Perubahan slug memerlukan pemeriksaan pemetaan. Admin tetap dapat menimpa gambar dengan sampul unggahan. Gambar baru merupakan ilustrasi dan simulasi, tidak mewakili testimoni.
 
 Saat promo Family Test aktif, pilih contoh berdasarkan skema yang tersedia dan gunakan logika sama pada kartu serta detail. Parameter paket valid mendahului pilihan bawaan. Jangan salin harga hasil audit ke data transaksi. Nilai pesanan tetap mengikuti alur yang sudah ada.
+
+## 31 Desember 2026 · P03/P05 · Sampul katalog
+
+Sampul kelas dan buku memakai jalur WebP semula. Tes Pasangan dan Keluarga Plus memakai aset khusus katalog agar perubahan tidak mengganti banner di luar katalog. Peninjauan pakaian dilakukan secara visual. Tes otomatis hanya memeriksa pemetaan dan keterbacaan berkas.
