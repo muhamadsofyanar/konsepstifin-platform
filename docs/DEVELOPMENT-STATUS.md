@@ -482,3 +482,6 @@ GitHub Actions menemukan respons 503 saat konfigurasi Mailketing tidak memiliki 
 ### 30 Desember 2026 WIB · P11/P12 · Pemeriksaan rilis seri edukasi
 
 scripts/smoke-release.mjs menyertakan education-series.ts seperti Dockerfile, memeriksa judul 90 hari, pratinjau 20 email, panel pengiriman dan ID list. ESLint serta pemeriksaan lokal V36–V40 lulus. Uji lokal PGlite selanjutnya berhenti pada laporan konversi. Verifikasi menyeluruh memakai PostgreSQL di CI. Batalkan dengan git revert commit ini.
+
+### 2026-12-30 · P11/P12 · Kontrol Mailketing · diuji lokal
+src/app/admin/{pengaturan,member}, src/app/api/admin/members, src/lib/mail-lists.ts, scripts/{email-notification-worker,mail-sync}.mjs dan tests/mail-lists.test.mjs. Satu tab untuk mengaktifkan atau menjeda kontak tanpa redeploy berulang. 8 tes Vitest dan 4 tes Node lulus, termasuk simulasi PGlite dengan skema lama, hak akses, audit, izin dan deduplikasi. TypeScript dan ESLint untuk perubahan TS lulus. Belum diuji dengan penyedia atau produksi. Uji staging terisolasi mengikuti PANDUAN-RC1.md. Rollback dengan menghentikan worker, memastikan konfigurasi lama nonaktif dan mengembalikan commit aplikasi. Kolom opsional dapat dibiarkan.

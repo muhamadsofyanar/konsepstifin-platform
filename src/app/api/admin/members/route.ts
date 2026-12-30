@@ -5,7 +5,7 @@ import { getAdminPrincipal } from "@/lib/admin-auth";
 import { requireAdminRequest } from "@/lib/admin-request";
 import { getDatabaseClient } from "@/lib/article-store";
 import { getIntegrationConfig } from "@/lib/integration-settings";
-import { fingerprint } from "@/lib/mail-lists";
+import { contactSyncActive, fingerprint } from "@/lib/mail-lists";
 import { LearningService } from "@/lib/learning-service";
 import { readBody } from "@/lib/identity/http";
 import { createHash } from "node:crypto";
@@ -68,6 +68,10 @@ export async function GET(req: Request) {
   try {
     const db = getDatabaseClient(),
       id = get("id");
+    if (get("contactSync")) {
+      if (!owner) return denied();
+      return reply({ active: await contactSyncActive(db) });
+    }
     if (id) {
       const [me] = await db`select * from ks_member_index where id=${id}`;
       if (!me || staff(me.roles)) return denied();
@@ -149,7 +153,7 @@ export async function GET(req: Request) {
         blocked,
         sync,
         configured: !!(config.apiToken && config.fromEmail && config.fromName),
-        enabled: process.env.MAILKETING_SYNC_ENABLED === "true",
+        enabled: await contactSyncActive(db),
       });
     }
     const [metrics] =
@@ -217,15 +221,21 @@ export async function POST(req: Request) {
         if (!rows.length) throw Error("Not eligible");
       };
       if (action === "pause" || action === "resume") {
-        if (
-          action === "resume" &&
-          process.env.MAILKETING_SYNC_ENABLED !== "true"
-        )
-          return reply(
-            { message: "Sinkronisasi dinonaktifkan di lingkungan ini." },
-            409,
-          );
-        await q`update ks_mail_control set paused=${action === "pause"}`;
+        if (b.confirmed !== true) return fail();
+        if (action === "resume") {
+          const token = (await getIntegrationConfig()).mailketing.apiToken;
+          if (!token) return reply({ message: "Simpan token Mailketing di Integrasi dahulu." }, 409);
+          const rules = await q`select fingerprint from ks_mail_rules where list_id>0 for share`;
+          if (!rules.length || rules.some(r => r.fingerprint !== fingerprint(token)))
+            return reply({ message: "Periksa dan simpan list tujuan dengan token saat ini." }, 409);
+        }
+        const [schema] = await q`select exists(select from pg_attribute where attrelid='ks_mail_control'::regclass
+          and attname='contact_sync' and not attisdropped) as ready`;
+        if (!schema.ready) {
+          await q`set local lock_timeout='2s'`;
+          await q`alter table ks_mail_control add column if not exists contact_sync boolean`;
+        }
+        check(await q`update ks_mail_control set contact_sync=${action === "resume"} returning id`);
         target = "sync";
       } else if (action === "providerEvent") {
         if (

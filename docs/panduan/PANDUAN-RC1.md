@@ -74,7 +74,7 @@ Pertahankan DATABASE_URL, PLATFORM_ORIGIN=https://konsepstifin.com tanpa garis m
 | ACCOUNT_LINK_SECRET | Wajib untuk tautan akun. Gunakan nilai acak unik minimal 32 karakter, stabil di seluruh replika. Rotasi membatalkan tautan lama. |
 | INTEGRATION_ENCRYPTION_KEY | Gunakan nilai acak lain minimal 32 karakter. Jangan gunakan nilai ACCOUNT_LINK_SECRET. |
 | LEGACY_INTEGRATION_SEED | Kosong bila DATABASE_URL lama tetap sama. Saat rotasi, simpan sementara seed sebelumnya sebagai rahasia runtime sampai seluruh konfigurasi tersimpan ulang dan teruji. |
-| MAILKETING_SYNC_ENABLED | false. Hanya true untuk daftar terisolasi setelah syarat P0 terpenuhi. Tabel kontrol juga dimulai dengan paused=true. |
+| MAILKETING_SYNC_ENABLED | Default lama untuk kontak sebelum Super Admin memilih di Pengaturan → Mailketing. Tetap diperlukan untuk seri otomatis=true. |
 | MAILKETING_EVENT_SECRET | Opsional. Kosong menolak semua panggilan relay. Jika dipakai, rahasia unik minimal 32 karakter khusus relay. |
 | MAILKETING_API_TOKEN, MAILKETING_FROM_NAME, MAILKETING_FROM_EMAIL, MAILKETING_API_URL | Gunakan konfigurasi terpusat yang ada. Endpoint https://api.mailketing.co.id/api/v2/send. Jangan mengandalkan konfigurasi produksi ketika menguji. |
 
@@ -206,7 +206,7 @@ Untuk kembali ke paket RC1 pertama, hentikan worker dan pertahankan sinkronisasi
 
 ### Bila member bertambah tetapi list tetap · 30 Desember 2026
 
-Buka /admin/member?segment=mail sebagai Super Admin. Tekan Perbarui dan lihat Member baru · 30 hari terakhir. Cocokkan nama dan ID tujuan, lalu cek apakah server terkunci, kontrol dijeda atau proses email tidak terpantau. Periksa log worker bila jumlah siap antre terus bertambah. Proses email yang aktif saja belum menjamin list tersinkron.
+Buka /admin/member?segment=mail sebagai Super Admin. Tekan Perbarui dan lihat Member baru · 30 hari terakhir. Cocokkan nama dan ID tujuan, lalu cek apakah sinkronisasi kontak aktif dan proses email terpantau. Periksa log worker bila jumlah siap antre terus bertambah. Proses email yang aktif saja belum menjamin list tersinkron.
 
 Gunakan Ambil list dari Mailketing untuk memeriksa koneksi dan tujuan. Pilih 4 list STIFIn Mulia hanya menyiapkan pilihan 96087 member, 96088 gratis, 95072 pemesan dan 95073 lunas. Periksa nama sebelum menyimpan. Pemetaan baru berlaku ke depan dan bisa memicu autoresponder. Jangan mengubah pemetaan yang sudah benar untuk mencoba ulang.
 
@@ -222,3 +222,9 @@ Buka /admin/pertumbuhan/seri sebagai Super Admin. Periksa 20 jadwal per jalur. L
 4. Akun dan persetujuan harus dibuat sejak batas waktu tersebut. Hanya penambahan baru dengan hasil added yang memulai jadwal. Jadwal mengikuti list pertama yang berhasil ditambahkan. Setiap langkah punya jendela 24 jam sejak hari jadwal. Pemeriksaan berjalan bersama worker email. Kontak yang sudah ada, kehilangan akses sumber, belum verifikasi, berhenti atau diblokir tidak mengikuti langkah yang tidak memenuhi syarat.
 5. Lihat laporan 30 hari. Status diterima API tidak menjamin email dibaca. Cek penerimaan nyata dan tautan berhenti pada akun uji sebelum peluncuran luas. Evaluasi pengiriman terpisah dari hasil transaksi.
 6. Untuk menghentikan seri, matikan EDUCATION_SERIES_ENABLED di semua worker. Untuk rollback, tunggu pekerjaan edu90 pending/sending habis atau kedaluwarsa dengan worker versi ini sebelum mengembalikan kode. Worker lama tidak mengenali penanda edu90. Riwayat tetap tersimpan.
+
+### P11 · Pengaturan → Mailketing · 30 Desember 2026
+
+Super Admin membuka /admin/pengaturan#mailketing. Periksa tujuan lewat Ambil list dari Mailketing dan tinjau autoresponder sebelum mengaktifkan. Pilih Aktifkan sinkronisasi lalu konfirmasi. Kontak yang memenuhi syarat di seluruh list aktif dapat segera diproses. Periksa riwayat di Kesehatan email. Status aktif hanya menunjukkan izin memproses.
+
+Pilihan pertama menambah kolom opsional ks_mail_control.contact_sync dalam transaksi audit (perlu hak ALTER tabel 059). Jeda sinkronisasi menghentikan pemrosesan kontak berikutnya. Kampanye eksternal, seri edukasi dan pengingat belajar diatur terpisah. Jangan menyalin database produksi aktif ke staging dengan akses API nyata.
