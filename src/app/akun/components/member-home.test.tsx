@@ -67,7 +67,7 @@ it("lanjutkan materi aktif dan cari koleksi tanpa menampilkan akses lama", async
     "/belajar?tab=orders",
   );
   expect(screen.queryByText(/Hitung biaya|Dicabut|Lama/)).toBeNull();
-  fireEvent.click(screen.getByText(/Kelas dan e-book saya/));
+  fireEvent.click(screen.getByText(/Koleksi saya/));
   fireEvent.change(screen.getByRole("searchbox"), {
     target: { value: "lain" },
   });
@@ -111,7 +111,7 @@ it("menyapa member dan tidak menawarkan ulang kelas utama", async () => {
   render(
     <MemberHome
       {...props}
-      firstName="Nisa"
+      firstName="Nisa" hourWib={9}
       code="Ti"
       courses={[
         { id: 4, owned: true, title: course.title, price: 0, slug: "belajar" },
@@ -119,7 +119,7 @@ it("menyapa member dan tidak menawarkan ulang kelas utama", async () => {
     />,
   );
   expect(await screen.findByText("Kembali ke materi")).toBeVisible();
-  expect(screen.getByText("Halo, Nisa!")).toBeVisible();
+  expect(screen.getByText("Selamat pagi, Nisa!")).toBeVisible();
   expect(screen.getByText(/Thinking Introvert/)).toBeVisible();
   expect(screen.queryByText("Buka kelas saya")).toBeNull();
   expect(screen.queryByText("Cari & filter")).toBeNull();

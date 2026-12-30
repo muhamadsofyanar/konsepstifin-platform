@@ -1,14 +1,9 @@
 "use client";
 import { FitPdf } from "./fit-pdf";
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMarks } from "./use-marks";
 import { SaveStatus } from "./coach";
 import css from "./study.module.css";
-function onResize(update: () => void) {
-  const mq = window.matchMedia?.("(max-width:760px)");
-  mq?.addEventListener("change", update);
-  return () => mq?.removeEventListener("change", update);
-}
 export default function Reader({
   lesson,
   product,
@@ -29,14 +24,8 @@ export default function Reader({
     [message, say] = useState("");
   const container = useRef<HTMLElement>(null);
   const favorite = !!store.get("favorite", product);
-  const small = useSyncExternalStore(
-    onResize,
-    () => !!window.matchMedia?.("(max-width:760px)").matches,
-    () => false,
-  );
   const [pending, queue] = useState("");
-  const [choice, setFit] = useState<boolean>();
-  const fit = choice ?? small;
+  const [fit, setFit] = useState(true);
   const [full, setFull] = useState(false);
   useEffect(() => {
     const changed = () =>
@@ -83,22 +72,25 @@ export default function Reader({
   }
   return (
     <section className={css.panel} data-reader="" ref={container}>
-      {ebook && (
-        <button
-          type="button"
-          aria-pressed={favorite}
-          disabled={disabled}
-          onClick={() =>
-            void store.save("favorite", product, favorite ? "" : "1")
-          }
-        >
-          {favorite ? "★ Favorit" : "☆ Simpan ke favorit"}
-        </button>
-      )}
-      {pdf && (
-        <>
-          {!ebook && <h3>Baca PDF materi</h3>}
-          <div className={css.actions}>
+      <div className={css.actions}>
+        {ebook && (
+          <button
+            type="button"
+            aria-pressed={favorite}
+            aria-label="Favorit"
+            title="Favorit"
+            disabled={disabled}
+            onClick={() =>
+              void store.save("favorite", product, favorite ? "" : "1")
+            }
+          >
+            {favorite ? "★" : "☆"}
+          </button>
+        )}
+        {pdf && (
+          <>
+            {!ebook && <h3>Baca PDF materi</h3>}
+
             <button
               type="button"
               onClick={async () => {
@@ -107,27 +99,22 @@ export default function Reader({
                     await document.exitFullscreen();
                   else await container.current?.requestFullscreen();
                 } catch {
-                  say("Gunakan tautan tab baru untuk tampilan lebih luas.");
+                  say("Layar penuh belum tersedia di perangkat ini.");
                 }
               }}
             >
               {full ? "Keluar dari layar penuh" : "Layar penuh"}
             </button>
-            <button
-              type="button"
-              aria-pressed={fit}
-              onClick={() => setFit(!fit)}
-            >
-              {state === "loading"
-                ? "Tampilan PDF"
-                : fit
-                  ? "PDF asli"
-                  : "Pas lebar"}
-            </button>
-            <a href={source} target="_blank" rel="noopener noreferrer">
-              Buka PDF di tab baru ↗
-            </a>
-          </div>
+            {!fit && (
+              <button type="button" onClick={() => setFit(true)}>
+                Pas lebar
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {pdf && (
+        <>
           {state === "loading" ? (
             <p role="status">Memuat penanda…</p>
           ) : fit ? (
@@ -136,6 +123,7 @@ export default function Reader({
               title={title}
               file={source.split("#")[0]}
               start={Number(pending || oldPage) || 1}
+              onFallback={() => setFit(false)}
               onPage={(value) => {
                 choose(value);
                 queue(value);
@@ -177,16 +165,21 @@ export default function Reader({
               )}
             </form>
           )}
-          <small>
-            {oldPage && <strong>Halaman {oldPage} tersimpan. </strong>}
-            {fit
-              ? pending
-                ? "Menyimpan posisi…"
-                : store.error
-                  ? "Pindah ke PDF asli untuk menyimpan manual."
-                  : "Posisi disimpan saat berganti halaman."
-              : "Isi nomor halaman untuk menandai bacaan."}
+          <small role="status">
+            {pending
+              ? "Menyimpan posisi…"
+              : oldPage
+                ? "Halaman " + oldPage + " tersimpan."
+                : null}
           </small>
+          {fit && (
+            <details>
+              <summary>Opsi membaca</summary>
+              <button type="button" onClick={() => setFit(false)}>
+                PDF asli
+              </button>
+            </details>
+          )}
         </>
       )}
       <details>
@@ -207,7 +200,7 @@ export default function Reader({
           {(note ?? oldNote).length} / 2.000 ·{" "}
           {note !== undefined && note !== oldNote
             ? "Perubahan belum disimpan."
-            : "Simpan sebelum berpindah materi."}{" "}
+            : ""}{" "}
           Hindari informasi sensitif.
         </p>
         <div className={css.actions}>

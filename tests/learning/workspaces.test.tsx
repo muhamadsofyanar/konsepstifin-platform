@@ -27,7 +27,7 @@ it('keeps each course once, including for accounts with several roles',async()=>
  render(<Portal signedIn roles={['member','admin','promoter']}/>);
  expect(await screen.findByRole('heading',{name:'Contoh kelas'})).toBeVisible();
  expect(screen.getByRole('link',{name:/Lanjutkan belajar/})).toHaveAttribute('href','/belajar/kelas/9?materi=11');
- expect(screen.getByRole('link',{name:'Kelas dan e-book saya'})).toHaveAttribute('aria-current','page');
+ expect(screen.getByRole('link',{name:'Koleksi saya'})).toHaveAttribute('aria-current','page');
  expect(screen.queryByRole('navigation',{name:'Jalan pintas'})).toBeNull();
  expect(screen.queryByText('Area member · Produk saya')).toBeNull();
 });
@@ -50,7 +50,7 @@ it('ebook editor exposes file delivery and generates the slug as the title is ty
  await userEvent.selectOptions(screen.getByLabelText('Jenis'),'ebook');expect(screen.getByLabelText('File ebook')).toBeVisible();expect(screen.queryByText(/susun modul, video/)).not.toBeInTheDocument();
 });
 it('does not fetch the catalog while loading owned classes, and isolates a later catalog failure',async()=>{
- api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});const {rerender}=render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();expect(screen.getByRole('link',{name:'Katalog'})).toHaveAttribute('href','/belajar?tab=catalog');rerender(<Portal key='catalog' signedIn roles={['member']} initialTab='catalog'/>);expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
+ api.query.mockImplementation(async(v:string)=>{if(v==='view=catalog')throw new Error('Katalog offline');return {grants:[],progress:[],purchases:[],certificates:[],notifications:[],tickets:[]};});const {rerender}=render(<Portal signedIn roles={['member']}/>);await screen.findByText('Mulai perjalanan belajar Anda');expect(api.query).not.toHaveBeenCalledWith('view=catalog');expect(screen.queryByText('Katalog belum dapat dimuat. Silakan coba kembali.')).not.toBeInTheDocument();expect(screen.getByRole('link',{name:'Jelajahi'})).toHaveAttribute('href','/belajar?tab=catalog');rerender(<Portal key='catalog' signedIn roles={['member']} initialTab='catalog'/>);expect(await screen.findByText('Katalog belum dapat dimuat. Silakan coba kembali.')).toBeVisible();
 });
 it('reports an unavailable payment link and lets the buyer retry', async () => {
   api.query.mockResolvedValue({ purchases: [{

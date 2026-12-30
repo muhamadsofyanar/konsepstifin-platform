@@ -65,7 +65,7 @@ export default function PartnerHub({ kit,roles, initialTab = 'growth',pipeline }
 
 
     <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><Horizon label={roles.includes('promoter') && !(tab==='links' && roles.includes('affiliate'))?'DASHBOARD PROMOTOR':'DASHBOARD AFILIASI'} title={tabs.find(([id])=>id===tab)?.[1]||'Pusat bisnis'} detail={instructions[tab]}>
-      {roles.includes("promoter")?<Link href="/akun#my-leads">Kontak saya →</Link>:<Link href="/belajar?tab=classes">Kelas dan e-book saya →</Link>}
+      {roles.includes("promoter")?<Link href="/akun#my-leads">Kontak saya →</Link>:<Link href="/belajar?tab=classes">Koleksi saya →</Link>}
     </Horizon>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/akun/jalur-promotor">Lihat tahapan dan akses belajar saya →</Link></section>}
     <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>

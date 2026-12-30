@@ -292,3 +292,9 @@ Analitik PostHog opsional memerlukan konfigurasi, centang terpisah, sesi aktif d
 - Penanda otomatis hanya untuk mode Pas lebar setelah halaman berhasil digambar. Tunggu 350 ms agar perpindahan cepat tidak mengirim setiap halaman. Di PDF asli, nomor halaman tetap diisi manual karena pemutar peramban mengendalikan posisi. Pertahankan tautan ke PDF privat.
 - Rekomendasi e-book dimuat saat diminta. Periksa kelas milik akun sebelum membaca katalog. Abaikan harga yang belum valid. Tahapan calon promotor merangkum bukti pengajuan dan akses tanpa memberi peran.
 - Gunakan cache BuildKit terpisah untuk npm dan Next. Runner tetap memakai node dengan direktori penyimpanan dan cache yang dapat ditulis. Bandingkan build dingin dan ulang pada server yang sama sebelum menyimpulkan penghematan.
+
+## 30 Desember 2026 WIB · P04/P05/P12 · Fokus belajar
+
+- Pertahankan video contoh dan kontrol bawaan penyedia. Aplikasi tidak lagi menambahkan tautan ke YouTube. Kesalahan pemutar yang terdeteksi menawarkan coba lagi di kelas. Kegagalan API penanda tidak menghalangi penggunaan iframe.
+- Jadikan Pas lebar sebagai tampilan awal di HP dan desktop. Geser mendatar berpindah halaman hanya pada zoom 100%. Pada zoom lebih besar, geser untuk menelusuri halaman. PDF asli tetap tersedia di Opsi membaca dan saat render gagal, tanpa tombol tab baru.
+- Gunakan sapaan WIB saat beranda dimuat. Pertahankan tujuan navigasi dan hak akses. Akhiri materi dengan langkah belajar, sementara informasi promotor tetap tersedia melalui akun.

@@ -13,7 +13,7 @@ it("keeps the origin policy on a real lesson embed", () => {
     "strict-origin-when-cross-origin",
   );
 });
-it("shows the sample YouTube player with a label, direct link and lesson objective", async () => {
+it("shows the sample YouTube player with a label and objective without an exit link", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async () =>
@@ -31,11 +31,8 @@ it("shows the sample YouTube player with a label, direct link and lesson objecti
     "src",
     "https://www.youtube-nocookie.com/embed/abcdefghijk",
   );
-  expect(screen.getByText(/Video contoh ·/)).toBeVisible();
-  expect(screen.getByRole("link", { name: /Buka YouTube/ })).toHaveAttribute(
-    "href",
-    "https://www.youtube.com/watch?v=abcdefghijk",
-  );
+  expect(screen.getByText("Video contoh")).toBeVisible();
+  expect(screen.queryByRole("link")).toBeNull();
 });
 it("leaves the primary player alone while retaining the lesson objective", async () => {
   vi.stubGlobal(

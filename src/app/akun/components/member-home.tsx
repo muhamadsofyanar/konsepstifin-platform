@@ -167,6 +167,7 @@ function Collection({ rows }: { rows: Row[] }) {
 type Props = {
   personalSetup?: boolean;
   firstName?: string;
+  hourWib?: number;
   partner?: boolean;
   attended?: boolean;
   code?: string;
@@ -179,7 +180,7 @@ type Props = {
 };
 export default function MemberHome({
   next,
-  firstName,
+  firstName,hourWib,
   partner = false,
   attended = false,
   code: initialCode = "",
@@ -198,6 +199,7 @@ export default function MemberHome({
   const store = useMarks();
   const [code,setCode] = useState(initialCode);
   const [saved,setSaved] = useState("");
+  const greeting=hourWib===undefined?"Halo":hourWib<4||hourWib>=18?"Selamat malam":hourWib<11?"Selamat pagi":hourWib<15?"Selamat siang":"Selamat sore";
   const chosen = store.get("goal", "primary");
   const goal = goals.includes(chosen)
     ? chosen
@@ -275,7 +277,7 @@ export default function MemberHome({
       <header className={ui.heading} data-dashboard-title="">
         <div>
           <span className={ui.kicker}>RUANG BELAJAR</span>
-          <h1>{firstName ? "Halo, " + firstName + "!" : "Belajar hari ini"}</h1>
+          <h1>{firstName ? greeting+", " + firstName + "!" : "Yuk, belajar hari ini!"}</h1>
           <Link href="/akun/profil" className={ui.profile}>
             {profile
               ? profile + " (" + code + ") · Pilihan bacaan"
@@ -285,7 +287,7 @@ export default function MemberHome({
         </div>
         {!!rows.length && (
           <div className={ui.stats}>
-            <b>{rows.length} akses aktif</b> ·{" "}
+            <b>{rows.length} siap dipelajari</b> ·{" "}
             {rows.filter((r) => r.finished).length} selesai
           </div>
         )}
@@ -400,7 +402,7 @@ export default function MemberHome({
                 aria-expanded={searching}
                 onClick={() => toggleSearch(!searching)}
               >
-                <span>Kelas dan e-book saya</span>
+                <span>Koleksi saya</span>
                 <span className={ui.search}>
                   {searching ? "Tutup pencarian" : "Cari & filter"}
                 </span>
@@ -463,7 +465,7 @@ export default function MemberHome({
           )}
           {data && !rows.length && needsAttention && (
             <Link className={ui.more} href="/belajar?tab=classes">
-              Kelas dan e-book saya →
+              Koleksi saya →
             </Link>
           )}
           <div className={ui.tools}>
@@ -547,7 +549,7 @@ export default function MemberHome({
                   ["Jadwal", "/akun/aktivitas#permintaan", "calendar"],
                   ["E-book", "/akun/ebook", "book"],
                   ["Tagihan", "/akun/aktivitas#tagihan", "wallet"],
-                  ["Aktivitas", "/akun/aktivitas", "chart"],
+                  ["Kabar", "/akun/aktivitas", "chart"],
                   ["Bantuan", "/akun/aktivitas#bantuan", "chat"],
                   ["Profil", "/akun/profil", "person"],
                   ["Keranjang", "/akun/keranjang", "ticket"],

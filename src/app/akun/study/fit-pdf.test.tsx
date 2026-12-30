@@ -58,7 +58,21 @@ it("fits one page locally, clamps stale bookmarks and reports page changes", asy
   });
   expect(getPage).toHaveBeenCalledWith(2);
   expect(screen.getByLabelText("Halaman berikutnya")).toBeDisabled();
-  fireEvent.click(screen.getByLabelText("Halaman sebelumnya"));
+  const viewport = screen.getByLabelText("Demo · halaman 2").parentElement!;
+  const swipe = () => {
+    fireEvent.touchStart(viewport, {
+      touches: [{ clientX: 40, clientY: 120 }],
+    });
+    fireEvent.touchEnd(viewport, {
+      touches: [],
+      changedTouches: [{ clientX: 155, clientY: 130 }],
+    });
+  };
+  fireEvent.click(screen.getByLabelText("Perbesar halaman"));
+  swipe();
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText("Kembali ke lebar layar"));
+  swipe();
   await waitFor(() =>
     expect(screen.getByLabelText("Halaman berikutnya")).toBeEnabled(),
   );
@@ -80,7 +94,7 @@ it("offers the original reader if rendering fails", async () => {
     />,
   );
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Buka PDF di tab baru",
+    "Halaman belum bisa ditampilkan",
   );
 });
 it("saves a rendered page and resumes there on the next visit", async () => {
@@ -117,7 +131,7 @@ it("saves a rendered page and resumes there on the next visit", async () => {
     const view = render(
       <Reader product={5} lesson={7} ebook pdf title="Buku uji" />,
     );
-    fireEvent.click(await screen.findByText("Pas lebar"));
+
     return view;
   };
   const view = await open();

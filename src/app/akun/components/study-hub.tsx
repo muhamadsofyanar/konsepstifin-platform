@@ -16,7 +16,7 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
  function reset(){setEnding(false);setFilter(-1);setSearch('');setFormat('all');setExpanded(false)}
  return <section id="ruang-belajar" className="study-hub" aria-label="Belajar di dashboard">
    <div><small>{branch?'CABANG':promoter?'PROMOTOR':'MEMBER'} · RUANG BELAJAR</small>
-   <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Kelas dan e-book saya'}</h2>
+   <h2>{rows[0]?.started&&!rows[0]?.finished?'Lanjutkan belajar':'Koleksi saya'}</h2>
    {data && !branch && !promoter && !ending && filter===-1 && format==='all' && !search.trim() && (rows[0]?.started && !rows[0].finished ?
      <Priority label="Sedang dipelajari" title={String(rows[0].g.title)}
        detail={rows[0].stats.total ? rows[0].stats.done+' dari '+rows[0].stats.total+' materi wajib selesai.' : 'Teruskan dari materi yang terakhir dibuka.'}
@@ -32,8 +32,8 @@ export default function StudyHub({promoter=false, branch=false,guidance}:{guidan
    {data && rows.length>0 && <p className="ks-count">{rows.length} akses aktif · {rows.filter(row=>row.started&&!row.finished).length} sedang dipelajari</p>}
    {data&&!rows.length&&!guidance&&<p><Link className="portal-primary" href="/akun/ebook">Mulai dari bacaan gratis</Link></p>}
    <nav aria-label="Pintasan belajar">
-     <Link href="/belajar?tab=classes">Akses saya</Link><Link href="/akun/ebook">Perpustakaan ebook</Link>
-     <Link href="/belajar?tab=catalog">Katalog</Link>
+     <Link href="/belajar?tab=classes">Koleksi saya</Link><Link href="/akun/ebook">Rak buku</Link>
+     <Link href="/belajar?tab=catalog">Jelajahi</Link>
      <Link href="/belajar?tab=orders">Pembelian</Link><Link href="/belajar?tab=support">Bantuan akses</Link>
 
 

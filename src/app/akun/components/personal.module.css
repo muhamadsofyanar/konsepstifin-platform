@@ -155,3 +155,6 @@
  body .tabs a{min-width:0;font-size:clamp(10px,2.9vw,12px);line-height:1.2;overflow-wrap:anywhere}
  body:has(.tabs) {scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
+@media(prefers-reduced-motion:no-preference){
+ .tabs a{transition:background-color .18s ease,color .18s ease}
+}

@@ -132,3 +132,8 @@ body .share button{border:none;background:transparent;color:#075b44;cursor:point
 .viewport canvas{display:block}
 .viewport canvas[hidden]{display:none}
 .fit .actions button{min-width:44px;min-height:44px}
+.viewport{touch-action:pan-y pinch-zoom;scroll-margin-top:12px}
+.viewport[tabindex]{touch-action:auto}
+.panel .actions:empty{display:none}
+body .panel button[aria-label="Favorit"]{font-size:20px;padding:6px;width:44px}
+.panel:fullscreen .fit{max-width:960px;margin-inline:auto}

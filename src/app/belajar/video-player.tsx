@@ -34,7 +34,7 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
     save(el,true);
     setResume(0);
   }
-  if(!video)return <div className="lr-inline-notice"><p>Alamat video ini belum mendukung pemutar langsung. Pengelola dapat menggantinya dengan tautan YouTube, Vimeo, MP4, atau WebM.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></div>;
+  if(!video)return <div className="lr-inline-notice">Video belum bisa diputar. Beri tahu kami lewat diskusi materi.</div>;
   if("provider" in video&&video.provider==="YouTube")return <Youtube title={title} id={new URL(video.src).pathname.split("/").pop()!} bookmark={bookmark}/>;
   return <section className="lr-video-block" aria-label={'Video '+title}><div className="lr-video-frame">{video.type==='embed'?<iframe key={video.src} title={title} src={video.src} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<video ref={player}
     onLoadedMetadata={e=>restore(e.currentTarget)}
@@ -49,5 +49,5 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
       <button type="button" onClick={()=>seek(resume)}>Lanjut dari {Math.floor(resume/60)}:{String(resume%60).padStart(2,'0')}</button>
       <button type="button" onClick={()=>seek(0)}>Dari awal</button>
     </div>}
-    {failed&&<p role="alert">Video belum dapat diputar. Periksa izin file atau hubungi pengelola.</p>}<details className="lr-video-help"><summary>Video tidak tampil?</summary><p>Pastikan koneksi tersedia. Pemilik video harus mengizinkan penyematan pada situs ini.</p><a href={url} target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></details></section>;
+    {failed&&<div role="alert">Video belum bisa diputar. <button type="button" onClick={()=>{setFailed(false);player.current?.load()}}>Coba lagi</button></div>}</section>;
 }

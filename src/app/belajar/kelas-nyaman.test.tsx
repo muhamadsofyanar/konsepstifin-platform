@@ -43,7 +43,7 @@ it("saves only a valid YouTube ID from a link and flags the default sample", () 
     "abcdefghijk",
   );
 });
-it("resumes this video only, saves pause, clears on end and offers fallback", async () => {
+it("resumes this video only, saves pause, clears on end and retries in place", async () => {
   let events: {
     onReady: () => void;
     onStateChange: (e: { data: number }) => void;
@@ -69,6 +69,7 @@ it("resumes this video only, saves pause, clears on end and offers fallback", as
   render(<Youtube id="abcdefghijk" title="Kelas" bookmark="grant:lesson" />);
   fireEvent.click(await screen.findByText("Lanjut dari 1:02"));
   expect(seek).toHaveBeenCalledWith(62, true);
+  expect(screen.queryByRole("link")).toBeNull();
   act(() => {
     events.onStateChange({ data: 1 });
     events.onStateChange({ data: 2 });
@@ -79,10 +80,8 @@ it("resumes this video only, saves pause, clears on end and offers fallback", as
     events.onError();
   });
   expect(localStorage.getItem(key)).toBeNull();
-  expect(screen.getByRole("link")).toHaveAttribute(
-    "href",
-    "https://www.youtube.com/watch?v=abcdefghijk",
-  );
+  expect(screen.queryByRole("link")).toBeNull();
+  expect(screen.getByRole("alert")).toHaveTextContent("Video belum bisa diputar");
   fireEvent.click(screen.getByText("Coba lagi"));
   await waitFor(() => expect(destroy).toHaveBeenCalled());
 });
