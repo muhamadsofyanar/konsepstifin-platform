@@ -16,3 +16,8 @@ describe('safeReturnPath', () => {
     expect(safeReturnPath('/admin')).toBe('/akun');
   });
 });
+it("keeps the original library or order after login and limits return targets",()=>{
+  for(const path of ["/akun/ebook?filter=favorit","/belajar/kelas/3?dari=pesanan","/belajar/kelas/3?materi=4&dari=koleksi"])
+    expect(safeReturnPath(path)).toBe(path);
+  expect(safeReturnPath("/belajar/kelas/3?dari=admin")).toBe("/akun");
+});

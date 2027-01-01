@@ -1,0 +1,27 @@
+body .links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 580px;
+  margin: 12px 0 18px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #e7f2ed;
+  container-type: inline-size;
+}
+body .links > :is(span, a) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 44px;
+  border-radius: 12px;
+  color: #145346;
+  font: 650 clamp(12px, 4cqi, 14px)/1.3 system-ui, sans-serif;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body .links > span[aria-current] { background: #105646; color: white }
+body .links > a:hover { background: white }
+body .links > a:focus-visible { outline: 3px solid #a9560b; outline-offset: -3px }
+@container (max-width: 257px) {
+  body .links > :is(span, a) { grid-column: span 2 }
+}

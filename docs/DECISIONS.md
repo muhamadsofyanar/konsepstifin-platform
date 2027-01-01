@@ -335,3 +335,7 @@ Sampul kelas dan buku memakai jalur WebP semula. Tes Pasangan dan Keluarga Plus 
 ## 1 Januari 2027 · P01/P04/P07 · Navigasi harian
 
 Pusat Bisnis tetap menjadi beranda kerja promotor di /akun/mitra?tab=growth. Gunakan /akun?kontak=semua untuk membuka daftar kontak, termasuk bagi admin yang juga promotor. /akun tetap membuka admin secara bawaan untuk peran tersebut. Ruang pribadi tetap terpisah. Pertahankan pemeriksaan peran dan penugasan di server. Navigasi cepat mengikuti ruang aktif. Admin membuka antrean dengan prioritas tertinggi tanpa menjumlahkan kelompok yang bisa beririsan.
+
+## 1 Januari 2027 · P03/P04/P05/P07 · Kelanjutan dari PR 45
+
+Koleksi, buku, pesanan dan bantuan kelas berada dalam ruang belajar. Tujuan kembali memakai nilai dari daftar tetap. Filter pesanan disimpan sementara di memori tab untuk akun yang sama. Status menunggu akses memakai hasil purchaseAccess dan purchaseState yang sudah ada. Tidak ada perubahan hak akses atau proses pembayaran. Editor materi tetap terpasang saat berpindah bagian dalam pengelolaan kelas. Konfirmasi diperlukan saat mengganti produk atau materi yang masih diedit.

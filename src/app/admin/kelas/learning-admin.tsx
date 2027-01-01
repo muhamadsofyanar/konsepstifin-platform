@@ -3,7 +3,7 @@ import CourseCover from '../../belajar/course-cover';
 import LessonPlan from './lesson-plan';
 import Workbook from './workbook';
 import {practiceFor} from '@/lib/practice20';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   query,
@@ -64,6 +64,7 @@ export default function LearningAdmin({
     setTab(id);
     if (typeof window !== "undefined") {
       const u = new URL(window.location.href);
+      u.hash="";
       u.searchParams.set("section", id);
       window.history.replaceState(null, "", u);
     }
@@ -154,6 +155,7 @@ export default function LearningAdmin({
     [productFilter, setProductFilter] = useState("all");
   async function remove(entity: "product" | "lesson", row: DataRow) {
     if (
+      (entity==="lesson" && lessonEditing?.id===row.id && !canReplaceLesson()) ||
       !window.confirm(
         `Arsipkan “${row.title}”? Data dan riwayat tetap tersimpan.`,
       )
@@ -166,7 +168,8 @@ export default function LearningAdmin({
       const r = await action({ action: entity + ".delete", id: row.id });
       setNotice(r.message);
       if (entity === "product") setEditing(null);
-      else {
+      else if (lessonEditing?.id === row.id) {
+        setLessonChanged(false);
         setLessonEditing(null);
         setLessonFile("");
         setLessonUploadError("");
@@ -183,6 +186,30 @@ export default function LearningAdmin({
   const [productSort, setProductSort] = useState("default");
   const [reviewOnly, setReviewOnly] = useState(false);
   const [lessonProduct, setLessonProduct] = useState("all");
+  const [lessonOrigin,setLessonOrigin] = useState("courses");
+  const lessonTrigger = useRef<HTMLElement | null>(null);
+  const [lessonChanged, setLessonChanged] = useState(false);
+  const [lessonSaving, setLessonSaving] = useState(false);
+  useEffect(()=>{
+    if(!lessonChanged) return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=true;};
+    window.addEventListener("beforeunload", warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[lessonChanged]);
+  function canReplaceLesson() {
+    return !lessonSaving && !lessonUploading && (!lessonChanged ||
+      window.confirm("Perubahan materi belum disimpan. Buang perubahan dan lanjutkan?"));
+  }
+  function returnToProducts() {
+    const trigger=lessonTrigger.current;
+    navigate(lessonOrigin);
+    requestAnimationFrame(()=>{
+      if(trigger?.isConnected && !trigger.closest("[hidden]")){
+        trigger.focus({preventScroll:true});
+        trigger.scrollIntoView?.({block:"center"});
+      } else document.querySelector(".lr-workspace")?.scrollIntoView?.();
+    });
+  }
   const [flaggedOnly,setFlaggedOnly]=useState(false);
   const [lessonSearch, setLessonSearch] = useState("");
   const [gallery,showGallery]=useState(false);
@@ -953,12 +980,16 @@ export default function LearningAdmin({
           .includes(lessonSearch.toLowerCase()),
     );
   function selectLessonProduct(id: string) {
+    if(!canReplaceLesson()) return false;
+    setLessonChanged(false);
+    setFlaggedOnly(false);
     setLessonProduct(id);
     setSelectedLessons([]);
     setLessonEditing(null);
     setLessonFile("");
     setLessonUploadError("");
     setLessonSearch("");
+    return true;
   }
 
   const [lessonFile, setLessonFile] = useState(""),
@@ -1101,7 +1132,11 @@ export default function LearningAdmin({
     });
   }
   function openLessons(row: DataRow) {
-    selectLessonProduct(String(row.id));
+    if(String(row.id)!==lessonProduct && !selectLessonProduct(String(row.id))) return;
+    setFlaggedOnly(false);
+    setLessonSearch("");
+    setLessonOrigin(tab ?? "courses");
+    lessonTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     navigate("lessons");
     requestAnimationFrame(() =>
       document.getElementById("lesson-start")?.scrollIntoView?.(),
@@ -1134,8 +1169,7 @@ export default function LearningAdmin({
         onLessons={
           p
             ? () => {
-                selectLessonProduct(String(p.id));
-                navigate("lessons");
+                openLessons(p);
               }
             : undefined
         }
@@ -1144,35 +1178,15 @@ export default function LearningAdmin({
   }
   return (
     <main className="learning-app lr-admin">
-      <a className="lr-button" href="/evaluasi?admin=1">
-        Kelola ujian, video dan nilai →
-      </a>
-      <header
-        className="lr-heading"
-        style={{ background: "#123f35", color: "#fff" }}
-      >
+      <header className="lr-heading study-admin-head">
+        <h1>Produk dan pembelajaran</h1>
         <div>
-          <span className="lr-eyebrow">PENGELOLAAN PEMBELAJARAN</span>
-          <h1>Kelola produk dan pembelajaran</h1>
-          <p>
-            Layanan tes, produk digital, peserta, dan penjualan mitra terhubung
-            dalam satu pengelolaan.
-          </p>
-        </div>
-        <div className="lr-actions">
-          <Link className="lr-button lr-secondary" href="/belajar?tab=catalog">
-            Lihat katalog ↗
-          </Link>
-          <button
-            className="lr-secondary"
-            disabled={loading}
-            onClick={() => {
-              setLoading(true);
-              void load();
-            }}
-          >
-            Muat ulang
-          </button>
+          <Link href="/belajar?tab=catalog">Lihat katalog</Link>
+          <a href="/evaluasi?admin=1">Ujian, video dan nilai</a>
+          <button type="button" disabled={loading} onClick={() => {
+            setLoading(true);
+            void load();
+          }}>Muat ulang</button>
         </div>
       </header>
       <Notice message={error} error />
@@ -1203,6 +1217,12 @@ export default function LearningAdmin({
           )}
         </section>
       )}
+      <label className="study-admin-section">
+        Bagian yang dikelola
+        <select value={tab} onChange={event=>navigate(event.target.value)}>
+          {sections.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
       <div className="lr-workspace">
         <aside
           className="lr-workspace-nav"
@@ -1298,8 +1318,7 @@ export default function LearningAdmin({
                           <button
                             className="lr-secondary"
                             onClick={() => {
-                              setLessonProduct(String(p.id));
-                              navigate("lessons");
+                              openLessons(p);
                             }}
                           >
                             Tinjau materi
@@ -1846,9 +1865,9 @@ export default function LearningAdmin({
               <h2>Modul dan materi</h2>
               <button
                 className="lr-secondary"
-                onClick={() => navigate("courses")}
+                onClick={returnToProducts}
               >
-                Kembali ke e-course
+                Kembali ke {lessonOrigin==="products"?"daftar produk":lessonOrigin==="overview"?"ringkasan":"e-course"}
               </button>
             </div>
             {selectedCourse && (
@@ -1871,10 +1890,16 @@ export default function LearningAdmin({
                 ))}
               </select>
             </label>
+            <nav className="lr-actions" aria-label="Pintasan materi">
+              <a href="#lesson-editor" onClick={()=>{const panel=document.querySelector<HTMLDetailsElement>("#lesson-editor details");if(panel)panel.open=true;}}>{lessonEditing?"Lanjutkan edit":"Tambah materi"}</a>
+              <a href="#lesson-list">Daftar materi ({visibleLessons.length})</a>
+            </nav>
             {selectedCourse&&<LessonPlan key={lessonProduct+JSON.stringify(activeCourseLessons.map(l=>[l.id,l.position]))} lessons={activeCourseLessons} productId={Number(lessonProduct)} refresh={load}/>}
             {products.filter(p=>String(p.id)===lessonProduct&&p.kind==='course'&&practiceFor(p.title)).map(p=><details className="lr-card" key={String(p.id)}><summary>Latihan bawaan · dapat diganti di Editor website</summary><h3>{practiceFor(p.title)?.goal}</h3><p>{practiceFor(p.title)?.work}</p><p>{practiceFor(p.title)?.check}</p></details>)}
+            <div id="lesson-editor" style={{scrollMarginTop:96}} onChangeCapture={()=>setLessonChanged(true)}>
+            {lessonChanged && <p role="status">Perubahan materi belum disimpan.</p>}
             <Form
-              key={"l" + lessonProduct + String(lessonEditing?.id ?? "new")}
+              key={lessonProduct + ":" + String(lessonEditing?.id ?? "new")}
               title={
                 lessonEditing
                   ? "Edit materi #" + lessonEditing.id
@@ -1882,7 +1907,9 @@ export default function LearningAdmin({
               }
               actionName="lesson.save"
               disabled={lessonUploading}
+              onSaving={setLessonSaving}
               onDone={() => {
+                setLessonChanged(false);
                 setLessonEditing(null);
                 setLessonFile("");
                 setLessonUploadError("");
@@ -2050,7 +2077,8 @@ export default function LearningAdmin({
                 tanpa pembelian dan mengabaikan jadwal bertahap.
               </p>
             </Form>
-            <div className="lr-card">
+            </div>
+            <div className="lr-card" id="lesson-list" style={{scrollMarginTop:96}}>
               <label>
                 Cari materi
                 <input
@@ -2222,10 +2250,20 @@ export default function LearningAdmin({
                           <button
                             disabled={lessonUploading}
                             onClick={() => {
-                              setLessonEditing(l);
-                              setLessonFile(String(l.file_path ?? ""));
-                              setLessonUploadError("");
-                              window.scrollTo({ top: 0, behavior: "smooth" });
+                              if(lessonEditing?.id!==l.id){
+                                if(!canReplaceLesson()) return;
+                                setLessonChanged(false);
+                                setLessonEditing(l);
+                                setLessonFile(String(l.file_path ?? ""));
+                                setLessonUploadError("");
+                              }
+                              requestAnimationFrame(()=>{
+                                const editor=document.getElementById("lesson-editor");
+                                const panel=editor?.querySelector("details");
+                                if(panel) panel.open=true;
+                                editor?.scrollIntoView?.({block:"start"});
+                                editor?.querySelector<HTMLInputElement>('input[name="title"]')?.focus({preventScroll:true});
+                              });
                             }}
                           >
                             Edit

@@ -1,4 +1,5 @@
 "use client";
+import StudyLinks from "../../belajar/study-links";
 import {useReturnPosition} from "../components/return-position";
 import {ShareFree} from "../study/engage";
 import { useMarks } from "../study/use-marks";
@@ -84,8 +85,8 @@ export default function Shelf({
     books.some((b) => typeMatches(b.title, preference));
   return (
     <section onClickCapture={remember} className="shelf20" onChangeCapture={()=>more(12)}>
-      <small>RUANG BELAJAR</small>
       <h1>Rak buku</h1>
+      <StudyLinks active="books" />
       <div className="book-shortcuts">
       <button type="button" aria-pressed={filter==="free"} onClick={()=>{select(filter==="free"?"all":"free");pick("all");search("");more(12)}}>Gratis · {books.filter(b=>b.price===0).length}</button>
       <button type="button" aria-pressed={filter==="mine"} onClick={()=>{select(filter==="mine"?"all":"mine");pick("all");search("");more(12)}}>Buku saya · {books.filter(b=>b.owned).length}</button>

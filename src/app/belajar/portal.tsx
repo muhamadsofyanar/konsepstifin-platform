@@ -1,5 +1,6 @@
 'use client';
 import {useReturnPosition} from "../akun/components/return-position";
+import StudyLinks from './study-links';
 import Explore from '../explore';
 import ManualTransfer from './manual-transfer';
 import FreeAccess from '../produk/free-access';
@@ -50,9 +51,9 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
 
 
     const [notesOpen,setNotesOpen]=useState(false);
-    const remember=useReturnPosition(tab==='classes'||tab==='catalog'?owner:"",!loading&&!accountError&&!catalogError,
-      {notesOpen:Number(notesOpen),ownedSearch,ownedKind,accessFilter,search,priceFilter,track,topic,sort,kindFilter,catalogPage},
-      s=>{setNotesOpen(!!s.notesOpen);setOwnedSearch(s.ownedSearch);setOwnedKind(s.ownedKind);setAccessFilter(s.accessFilter);setSearch(s.search);setPriceFilter(s.priceFilter);setTrack(s.track);setTopic(s.topic);setSort(s.sort);setKindFilter(s.kindFilter);setCatalogPage(s.catalogPage)});
+    const remember=useReturnPosition(tab==='classes'||tab==='catalog'||tab==='orders'?owner:"",!loading&&!accountError&&!catalogError,
+      {orderFilter,orderSearch,notesOpen:Number(notesOpen),ownedSearch,ownedKind,accessFilter,search,priceFilter,track,topic,sort,kindFilter,catalogPage},
+      s=>{setOrderFilter(s.orderFilter);setOrderSearch(s.orderSearch);setNotesOpen(!!s.notesOpen);setOwnedSearch(s.ownedSearch);setOwnedKind(s.ownedKind);setAccessFilter(s.accessFilter);setSearch(s.search);setPriceFilter(s.priceFilter);setTrack(s.track);setTopic(s.topic);setSort(s.sort);setKindFilter(s.kindFilter);setCatalogPage(s.catalogPage)});
     function load() {setLoading(true);setRefresh(v=>v+1);}
     async function retryPayment(orderId: number) {
       if (!Number.isSafeInteger(orderId) || orderId < 1 || paymentBusy !== null) return;
@@ -72,9 +73,12 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
         return()=>{active=false;};
     },[signedIn,tab,refresh]);
 
+    const preparing = (p: DataRow) =>
+      ['paid','active'].includes(purchaseState(p)) &&
+      ['waiting','incomplete'].includes(purchaseAccess(p).state);
     const needsPayment=(data.purchases??[]).some(p=>{
       const state=purchaseState(p);
-      return ['unpaid','partial'].includes(state)||(['paid','active'].includes(state)&&['waiting','incomplete'].includes(purchaseAccess(p).state));
+      return ['unpaid','partial'].includes(state)||preparing(p);
     });
     useEffect(() => {
       if (!signedIn || tab !== 'orders'||!needsPayment||loading||accountError) return;
@@ -82,11 +86,13 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
       return () => window.clearInterval(timer);
     }, [signedIn, tab,needsPayment,loading,accountError]);
     const grants = groupLearningGrants(data.grants ?? []), activeGrants = grants.filter(g => learningAccess(g).active), purchases = data.purchases ?? [], unpaid = purchases.filter(p => ['unpaid', 'partial'].includes(purchaseState(p)));
+    const waiting = purchases.filter(preparing).length;
     const visibleOrders = purchases.filter(p=>{
         const name = (p.snapshot as DataRow|null)?.title ?? '';
         if (!String([p.number,name].join(' ')).toLowerCase().includes(orderSearch.trim().toLowerCase())) return false;
         const state = purchaseState(p);
         if (orderFilter==='due') return ['unpaid','partial'].includes(state);
+        if (orderFilter==='waiting') return preparing(p);
         if (orderFilter==='complete') return ['paid','active'].includes(state);
         if (orderFilter==='closed') return ['cancelled','refunded','partial_refund'].includes(state);
         return true;
@@ -122,6 +128,7 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
  </header>
 
 
+ {signedIn && tab!=='catalog' && <StudyLinks active={tab}/>}
  {tab==='catalog'&&<div className="study-tabs" role="group" aria-label="Jenis produk">
  {Object.entries({all:'Semua',course:'E-course',ebook:'E-book',webinar:'Webinar',bundle:'Paket kelas',service:'Layanan',consultation:'Konsultasi'}).filter(([id])=>id==='all'||kindFilter===id||counts.has(id)).map(([id,label])=>
  <button key={id} aria-pressed={kindFilter===id} onClick={()=>{setTrack(-1);setKindFilter(id);setProductFocus('');setCatalogPage(1)}}>{label}{!loading&&!catalogError&&<span className="ks-kind-count"> {id==='all'?candidates.length:counts.get(id)??0}</span>}</button>)}
@@ -142,7 +149,7 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
  </details>}</div>}
  {!loading && !accountError && !grants.length && <EmptyState title="Mulai perjalanan belajar Anda" description="Yuk, buka satu bacaan gratis. Buku yang Anda pilih akan tersimpan di sini."><Link className="lr-button" href="/akun/ebook?filter=gratis">Pilih bacaan gratis →</Link></EmptyState>}
 
- {!loading&&!accountError&&grants.length>0&&<div className="ks-library-tools">
+ {!loading&&!accountError&&(grants.length>1||!!ownedSearch||ownedKind!=="all"||accessFilter!=="all")&&<div className="ks-library-tools">
  <label>Cari di koleksi<input type="search" value={ownedSearch} onChange={e=>setOwnedSearch(e.target.value)} placeholder="Judul kelas atau buku"/></label>
  <label>Jenis materi<select value={ownedKind} onChange={e=>setOwnedKind(e.target.value)}><option value="all">Semua jenis</option><option value="course">Kelas</option><option value="ebook">E-book</option><option value="webinar">Webinar</option><option value="consultation">Konsultasi</option><option value="bundle">Bundel</option></select></label>
  <label>Status akses<select value={accessFilter} onChange={e=>setAccessFilter(e.target.value)}><option value="all">Semua akses</option><option value="active">Aktif</option><option value="inactive">Tidak aktif</option></select></label>
@@ -166,20 +173,27 @@ export default function LearningPortal({ owner="",notes=[],contact, ownedIds=[],
 
 
  </section>}
- {signedIn&&tab==='orders'&&<section className="ks-orders"><div className="lr-section-title"><div><p className="lr-muted">Gunakan tautan resmi pada pesanan. Status diperbarui setelah pembayaran terverifikasi.</p></div><button className="lr-secondary" onClick={load} disabled={loading}>Perbarui status ↻</button></div>{!loading && !accountError && !purchases.length && <EmptyState title="Belum ada pembelian" description="Pesanan dan pendaftaran gratis Anda akan tercatat di sini."><Link className="lr-button" href="/belajar?tab=catalog">Lihat katalog</Link></EmptyState>}
+ {signedIn&&tab==='orders'&&<section className="ks-orders"><div className="lr-section-title"><div><p className="lr-muted">Status diperbarui setelah pembayaran terverifikasi.</p></div><button className="lr-secondary" onClick={load} disabled={loading}>Perbarui status ↻</button></div>{!loading && !accountError && !purchases.length && <EmptyState title="Belum ada pembelian" description="Pesanan dan pendaftaran gratis Anda akan tercatat di sini."><Link className="lr-button" href="/belajar?tab=catalog">Lihat katalog</Link></EmptyState>}
  {!loading&&!accountError&&purchases.length>0&&<>
-   <div className="lr-fields">
+   {waiting>0 && purchases.length>1 && <div className="lr-inline-notice">
+     <strong>{waiting} pesanan menunggu akses</strong>
+     <p>Tidak perlu membayar lagi. Akses akan muncul setelah diproses.</p>
+     {orderFilter!=="waiting" && <button type="button" className="lr-secondary" onClick={()=>{setOrderSearch("");setOrderFilter("waiting")}}>Lihat yang menunggu akses</button>}
+   </div>}
+   {(purchases.length>1 || orderSearch || orderFilter!=="all") && <div className="lr-fields">
      <label>Cari pesanan<input type="search" placeholder="Nomor atau nama produk" value={orderSearch} onChange={e=>setOrderSearch(e.target.value)}/></label>
      <label>Status pesanan<select value={orderFilter} onChange={e=>setOrderFilter(e.target.value)}>
        <option value="all">Semua status</option><option value="due">Belum lunas ({unpaid.length})</option>
+       <option value="waiting">Menunggu akses ({waiting})</option>
        <option value="complete">Lunas atau gratis</option><option value="closed">Dibatalkan atau dikembalikan</option>
      </select></label>
-   </div>
+   </div>}
+   {visibleOrders.length===0 && <p>{orderFilter==="waiting"&&!waiting&&!orderSearch?"Tidak ada pesanan yang sedang menunggu akses. Hapus filter untuk melihat status terbaru.":"Tidak ada pesanan yang cocok. Coba nomor pesanan atau judul lain."}</p>}
    <p className="lr-muted" role="status">{visibleOrders.length} dari {purchases.length} pembelian terbaru
     {(orderSearch||orderFilter!=='all')&&<button className="lr-secondary" onClick={()=>{setOrderFilter('all');setOrderSearch('')}}>Hapus filter</button>}</p>
  </>}
  {!loading&&!accountError&&visibleOrders.map(p => { const doit=p.doit as DataRow | null, expires=doit?.expires ?? p.moota_expires_at, expired=doit && (doit.status==='expired'||(expires&&Date.parse(String(expires))<=now)), total = Number(p.total), balance = Number(p.balance), remaining = Math.max(0, total - balance), state = purchaseState(p), payable = ['unpaid', 'partial'].includes(state), paymentUrl = readyPaymentUrl({paymentSetupStatus:'ready',paymentStatus:state,paymentUrl:doit ? (doit.status==='pending' ? doit.url : null) : p.moota_payment_url,paymentExpiresAt:expires}), invoiceStatus = String(p.moota_invoice_status ?? 'not_created'), access=purchaseAccess(p), guidance = servicePurchaseGuidance(p.snapshot,state); return <article className="lr-card" key={String(p.id)}><div className="lr-section-title"><div><span className="lr-eyebrow">{String(p.number ?? 'PENDAFTARAN GRATIS')}</span><h3>{String((p.snapshot as DataRow | null)?.title ?? 'Produk')}</h3></div>{Boolean(doit)&&<small>Doit.id</small>}<StatusBadge value={state}/></div>{total>0&&<div className="lr-payment">{payable && remaining>0 ? <p>Sisa tagihan <strong>{rupiah(remaining)}</strong></p>:<p>Total <strong>{rupiah(p.total)}</strong></p>}
-{balance!==0 && <details><summary>Rincian pembayaran</summary>Total {rupiah(p.total)} · Terverifikasi {rupiah(p.balance)}</details>}</div>}{(state==='paid'||state==='active')&&!guidance&&<div className="lr-inline-notice">{(state!=='active'||access.state!=='active')&&<strong>{accessStateLabel[access.state]}</strong>}{access.expected>1&&<p>{access.active} dari {access.expected} akses aktif.</p>}{access.state==='active'?<p><Link className="lr-button" href={access.productId?'/belajar/kelas/'+access.productId:'/belajar?tab=classes'}>{access.productId?'Buka produk':'Lihat akses paket'} →</Link></p>:<p>{access.state==='waiting'||access.state==='incomplete'?'Pembayaran tercatat; tunggu penerbitan akses. Jangan membayar lagi.':'Periksa akses atau hubungi bantuan jika materi belum tersedia.'} <Link href="/belajar?tab=classes">Akses saya</Link> · <Link href="/belajar?tab=support">Bantuan</Link></p>}</div>}{guidance&&<section className="lr-inline-notice"><h4>{guidance.heading}</h4><p>{guidance.message}</p><Link className="lr-button lr-secondary" href={guidance.href}>{guidance.action}</Link></section>}{payable && remaining > 0 && ((p.snapshot as DataRow)?.manual===true ? <ManualTransfer order={p} remaining={remaining}/> : paymentUrl ? <div className="lr-inline-notice"><p>Link pembayaran resmi sudah tersedia. Bayar melalui {doit ? "Doit.id" : "Moota"} agar status pesanan diperbarui otomatis.</p><p>{expires ? `Batas pembayaran: ${date(expires)}.` : ''}</p><a className="lr-button" href={paymentUrl} target="_blank" rel="noopener noreferrer">Bayar Sekarang ↗</a>{whatsappContact&&<p><a href={`https://wa.me/${whatsappContact}?text=${encodeURIComponent(`Assalamu'alaikum, saya ingin menerima instruksi untuk pesanan ${String(p.number)} di KonsepSTIFIn.`)}`} target="_blank" rel="noopener noreferrer">Mulai chat WhatsApp untuk instruksi ↗</a></p>}</div> : expired ? <p>Tagihan Doit.id kedaluwarsa. Hubungi admin dengan nomor pesanan sebelum membayar kembali.</p> : p.retry_disabled===true ? <p>Penerbitan tautan baru sedang dijeda. Simpan nomor pesanan dan <Link href="/belajar?tab=support">hubungi pengelola</Link>.</p> : invoiceStatus === 'unknown' ? <div className="lr-inline-notice"><strong>Tagihan perlu diperiksa.</strong><p>Konfirmasi status di Moota sebelum membuat tagihan baru agar tidak terjadi tagihan ganda. Hubungi admin dengan nomor pesanan {String(p.number)}.</p></div> : <div className="lr-inline-notice"><p>Link pembayaran belum tersedia. Jangan transfer manual dulu. Anda dapat mencoba membuat link kembali.</p>{Boolean(p.moota_invoice_error) && <p className="lr-budget-note">Status terakhir: {String(p.moota_invoice_error)}</p>}<button className="lr-button" disabled={paymentBusy!==null} onClick={()=>void retryPayment(Number(p.order_id))}>{paymentBusy===Number(p.order_id)?'Menyiapkan link…':'Coba buat link pembayaran lagi'}</button>{whatsappContact&&<p><a href={`https://wa.me/${whatsappContact}?text=${encodeURIComponent(`Assalamu'alaikum, link pembayaran untuk pesanan ${String(p.number)} belum muncul. Mohon bantuan.`)}`} target="_blank" rel="noopener noreferrer">Hubungi admin melalui WhatsApp ↗</a></p>}</div>)}</article>; })}
+{balance!==0 && <details><summary>Rincian pembayaran</summary>Total {rupiah(p.total)} · Terverifikasi {rupiah(p.balance)}</details>}</div>}{(state==='paid'||state==='active')&&!guidance&&<div className="lr-inline-notice">{(state!=='active'||access.state!=='active')&&<strong>{accessStateLabel[access.state]}</strong>}{access.expected>1&&<p>{access.active} dari {access.expected} akses aktif.</p>}{access.state==='active'?<p><Link className="lr-button" href={access.productId?'/belajar/kelas/'+access.productId+'?dari=pesanan':'/belajar?tab=classes'}>{access.productId?'Buka produk':'Lihat akses paket'} →</Link></p>:<p>{access.state==='waiting'||access.state==='incomplete'?'Pembayaran tercatat; tunggu penerbitan akses. Jangan membayar lagi.':'Periksa akses atau hubungi bantuan jika materi belum tersedia.'} <Link href="/belajar?tab=classes">Akses saya</Link> · <Link href="/belajar?tab=support">Bantuan</Link></p>}</div>}{guidance&&<section className="lr-inline-notice"><h4>{guidance.heading}</h4><p>{guidance.message}</p><Link className="lr-button lr-secondary" href={guidance.href}>{guidance.action}</Link></section>}{payable && remaining > 0 && ((p.snapshot as DataRow)?.manual===true ? <ManualTransfer order={p} remaining={remaining}/> : paymentUrl ? <div className="lr-inline-notice"><p>Link pembayaran resmi sudah tersedia. Bayar melalui {doit ? "Doit.id" : "Moota"} agar status pesanan diperbarui otomatis.</p><p>{expires ? `Batas pembayaran: ${date(expires)}.` : ''}</p><a className="lr-button" href={paymentUrl} target="_blank" rel="noopener noreferrer">Bayar Sekarang ↗</a>{whatsappContact&&<p><a href={`https://wa.me/${whatsappContact}?text=${encodeURIComponent(`Assalamu'alaikum, saya ingin menerima instruksi untuk pesanan ${String(p.number)} di KonsepSTIFIn.`)}`} target="_blank" rel="noopener noreferrer">Mulai chat WhatsApp untuk instruksi ↗</a></p>}</div> : expired ? <p>Tagihan Doit.id kedaluwarsa. Hubungi admin dengan nomor pesanan sebelum membayar kembali.</p> : p.retry_disabled===true ? <p>Penerbitan tautan baru sedang dijeda. Simpan nomor pesanan dan <Link href="/belajar?tab=support">hubungi pengelola</Link>.</p> : invoiceStatus === 'unknown' ? <div className="lr-inline-notice"><strong>Tagihan perlu diperiksa.</strong><p>Konfirmasi status di Moota sebelum membuat tagihan baru agar tidak terjadi tagihan ganda. Hubungi admin dengan nomor pesanan {String(p.number)}.</p></div> : <div className="lr-inline-notice"><p>Link pembayaran belum tersedia. Jangan transfer manual dulu. Anda dapat mencoba membuat link kembali.</p>{Boolean(p.moota_invoice_error) && <p className="lr-budget-note">Status terakhir: {String(p.moota_invoice_error)}</p>}<button className="lr-button" disabled={paymentBusy!==null} onClick={()=>void retryPayment(Number(p.order_id))}>{paymentBusy===Number(p.order_id)?'Menyiapkan link…':'Coba buat link pembayaran lagi'}</button>{whatsappContact&&<p><a href={`https://wa.me/${whatsappContact}?text=${encodeURIComponent(`Assalamu'alaikum, link pembayaran untuk pesanan ${String(p.number)} belum muncul. Mohon bantuan.`)}`} target="_blank" rel="noopener noreferrer">Hubungi admin melalui WhatsApp ↗</a></p>}</div>)}</article>; })}
  </section>}
  {signedIn&&tab==='certificates'&&<section>{!loading && !accountError && !data.certificates?.length && <EmptyState title="Belum ada sertifikat" description="Selesaikan materi wajib kelas. Sertifikat akan muncul setelah syarat penerbitan terpenuhi."/>}{!loading&&!accountError&&(data.certificates ?? []).map(c => <article className="lr-card" key={String(c.code)}><span className="lr-eyebrow">{String(c.code).startsWith('KS-RPL-')?'PENGAKUAN PROMOTOR':'SERTIFIKAT PENYELESAIAN'}</span><h3>{String(c.program_name)}</h3><p>{String(c.participant_name)}</p><p className="lr-muted">{date(c.issued_at)}</p><Link className="lr-button lr-secondary" href={'/sertifikat/' + c.code}>{c.revoked_at ? 'Lihat status pencabutan' : 'Lihat & cetak sertifikat'} ↗</Link>{!!c.ks_template&&!c.revoked_at&&<a className="lr-button" href={'/api/v15?cert='+c.code}>Unduh PDF</a>}</article>)}</section>}
  {signedIn&&tab==='support'&&<section className="ks-ticket-panel"><p>Ajukan tiket agar kendala Anda bisa ditelusuri. Untuk pertanyaan singkat, <Link href="/akun/pesan">kirim pesan ke admin</Link>.</p><Form title="Ajukan bantuan" actionName="ticket" onDone={load}><Input name="subject" label="Subjek (sertakan nomor pesanan atau kelas)"/><label>Ceritakan kendala Anda<textarea name="message" required maxLength={5000}/></label></Form>{!loading && !accountError && !data.tickets?.length && <p className="lr-muted">Belum ada tiket. Balasan admin akan muncul di sini.</p>}{!loading&&!accountError&&(data.tickets ?? []).map(t => <article className="lr-card" key={String(t.id)}><StatusBadge value={t.state}/><h3 style={{ marginTop: 12 }}>#{String(t.id)} · {String(t.subject)}</h3><p>{String(t.message)}</p><div className="lr-inline-notice"><b>Jawaban pengelola</b><p>{String(t.reply || 'Permintaan Anda menunggu jawaban pengelola.')}</p></div></article>)}<p><Link href="/akun/aktivitas#notifikasi">Lihat notifikasi belajar →</Link></p></section>}

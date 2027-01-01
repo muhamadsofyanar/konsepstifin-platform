@@ -48,6 +48,14 @@ it("fits one page locally, clamps stale bookmarks and reports page changes", asy
     }),
   );
   expect(change).not.toHaveBeenCalled();
+  const jump = screen.getByRole("spinbutton", {name:/Halaman/});
+  expect(jump).toHaveValue(2);
+  fireEvent.click(screen.getByRole("button",{name:"Buka"}));
+  expect(screen.getByLabelText("Halaman sebelumnya")).toBeEnabled();
+  fireEvent.change(jump,{target:{value:3}});
+  fireEvent.submit(jump.closest("form")!);
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.change(jump,{target:{value:2}});
   fireEvent.click(screen.getByLabelText("Perbesar halaman"));
   expect(screen.getByLabelText("Demo · halaman 2")).toHaveStyle({
     width: "125%",
@@ -78,6 +86,9 @@ it("fits one page locally, clamps stale bookmarks and reports page changes", asy
   );
   expect(change).toHaveBeenCalledWith("1");
   expect(paint).toHaveBeenCalledTimes(2);
+  fireEvent.change(screen.getByRole("spinbutton"),{target:{value:2}});
+  fireEvent.click(screen.getByRole("button",{name:"Buka"}));
+  await waitFor(()=>expect(change).toHaveBeenLastCalledWith("2"));
   unmount();
   expect(destroy).toHaveBeenCalled();
 });

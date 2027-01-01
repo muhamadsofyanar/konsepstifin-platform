@@ -24,11 +24,12 @@ export function Notice({ message, error = false }: {
     message: string;
     error?: boolean;
 }) { return message ? <div role={error ? 'alert' : 'status'} className={'lr-notice' + (error ? ' lr-error' : '')}>{message}</div> : null; }
-export function Form({ title, actionName, children, onDone, transform, button = 'Simpan', disabled = false }: {
+export function Form({ title, actionName, children, onDone, transform, button = 'Simpan', disabled = false, onSaving }: {
     title: string;
     actionName: string;
     children: React.ReactNode;
     onDone: () => void;
+    onSaving?: (saving:boolean)=>void;
     transform?: (d: DataRow) => DataRow;
     button?: string;
     disabled?: boolean;
@@ -41,6 +42,7 @@ export function Form({ title, actionName, children, onDone, transform, button = 
             return;
         const d: DataRow = Object.fromEntries(new FormData(e.currentTarget));
         locked.current = true;
+        onSaving?.(true);
         setBusy(true);
         setFailed(false);
         try {
@@ -54,6 +56,7 @@ export function Form({ title, actionName, children, onDone, transform, button = 
         }
         finally {
             locked.current = false;
+            onSaving?.(false);
             setBusy(false);
         }
     }

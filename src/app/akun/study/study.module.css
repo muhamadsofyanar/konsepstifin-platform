@@ -137,3 +137,10 @@ body .share button{border:none;background:transparent;color:#075b44;cursor:point
 .panel .actions:empty{display:none}
 body .panel button[aria-label="Favorit"]{font-size:20px;padding:6px;width:44px}
 .panel:fullscreen .fit{max-width:960px;margin-inline:auto}
+.fit .pageJump, .fit .pageJump label {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:8px; margin:0; font-size:14px;
+}
+.fit .pageJump {margin:8px 0 12px}
+.fit .pageJump input {width:5.4em; min-height:44px; font-size:16px; text-align:center; padding:4px}
+.fit .pageJump button {min-height:44px}

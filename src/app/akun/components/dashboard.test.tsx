@@ -52,3 +52,9 @@ it("separates contacts from the business home without changing affiliate navigat
   expect(quickLinks(roles, "/admin/member").current).toBe("/admin/member");
   expect(quickLinks(["affiliate"], "/akun/mitra").links.flat()).not.toContain("Kontak");
 });
+it("keeps the learning tab selected throughout a learning visit", () => {
+  for (const route of ["/akun/ebook", "/belajar?tab=classes", "/belajar?tab=orders", "/belajar?tab=support"]) {
+    expect(quickLinks(["member"], route).current).toBe("/belajar?tab=classes");
+  }
+  expect(quickLinks(["member"], "/akun/aktivitas").current).toBe("/akun/aktivitas");
+});

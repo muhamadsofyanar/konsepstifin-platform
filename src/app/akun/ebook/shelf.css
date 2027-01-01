@@ -96,3 +96,11 @@
 .shelf20 .shelf-grid a:focus-visible,.shelf20 button:focus-visible{outline:3px solid #b67e26;outline-offset:3px}
 .shelf20 .lr-image-cover{aspect-ratio:16/9;overflow:hidden;border-radius:12px;margin-bottom:6px}
 .shelf20 .lr-image-cover img{display:block;height:100%;margin:0}
+body .promoter-portal .shelf20 .book-shortcuts button,
+body .promoter-portal .shelf20 .shelf-grid button.ks-fav {
+  background:white; color:#104f42; border-color:#8baea1; box-shadow:none;
+}
+body .promoter-portal .shelf20 .book-shortcuts button[aria-pressed=true],
+body .promoter-portal .shelf20 .shelf-grid button.ks-fav[aria-pressed=true] {
+  background:#105646;color:white;
+}
