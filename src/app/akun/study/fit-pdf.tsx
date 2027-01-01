@@ -91,6 +91,7 @@ export function FitPdf({
     };
   }, [doc, number]);
   function change(n: number) {
+    if (drawing || !doc || !Number.isInteger(n) || n < 1 || n > doc.numPages || n === number) return;
     if (viewportRef.current) viewportRef.current.scrollLeft = 0;
     draw(true);
     moved.current = true;
@@ -136,6 +137,21 @@ export function FitPdf({
             +
           </button>
         </div>
+      )}
+      {doc && doc.numPages > 1 && (
+        <form key={number} className={css.pageJump} onSubmit={(event) => {
+          event.preventDefault();
+          const input = event.currentTarget.elements.namedItem("page") as HTMLInputElement;
+          change(input.valueAsNumber);
+        }}>
+          <label>Halaman
+            <input name="page" type="number" inputMode="numeric" required min={1}
+              max={doc.numPages} defaultValue={number} disabled={drawing}
+              onFocus={event=>event.currentTarget.select()} />
+            dari {doc.numPages}
+          </label>
+          <button type="submit" disabled={drawing}>Buka</button>
+        </form>
       )}
       <div
         ref={viewportRef}

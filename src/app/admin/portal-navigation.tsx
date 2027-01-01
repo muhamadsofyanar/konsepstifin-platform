@@ -137,8 +137,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const destinationsByRole = roleDestinations(roles);
   if (destinationsByRole.length > 1) {
     const switcher={ href: '/akun/tujuan', label: 'Beralih Peran', items: destinationsByRole };
-    if(memberMode) menu.push(switcher);
-    else menu.unshift(switcher);
+    menu.unshift(switcher);
   }
   const title = inPromoter && path!=='/akun/mitra' ? 'Promotor' : accountMode && !workRole && !admin ? "Ruang belajar" : workspaceTitle(roles, path, activeHref);
   const choose = (href: string) => async (event: { preventDefault(): void }) => {

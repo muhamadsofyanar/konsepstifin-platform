@@ -77,11 +77,11 @@ export function quickLinks(roles: readonly string[], active = "") {
     label,
   ]);
   const current =
-    active === "/akun/ebook" ||
+    active === "/akun/ebook" || active === "/belajar?tab=orders" || active === "/belajar?tab=support" ||
     active.startsWith("/belajar/kelas/") ||
     active === "/akun/perjalanan" || active === "/belajar?tab=certificates"
       ? links[1][0]
-      : active === "/belajar?tab=orders" || active === "/akun/pesan" || active === "/belajar?tab=support"
+      : active === "/akun/pesan"
         ? links[3][0]
         : active === "/akun/keamanan" || active === "/akun/metode-masuk" || active === "/akun/jalur-promotor"
           ? links[4][0]

@@ -48,3 +48,7 @@ it('combines required and unfinished filters and restores optional lessons',asyn
  await userEvent.click(screen.getByRole('button',{name:'Atur ulang filter'}));
  expect(screen.getByRole('button',{name:/^Hari berikutnya/})).toBeDisabled();
 });
+it("returns to orders for products opened from purchase history",async()=>{
+ render(<Classroom productId={7} from="pesanan"/>);
+ expect(await screen.findByRole("link",{name:/Pesanan saya/})).toHaveAttribute("href","/belajar?tab=orders");
+});

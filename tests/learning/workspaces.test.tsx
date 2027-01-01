@@ -99,3 +99,34 @@ it("links notes to accessible lessons only",async()=>{
  expect(await screen.findByText(/Praktik pertama/)).toHaveAttribute("href","/belajar/kelas/9?materi=11&dari=koleksi#catatan");
  expect(screen.queryByText(/Kelas lama/)).toBeNull();
 });
+it("filters paid orders awaiting access without including unpaid orders", async()=>{
+  const order={product_id:8,snapshot:{kind:"course",title:"Kelas dasar"},total:100,balance:100,order_grants:[]};
+  api.query.mockResolvedValueOnce({purchases:[
+    {...order,id:1,number:"WAIT-1"},
+    {...order,id:2,number:"UNPAID-2",balance:0},
+    {...order,id:3,number:"READY-3",order_grants:[{product_id:8,status:"active"}]},
+  ]});
+  render(<Portal signedIn roles={["member"]} initialTab="orders"/>);
+  expect(await screen.findByText("1 pesanan menunggu akses")).toBeVisible();
+  expect(screen.getByRole("link",{name:/Buka produk/})).toHaveAttribute("href","/belajar/kelas/8?dari=pesanan");
+  await userEvent.click(screen.getByRole("button",{name:"Lihat yang menunggu akses"}));
+  expect(screen.getByText(/1 dari 3 pembelian/)).toBeVisible();
+  expect(screen.queryByRole("link",{name:/Buka produk/})).toBeNull();
+});
+it("protects lesson edits when switching products and returns to courses",async()=>{
+  const products=[13,14].map(id=>({id,title:"Kelas "+id,kind:"course",state:"draft",price:0}));
+  api.query.mockResolvedValueOnce({products,lessons:[]});
+  render(<Admin initialSection="courses"/>);
+  await userEvent.click((await screen.findAllByRole("button",{name:"Kelola materi"}))[0]);
+  await userEvent.click(screen.getByText("Tambah materi",{selector:"summary"}));
+  const title=screen.getByLabelText("Judul materi");
+  await userEvent.type(title,"Materi awal");
+  const product=screen.getByLabelText("Filter daftar materi") as HTMLSelectElement;
+  const original=product.value;
+  vi.stubGlobal("confirm",vi.fn(()=>false));
+  await userEvent.selectOptions(product,original==="13"?"14":"13");
+  expect(product).toHaveValue(original);
+  expect(title).toHaveValue("Materi awal");
+  await userEvent.click(screen.getByRole("button",{name:"Kembali ke e-course"}));
+  expect(screen.getByRole("button",{name:"Buat e-course"})).toBeVisible();
+});
