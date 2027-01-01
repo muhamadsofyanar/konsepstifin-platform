@@ -106,19 +106,7 @@ const cues: Record<string, string> = {
   Fe: "Tanyakan bagaimana orang lain memaknai situasinya.",
   In: "Ringkas pilihan Anda menjadi satu tindakan sederhana.",
 };
-export function Daily({
-  store,
-  personal = false,
-  tested = false,
-  goal,
-  code,
-}: {
-  store: State;
-  personal?: boolean;
-  tested?: boolean;
-  goal: string;
-  code: string;
-}) {
+export function useWibDay() {
   const [day, change] = useState(() => dayWib());
   useEffect(() => {
     const tick = () => change(dayWib());
@@ -129,6 +117,24 @@ export function Daily({
       window.removeEventListener("focus", tick);
     };
   }, []);
+  return day;
+}
+
+export function Daily({
+  day = dayWib(),
+  store,
+  personal = false,
+  tested = false,
+  goal,
+  code,
+}: {
+  day?: string;
+  store: State;
+  personal?: boolean;
+  tested?: boolean;
+  goal: string;
+  code: string;
+}) {
   const [topic, tip, slug] = themes[goal] || themes["Pengembangan diri"];
   const [title, task, question] =
     exercises[Math.floor(Date.parse(day) / 86400000) % 7];

@@ -427,3 +427,27 @@ body .home {
 .home .training :is(button,summary,a,select){scroll-margin-bottom:100px}
 }
 @media(max-width:760px){.heading .kicker{display:none}}
+
+.home .welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35%;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  padding: 12px 8px 12px 16px;
+  margin: 0 0 16px;
+  color: #164e40;
+  background: #e1f4df;
+  line-height: 1.5;
+}
+.home .welcome::after {
+  content: "";
+  background: url(/ks-welcome.webp) center / contain no-repeat;
+  height: 88px;
+}
+.home .grid section a.review {
+  padding-inline: 16px;
+  justify-content: center;
+  text-decoration: none;
+}
+.home .grid :global(.ks-start-guide) { margin: 0 0 12px; }

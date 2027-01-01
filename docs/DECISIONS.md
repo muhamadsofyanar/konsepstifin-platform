@@ -339,3 +339,9 @@ Pusat Bisnis tetap menjadi beranda kerja promotor di /akun/mitra?tab=growth. Gun
 ## 1 Januari 2027 · P03/P04/P05/P07 · Kelanjutan dari PR 45
 
 Koleksi, buku, pesanan dan bantuan kelas berada dalam ruang belajar. Tujuan kembali memakai nilai dari daftar tetap. Filter pesanan disimpan sementara di memori tab untuk akun yang sama. Status menunggu akses memakai hasil purchaseAccess dan purchaseState yang sudah ada. Tidak ada perubahan hak akses atau proses pembayaran. Editor materi tetap terpasang saat berpindah bagian dalam pengelolaan kelas. Konfirmasi diperlukan saat mengganti produk atau materi yang masih diedit.
+
+## 1 Januari 2027 WIB · P04/P05/P12 · Beranda mengikuti aktivitas member
+
+Setelah PR 46 (59019efb), beranda memakai koleksi aktif dan tanda belajar yang ada. Untuk member tanpa koleksi, src/app/akun/page.tsx hanya mengambil judul dan slug e-book gratis terbit yang memiliki materi berkas terbit. MemberHome mencocokkan kode pilihan dengan judul, lalu mencari pengantar umum 9 Personaliti Genetik. Jika tidak cocok atau kueri gagal, buka rak gratis. Tautan menuju detail produk tanpa memesan. Pesanan tertunda dan agenda layanan tetap didahulukan.
+
+Latihan dan pintasan memakai hari WIB yang sama dari study/coach.tsx. Melewati pengaturan tidak berarti memilih fokus. Panduan boleh selesai setelah membuka materi dan mencoba latihan walau fokus belum dipilih. Ulangi materi hanya memakai kelas yang masih bisa diakses. Tidak ada status baru di database.

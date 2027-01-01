@@ -235,3 +235,41 @@ it("mengantar alumni tanpa koleksi ke buku hasil tes", async () => {
   expect(screen.getByRole("navigation", {name:"Pintasan belajar"})).toBeVisible();
   expect(screen.queryByText("Hitung biaya tes")).toBeNull();
 });
+
+const books = [
+  { title: "Belajar (Fe)", slug: "fe" },
+  { title: "Mengenal 9 Personaliti Genetik", slug: "umum" },
+  { title: "Belajar (Ti)", slug: "ti" },
+];
+it.each([["Ti", "ti"], ["untested", "umum"], ["Se", "umum"]])(
+  "tawarkan bacaan untuk %s atau pengantar umum tanpa membuka pesanan",
+  async (code, slug) => {
+    query.mockResolvedValue({ grants: [] });
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ marks: [] })));
+    try {
+      render(<MemberHome {...props} personalSetup code={code} books={books} />);
+      expect(await screen.findByText("Lihat e-book gratis")).toHaveAttribute("href", "/produk/" + slug);
+      expect(screen.queryByText("Belajar (Fe)")).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
+  },
+);
+it("latihan hari ini tidak menutup panduan atau menganggap fokus yang dilewati tersimpan", async () => {
+  const { dayWib } = await import("@/lib/member-study");
+  query.mockResolvedValue({ grants: [] });
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ marks: [
+    { kind: "goal", target: "intro", value: "1" },
+    { kind: "daily", target: dayWib(), value: "1" },
+  ] })));
+  try {
+    render(<MemberHome {...props} personalSetup books={books.slice(0, 1)} />);
+    fireEvent.click(await screen.findByText(/Mulai belajar · 1 dari 3 langkah/));
+    expect(screen.getByText("Pilih fokus belajar (opsional)")).toHaveAttribute("href", "#fokus-belajar");
+    expect(screen.getByText("Pilih e-book gratis")).toHaveAttribute("href", "/akun/ebook?filter=gratis");
+    expect(document.querySelector('a[href="#latihan"]')).toHaveTextContent("Latihan hari ini selesai");
+  } finally { vi.unstubAllGlobals(); }
+});
+it("bisa mengulang kelas yang selesai dan masih aktif", async () => {
+  query.mockResolvedValue({ grants: [course], progress: [2,3].map(lesson_id => ({product_id: 4, lesson_id})) });
+  render(<MemberHome {...props} />);
+  expect(await screen.findByRole("link", {name: "Ulangi materi Cara belajar"})).toHaveAttribute("href", "/belajar/kelas/4?materi=3");
+});
