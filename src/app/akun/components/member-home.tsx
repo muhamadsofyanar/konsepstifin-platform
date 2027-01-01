@@ -1,7 +1,8 @@
 "use client";
 import { InviteFriend } from "../study/engage";
 import LearningSetup from "./learning-setup";
-import { Daily, steps } from "../study/coach";
+import { productPath } from "@/lib/product-links";
+import { Daily, steps, useWibDay } from "../study/coach";
 import { useMarks } from "../study/use-marks";
 import { goals } from "@/lib/member-study";
 import { recommend, type Course } from "../study/recommend";
@@ -174,6 +175,7 @@ type Props = {
   code?: string;
   interests?: string[];
   courses?: Course[];
+  books?: {title: string; slug: string}[];
   next: { service: string; when: string } | null;
   verify: boolean;
   tested: boolean;
@@ -188,6 +190,7 @@ export default function MemberHome({
   personalSetup = false,
   interests = [],
   courses = [],
+  books = [],
   verify,
   tested,
   wantsPromotion,
@@ -218,7 +221,9 @@ export default function MemberHome({
     .filter((r) => !!r);
   const lastBook = recent.find((r) => r.g.kind === "ebook");
   const hasTest = code ? choices.slice(2).includes(code) : tested;
-  const milestones = [!!(chosen || store.get("goal","intro")),rows.some(r=>r.started||r.finished),store.marks.some(m=>m.kind==="daily")];
+  const day = useWibDay();
+  const practiced = !!store.get("daily", day);
+  const milestones = [goals.includes(chosen),rows.some(r=>r.started||r.finished),store.marks.some(m=>m.kind==="daily")];
   const focus =
     recent.find((r) => !r.finished) ??
     rows.find((r) => r.started && !r.finished) ??
@@ -246,11 +251,17 @@ export default function MemberHome({
   });
   const unpaid = Number(data?.summary?.[0]?.unpaid ?? 0);
   const needsAttention = !!next || unpaid > 0;
-  const starter = personalSetup && data && !failed && !needsAttention && store.state==="ready" && !rows.some(r=>r.finished) && !milestones[2];
+  const starter = personalSetup && data && !failed && !needsAttention && store.state==="ready" && !rows.some(r=>r.finished) && !(milestones[1] && milestones[2]);
+  const review = recent.find(r => r.finished) ?? rows.find(r => r.finished);
+  const firstBook = personalSetup && !rows.length && !needsAttention
+    ? books.find(b => choices.slice(3).includes(code) && typeMatches(b.title, code))
+      ?? books.find(b => /\b9\s+personaliti\s+genetik\b/i.test(b.title) &&
+        !choices.slice(3).some(c => typeMatches(b.title, c)))
+    : undefined;
 
   const profile = readingProfile(code);
   const offer =
-    !data || failed || needsAttention
+    !data || failed || needsAttention || (personalSetup && store.state !== "ready")
       ? null
       : !partner &&
           (goal === "Promotor" || (!chosen && wantsPromotion))
@@ -287,19 +298,14 @@ export default function MemberHome({
             ↗
           </Link>
         </div>
-        {!!rows.length && (
+        {rows.length > 1 && (
           <div className={ui.stats}>
-            <b>{rows.filter(r=>!r.finished).length} belum selesai</b> ·{" "}
-            {rows.filter((r) => r.finished).length} selesai
+            <b>{rows.filter(r => r.finished).length} dari {rows.length} selesai</b>
           </div>
         )}
       </header>
-      {starter&&!milestones[0]&&!rows.length&&<p className="ks-welcome">Senang bisa belajar bersama Anda. Kita mulai dengan satu bacaan singkat, yuk.</p>}
-      {starter && milestones[0] && <details className="ks-start-guide"><summary>Mulai belajar · {milestones.filter(Boolean).length} dari 3 langkah</summary>
-        <ol><li>✓ Pilihan awal tersimpan</li>
-        <li>{milestones[1]?"✓ Materi pertama dibuka":focus?"Buka materi pertama di bawah.":"Pilih bacaan gratis di bawah."}</li>
-        <li>Coba latihan lima menit dan tandai setelah selesai.</li></ol>
-      </details>}
+      {starter && !milestones[0] && !rows.length && !milestones[2] &&
+        <p className={ui.welcome}>Senang bisa belajar bersama Anda. Mulai dari satu bacaan singkat, yuk.</p>}
       {saved&&<p role="status">{saved}</p>}
       <div className={ui.grid}>
         <div>
@@ -339,10 +345,7 @@ export default function MemberHome({
                   focus.stats.total
                     ? focus.stats.percent +
                       "% selesai · " +
-                      focus.stats.done +
-                      " dari " +
-                      focus.stats.total +
-                      " materi wajib"
+                      "tersisa " + (focus.stats.total - focus.stats.done) + " materi wajib"
                     : focus.started
                       ? "Yuk, lanjutkan dari bagian terakhir."
                       : "Mulai dari materi pertama."
@@ -375,21 +378,24 @@ export default function MemberHome({
                 title={
                   rows.length
                     ? "Semua materi wajib selesai"
-                    : hasTest ? "Pahami hasil tes Anda" : "Kenali STIFIn lewat bacaan gratis"
+                    : firstBook ? firstBook.title : hasTest ? "Pahami hasil tes Anda" : "Kenali STIFIn lewat bacaan gratis"
                 }
                 detail={
                   rows.length
-                    ? "Pilih topik baru atau ulangi materi dari koleksi Anda."
+                    ? "Apa satu hal yang ingin Anda praktikkan? Buka kembali materinya atau pilih kelas berikutnya."
+                    : firstBook ? "Baca bagian pembuka. Apa yang terasa akrab dalam keseharian Anda?"
                     : choices.slice(3).includes(code) ? "Cari bacaan untuk tipe "+code+" atau pilih topik lain yang Anda sukai." : hasTest ? "Pilih buku sesuai hasil tes Anda. Coba satu saran dalam kegiatan sehari-hari." : "Pilih buku yang menarik bagi Anda. Nanti, kita lanjutkan dari halaman terakhir."
                 }
                 action="study_guide"
-                cta={rows.length ? "Jelajahi kelas" : "Pilih e-book gratis"}
+                cta={rows.length ? "Jelajahi kelas" : firstBook ? "Lihat e-book gratis" : "Pilih e-book gratis"}
                 href={
                   rows.length
                     ? "/belajar?tab=catalog&jenis=course"
-                    : "/akun/ebook?filter=gratis"
+                    : firstBook ? productPath(firstBook) : "/akun/ebook?filter=gratis"
                 }
-              />
+              >
+                {review && <Link className={ui.review} href={target(review)} aria-label={"Ulangi materi " + String(review.g.title)}>Ulangi materi</Link>}
+              </Priority>
             )}
           </div>}
 
@@ -401,7 +407,17 @@ export default function MemberHome({
               ["/akun/pesan", "Bantuan"],
             ]} />
           )}
-          {!searching&&personalSetup&&(!starter||milestones[0])&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
+          {!searching && starter && milestones.some(Boolean) && (
+            <details className="ks-start-guide">
+              <summary>Mulai belajar · {milestones.filter(Boolean).length} dari 3 langkah</summary>
+              <ol>
+                <li>{milestones[0] ? "✓ Fokus belajar dipilih" : <a href="#fokus-belajar">Pilih fokus belajar (opsional)</a>}</li>
+                <li>{milestones[1] ? "✓ Materi pertama dibuka" : focus ? "Buka materi pertama dari kartu utama." : "Pilih bacaan dari rak buku gratis."}</li>
+                <li>{milestones[2] ? "✓ Latihan pertama dicoba" : "Coba latihan lima menit dan tandai setelah selesai."}</li>
+              </ol>
+            </details>
+          )}
+          {!searching&&personalSetup&&(!starter||milestones.some(Boolean))&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">{practiced ? "✓ Latihan hari ini selesai" : "Latihan hari ini"} <span>{practiced ? "Lihat ↓" : "5 menit ↓"}</span></a>}
           {(preview.length > 0 || rows.length>1) && (
             <section className={ui.library} aria-label="Koleksi belajar">
               <button
@@ -502,7 +518,7 @@ export default function MemberHome({
         <LearningSetup key={goal+code+store.get("goal","weekly")} initialOpen={false} goal={goal} code={code} weekly={store.get("goal","weekly")}
           onSaved={choice=>{if(choice!==undefined)setCode(choice);setSaved(choice===undefined?"Pengaturan bisa dibuka lagi lewat Ubah.":"Pilihan belajar tersimpan.");store.again()}}/>}
           <div id="latihan" className={ui.training} tabIndex={-1}>
-            <Daily personal={personalSetup} tested={hasTest} store={store} code={code} goal={goal} />
+            <Daily day={day} personal={personalSetup} tested={hasTest} store={store} code={code} goal={goal} />
           </div>
           {!searching && offer && offer[3] !== "/akun/ebook" && !(starter&&!milestones[0]&&!rows.length) && (
             <Priority

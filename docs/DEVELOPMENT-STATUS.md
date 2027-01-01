@@ -517,3 +517,11 @@ Tinjauan visual 67 sampul bawaan menghasilkan 32 penggantian dan dua aset tambah
 - src/app/akun/mitra/{hub,growth-center} memberi fokus pada pilihan kampanye. src/app/admin/{portal-navigation,kelas/learning-admin} mempermudah perpindahan ruang, pilihan bagian di ponsel dan kembali ke produk asal. Peringatan edit materi berlaku saat mengganti materi atau produk di panel dan saat memuat ulang halaman. Tidak ada simpan otomatis.
 - Lokal. 163 tes Vitest terarah dan 216 tes Node lulus, termasuk pengujian tujuan kembali, pesanan, halaman PDF simulasi, dan pergantian produk. TypeScript dan ESLint lulus. Chromium dengan data simulasi memeriksa lebar 320, 360, 1280 piksel untuk koleksi, pesanan, buku, pengelolaan materi dan promotor. Pilihan Undang member membuka kampanye member.
 - Belum ada uji akun nyata, pengiriman, transaksi, penyimpanan materi produksi atau deployment. Sebelum rilis, cek akses setelah pembayaran, PDF privat dan perubahan materi pada staging dengan akun uji. Batalkan dengan revert commit ini dan build ulang.
+
+## 1 Januari 2027 WIB · P04/P05/P12 · Langkah pertama dan kembali belajar
+
+- Basis main 59019efb setelah PR 46. Migrasi terakhir di repositori 060. Tidak ada perubahan skema, produk, pesanan atau hak akses.
+- src/app/akun/page.tsx dan components/member-home.tsx memberi pilihan bacaan pertama, sisa materi wajib dan jalan kembali ke kelas selesai. components/member-home.module.css memisahkan ilustrasi dari teks. study/coach.tsx menyelaraskan tanggal latihan dengan pintasan.
+- components/member-home.test.tsx menguji pilihan sesuai kode, pengantar umum, rak cadangan, fokus yang dilewati, latihan dan akses ulang.
+- Lokal. 122 tes Vitest terarah dan 216 tes Node lulus. ESLint dan build Next.js lulus. Chromium dengan data simulasi memeriksa kondisi baru, kembali dan selesai di lebar 320, 360, 1280 piksel. Teks sambutan yang sempat tertutup ilustrasi sudah dipisah dan diuji ulang.
+- Belum diuji di staging atau produksi. Dengan akun uji, pastikan judul e-book gratis sesuai katalog nyata, akses ulang membuka materi aktif, serta tanda latihan berganti pada hari baru WIB. Batalkan dengan revert commit ini dan build ulang.
