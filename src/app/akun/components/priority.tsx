@@ -44,11 +44,11 @@ export function PromoterFocus({pipeline}:{pipeline?:{due:number;fresh:number;tod
   }[action];
   return <Priority label="Prioritas hari ini" {...{title,href,cta,action}}
     detail={!pipeline?'Ringkasan belum tersedia. Buka daftar kontak untuk memeriksa penugasan.':action==='promoter_agenda'?'Tidak ada tindak lanjut jatuh tempo atau kontak baru. Periksa kontak tanpa jadwal dan evaluasi tujuh hari terakhir.':'Hanya kontak yang diizinkan untuk dibagikan. Satu kontak dapat masuk kedua kelompok.'}>
-    {pipeline && action!=='promoter_due' && <Link href={due}>Jatuh tempo · {pipeline.due}</Link>}
-    {pipeline && action!=='promoter_new' && <Link href={fresh}>Belum dihubungi · {pipeline.fresh}</Link>}
-    {pipeline?.today!=null&&<Link href={contactUrl('today')}>Hari ini · {pipeline.today}</Link>}
-    {pipeline?.upcoming!=null&&<Link href={contactUrl('upcoming')}>7 hari ke depan · {pipeline.upcoming}</Link>}
-    {pipeline?.unscheduled!=null&&<Link href={contactUrl('unscheduled')}>Belum dijadwalkan · {pipeline.unscheduled}</Link>}
+    {pipeline && pipeline.due>0 && action!=='promoter_due' && <Link href={due}>Jatuh tempo · {pipeline.due}</Link>}
+    {pipeline && pipeline.fresh>0 && action!=='promoter_new' && <Link href={fresh}>Belum dihubungi · {pipeline.fresh}</Link>}
+    {pipeline?.today!=null&&pipeline.today>0&&<Link href={contactUrl('today')}>Hari ini · {pipeline.today}</Link>}
+    {pipeline?.upcoming!=null&&pipeline.upcoming>0&&<Link href={contactUrl('upcoming')}>7 hari ke depan · {pipeline.upcoming}</Link>}
+    {pipeline?.unscheduled!=null&&pipeline.unscheduled>0&&<Link href={contactUrl('unscheduled')}>Belum dijadwalkan · {pipeline.unscheduled}</Link>}
     {action!=='promoter_agenda' && <Link href={agenda}>Evaluasi tujuh hari</Link>}
   </Priority>;
 }

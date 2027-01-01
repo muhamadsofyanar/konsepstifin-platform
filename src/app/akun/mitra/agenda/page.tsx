@@ -59,7 +59,7 @@ export default async function PromoterAgendaPage() {
             <article>
               <h3>Get Klien</h3>
               <p>Jawab pertanyaan calon peserta yang bersedia dihubungi.</p>
-              <Link href="/akun#my-leads">
+              <Link href="/akun?kontak=semua#my-leads">
                 Buka klien ditugaskan
               </Link>
             </article>

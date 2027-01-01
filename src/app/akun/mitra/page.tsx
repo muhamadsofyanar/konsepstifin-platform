@@ -17,7 +17,7 @@ export default async function Page({
   const { tab, kit } = await searchParams;
   const campaign =
     typeof kit === "string" &&
-    ["tes-personal", "calon-promotor", "ebook-pg", "customer"].includes(kit)
+    ["tes-personal", "calon-promotor", "member", "ebook-pg", "customer"].includes(kit)
       ? kit
       : undefined;
   const destination = safeReturnPath(

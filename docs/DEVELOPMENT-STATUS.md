@@ -502,3 +502,10 @@ Basis main 121b7473 (PR #41). src/app/admin/pengaturan, admin/pertumbuhan/seri d
 ## 31 Desember 2026 · P03/P05/P12 · Sampul santun
 
 Tinjauan visual 67 sampul bawaan menghasilkan 32 penggantian dan dua aset tambahan di public/images/kelas. Pemetaan dua layanan di src/lib/catalog-art.ts, tes di src/lib/study-guide.test.ts, galeri di AUDIT-KATALOG.md. Lokal 38 tes terkait dan ESLint lulus. Tidak memeriksa unggahan khusus admin produksi. Belum deploy. Revert commit ini untuk mengembalikan pemetaan dan gambar sebelumnya.
+
+## 1 Januari 2027 WIB · P01/P04/P07/P12 · Beranda tiga peran
+
+- Basis main 0c7084ec. Berkas lama yang diubah dibandingkan dengan SHA blob GitHub. Struktur migrasi lokal hingga 060. Tanpa migrasi, perubahan katalog, pengiriman atau perubahan konfigurasi.
+- src/app/akun/page, components/{member-home,member-tabs,contact-pages,priority}, mitra/{page,hub,growth-center,agenda/page}, voucher/page dan components/growth-paths membedakan belajar pribadi, pekerjaan promotor dan daftar kontak. Dashboard member mengutamakan materi aktif dan menyembunyikan rekomendasi saat pencarian. src/app/admin/{page,portal-navigation,menu-icon}, components/workspace-actions dan editorial-v3.css memperjelas pintasan, antrean serta kontras tombol.
+- Lokal dengan data simulasi. 117 tes Vitest terarah pada 30 berkas dan 216 tes Node lulus. TypeScript, ESLint berkas TSX yang diubah dan build Next lulus. Chromium pada 320, 360 dan 1280 piksel memeriksa tiga beranda dengan data contoh tanpa gulir horizontal. Pemeriksaan visual memakai komponen di halaman uji dengan peran simulasi. Tes akun multiperan mencakup pemisahan akses kontak. Tidak ada data produksi dalam simulasi.
+- Belum diuji pada staging atau produksi. Sebelum rilis, periksa perpindahan ruang, kontak yang ditugaskan, progres, pesanan tertunda, antrean admin dan tampilan super admin dengan akun uji berizin. Pembatalan melalui revert commit ini lalu build ulang.

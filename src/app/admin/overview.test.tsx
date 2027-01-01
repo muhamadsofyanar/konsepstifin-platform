@@ -38,3 +38,13 @@ it('limits sync link to super admin and loads only network',async()=>{
  expect(await page({panel:'jaringan'})).toContain('/admin/stifin-sync');
  expect(report).not.toHaveBeenCalled();
 });
+it('keeps daily work visible and opens the most urgent queue first', async()=>{
+ crm.mockResolvedValueOnce({
+  groups:{prospect:2,candidate:1},metrics:{baru:2},candidateMetrics:{terlambat:1},items:[]
+ } as never);
+ const html=await page();
+ expect(html).toContain("Respons pertama terlambat · 1 calon promotor");
+ expect(html).toContain('href="/admin/leads?group=candidate&amp;overdue=1">Tindak lanjuti');
+ expect(html).toContain('aria-label="Kelola platform"');
+ expect(html).not.toContain('segment=mail');
+});

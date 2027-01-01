@@ -42,3 +42,13 @@ it("invites friends to a safe free shelf without account or partner identifiers"
     "/akun",
   );
 });
+it("separates contacts from the business home without changing affiliate navigation", () => {
+  const roles = ["promoter", "super_admin"];
+  const home = quickLinks(roles, "/akun/mitra");
+  expect(home.current).toBe("/akun/mitra?tab=growth");
+  expect(quickLinks(roles, "/akun?kontak=due").current).toBe("/akun?kontak=semua");
+  expect(quickLinks(roles, "/akun/mitra/agenda").current).toBe("/akun/mitra/agenda");
+  expect(quickLinks(roles, "/akun?ruang=pribadi").name).toBe("member");
+  expect(quickLinks(roles, "/admin/member").current).toBe("/admin/member");
+  expect(quickLinks(["affiliate"], "/akun/mitra").links.flat()).not.toContain("Kontak");
+});

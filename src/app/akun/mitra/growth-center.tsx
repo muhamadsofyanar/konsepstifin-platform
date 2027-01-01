@@ -145,10 +145,10 @@ export default function GrowthCenter({ roles,kit }: { kit?:string;roles: readonl
     {loading && <p role="status">Menyiapkan tautan promosi dan ringkasan aktivitas…</p>}
     {portal && <>
       <details className="ks-dashboard-more"><summary>Pintasan bisnis</summary><nav className="lr-actions" aria-label="Pintasan bisnis"><a href="#agenda-hari">Agenda hari ini</a>{roles.includes('promoter')&&<Link href="/akun/mitra/agenda">Bandingkan dua pekan</Link>}<a href="#kit18">Marketing Kit</a><a href="#hasil-kampanye">Hasil kampanye</a></nav></details>
-      <DailyWork key={portal.promoterCode} code={portal.promoterCode} choose={id=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}/>
       <div className="lr-grid" aria-label="Empat peluang bisnis">
         {[['tes-personal','Dapatkan klien','Promosikan layanan tes'],['calon-promotor','Rekrut promotor','Bagikan peluang kemitraan'],['member','Undang member','Undang peserta baru'],['customer','Jual produk digital','Promosikan produk digital']].map(([id,title,description])=><article className="lr-card" key={id}><small>{({'tes-personal':'GET KLIEN','calon-promotor':'GET PROMOTOR',member:'GET MEMBER',customer:'GET CUSTOMER'} as Record<string,string>)[id]}</small><h3>{title}</h3><p>{description} · {activity?.counts[({'tes-personal':'test_requests','calon-promotor':'promoter_requests',member:'registrations',customer:'digital_orders'} as Record<string,string>)[id]]??'—'} {id==='customer'?'pesanan kelas/ebook':id==='member'?'pendaftaran':'pengajuan'}</p><button type="button" aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'});}}>Siapkan promosi</button>{id==='member'&&<button type="button" className="lr-secondary" onClick={()=>{setSelected('ebook-pg');setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}>Bagikan ebook alumni</button>}{id==='customer'&&<p><Link href="/akun/mitra?tab=products">Pilih produk dan bundel →</Link></p>}</article>)}
       </div>
+      <DailyWork key={portal.promoterCode} code={portal.promoterCode} choose={id=>{setSelected(id);setNotice('');document.getElementById('kit18')?.scrollIntoView({block:'center'})}}/>
       <details className="ks-dashboard-more"><summary>Statistik dan target referral</summary><div className="lr-stats" aria-label="Hasil referral tercatat">
         {[["test_requests","Pengajuan tes"],["promoter_requests","Pengajuan calon promotor"],["registrations","Akun baru"],["bundle_orders","Pesanan bundel"],["digital_orders","Pesanan ebook / kelas"]].map(([key,label])=><div className="lr-stat" key={key}><span>{label}</span><strong>{activity?.counts[key] ?? '—'}</strong></div>)}
       </div>
@@ -163,7 +163,7 @@ export default function GrowthCenter({ roles,kit }: { kit?:string;roles: readonl
       <p>Maksimal 30 kombinasi kampanye dan kanal dengan pengajuan terbanyak. Persentase dihitung dari pengajuan berstatus Closing dibagi seluruh pengajuan di baris yang sama. Status diisi tim dan tidak membuktikan pembayaran.</p>
       {activity?.campaigns?activity.campaigns.length?<CampaignResults rows={activity.campaigns}/>:<p>Belum ada pengajuan dari tautan Anda pada periode ini.</p>:<p>Laporan belum tersedia.</p>}
       </details>
-      <h2>Marketing Kit</h2><p><Link href="/akun/mitra?tab=activity">Lihat hasil kampanye →</Link>{roles.includes('promoter')&&<> · <Link href="/akun#my-leads">Tindak lanjuti kontak →</Link></>}</p><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
+      <h2>Marketing Kit</h2><p><Link href="/akun/mitra?tab=activity">Lihat hasil kampanye →</Link>{roles.includes('promoter')&&<> · <Link href="/akun?kontak=semua#my-leads">Tindak lanjuti kontak →</Link></>}</p><p className="lr-muted">Pilih kampanye dan kanal untuk menyiapkan tautan referral, pesan promosi, dan follow-up.</p><div className="lr-card lr-growth-controls">
         <label id="kit18" style={{scrollMarginTop:115}}>Jenis pesan<select value={tone} onChange={e=>setTone(e.target.value)}><option value="status">Status WhatsApp atau Facebook</option><option value="info">Perkenalan</option><option value="ask">Ajak berdiskusi</option><option value="follow">Tindak lanjut</option></select></label>
         <label>Layanan yang ingin dibagikan<select value={selected} onChange={e=>setSelected(e.target.value)}>{campaigns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>Nama kegiatan (opsional)<input maxLength={60} value={label} placeholder="kelas-desember" onChange={e=>{setLabel(e.target.value);setNotice('')}}/><small>Terlihat pada tautan. Hindari data pribadi.</small></label>
@@ -204,7 +204,7 @@ export default function GrowthCenter({ roles,kit }: { kit?:string;roles: readonl
         })}
       </div>
       <p>{activity ? `${activity.counts.visits ?? 0} kunjungan · ${activity.counts.requests ?? 0} permintaan layanan` : 'Ringkasan kunjungan belum tersedia.'} · <Link href="/akun/mitra?tab=activity">Lihat hasil referral</Link></p>
-      {roles.includes('promoter') && <p><Link href="/akun/mitra/agenda">Lihat agenda dan ritme kerja 7 hari →</Link> · <Link href="/akun#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link></p>}
+      {roles.includes('promoter') && <p><Link href="/akun/mitra/agenda">Lihat agenda dan ritme kerja 7 hari →</Link> · <Link href="/akun?kontak=semua#my-leads">Tindak lanjuti kontak yang ditugaskan →</Link></p>}
     </>}
   </section>;
 }

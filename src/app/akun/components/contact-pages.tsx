@@ -3,7 +3,7 @@ import ui from "../../components/growth.module.css";
 
 export function contactUrl(group = "", page = 1) {
   const query=new URLSearchParams();
-  if(group)query.set("kontak",group);
+  if(group || page===1)query.set("kontak",group || "semua");
   if(page>1)query.set("halaman",String(page));
   return "/akun"+(query.size?"?"+query.toString():"")+"#my-leads";
 }

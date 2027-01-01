@@ -331,3 +331,7 @@ Saat promo Family Test aktif, pilih contoh berdasarkan skema yang tersedia dan g
 ## 31 Desember 2026 · P03/P05 · Sampul katalog
 
 Sampul kelas dan buku memakai jalur WebP semula. Tes Pasangan dan Keluarga Plus memakai aset khusus katalog agar perubahan tidak mengganti banner di luar katalog. Peninjauan pakaian dilakukan secara visual. Tes otomatis hanya memeriksa pemetaan dan keterbacaan berkas.
+
+## 1 Januari 2027 · P01/P04/P07 · Navigasi harian
+
+Pusat Bisnis tetap menjadi beranda kerja promotor di /akun/mitra?tab=growth. Gunakan /akun?kontak=semua untuk membuka daftar kontak, termasuk bagi admin yang juga promotor. /akun tetap membuka admin secara bawaan untuk peran tersebut. Ruang pribadi tetap terpisah. Pertahankan pemeriksaan peran dan penugasan di server. Navigasi cepat mengikuti ruang aktif. Admin membuka antrean dengan prioritas tertinggi tanpa menjumlahkan kelompok yang bisa beririsan.

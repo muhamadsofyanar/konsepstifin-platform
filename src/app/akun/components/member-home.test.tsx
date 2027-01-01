@@ -228,3 +228,10 @@ it("welcomes a new member before offering additional choices",async()=>{
     expect(screen.queryByText(/Hitung biaya/)).toBeNull();
   } finally {vi.unstubAllGlobals()}
 });
+it("mengantar alumni tanpa koleksi ke buku hasil tes", async () => {
+  query.mockResolvedValue({ grants: [] });
+  render(<MemberHome {...props} tested />);
+  expect(await screen.findByText("Pahami hasil tes Anda")).toBeVisible();
+  expect(screen.getByRole("navigation", {name:"Pintasan belajar"})).toBeVisible();
+  expect(screen.queryByText("Hitung biaya tes")).toBeNull();
+});

@@ -5,6 +5,7 @@ import { Daily, steps } from "../study/coach";
 import { useMarks } from "../study/use-marks";
 import { goals } from "@/lib/member-study";
 import { recommend, type Course } from "../study/recommend";
+import WorkspaceActions from "../../components/workspace-actions";
 import { choices, typeMatches } from "@/lib/reading-choice";
 import Link from "next/link";
 import { useState } from "react";
@@ -192,7 +193,7 @@ export default function MemberHome({
   wantsPromotion,
 }: Props) {
   const { rows: activeRows, data, failed, retry } = useStudyShelf();
-  const [searching, toggleSearch] = useState(false);
+  const [searchRequested, toggleSearch] = useState(false);
   const [shortcuts, showShortcuts] = useState(false);
   const [practice, setPractice] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -228,6 +229,7 @@ export default function MemberHome({
   const preview = [...new Set([...urgent, ...recent, ...other])]
     .filter((r) => r !== focus && !r.finished)
     .slice(0, 2);
+  const searching = searchRequested && (preview.length > 0 || rows.length > 1);
   const suggestion = recommend({
     goal,
     code,
@@ -242,7 +244,7 @@ export default function MemberHome({
     attended,
     finished: rows.filter((r) => r.finished).map((r) => Number(r.g.product_id)),
   });
-  const unpaid = Number(data?.summary?.[0]?.unpaid);
+  const unpaid = Number(data?.summary?.[0]?.unpaid ?? 0);
   const needsAttention = !!next || unpaid > 0;
   const starter = personalSetup && data && !failed && !needsAttention && store.state==="ready" && !rows.some(r=>r.finished) && !milestones[2];
 
@@ -287,7 +289,7 @@ export default function MemberHome({
         </div>
         {!!rows.length && (
           <div className={ui.stats}>
-            <b>{rows.length} siap dipelajari</b> ·{" "}
+            <b>{rows.filter(r=>!r.finished).length} belum selesai</b> ·{" "}
             {rows.filter((r) => r.finished).length} selesai
           </div>
         )}
@@ -299,7 +301,6 @@ export default function MemberHome({
         <li>Coba latihan lima menit dan tandai setelah selesai.</li></ol>
       </details>}
       {saved&&<p role="status">{saved}</p>}
-      {personalSetup&&(!starter||milestones[0])&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
       <div className={ui.grid}>
         <div>
           {needsAttention && (
@@ -319,7 +320,7 @@ export default function MemberHome({
               )}
             </section>
           )}
-          <div className={ui.hero}>
+          {!searching && <div className={ui.hero}>
             {failed ? (
               <p role="alert">
                 Akses belajar belum termuat.{" "}
@@ -374,12 +375,12 @@ export default function MemberHome({
                 title={
                   rows.length
                     ? "Semua materi wajib selesai"
-                    : "Kenali STIFIn lewat bacaan gratis"
+                    : hasTest ? "Pahami hasil tes Anda" : "Kenali STIFIn lewat bacaan gratis"
                 }
                 detail={
                   rows.length
                     ? "Pilih topik baru atau ulangi materi dari koleksi Anda."
-                    : choices.slice(3).includes(code) ? "Cari bacaan untuk tipe "+code+" atau pilih topik lain yang Anda sukai." : "Pilih buku yang menarik bagi Anda. Nanti, kita lanjutkan dari halaman terakhir."
+                    : choices.slice(3).includes(code) ? "Cari bacaan untuk tipe "+code+" atau pilih topik lain yang Anda sukai." : hasTest ? "Pilih buku sesuai hasil tes Anda. Coba satu saran dalam kegiatan sehari-hari." : "Pilih buku yang menarik bagi Anda. Nanti, kita lanjutkan dari halaman terakhir."
                 }
                 action="study_guide"
                 cta={rows.length ? "Jelajahi kelas" : "Pilih e-book gratis"}
@@ -390,8 +391,17 @@ export default function MemberHome({
                 }
               />
             )}
-          </div>
+          </div>}
 
+          {!searching && data && (
+            <WorkspaceActions label="Pintasan belajar" items={[
+              ["/belajar?tab=classes", "Kelas saya"],
+              ["/akun/ebook", "Rak buku"],
+              unpaid > 0 ? ["/akun/keranjang", "Keranjang", "/belajar?tab=catalog"] : ["/belajar?tab=orders", "Pesanan"],
+              ["/akun/pesan", "Bantuan"],
+            ]} />
+          )}
+          {!searching&&personalSetup&&(!starter||milestones[0])&&!needsAttention&&store.state==="ready"&&<a className={ui.quickPractice} href="#latihan">Latihan hari ini <span>5 menit ↓</span></a>}
           {(preview.length > 0 || rows.length>1) && (
             <section className={ui.library} aria-label="Koleksi belajar">
               <button
@@ -451,20 +461,10 @@ export default function MemberHome({
                       <span aria-hidden="true">→</span>
                     </Link>
                   ))}
-                  <Link className={ui.more} href="/belajar?tab=classes">
-                    {urgent.length
-                      ? urgent.length + " akses segera berakhir · "
-                      : ""}
-                    Lihat seluruh koleksi →
-                  </Link>
+                  {urgent.length > 0 && <small>{urgent.length} akses segera berakhir</small>}
                 </div>
               )}
             </section>
-          )}
-          {data && !rows.length && needsAttention && (
-            <Link className={ui.more} href="/belajar?tab=classes">
-              Koleksi saya →
-            </Link>
           )}
           <div className={ui.tools}>
             <Link className={ui.path} href="/akun/perjalanan#jalur">
@@ -504,7 +504,7 @@ export default function MemberHome({
           <div id="latihan" className={ui.training} tabIndex={-1}>
             <Daily personal={personalSetup} tested={hasTest} store={store} code={code} goal={goal} />
           </div>
-          {offer && !(starter&&!milestones[0]&&!rows.length) && (
+          {!searching && offer && offer[3] !== "/akun/ebook" && !(starter&&!milestones[0]&&!rows.length) && (
             <Priority
               key={offer[3]}
               label="Untuk Anda"
