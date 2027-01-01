@@ -1,6 +1,6 @@
 'use client';
 import Youtube from "./youtube";
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { learningVideo } from '@/lib/learning-video';
 export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=>void;bookmark?:string;url:string;title:string}){
   const video=/^\/api\/learning\/files\/[1-9]\d*\?view=inline$/.test(url)?{type:'file',src:url}:learningVideo(url),[failed,setFailed]=useState(false);
@@ -16,7 +16,7 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
       } else localStorage.removeItem(bookmark);
     } catch { /* Playback works without browser storage. */ }
   }
-  function save(el:HTMLVideoElement,force=false){
+  const save=useCallback((el:HTMLVideoElement,force=false)=>{
     if(!bookmark || !Number.isFinite(el.duration) || !Number.isFinite(el.currentTime))return;
     const seconds=Math.floor(el.currentTime);
     if(!force && Math.abs(seconds-last.current)<5)return;
@@ -26,11 +26,19 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
         localStorage.removeItem(bookmark);
       } else localStorage.setItem(bookmark,String(seconds));
     } catch { /* Storage may be unavailable in private mode. */ }
-  }
-  function seek(seconds:number){
+  },[bookmark]);
+  useEffect(()=>{
     const el=player.current;
     if(!el)return;
-    el.currentTime=seconds;
+    // Do not erase an offered bookmark if playback never started.
+    const flush=()=>{if(el.currentTime>0)save(el,true)};
+    window.addEventListener("pagehide",flush);
+    return ()=>{window.removeEventListener("pagehide",flush);flush()};
+  },[save,url]);
+  function seek(seconds:number){
+    const el=player.current;
+    if(!el || !Number.isFinite(el.duration))return;
+    el.currentTime=Math.max(0, Math.min(el.duration,seconds));
     save(el,true);
     setResume(0);
   }
@@ -44,6 +52,10 @@ export default function VideoPlayer({url,title,bookmark,onFinish}:{onFinish?:()=
     onSeeked={e=>save(e.currentTarget,true)}
     onEnded={e=>{save(e.currentTarget,true);onFinish?.()}}
     key={video.src} src={video.src} controls playsInline preload="metadata" onError={()=>setFailed(true)}>Browser Anda tidak mendukung pemutar video ini.</video>}</div>
+    {video.type!=="embed" && !failed && <div className="lr-skip" role="group" aria-label="Geser posisi video">
+      <button type="button" onClick={()=>seek((player.current?.currentTime??0)-10)}>← 10 detik</button>
+      <button type="button" onClick={()=>seek((player.current?.currentTime??0)+10)}>10 detik →</button>
+    </div>}
     {resume>0 && !failed && <div className="lr-resume">
       <span>Posisi terakhir di perangkat ini</span>
       <button type="button" onClick={()=>seek(resume)}>Lanjut dari {Math.floor(resume/60)}:{String(resume%60).padStart(2,'0')}</button>

@@ -61,3 +61,19 @@ it('uses the protected player and only signals completion on ended',()=>{
  fireEvent.ended(el);
  expect(done).toHaveBeenCalledTimes(1);
 });
+it('retains an untouched bookmark and flushes the final seconds on navigation',()=>{
+  localStorage.setItem(key,'35');
+  openVideo().unmount();
+  expect(localStorage.getItem(key)).toBe('35');
+  const view=openVideo();
+  fireEvent.click(screen.getByText('Lanjut dari 0:35'));
+  fireEvent.click(screen.getByText('← 10 detik'));
+  expect(view.el.currentTime).toBe(25);
+  fireEvent.click(screen.getByText('10 detik →'));
+  view.el.currentTime=37;
+  fireEvent(window,new Event('pagehide'));
+  expect(localStorage.getItem(key)).toBe('37');
+  view.el.currentTime=39;
+  view.unmount();
+  expect(localStorage.getItem(key)).toBe('39');
+});

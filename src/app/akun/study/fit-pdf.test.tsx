@@ -158,3 +158,48 @@ it("saves a rendered page and resumes there on the next visit", async () => {
   ).toBeInTheDocument();
   expect(pages).toEqual(["2"]);
 });
+
+it("retries the actual rendered page without claiming a failed save", async () => {
+  let attempts = 0;
+  vi.stubGlobal("fetch",vi.fn(async (_url:string, init:RequestInit)=>{
+    if(init.method !== "PUT")return Response.json({marks:[]});
+    const mark=JSON.parse(String(init.body));
+    return Response.json({saved:mark.kind!=="page" || ++attempts>1});
+  }));
+  vi.mocked(getDocument).mockReturnValueOnce({
+    promise:Promise.resolve({numPages:3,getPage:async()=>({
+      getViewport:()=>({width:600,height:800}),
+      render:()=>({promise:Promise.resolve(),cancel:vi.fn()}),
+    })}),destroy:async()=>{},
+  } as unknown as ReturnType<typeof getDocument>);
+  render(<Reader product={5} lesson={7} ebook pdf title="Buku uji"/>);
+  await waitFor(()=>expect(screen.getByLabelText("Halaman berikutnya")).toBeEnabled());
+  fireEvent.click(screen.getByLabelText("Halaman berikutnya"));
+  fireEvent.click(await screen.findByText("Coba simpan lagi"));
+  expect(await screen.findByText("Halaman 2 tersimpan.")).toBeVisible();
+  expect(attempts).toBe(2);
+});
+
+it("finishes only the newest queued page after leaving the reader", async () => {
+  const { renderHook, act } = await import("@testing-library/react");
+  const { useMarks } = await import("./use-marks");
+  let release!: () => void;
+  const held = new Promise<void>(resolve => {release = resolve});
+  const pages: string[] = [];
+  vi.stubGlobal("fetch",vi.fn(async (_url:string,init:RequestInit) => {
+    if(init.method!=="PUT") return Response.json({marks:[]});
+    const mark=JSON.parse(String(init.body));
+    if(mark.kind==="read") await held;
+    else if(init.keepalive) pages.push(mark.value);
+    return Response.json({saved:true});
+  }));
+  const {result,unmount}=renderHook(()=>useMarks(7));
+  await waitFor(()=>expect(result.current.state).toBe("ready"));
+  const save=result.current.save;
+  let writes!: Promise<boolean[]>;
+  act(()=>{writes=Promise.all([save("read",5,"1"),save("page",7,"2"),save("page",7,"3")]);});
+  unmount();
+  release();
+  expect(await writes).toEqual([true,false,true]);
+  expect(pages).toEqual(["3"]);
+});

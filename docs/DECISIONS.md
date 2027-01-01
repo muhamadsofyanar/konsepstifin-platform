@@ -345,3 +345,9 @@ Koleksi, buku, pesanan dan bantuan kelas berada dalam ruang belajar. Tujuan kemb
 Setelah PR 46 (59019efb), beranda memakai koleksi aktif dan tanda belajar yang ada. Untuk member tanpa koleksi, src/app/akun/page.tsx hanya mengambil judul dan slug e-book gratis terbit yang memiliki materi berkas terbit. MemberHome mencocokkan kode pilihan dengan judul, lalu mencari pengantar umum 9 Personaliti Genetik. Jika tidak cocok atau kueri gagal, buka rak gratis. Tautan menuju detail produk tanpa memesan. Pesanan tertunda dan agenda layanan tetap didahulukan.
 
 Latihan dan pintasan memakai hari WIB yang sama dari study/coach.tsx. Melewati pengaturan tidak berarti memilih fokus. Panduan boleh selesai setelah membuka materi dan mencoba latihan walau fokus belum dipilih. Ulangi materi hanya memakai kelas yang masih bisa diakses. Tidak ada status baru di database.
+
+## 1 Januari 2027 WIB · P04/P05 · Kembali ke materi
+
+Basis 8300f129 setelah tahap 3. Penanda halaman dikirim setelah PDF selesai menggambar halaman melalui API belajar yang ada. Jika penulisan masih berjalan, hanya halaman terbaru yang menunggu. keepalive membantu pengiriman ketika meninggalkan halaman, tetapi penyimpanan baru dikonfirmasi setelah respons sukses. Penanda video lokal tetap terpisah menurut akses dan materi. Tombol geser sepuluh detik khusus pemutar berkas. YouTube tetap memakai kontrol penyedia.
+
+Saat berpindah materi, tampilan sebelumnya disembunyikan. Jika pemuatan gagal, kembalikan materi dan jawaban kuis sebelumnya serta tawarkan ulang tujuan yang gagal. Status selesai tetap mengikuti tindakan kelas yang sudah ada. Perubahan tidak menyimpan draf catatan pribadi secara otomatis.

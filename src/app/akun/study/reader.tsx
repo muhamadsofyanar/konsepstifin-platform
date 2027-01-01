@@ -31,6 +31,8 @@ export default function Reader({
   const container = useRef<HTMLElement>(null);
   const favorite = !!store.get("favorite", product);
   const [pending, queue] = useState("");
+  const [unsaved, setUnsaved] = useState("");
+  const revision = useRef(0);
   const [fit, setFit] = useState(true);
   const [full, setFull] = useState(false);
   useEffect(() => {
@@ -52,20 +54,20 @@ export default function Reader({
   useEffect(() => {
     if (state === "ready") void save("read", product, "1");
   }, [state, save, product]);
-  // Keep only the most recent page while another mark is being written.
-  useEffect(() => {
-    if (!pending || disabled) return;
-    const timer = window.setTimeout(() => {
-      void save("page", lesson, pending).then((ok) => {
-        queue((current) => (current === pending ? "" : current));
-        if (ok)
-          choose((current) => (current === pending ? undefined : current));
-      });
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [pending, disabled, save, lesson]);
+  async function remember(value: string) {
+    const current = ++revision.current;
+    choose(value);
+    queue(value);
+    setUnsaved("");
+    say("");
+    const ok = await save("page", lesson, value);
+    if (revision.current !== current) return;
+    queue("");
+    if (ok) choose(undefined);
+    else setUnsaved(value);
+  }
   async function update(kind: "note" | "page", value: string) {
-    if (kind === "page") queue("");
+    if (kind === "page") { queue(""); setUnsaved(""); }
     say("");
     if (await save(kind, lesson, value)) {
       if (kind === "note") edit(undefined);
@@ -128,13 +130,9 @@ export default function Reader({
               key={lesson}
               title={title}
               file={source.split("#")[0]}
-              start={Number(pending || oldPage) || 1}
+              start={Number(pending || unsaved || oldPage) || 1}
               onFallback={() => setFit(false)}
-              onPage={(value) => {
-                choose(value);
-                queue(value);
-                say("");
-              }}
+              onPage={value => void remember(value)}
             />
           ) : (
             <iframe key={source} title={title} src={source} />
@@ -172,7 +170,10 @@ export default function Reader({
             </form>
           )}
           <small role="status">
-            {pending
+            {unsaved ? <>
+              Halaman {unsaved} belum tersimpan.{" "}
+              <button type="button" disabled={disabled} onClick={() => void remember(unsaved)}>Coba simpan lagi</button>
+            </> : pending
               ? "Menyimpan posisi…"
               : oldPage
                 ? "Halaman " + oldPage + " tersimpan."

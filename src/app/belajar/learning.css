@@ -541,3 +541,7 @@ body .lr-admin nav[aria-label="Pintasan materi"] a {
   body .lr-admin .study-admin-head {padding:14px 16px 6px;gap:4px}
   body .lr-admin .study-admin-head div {column-gap:12px}
 }
+
+.lr-video-block .lr-skip {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.lr-video-block .lr-skip button {min-height:44px;padding:8px 14px;background:#e6f6ef;color:#114b40;border:1px solid #8cbea9;border-radius:12px}
+.lr-video-block .lr-skip button:focus-visible {outline:3px solid #df9021;outline-offset:3px}

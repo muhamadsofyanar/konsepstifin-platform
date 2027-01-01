@@ -115,8 +115,10 @@ export default function Youtube({
               warn("");
               try {
                 const seconds = Number(key && localStorage.getItem(key));
-                if (Number.isSafeInteger(seconds) && seconds >= 5)
+                const duration = player.current?.getDuration() ?? 0;
+                if (Number.isSafeInteger(seconds) && seconds >= 5 && (!duration || seconds < duration - 3))
                   setResume(seconds);
+                else if (key) localStorage.removeItem(key);
               } catch {}
             },
             onStateChange({ data }) {
@@ -163,10 +165,11 @@ export default function Youtube({
     setResume(0);
   }
   return (
-    <section aria-label={"Video " + title}>
+    <section className="lr-video-block" aria-label={"Video " + title}>
       <div className="lr-video-frame" ref={box} />
       {resume > 0 && ready && !error && (
         <div className="lr-resume">
+          <span>Posisi terakhir di perangkat ini</span>
           <button onClick={() => jump(resume)}>
             Lanjut dari {Math.floor(resume / 60)}:
             {String(resume % 60).padStart(2, "0")}

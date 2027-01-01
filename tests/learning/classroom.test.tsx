@@ -52,3 +52,15 @@ it("returns to orders for products opened from purchase history",async()=>{
  render(<Classroom productId={7} from="pesanan"/>);
  expect(await screen.findByRole("link",{name:/Pesanan saya/})).toHaveAttribute("href","/belajar?tab=orders");
 });
+it('restores the prior lesson after a failed switch and retries the intended lesson',async()=>{
+ render(<Classroom productId={7}/>);
+ await screen.findByTitle('Pendahuluan');
+ api.query.mockRejectedValueOnce(new Error('Koneksi terputus'));
+ await userEvent.click(screen.getByRole('button',{name:'Berikutnya →'}));
+ expect(await screen.findByTitle('Pendahuluan')).toBeVisible();
+ expect(window.location.search).toBe('?materi=1');
+ await userEvent.click(screen.getByRole('button',{name:'Coba buka lagi · Latihan'}));
+ expect(await screen.findByRole('heading',{name:'Latihan'})).toBeVisible();
+ expect(window.location.search).toBe('?materi=2');
+ expect(screen.queryByText('Koneksi terputus')).toBeNull();
+});

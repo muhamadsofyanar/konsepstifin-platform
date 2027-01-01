@@ -525,3 +525,11 @@ Tinjauan visual 67 sampul bawaan menghasilkan 32 penggantian dan dua aset tambah
 - components/member-home.test.tsx menguji pilihan sesuai kode, pengantar umum, rak cadangan, fokus yang dilewati, latihan dan akses ulang.
 - Lokal. 122 tes Vitest terarah dan 216 tes Node lulus. ESLint dan build Next.js lulus. Chromium dengan data simulasi memeriksa kondisi baru, kembali dan selesai di lebar 320, 360, 1280 piksel. Teks sambutan yang sempat tertutup ilustrasi sudah dipisah dan diuji ulang.
 - Belum diuji di staging atau produksi. Dengan akun uji, pastikan judul e-book gratis sesuai katalog nyata, akses ulang membuka materi aktif, serta tanda latihan berganti pada hari baru WIB. Batalkan dengan revert commit ini dan build ulang.
+
+## 1 Januari 2027 WIB · P04/P05 · Kenyamanan di dalam kelas
+
+- Basis main 8300f129, sama dengan isi f7d48442. Migrasi terakhir di repositori 060. Tidak ada perubahan database, katalog, transaksi, izin atau konfigurasi.
+- src/app/akun/study/{reader,use-marks} mengirim penanda PDF tanpa menunggu timer dan menawarkan penyimpanan ulang setelah gagal. src/app/belajar/{video-player,youtube,learning.css} menjaga posisi video berkas saat berpindah, menambah kontrol sepuluh detik dan memeriksa batas durasi YouTube bila tersedia. src/app/belajar/kelas/[id]/classroom.tsx memulihkan materi saat perpindahan gagal.
+- Pengujian regresi di src/app/akun/study/fit-pdf.test.tsx, src/app/belajar/video-player.test.tsx dan tests/learning/classroom.test.tsx. Chromium dengan API simulasi, video WebM lokal dan PDF tiga halaman memeriksa lebar 320, 360, 1280 piksel. Pada lebar 360, uji koneksi gagal, pemulihan posisi detik ke-10, coba lagi dan buka ulang halaman 2 berhasil.
+- Belum diuji di staging atau produksi. Verifikasi berkas MP4 privat, YouTube nyata, perpindahan lewat riwayat browser, penanda PDF lintas perangkat dan jaringan seluler dengan akun uji. Posisi video bergantung pada penyimpanan browser. Perubahan dapat dibatalkan dengan revert commit dan build ulang.
+- Lokal. 272 tes Vitest dan 216 tes Node lulus. ESLint dan build Next.js lulus.
