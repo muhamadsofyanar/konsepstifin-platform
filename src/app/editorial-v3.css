@@ -322,7 +322,7 @@ body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main
  color:white;border:none;border-radius:24px;padding:clamp(22px,3.2vw,48px);overflow-wrap:anywhere}
 body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main.lr-commerce-portal .v3-study-title,main.lr-admin>.lr-heading) h1{font:650 clamp(26px,3vw,43px)/1.15 system-ui;letter-spacing:-.04em;color:white;margin:10px 0}
 body :is(main.portal-shell .portal-welcome,main.ks-overview .portal-heading,main.lr-commerce-portal .v3-study-title,main.lr-admin>.lr-heading) :is(p,.lr-eyebrow,.portal-eyebrow){color:#d6f6e9}
-body .ks-overview .portal-heading a.portal-primary{color:#133e34;background:#e7f8c7}
+body .admin-frame .ks-overview .portal-heading a.portal-primary{color:#133e34!important;background:#e7f8c7;font-size:14px;min-height:44px}
 body main.ks-overview .ks-totals a,body main.portal-shell .portal-card{border-radius:18px;box-shadow:0 5px 18px #12383108}
 body main.ks-overview .ks-totals a strong{font-variant-numeric:tabular-nums}
 body main.portal-shell nav.ks-jump{gap:10px;flex-wrap:wrap}

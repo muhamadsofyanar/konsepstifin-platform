@@ -17,7 +17,7 @@ export default function GrowthPaths({member=false, partner=false, promoter=false
    ['Aktivitas referral','Pantau hasil referral yang tercatat.','/akun/mitra?tab=activity','Lihat aktivitas'],
    ['Penghasilan afiliasi','Periksa komisi dan status pencairan.','/akun/mitra?tab=commissions','Lihat komisi'],
   ] : publicPaths.filter((_,i)=>i!==2)),
-  ...(promoter ? [['Kontak klien','Tindak lanjuti kontak yang ditugaskan kepada Anda.','/akun#my-leads','Lihat kontak']] : []),
+  ...(promoter ? [['Kontak klien','Tindak lanjuti kontak yang ditugaskan kepada Anda.','/akun?kontak=semua#my-leads','Lihat kontak']] : []),
  ] : publicPaths;
  return <section className="ks-growth-paths" aria-label="Jalur pengembangan"><h2>{member?'Langkah berikutnya':'Pilih jalur pengembangan Anda'}</h2><div className="ks-growth-grid">{paths.map(([title,description,href,action])=><article key={href}><h3>{title}</h3><p>{description}</p><Link href={href}>{action} →</Link></article>)}</div><p className="ks-growth-note">Akses promotor dan afiliasi mengikuti verifikasi serta ketentuan program. Penghasilan bergantung pada transaksi yang memenuhi syarat, bukan jaminan pendapatan.</p></section>;
 }

@@ -19,12 +19,19 @@ const business = [
   ["/akun/mitra?tab=commissions", "Komisi"],
   ["/akun/mitra?tab=links", "Tautan"],
 ];
+const promoter = [
+  ["/akun/mitra?tab=growth", "Beranda"],
+  ["/akun?kontak=semua", "Kontak"],
+  ["/akun/mitra/agenda", "Agenda"],
+  ["/akun/mitra?tab=commissions", "Komisi"],
+  ["/akun/mitra?tab=links", "Tautan"],
+];
 const management = [
   ["/admin", "Beranda"],
-  ["/admin/leads", "Klien"],
+  ["/admin/member", "Member"],
   ["/admin/pesanan", "Pesanan"],
   ["/admin/pesan", "Pesan"],
-  ["/admin/pengaturan", "Setelan"],
+  ["/admin/kelas", "Produk"],
 ];
 export function quickLinks(roles: readonly string[], active = "") {
   const admin = roles.some((r) => r === "admin" || r === "super_admin");
@@ -38,6 +45,14 @@ export function quickLinks(roles: readonly string[], active = "") {
           url === active || (url !== "/admin" && active.startsWith(url + "/")),
       )?.[0],
     };
+  }
+  if (roles.includes("promoter")) {
+    const index = active === "/akun" || active.startsWith("/akun?kontak=") || active === "/admin/whatsapp" ? 1
+      : active === "/akun/mitra/agenda" ? 2
+      : active === "/akun/mitra?tab=commissions" ? 3
+      : active === "/akun/mitra?tab=links" ? 4
+      : active.startsWith("/akun/mitra") || active === "/akun/voucher" ? 0 : -1;
+    if (index >= 0) return { name: "mitra", links: promoter, current: promoter[index][0] };
   }
   if (
     partner &&

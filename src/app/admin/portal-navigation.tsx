@@ -99,16 +99,21 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
   const memberMode = accountMode || !admin;
   const workRole=roles.some(r=>['promoter','branch_manager','affiliate'].includes(r));
   const home = admin || workRole ? '/akun?ruang=pribadi' : '/akun';
+  const inPromoter = roles.includes('promoter') && (activeHref==='/akun?kontak=semua' || path.startsWith('/akun/mitra') || path==='/akun/voucher' || (promoterOnly && path==='/admin/whatsapp'));
   const workLinks = memberLinks(roles).filter(item =>
-    ['/akun/voucher','/admin/whatsapp','/akun/cabang','/akun/mitra','/admin'].includes(item.href)
+    !(roles.includes('promoter') && item.href==='/akun/mitra') && ['/akun/voucher','/admin/whatsapp','/akun/cabang','/akun/mitra','/admin'].includes(item.href)
   );
-  if (workRole && !admin && (roles.includes('promoter') || roles.includes('affiliate'))) workLinks.unshift({href:'/akun',label:'Dashboard kerja'});
+  if (roles.includes('promoter')) {
+    if (!inPromoter) workLinks.unshift({href:'/akun/mitra?tab=growth',label:'Dashboard kerja'});
+    workLinks.push({href:'/akun?kontak=semua',label:'Kontak saya'}, {href:'/akun/mitra/agenda',label:'Agenda'});
+  } else if (!admin && roles.includes('affiliate')) workLinks.unshift({href:'/akun',label:'Dashboard kerja'});
   if (roles.some(r=>r==='promoter'||r==='affiliate')) workLinks.push(
     {href:'/akun/mitra?tab=products',label:'Produk promosi'},
     {href:'/akun/mitra?tab=activity',label:'Hasil referral'},
     {href:'/akun/mitra?tab=commissions',label:'Penghasilan & komisi'});
   const menu: MenuGroup[] = memberMode ? [
-    {href:home,label:admin?'Ringkasan pribadi':'Beranda'},
+    ...(inPromoter ? [{href:'/akun/mitra?tab=growth',label:'Pusat Bisnis'}] : []),
+    {href:home,label:admin?'Ringkasan pribadi':workRole?'Ruang pribadi':'Beranda'},
     {href:'/belajar?tab=classes',label:'Koleksi saya'},
     {href:'/akun/ebook',label:'Rak buku'},
     {href:'/belajar?tab=catalog',label:'Jelajahi'},
@@ -135,7 +140,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
     if(memberMode) menu.push(switcher);
     else menu.unshift(switcher);
   }
-  const title = accountMode && !workRole && !admin ? "Ruang belajar" : workspaceTitle(roles, path, activeHref);
+  const title = inPromoter && path!=='/akun/mitra' ? 'Promotor' : accountMode && !workRole && !admin ? "Ruang belajar" : workspaceTitle(roles, path, activeHref);
   const choose = (href: string) => async (event: { preventDefault(): void }) => {
     event.preventDefault();
     if (busy) return;
@@ -181,7 +186,7 @@ export default function PortalNavigation({ email, roles, accountMode = false, ac
 
   return <>{!accountMode&&<MemberTabs roles={roles} active={path}/>}<header className="portal-bar unified-portal-bar ks-rail">
     <div className="crm-portal-nav">
-      <Link href={accountMode ? home : (admin ? '/admin' : '/akun')} onClick={closeMenu} className="portal-brand">
+      <Link href={inPromoter ? '/akun/mitra?tab=growth' : accountMode ? home : (admin ? '/admin' : '/akun')} onClick={closeMenu} className="portal-brand">
         Konsep<span>STIFIn</span><small>{title.toUpperCase()}</small>
       </Link>
       <button ref={toggle} type="button" className="portal-menu-toggle" aria-expanded={expanded} aria-controls="admin-primary-menu"

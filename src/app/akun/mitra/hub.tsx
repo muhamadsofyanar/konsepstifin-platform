@@ -1,4 +1,5 @@
 'use client';
+import WorkspaceActions from "../../components/workspace-actions";
 import Horizon from '../components/horizon';
 import AffiliateSummary from './affiliate-summary';
 import { PromoterFocus } from '../components/priority';
@@ -20,7 +21,7 @@ type ReferralPortal = { alias: string; url: string; aliases: string[] };
 const TAB_IDS = ['growth', 'products', 'activity', 'commissions', 'links'];
 
 const instructions:Record<string,string>={
- growth:'Pilih produk, bagikan tautan pribadi, lalu pantau hasil referral Anda.',
+ growth:'Pilih tujuan promosi dan pantau hasilnya.',
  products:'Pilih produk yang sesuai dengan kebutuhan calon peserta dan salin tautan promosinya.',
  activity:'Periksa pendaftaran dan transaksi yang tercatat melalui referral Anda.',
  commissions:'Periksa komisi yang tersedia dan riwayat pencairan sebelum mengajukan pembayaran.',
@@ -65,13 +66,22 @@ export default function PartnerHub({ kit,roles, initialTab = 'growth',pipeline }
 
 
     <MemberMenu roles={roles} active={tab==='growth'?'/akun/mitra':'/akun/mitra?tab='+tab}/><Horizon label={roles.includes('promoter') && !(tab==='links' && roles.includes('affiliate'))?'DASHBOARD PROMOTOR':'DASHBOARD AFILIASI'} title={tabs.find(([id])=>id===tab)?.[1]||'Pusat bisnis'} detail={instructions[tab]}>
-      {roles.includes("promoter")?<Link href="/akun#my-leads">Kontak saya →</Link>:<Link href="/belajar?tab=classes">Koleksi saya →</Link>}
+      {roles.includes("promoter")?<Link href="/akun?kontak=semua#my-leads">Kontak saya →</Link>:<Link href="/belajar?tab=classes">Koleksi saya →</Link>}
     </Horizon>
     {!roles.includes('promoter')&&<section className="lr-card"><h2>Ingin menjadi promotor?</h2><p>Gunakan akun yang sama. Aktivasi promotor memerlukan verifikasi; jangan membuat akun baru.</p><Link href="/akun/jalur-promotor">Lihat tahapan dan akses belajar saya →</Link></section>}
-    <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>['growth','products','activity','commissions'].includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
+    {tab==='growth'&&roles.includes('promoter') && <>
+      <PromoterFocus pipeline={pipeline}/>
+      <WorkspaceActions label="Alat promotor" items={[
+        ["/akun/voucher","Voucher"],
+        ["/admin/whatsapp","Pesan"],
+        ["/akun/mitra?tab=products","Produk"],
+        ["/akun/mitra?tab=activity","Referral"],
+      ]} />
+    </>}
+    <nav className="partner-nav ks-partner-menu" aria-label="Menu mitra">{tabs.filter(([id])=>(tab==='growth' && roles.includes('promoter') ? ['commissions'] : ['growth','products','activity','commissions']).includes(id)).map(([id,label])=><Link key={id} href={'/akun/mitra?tab='+id} aria-current={id===tab?'page':undefined}>{label}</Link>)}<Link href="/akun/mitra?tab=links" aria-current={tab==='links'?'page':undefined}>Tautan pribadi</Link></nav>
     {tab==='links'&&roles.includes('affiliate')&&<AffiliateSummary/>}
-    {tab==='growth'&&roles.includes('promoter')&&<PromoterFocus pipeline={pipeline}/>}
+
     {tab==='growth'&&<details><summary>Panduan berbagi tautan</summary><ActionGuide mode="kit"/></details>}
-    {tab === 'growth' ? <><GrowthCenter kit={kit} roles={roles} /><GrowthPaths member partner /></> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
+    {tab === 'growth' ? <><GrowthCenter kit={kit} roles={roles} />{!roles.includes('promoter')&&<GrowthPaths member partner />}</> : tab === 'products' ? <PromotionList /> : tab === 'activity' ? <ReferralActivity /> : tab === 'commissions' ? <Partner roles={roles} embedded /> : <ReferralPanel />}
   </main>;
 }

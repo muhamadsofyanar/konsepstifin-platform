@@ -1,0 +1,44 @@
+body .actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+  width: 100%;
+  container-type: inline-size;
+}
+body .actions a {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #d6e5df;
+  background: white;
+  color: #123f37;
+  font: 650 14px/1.35 system-ui, sans-serif;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body .actions span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #e1f3eb;
+  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+}
+.actions a:nth-child(2) span { background: #fff0d2; color: #864e12 }
+.actions a:nth-child(3) span { background: #e8f1ff; color: #255788 }
+.actions a:nth-child(4) span { background: #f2ecff; color: #644892 }
+body .actions a:hover { background: #f2faf7; border-color: #589984 }
+body .actions a:focus-visible { outline: 3px solid #176b59; outline-offset: 2px }
+@container (max-width: 650px) {
+  body .actions a { flex-direction: column; gap: 6px; text-align: center; padding: 10px 2px; font-size: 12px }
+}
+@container (max-width: 340px) {
+  body .actions a { grid-column: span 2; flex-direction: row; padding: 7px; text-align: left }
+  body .actions span { width: 28px; height: 28px }
+}

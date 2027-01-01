@@ -44,3 +44,13 @@ it('opens personal learning for a promoter without loading the work dashboard',a
  expect(html).toContain('Dashboard kerja');
  expect(getPromoterPortal).not.toHaveBeenCalled();
 });
+it('opens assigned contacts for an admin with the promoter role only when requested',async()=>{
+ vi.mocked(getAccountPrincipal).mockResolvedValue({...principal,roles:['admin','promoter']});
+ await expect(Page({})).rejects.toThrow('redirect:/admin');
+ vi.mocked(getPromoterPortal).mockResolvedValue(null);
+ await Page({searchParams:Promise.resolve({kontak:'semua'})});
+ expect(getPromoterPortal).toHaveBeenCalledWith(principal.userId);
+ vi.mocked(getAccountPrincipal).mockResolvedValue({...principal,roles:['admin']});
+ await expect(Page({searchParams:Promise.resolve({kontak:'semua'})})).rejects.toThrow('redirect:/admin');
+ expect(getPromoterPortal).toHaveBeenCalledTimes(1);
+});

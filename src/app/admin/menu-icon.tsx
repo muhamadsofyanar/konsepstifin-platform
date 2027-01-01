@@ -14,6 +14,7 @@ const paths = {
 };
 const icons:Record<string,keyof typeof paths>={
  '/akun/mitra?tab=growth':'home','/akun/mitra?tab=products':'bag','/akun/mitra?tab=activity':'people','/akun/mitra?tab=commissions':'wallet','/akun/mitra?tab=links':'link',
+ '/akun?kontak=semua':'people','/akun/mitra/agenda':'order','/admin/member':'people','/akun/ebook':'book','/akun/perjalanan':'award','/akun/voucher':'wallet','/admin/whatsapp':'chat',
  '/akun/profil':'people','/akun/aktivitas':'bell',
  '/admin':'home','/akun':'home','/akun?ruang=pribadi':'home','/admin/leads':'people',
  '/admin/pesanan':'order','/admin/pesan':'chat','/admin/konten':'book','/admin/kelas':'bag',
